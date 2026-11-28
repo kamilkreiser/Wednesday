@@ -1,0 +1,27 @@
+The Mailflow module's first slice, read only, every call a GET through
+the shared Graph client by its public API. MailReader.ListAsync reads
+one page of a mail folder's messages newest first (the folder by id or
+well-known name; $select, $top 25 by default and 50 at most, $orderby
+receivedDateTime desc), ListMoreAsync the next page through a cursor
+whose address passed the module's next-link rule (absolute https on the
+base address's host and port, no user info, the path the base path
+followed by me/mailFolders/{id}/messages, within the options' bound; a
+link naming its own page is PagingLoop; neither is requested), and
+ReadAsync one message's header (me/messages/{id} with the same select;
+no body, no attachment, nothing marked read).
+
+Every argument is checked before any request. Every message of an
+answer is read by the module's rules or the read ends with its number;
+an id listed twice on a page ends it too; nothing is left out silently.
+Messages and ToString hold kinds, states and counts only. The module
+keeps no token, sets no header and makes no HTTP client.
+
+Cells M01 to M15 (55 cases) against a fake handler; nine mutants turn
+them red. Against fakes only: how Microsoft Graph answers each call is
+not measured. Not built: the folder list, the filters and unread counts,
+the body and its sanitiser, inline images and attachments, mark-as-read,
+search, people, compose, drafts, reply-all, send and print, the panel
+pages and the host wiring. Nothing ran against a device, a tenant or a
+Microsoft host, and no mail was sent. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

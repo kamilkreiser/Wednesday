@@ -1,0 +1,187 @@
+## A. next-link shapes (Tuesday's point a): Uri facts, what Followable decides, whether the Bearer goes
+- [control ok] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [%2F in folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/in%2Fbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/in%2Fbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [%2f in folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/in%2fbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/in%2fbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [%2E%2E folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [%2e%2e climbs to drive] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/drive/root/children query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/drive/root/children?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [literal .. climbs back into form] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [literal .. climbs out of base] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/beta/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/beta/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [%2E%2E climbs out of base] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/beta/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/beta/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [trailing dot folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox./messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox./messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [trailing dot messages] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages. query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages.?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [%41 encoded letter in folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [unicode folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inb%C3%B8x/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inb%C3%B8x/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host trailing dot] scheme=https host=graph.example.test. idn=graph.example.test. port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test./v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host upper case] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [host fullwidth letters] scheme=https host=ｇｒａｐｈ.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://ｇｒａｐｈ.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host IDN] scheme=https host=graph.exämple.test idn=graph.xn--exmple-cua.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.exämple.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host punycode] scheme=https host=xn--graph-example.test idn=xn--graph-example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://xn--graph-example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host IPv6] scheme=https host=[::1] idn=::1 port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://[::1]/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host IPv4] scheme=https host=127.0.0.1 idn=127.0.0.1 port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://127.0.0.1/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [host %2E encoded] Uri.TryCreate(Absolute)=false
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [port 443 explicit] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [port 0443] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [scheme upper] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [empty userinfo @] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://@graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://@graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://@graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [userinfo colon only] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo=':' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://:@graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [backslashes] Uri.TryCreate(Absolute)=false
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [backslash-at other host] Uri.TryCreate(Absolute)=false
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [leading and trailing space] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [LF inside folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/in%0Abox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/in%0Abox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [TAB inside folder] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/in%09box/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/in%09box/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [fragment] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag=#frag left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [query repeats skiptoken] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=a&$skiptoken=b frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=a&$skiptoken=b
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=a&$skiptoken=b | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=a&$skiptoken=b auth Bearer <redacted>
+- [query asks body and attachments] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$select=body&$expand=attachments frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=body&$expand=attachments
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=body&$expand=attachments | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=body&$expand=attachments auth Bearer <redacted>
+- [no query] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query= frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages auth Bearer <redacted>
+- [case: MailFolders] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/MailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/MailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [case: ME] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/ME/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/ME/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [case: Messages] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/Messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/Messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [case: V1.0] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/V1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/V1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [double slash] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0//me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0//me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [trailing slash] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages/ query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages/?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [semicolon param] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages;x=1 query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages;x=1?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [users/<id> form] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/users/SYNTHETICUSER0001/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/users/SYNTHETICUSER0001/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [other folder id] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/AAMkSYNTHETIC=+_-0002/messages query=?$skiptoken=skipsynthetic0001 frag= left=https://graph.example.test/v1.0/me/mailFolders/AAMkSYNTHETIC=+_-0002/messages?$skiptoken=skipsynthetic0001
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/AAMkSYNTHETIC=+_-0002/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/AAMkSYNTHETIC=+_-0002/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [long at bound 8192] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001<A x8102> frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8102>
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8102> | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8102> auth Bearer <redacted>
+- [long bound-1 8191] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001<A x8101> frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8101>
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8101> | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8101> auth Bearer <redacted>
+- [long bound+1 8193] scheme=https host=graph.example.test idn=graph.example.test port=443 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query=?$skiptoken=skipsynthetic0001<A x8103> frag= left=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001<A x8103>
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [javascript scheme] scheme=javascript host= idn= port=-1 userinfo='' path=alert(1) query= frag= left=javascript:alert(1)
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [file scheme] scheme=file host= idn= port=-1 userinfo='' path=/v1.0/me/mailFolders/inbox/messages query= frag= left=file:///v1.0/me/mailFolders/inbox/messages
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [empty string] Uri.TryCreate(Absolute)=false
+    -> DECIDES NextLinkElsewhere | requests 1 | Bearer to link: NO (never requested)
+- [base written with :443] base https://graph.example.test:443/v1.0/ (GraphOptions), link without port:
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [base written with :443] link with :443:
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+- [base upper-case host] base https://GRAPH.example.test/v1.0/, link lower:
+    -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001 auth Bearer <redacted>
+## A2. the loop test against the page's own address in other spellings
+first page AbsoluteUri length 196 ends $top=25&$orderby=receivedDateTime%20desc
+- [exact] -> DECIDES PagingLoop | requests 1 | Bearer to link: NO (never requested)
+- [with fragment] -> DECIDES PagingLoop | requests 1 | Bearer to link: NO (never requested)
+- [with :443] -> DECIDES PagingLoop | requests 1 | Bearer to link: NO (never requested)
+- [host upper] -> DECIDES PagingLoop | requests 1 | Bearer to link: NO (never requested)
+- [order space as +] -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime+desc | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime+desc auth Bearer <redacted>
+- [order space raw] -> DECIDES PagingLoop | requests 1 | Bearer to link: NO (never requested)
+- [$ as %24] -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?%24select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?%24select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc auth Bearer <redacted>
+- [query reordered] -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$top=25&$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$orderby=receivedDateTime%20desc | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$top=25&$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$orderby=receivedDateTime%20desc auth Bearer <redacted>
+- [trailing &] -> DECIDES FOLLOW target=https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc& | requests 2 | request1 GET https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc& auth Bearer <redacted>
+## B. R7: a two-page loop A -> B -> A
+ListAsync: requests 1, next present
+ListMoreAsync call 1: requests 2 (one per call), last request query ?$skiptoken=pageB, next present
+ListMoreAsync call 2: requests 3 (one per call), last request query ?$skiptoken=pageA, next present
+ListMoreAsync call 3: requests 4 (one per call), last request query ?$skiptoken=pageB, next present
+ListMoreAsync call 4: requests 5 (one per call), last request query ?$skiptoken=pageA, next present
+Same message id seen on page 1 and page 3 (both SYNTHETICMESSAGE0000 or 0001): not detected across pages (no state kept).
+## C. the id rule
+- IsMailId(abc) = True
+- IsMailId(abc\n) = False
+- IsMailId(abc\r) = False
+- IsMailId(abc\r\n) = False
+- IsMailId(abc\n\n) = False
+- IsMailId(\nabc) = False
+- IsMailId(abc\u2028) = False
+- IsMailId(abc\u0085) = False
+- IsMailId(abc\0) = False
+- IsMailId(\u212A) = False
+- IsMailId(\uFF11\uFF12) = False
+- IsMailId(\uFF41bc) = False
+- IsMailId(\u0130) = False
+- IsMailId(\u00DF) = False
+- IsMailId(-) = True
+- IsMailId(=) = True
+- IsMailId(+) = True
+- IsMailId(+-=_) = True
+- IsMailId(a+b) = True
+- IsMailId(AAMk==) = True
+- IsMailId(AAA...len512) = True
+- IsMailId(AAA...len513) = False
+- IsMailId(\u0661\u0662) = False
+- IsMailId(abc ) = False
+- ReadAsync(a+b=): request https://graph.example.test/v1.0/me/messages/a+b=?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag PathAndQuery /v1.0/me/messages/a+b=?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag
+- ListAsync(a+b=): request https://graph.example.test/v1.0/me/mailFolders/a+b=/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc
+- ListAsync(inbox) raw AbsoluteUri: (see above first page) https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,hasAttachments,flag&$top=25&$orderby=receivedDateTime%20desc
+## D. P1 shapes outside: null tokens, cancelled token, id with LF
+- null tokens: ArgumentNullException; id 'abc'+LF: ArgumentException; null folder: ArgumentNullException; null cursor: ArgumentNullException; requests 0
+- cancelled token before the call: TaskCanceledException; requests 1
+- ArgumentException texts: 'The message id is not one this module takes. (Parameter 'messageId')'
+## E. P4 shapes outside: what a message read takes
+- [date no time 2026-01-02] PAGE messages 1 next none first: id-ok True received 2026-01-02T00:00:00.0000000+00:00 flagged False subject-len 20
+- [date US form 01/02/2026] PAGE messages 1 next none first: id-ok True received 2026-01-02T00:00:00.0000000+00:00 flagged False subject-len 20
+- [date words 'Jan 2 2026'] PAGE messages 1 next none first: id-ok True received 2026-01-02T00:00:00.0000000+00:00 flagged False subject-len 20
+- [date no offset] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [date +10:00] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+10:00 flagged False subject-len 20
+- [isRead 0] MailReadException MalformedItem item 1
+- [name number] MailReadException MalformedItem item 1
+- [cc with a null element] MailReadException MalformedItem item 1
+- [value holds null] MailReadException MalformedItem item 1
+- [extra unknown field] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [address not an address (no @)] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [flag status unknown word] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [duplicate id key, second bad] MailReadException MalformedItem item 1
+- [duplicate id key, first bad] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [duplicate value key: [msg] then {}] MailReadException MalformedPage item 0
+- [duplicate value key: {} then [msg]] PAGE messages 1 next none first: id-ok True received 2026-01-02T03:04:05.0000000+00:00 flagged False subject-len 20
+- [duplicate nextLink key: good then other host] MailReadException NextLinkElsewhere item 0
+- [duplicate nextLink key: other host then good] PAGE messages 0 next present https://graph.example.test/v1.0/me/mailFolders/inbox/messages?$skiptoken=skipsynthetic0001
+- [unpaired surrogate in subject] MailReadException MalformedItem item 1
+- [unpaired surrogate in nextLink] MailReadException MalformedPage item 0
+- [depth 64 in an unknown field] PAGE messages 0 next none
+- [depth 65 in an unknown field] MailReadException MalformedPage item 0
+- [trailing comma] MailReadException MalformedPage item 0
+- [comment] MailReadException MalformedPage item 0
+- [BOM before object] MailReadException MalformedPage item 0
+- [two JSON values] MailReadException MalformedPage item 0
+- [invalid UTF-8 byte in subject] MailReadException MalformedItem item 1
+## F. P5: the layer's failure text, and texts of a page with a cursor
+- 404 GraphCallException Message: 'Graph call failed: HttpStatus, status 404, attempts 1, host graph.example.test.'; ToString holds any of subject/folder/path/skip/token: False
+## G. a reader made with options that differ from the client's
+- client base graph.example.test, reader options other.example.test: ArgumentException; requests 0

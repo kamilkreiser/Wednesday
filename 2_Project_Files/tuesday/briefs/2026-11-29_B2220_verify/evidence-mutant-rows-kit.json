@@ -1,0 +1,100 @@
+{
+ "suites": {
+  "mail": {
+   "project": "tests/Datasec.Suite.Mailflow.Tests/Datasec.Suite.Mailflow.Tests.csproj",
+   "exe": "tests/Datasec.Suite.Mailflow.Tests/bin/Release/net10.0/Datasec.Suite.Mailflow.Tests",
+   "prefix": "src/Datasec.Suite.Mailflow/",
+   "cells": [
+    "MailTests.M01",
+    "MailTests.M02",
+    "MailTests.M03",
+    "MailTests.M04",
+    "MailTests.M05",
+    "MailTests.M06",
+    "MailTests.M07",
+    "MailTests.M08",
+    "MailTests.M09",
+    "MailTests.M10",
+    "MailTests.M11",
+    "MailTests.M12",
+    "MailTests.M13",
+    "MailTests.M14",
+    "MailTests.M15"
+   ]
+  }
+ },
+ "rows": [
+  [
+   "mOrderAsc",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "public const string OrderBy = \"receivedDateTime desc\";",
+   "public const string OrderBy = \"receivedDateTime asc\";",
+   "MailTests.M01 MailTests.M02 MailTests.M03"
+  ],
+  [
+   "mHttpsTaken",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "            || !string.Equals(next.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal)\n",
+   "",
+   "MailTests.M07"
+  ],
+  [
+   "mHostTaken",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "            || !string.Equals(next.Host, _base.Host, StringComparison.OrdinalIgnoreCase)\n",
+   "",
+   "MailTests.M07"
+  ],
+  [
+   "mPathTaken",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "            || !IsMessagesPath(next.AbsolutePath[_base.AbsolutePath.Length..])\n",
+   "",
+   "MailTests.M07"
+  ],
+  [
+   "mLoopTaken",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "string.Equals(target, current, StringComparison.Ordinal)",
+   "string.Equals(target, current + \"#\", StringComparison.Ordinal)",
+   "MailTests.M08"
+  ],
+  [
+   "mDuplicateTaken",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "if (!ids.Add(message.Id))",
+   "if (!ids.Add(message.Id) && item < 0)",
+   "MailTests.M10"
+  ],
+  [
+   "mIdRuleWidened",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "[GeneratedRegex(\"^[A-Za-z0-9=+_-]+$\", RegexOptions.CultureInvariant)]",
+   "[GeneratedRegex(\"^[^ ]+$\", RegexOptions.CultureInvariant)]",
+   "MailTests.M05 MailTests.M10"
+  ],
+  [
+   "mFlagWrong",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailReader.cs",
+   "flagged = status.ValueEquals(\"flagged\");",
+   "flagged = status.ValueEquals(\"complete\");",
+   "MailTests.M01 MailTests.M11"
+  ],
+  [
+   "mSubjectInText",
+   "mail",
+   "src/Datasec.Suite.Mailflow/MailMessageSummary.cs",
+   "$\"MailMessageSummary[{(IsRead",
+   "$\"MailMessageSummary[{Subject} {(IsRead",
+   "MailTests.M15"
+  ]
+ ]
+}

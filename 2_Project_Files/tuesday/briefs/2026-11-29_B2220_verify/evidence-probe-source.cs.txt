@@ -1,0 +1,287 @@
+#pragma warning disable
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Datasec.Suite.Graph;
+using Xunit;
+
+namespace Datasec.Suite.Mailflow.Tests;
+
+// Gate probes (read-only gate scratch; never committed). Every value synthetic; every host under example.test.
+public class GateProbes
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s338/g2220/scratch/probe-out.txt";
+    private static readonly StringBuilder Log = new();
+    private const string B = "https://graph.example.test/v1.0/";
+    private const string Q = "?$skiptoken=skipsynthetic0001";
+
+    private static void W(string s) { lock (Log) { Log.AppendLine(s); } }
+
+    private static string Auth(string? a) => a is null ? "auth NONE" : a == "Bearer " + MailSynthetic.Access ? "auth Bearer <redacted>" : "auth OTHER";
+
+    private static string UriFacts(string link)
+    {
+        if (!Uri.TryCreate(link, UriKind.Absolute, out Uri? u)) return "Uri.TryCreate(Absolute)=false";
+        string left;
+        try { left = u.GetLeftPart(UriPartial.Query); } catch (Exception e) { left = "EX " + e.GetType().Name; }
+        return $"scheme={u.Scheme} host={u.Host} idn={u.IdnHost} port={u.Port} userinfo='{u.UserInfo}' path={u.AbsolutePath} query={u.Query} frag={u.Fragment} left={left}";
+    }
+
+    // A first page answering one message and the link; every later request an empty page.
+    private static async Task<string> FollowAsync(string link, string baseText = B, string folder = "inbox")
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        FakeMailGraph fake = new((i, _) => MailSynthetic.Json(i == 0
+            ? MailSynthetic.Page([MailSynthetic.Message(MailSynthetic.MessageId, false)], link)
+            : MailSynthetic.Page([])));
+        using HttpClient http = new(fake);
+        GraphOptions options = new(new Uri(baseText));
+        GraphClient client = new(http, options);
+        MailReader reader = new(client, options);
+        MailPage first;
+        try { first = await reader.ListAsync(folder, new MailTokens(), guard.Token); }
+        catch (MailReadException e) { return $"DECIDES {e.Kind} | requests {fake.Seen.Count} | Bearer to link: NO (never requested)"; }
+        catch (Exception e) { return $"FIRST CALL {e.GetType().Name} | requests {fake.Seen.Count}"; }
+        if (first.Next is null) return "DECIDES no next | requests " + fake.Seen.Count;
+        string target = first.Next.Address;
+        try { await reader.ListMoreAsync(first.Next, new MailTokens(), guard.Token); }
+        catch (Exception e) { return $"DECIDES FOLLOW target={target} | ListMore {e.GetType().Name} | requests {fake.Seen.Count}"; }
+        var s = fake.Seen[1];
+        return $"DECIDES FOLLOW target={target} | requests {fake.Seen.Count} | request1 {s.Method} {s.Address.AbsoluteUri} {Auth(s.Authorization)}";
+    }
+
+    [Fact]
+    public async Task G00_probes()
+    {
+        W("## A. next-link shapes (Tuesday's point a): Uri facts, what Followable decides, whether the Bearer goes");
+        string longOk = B + "me/mailFolders/inbox/messages" + Q;
+        var shapes = new List<(string, string)>
+        {
+            ("control ok", B + "me/mailFolders/inbox/messages" + Q),
+            ("%2F in folder", B + "me/mailFolders/in%2Fbox/messages" + Q),
+            ("%2f in folder", B + "me/mailFolders/in%2fbox/messages" + Q),
+            ("%2E%2E folder", B + "me/mailFolders/%2E%2E/messages" + Q),
+            ("%2e%2e climbs to drive", B + "me/mailFolders/inbox/%2e%2e/%2e%2e/drive/root/children" + Q),
+            ("literal .. climbs back into form", B + "me/drive/../mailFolders/inbox/messages" + Q),
+            ("literal .. climbs out of base", B + "../beta/me/mailFolders/inbox/messages" + Q),
+            ("%2E%2E climbs out of base", "https://graph.example.test/v1.0/%2E%2E/beta/me/mailFolders/inbox/messages" + Q),
+            ("trailing dot folder", B + "me/mailFolders/inbox./messages" + Q),
+            ("trailing dot messages", B + "me/mailFolders/inbox/messages." + Q),
+            ("%41 encoded letter in folder", B + "me/mailFolders/in%62ox/messages" + Q),
+            ("unicode folder", B + "me/mailFolders/inb\u00f8x/messages" + Q),
+            ("host trailing dot", "https://graph.example.test./v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host upper case", "https://GRAPH.EXAMPLE.TEST/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host fullwidth letters", "https://\uff47\uff52\uff41\uff50\uff48.example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host IDN", "https://graph.ex\u00e4mple.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host punycode", "https://xn--graph-example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host IPv6", "https://[::1]/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host IPv4", "https://127.0.0.1/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("host %2E encoded", "https://graph%2Eexample.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("port 443 explicit", "https://graph.example.test:443/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("port 0443", "https://graph.example.test:0443/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("scheme upper", "HTTPS://graph.example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("empty userinfo @", "https://@graph.example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("userinfo colon only", "https://:@graph.example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("backslashes", "https://graph.example.test\\v1.0\\me\\mailFolders\\inbox\\messages" + Q),
+            ("backslash-at other host", "https://other.example.test\\@graph.example.test/v1.0/me/mailFolders/inbox/messages" + Q),
+            ("leading and trailing space", "  " + B + "me/mailFolders/inbox/messages" + Q + "  "),
+            ("LF inside folder", B + "me/mailFolders/in\nbox/messages" + Q),
+            ("TAB inside folder", B + "me/mailFolders/in\tbox/messages" + Q),
+            ("fragment", B + "me/mailFolders/inbox/messages" + Q + "#frag"),
+            ("query repeats skiptoken", B + "me/mailFolders/inbox/messages?$skiptoken=a&$skiptoken=b"),
+            ("query asks body and attachments", B + "me/mailFolders/inbox/messages?$select=body&$expand=attachments"),
+            ("no query", B + "me/mailFolders/inbox/messages"),
+            ("case: MailFolders", B + "me/MailFolders/inbox/messages" + Q),
+            ("case: ME", B + "ME/mailFolders/inbox/messages" + Q),
+            ("case: Messages", B + "me/mailFolders/inbox/Messages" + Q),
+            ("case: V1.0", "https://graph.example.test/V1.0/me/mailFolders/inbox/messages" + Q),
+            ("double slash", "https://graph.example.test/v1.0//me/mailFolders/inbox/messages" + Q),
+            ("trailing slash", B + "me/mailFolders/inbox/messages/" + Q),
+            ("semicolon param", B + "me/mailFolders/inbox/messages;x=1" + Q),
+            ("users/<id> form", B + "users/SYNTHETICUSER0001/mailFolders/inbox/messages" + Q),
+            ("other folder id", B + "me/mailFolders/AAMkSYNTHETIC=+_-0002/messages" + Q),
+            ("long at bound 8192", longOk + new string('A', 8192 - longOk.Length)),
+            ("long bound-1 8191", longOk + new string('A', 8191 - longOk.Length)),
+            ("long bound+1 8193", longOk + new string('A', 8193 - longOk.Length)),
+            ("javascript scheme", "javascript:alert(1)"),
+            ("file scheme", "file:///v1.0/me/mailFolders/inbox/messages"),
+            ("empty string", ""),
+        };
+        foreach ((string name, string link) in shapes)
+        {
+            W($"- [{name}] {UriFacts(link)}");
+            W($"    -> {await FollowAsync(link)}");
+        }
+
+        W("- [base written with :443] base https://graph.example.test:443/v1.0/ (GraphOptions), link without port:");
+        W($"    -> {await FollowAsync(B + "me/mailFolders/inbox/messages" + Q, "https://graph.example.test:443/v1.0/")}");
+        W("- [base written with :443] link with :443:");
+        W($"    -> {await FollowAsync("https://graph.example.test:443/v1.0/me/mailFolders/inbox/messages" + Q, "https://graph.example.test:443/v1.0/")}");
+        W("- [base upper-case host] base https://GRAPH.example.test/v1.0/, link lower:");
+        W($"    -> {await FollowAsync(B + "me/mailFolders/inbox/messages" + Q, "https://GRAPH.example.test/v1.0/")}");
+
+        W("## A2. the loop test against the page's own address in other spellings");
+        string first = new Uri(MailSynthetic.Base, "me/mailFolders/inbox/messages?$select=" + MailReader.Select + "&$top=25&$orderby=" + Uri.EscapeDataString(MailReader.OrderBy)).AbsoluteUri;
+        W("first page AbsoluteUri length " + first.Length + " ends " + first[^40..]);
+        var loops = new List<(string, string)>
+        {
+            ("exact", first),
+            ("with fragment", first + "#x"),
+            ("with :443", first.Replace("graph.example.test/", "graph.example.test:443/")),
+            ("host upper", first.Replace("graph.example.test", "GRAPH.EXAMPLE.TEST")),
+            ("order space as +", first.Replace("%20desc", "+desc")),
+            ("order space raw", first.Replace("%20desc", " desc")),
+            ("$ as %24", first.Replace("$select", "%24select")),
+            ("query reordered", B + "me/mailFolders/inbox/messages?$top=25&$select=" + MailReader.Select + "&$orderby=receivedDateTime%20desc"),
+            ("trailing &", first + "&"),
+        };
+        foreach ((string name, string link) in loops)
+        {
+            W($"- [{name}] -> {await FollowAsync(link)}");
+        }
+
+        W("## B. R7: a two-page loop A -> B -> A");
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            string a = B + "me/mailFolders/inbox/messages?$skiptoken=pageA";
+            string b = B + "me/mailFolders/inbox/messages?$skiptoken=pageB";
+            FakeMailGraph fake = new((i, u) => MailSynthetic.Json(MailSynthetic.Page([MailSynthetic.Message("SYNTHETICMESSAGE000" + (i % 2), false)], u.Query.Contains("pageB") ? a : b)));
+            using HttpClient http = new(fake);
+            GraphOptions options = new(MailSynthetic.Base);
+            MailReader reader = new(new GraphClient(http, options), options);
+            MailPage p = await reader.ListAsync("inbox", new MailTokens(), guard.Token);
+            W($"ListAsync: requests {fake.Seen.Count}, next {(p.Next is null ? "none" : "present")}");
+            for (int k = 1; k <= 4; k++)
+            {
+                p = await reader.ListMoreAsync(p.Next!, new MailTokens(), guard.Token);
+                W($"ListMoreAsync call {k}: requests {fake.Seen.Count} (one per call), last request query {fake.Seen[^1].Address.Query}, next {(p.Next is null ? "none" : "present")}");
+            }
+            W("Same message id seen on page 1 and page 3 (both SYNTHETICMESSAGE0000 or 0001): not detected across pages (no state kept).");
+        }
+
+        W("## C. the id rule");
+        string[] ids = ["abc", "abc\n", "abc\r", "abc\r\n", "abc\n\n", "\nabc", "abc\u2028", "abc\u0085", "abc\0", "\u212A", "\uff11\uff12", "\uff41bc", "\u0130", "\u00df", "-", "=", "+", "+-=_", "a+b", "AAMk==", new string('A', 512), new string('A', 513), "\u0661\u0662", "abc "];
+        foreach (string id in ids)
+        {
+            string shown = string.Concat(id.Length > 20 ? id[..3] + "...len" + id.Length : id).Replace("\n", "\\n").Replace("\r", "\\r").Replace("\0", "\\0");
+            shown = string.Concat(shown.Select(c => c < 0x20 || c > 0x7e ? $"\\u{(int)c:X4}" : c.ToString()));
+            W($"- IsMailId({shown}) = {MailReader.IsMailId(id)}");
+        }
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            using MailRig rig = new((_, _) => MailSynthetic.Json(MailSynthetic.Message("a+b=", false)));
+            MailMessageSummary m = await rig.Reader.ReadAsync("a+b=", rig.Tokens, guard.Token);
+            W($"- ReadAsync(a+b=): request {rig.Graph.Seen[0].Address.AbsoluteUri} PathAndQuery {rig.Graph.Seen[0].Address.PathAndQuery}");
+            using MailRig rig2 = new((_, _) => MailSynthetic.Json(MailSynthetic.Page([])));
+            await rig2.Reader.ListAsync("a+b=", rig2.Tokens, guard.Token);
+            W($"- ListAsync(a+b=): request {rig2.Graph.Seen[0].Address.AbsoluteUri}");
+            W($"- ListAsync(inbox) raw AbsoluteUri: (see above first page) {first}");
+        }
+
+        W("## D. P1 shapes outside: null tokens, cancelled token, id with LF");
+        {
+            using MailRig rig = new((_, _) => MailSynthetic.Json(MailSynthetic.Page([])));
+            Exception? e1 = await Record.ExceptionAsync(() => rig.Reader.ListAsync("inbox", null!, CancellationToken.None));
+            Exception? e2 = await Record.ExceptionAsync(() => rig.Reader.ReadAsync("abc\n", rig.Tokens, CancellationToken.None));
+            Exception? e3 = await Record.ExceptionAsync(() => rig.Reader.ListAsync(null!, rig.Tokens, CancellationToken.None));
+            Exception? e4 = await Record.ExceptionAsync(() => rig.Reader.ListMoreAsync(null!, rig.Tokens, CancellationToken.None));
+            W($"- null tokens: {e1?.GetType().Name}; id 'abc'+LF: {e2?.GetType().Name}; null folder: {e3?.GetType().Name}; null cursor: {e4?.GetType().Name}; requests {rig.Graph.Seen.Count}");
+            using CancellationTokenSource cancelled = new();
+            cancelled.Cancel();
+            Exception? e5 = await Record.ExceptionAsync(() => rig.Reader.ListAsync("inbox", rig.Tokens, cancelled.Token));
+            W($"- cancelled token before the call: {e5?.GetType().Name}; requests {rig.Graph.Seen.Count}");
+            W($"- ArgumentException texts: '{e2?.Message}'");
+        }
+
+        W("## E. P4 shapes outside: what a message read takes");
+        string Msg(Action<JsonObject> edit)
+        {
+            JsonObject o = JsonNode.Parse(MailSynthetic.Message(MailSynthetic.MessageId, false))!.AsObject();
+            edit(o);
+            return o.ToJsonString();
+        }
+        var bodies = new List<(string, string)>
+        {
+            ("date no time 2026-01-02", MailSynthetic.Page([Msg(o => o["receivedDateTime"] = "2026-01-02")])),
+            ("date US form 01/02/2026", MailSynthetic.Page([Msg(o => o["receivedDateTime"] = "01/02/2026")])),
+            ("date words 'Jan 2 2026'", MailSynthetic.Page([Msg(o => o["receivedDateTime"] = "Jan 2 2026")])),
+            ("date no offset", MailSynthetic.Page([Msg(o => o["receivedDateTime"] = "2026-01-02T03:04:05")])),
+            ("date +10:00", MailSynthetic.Page([Msg(o => o["receivedDateTime"] = "2026-01-02T03:04:05+10:00")])),
+            ("isRead 0", MailSynthetic.Page([Msg(o => o["isRead"] = 0)])),
+            ("name number", MailSynthetic.Page([Msg(o => o["from"] = new JsonObject { ["emailAddress"] = new JsonObject { ["name"] = 5, ["address"] = "a@mail.example.test" } })])),
+            ("cc with a null element", MailSynthetic.Page([Msg(o => o["ccRecipients"] = new JsonArray((JsonNode?)null))])),
+            ("value holds null", "{\"value\":[null]}"),
+            ("extra unknown field", MailSynthetic.Page([Msg(o => o["body"] = new JsonObject { ["content"] = "x" })])),
+            ("address not an address (no @)", MailSynthetic.Page([Msg(o => o["from"] = MailSynthetic.Recipient("n", "notanaddress"))])),
+            ("flag status unknown word", MailSynthetic.Page([Msg(o => o["flag"] = new JsonObject { ["flagStatus"] = "FLAGGED" })])),
+        };
+        // raw texts JsonNode cannot build
+        string whole = MailSynthetic.Message(MailSynthetic.MessageId, false);
+        bodies.Add(("duplicate id key, second bad", "{\"value\":[" + whole.Replace("{\"id\":\"SYNTHETICMESSAGE0001\"", "{\"id\":\"SYNTHETICMESSAGE0001\",\"id\":\"a/b\"") + "]}"));
+        bodies.Add(("duplicate id key, first bad", "{\"value\":[" + whole.Replace("{\"id\":\"SYNTHETICMESSAGE0001\"", "{\"id\":\"a/b\",\"id\":\"SYNTHETICMESSAGE0001\"") + "]}"));
+        bodies.Add(("duplicate value key: [msg] then {}", "{\"value\":[" + whole + "],\"value\":{}}"));
+        bodies.Add(("duplicate value key: {} then [msg]", "{\"value\":{},\"value\":[" + whole + "]}"));
+        bodies.Add(("duplicate nextLink key: good then other host", "{\"value\":[],\"@odata.nextLink\":\"" + B + "me/mailFolders/inbox/messages" + Q + "\",\"@odata.nextLink\":\"https://other.example.test/v1.0/me/mailFolders/inbox/messages\"}"));
+        bodies.Add(("duplicate nextLink key: other host then good", "{\"value\":[],\"@odata.nextLink\":\"https://other.example.test/v1.0/me/mailFolders/inbox/messages\",\"@odata.nextLink\":\"" + B + "me/mailFolders/inbox/messages" + Q + "\"}"));
+        bodies.Add(("unpaired surrogate in subject", "{\"value\":[" + whole.Replace("subjectsynthetic0001", "\\uD800x") + "]}"));
+        bodies.Add(("unpaired surrogate in nextLink", "{\"value\":[],\"@odata.nextLink\":\"\\uD800\"}"));
+        bodies.Add(("depth 64 in an unknown field", "{\"value\":[],\"x\":" + new string('[', 62) + new string(']', 62) + "}"));
+        bodies.Add(("depth 65 in an unknown field", "{\"value\":[],\"x\":" + new string('[', 64) + new string(']', 64) + "}"));
+        bodies.Add(("trailing comma", "{\"value\":[],}"));
+        bodies.Add(("comment", "{\"value\":[] /* c */}"));
+        bodies.Add(("BOM before object", "\uFEFF{\"value\":[]}"));
+        bodies.Add(("two JSON values", "{\"value\":[]}{\"value\":[]}"));
+        foreach ((string name, string body) in bodies)
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            using MailRig rig = new((_, _) => MailSynthetic.Json(body));
+            try
+            {
+                MailPage p = await rig.Reader.ListAsync("inbox", rig.Tokens, guard.Token);
+                string first0 = p.Messages.Count > 0 ? $" first: id-ok {p.Messages[0].Id == MailSynthetic.MessageId} received {p.Messages[0].Received.ToString("o", CultureInfo.InvariantCulture)} flagged {p.Messages[0].IsFlagged} subject-len {p.Messages[0].Subject.Length}" : "";
+                W($"- [{name}] PAGE messages {p.Messages.Count} next {(p.Next is null ? "none" : "present " + p.Next.Address)}{first0}");
+            }
+            catch (Exception e)
+            {
+                W($"- [{name}] {e.GetType().Name} {(e is MailReadException m ? m.Kind + " item " + m.Item : "")}");
+            }
+        }
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            byte[] bad = Encoding.UTF8.GetBytes("{\"value\":[" + whole + "]}");
+            int at = Encoding.UTF8.GetString(bad).IndexOf("subjectsynthetic0001", StringComparison.Ordinal);
+            bad[at] = 0xFF;
+            FakeMailGraph fake = new((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bad) });
+            using HttpClient http = new(fake);
+            GraphOptions options = new(MailSynthetic.Base);
+            MailReader reader = new(new GraphClient(http, options), options);
+            Exception? e = await Record.ExceptionAsync(() => reader.ListAsync("inbox", new MailTokens(), guard.Token));
+            W($"- [invalid UTF-8 byte in subject] {e?.GetType().Name} {(e is MailReadException m ? m.Kind + " item " + m.Item : "")}");
+        }
+
+        W("## F. P5: the layer's failure text, and texts of a page with a cursor");
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            using MailRig rig = new((_, _) => MailSynthetic.Json("{\"error\":{\"message\":\"subjectsynthetic0001\"}}", HttpStatusCode.NotFound));
+            Exception? e = await Record.ExceptionAsync(() => rig.Reader.ListAsync(MailSynthetic.FolderId, rig.Tokens, guard.Token));
+            string t = e?.ToString() ?? "";
+            string[] words = [MailSynthetic.SubjectWord, MailSynthetic.FolderId, "mailFolders", "skipsynthetic", MailSynthetic.Access];
+            W($"- 404 GraphCallException Message: '{e?.Message}'; ToString holds any of subject/folder/path/skip/token: {words.Any(w => t.Contains(w, StringComparison.OrdinalIgnoreCase))}");
+        }
+
+        W("## G. a reader made with options that differ from the client's");
+        {
+            using CancellationTokenSource guard = MailGuard.TenSeconds();
+            FakeMailGraph fake = new((_, _) => MailSynthetic.Json(MailSynthetic.Page([])));
+            using HttpClient http = new(fake);
+            GraphClient client = new(http, new GraphOptions(MailSynthetic.Base));
+            MailReader reader = new(client, new GraphOptions(new Uri("https://other.example.test/v1.0/")));
+            Exception? e = await Record.ExceptionAsync(() => reader.ListAsync("inbox", new MailTokens(), guard.Token));
+            W($"- client base graph.example.test, reader options other.example.test: {e?.GetType().Name}; requests {fake.Seen.Count}");
+        }
+
+        File.WriteAllText(Out, Log.ToString());
+    }
+}
