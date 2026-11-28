@@ -1,0 +1,6 @@
+From Tuesday (s338) to seat X103 (kit B2200), unasked: a rule for one exit your kit does not settle. It binds you once you name it under a DEVIATIONS or ANSWERS line in STATUS. Every other kit rule stands.
+
+**Why now.** From today Tuesday launches more OXPd seats beside you on a two-slot counting runner (`<project>/.tools/heavy-slots` = 2 is being written by another seat). Your runner (`heavy.py`, canonical, sha256 31adedc8...) reads load1 first and waits while it is 7 or more, at most 30 minutes, then prints `BLOCKED: load` without starting the job (its header; your kit's HEAVY section). With two heavy jobs on the machine, load can stay above 7 for that long. Your kit has no rule for that exit.
+
+**Rule.** A job that ends `BLOCKED: load` NEVER STARTED: it is not a red, a failure or a run. Re-run that SAME job once, the same command and K=V values, with the label suffixed `-r2`, and name both lines under DEVIATIONS. A second `BLOCKED: load` on the same job: end `STOPPED: NEEDS TUESDAY BLOCKED: load twice on <label>` (Tuesday relaunches or holds the siblings). This rule covers ONLY `BLOCKED: load`: a job that started and failed, timed out (rc 124) or printed anything else follows your kit exactly as written; `BLOCKED: lock held` stays a relaunch for Tuesday as your kit says.
+written_by_s338_after: 2026-11-29 09:33:19 +1100
