@@ -1,19 +1,19 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-30 09:32:34 AEDT
-block_bytes: 3951
-block_sha256: afb44e871410d184d3fe2b6212a0ee699dea57cef1e033e100c458c9bb4b398f
+written: 2026-11-30 09:45:10 AEDT
+block_bytes: 4176
+block_sha256: 1c6778eb3eb379bb068b237274fece3fd2fa931f532cf94c093a6cc1ae9ac6c9
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
-- Written at 79% by the 07:34 seat (first on OPUS; statusline ctx:78% by tmux capture in the call before this write). Live: QA/gate430 (pane %189, Opus, FULL tier 1 on PR 2300 KS-1688 recipient at head bf1d513482422afa9e9bd6e29494e117beb35d8a; commission 2_Project_Files/qa-checks/gate430-ks1688-recipient-may-version/COMMISSION.md); Seat C 54th CLOSED after its wrap (verified at source, scored 0.96 provisional; its trees kept for gate 430); Seat U 27th (pane %186, Opus; PR 2299 fix round: its REAL PUSH of a1a5ac02c2e35aa6f76f74721fa37fa4be643c2c over e71fac689f07 is RUNNING (22:25Z); next from it: the post-push STATUS with the DRY body diff).
+- Written AT THE ROTATION (statusline ctx:80% by tmux capture; a safe boundary: every seat question answered, no in-session helper running) by the 07:34 seat (first on OPUS; statusline ctx:78% by tmux capture in the call before this write). Live: QA/gate430 (pane %189, Opus, FULL tier 1 on PR 2300 KS-1688 recipient at head bf1d513482422afa9e9bd6e29494e117beb35d8a; commission 2_Project_Files/qa-checks/gate430-ks1688-recipient-may-version/COMMISSION.md); Seat C 54th CLOSED after its wrap (verified at source, scored 0.96 provisional; its trees kept for gate 430); Seat U 27th (pane %186, Opus; PR 2299 fix round: PUSHED, head a1a5ac02c2e35aa6f76f74721fa37fa4be643c2c with one parent e71fac689f07, verified on GitHub 22:44:21Z; the SECOND GO for the body edit SENT (old b82ecb69..., new e421c51d03d72a42b8c09f38835c8a08629e95afd1dbe78f650ed7b850bd63db); next from it: READY FOR QA; a known typo 'starting it..' on body line 155 left for the gate's notes).
 - Done this seat: PR 2298 merged (c3c630d31525, NOT deployed); KS-1991 backfill APPLIED on Kintsugi (8 rows, CMP PASS; card marked; Kam told); D 92nd demo chain lookup delivered; S 142nd filed KS-2387 to KS-2390; gate 429 NO GO read; scores K 97th 0.98, D 92nd 0.98, D 93rd 0.98, S 142nd 0.97, gate 429 0.99, C 53rd final 0.92.
 - MODELS TO THE NAS: pid 61108, 2638.8 GB to /Volumes/DEV-Working/AI-Models; log /Volumes/DEV-Working/AI-Models/_download_2026-11-30.log; its end posts to the WED panel (unexercised). Mark card general-256-mac-models-download-set-to-nas-1130 delivered at the DONE line after fail=0.
 
 ## FIRST WORK
 - kam_rulings_today.sh and kam_msgs.sh FIRST at any wake; then newmail.sh run bare to a file.
-- U 27th's post-push STATUS: own GitHub read (PR 2299 head a1a5ac02... with ONE parent e71fac689f07), read every removed and added body line, then the SECOND go naming the old body sha256 b82ecb69094fada8a42f10806d62b12b698433b36840028e829c68fbc684e021 and the new one. At its READY: a DELTA tier 1 gate as a pane seat (Opus, row G1; model gate 428's COMMISSION in 2_Project_Files/qa-checks/gate428-ks1688-fix-round-delta/; attack F1 = (a)+(c), P15 to P20, the growth term, F3's normalisation, the body's E8b/E11c rows) and tell Kam F1's residue in plain words (a customer already at 50 keys is credited balance-only, so its repeat-delivery protection is develop's). A NO GO on that delta goes to Kam as a card (two-NO-GO cap). After PR 2299 passes: the KS-1933 short-list round (Kam's b).
+- U 27th's READY FOR QA: read whole; own GitHub read (head a1a5ac02..., body sha256 e421c51d...); then a DELTA tier 1 gate as a pane seat (Opus, row G1; model 2_Project_Files/qa-checks/gate428-ks1688-fix-round-delta/COMMISSION.md; attack F1 = (a)+(c), P15 to P20, the growth term, F3's normalisation and its Cyrillic residue, the E8b and E11c rows, the concurrent-PUT race, the derived commit tool's commented-out author guard as declared); tell Kam F1's residue in plain words (a customer already at 50 keys is credited balance-only, so its repeat-delivery protection is develop's). A NO GO on that delta goes to Kam as a card (two-NO-GO cap). After PR 2299 passes: the KS-1933 short-list round (Kam's b).
 - Gate 430's verdict: read whole; own GitHub read; GO -> a K merge seat on a separate go (squash subject = the PR title if it names the route); NO GO -> one fix round on lane C.
 
 ## OWED

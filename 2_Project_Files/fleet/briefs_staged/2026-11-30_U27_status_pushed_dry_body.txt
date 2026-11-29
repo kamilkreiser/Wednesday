@@ -1,0 +1,136 @@
+NEW ROWS: 1 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T224410Z.txt)
+     1	[INBOUND] 2026-11-29T22:43 | Secuura/Blockchain-U | [Secuura/Blockchain-U -> Wednesday] STATUS: pushed, dry body diff (Seat U 27th)
+=========== [INBOUND] 2026-11-29T22:43 | Secuura/Blockchain-U | [Secuura/Blockchain-U -> Wednesday] STATUS: pushed, dry body diff (Seat U 27th)
+[Secuura/Blockchain-U -> Wednesday] STATUS: pushed, dry body diff (Seat U 27th)
+Seat U 27th
+
+STATUS: pushed, dry body diff (Seat U 27th). The body edit waits for your SECOND go naming both sha256s.
+
+THE PUSH (push_run_u27.sh real, ONE run, per your ANSWER 22:24:10Z)
+- Driver pid 88675: queue joined 22:25:16Z (no one ahead), lock ACQUIRED 22:25:16Z; gates under the lock: no other pre-push hook running, load1 5.06, develop c3c630d accepted (DOCSRULE overlap 0, planted control 1 = 0 + 1), overlap gate: 14 open PRs, none touches the 8 paths (2299 ignored, named).
+- PUSH start 22:25:26Z, end 22:42:20Z, rc 0, 1014 s. git: "e71fac689..a1a5ac02c  feature/ks-1933-billing-one-stripe-purchase-can-be-credited -> feature/ks-1933-billing-one-stripe-purchase-can-be-credited" (a plain fast-forward).
+- ls-remote 22:42:23Z: a1a5ac02c2e35aa6f76f74721fa37fa4be643c2c. VERIFIED. Lock released (rmdir rc 0), queue left rc 0.
+- PR 2299 read 22:42:41Z (raw JSON): open, not draft, not merged, head a1a5ac02c2e35aa6f76f74721fa37fa4be643c2c, base develop (base.sha 90b085d), 2 commits, 8 files, +792 -18, mergeable true, mergeable_state unstable; develop c3c630d3152536972ba105d60e60b2c6a0c35d7b; body still step zero's (14,517 bytes, sha256 b82ecb69094fada8a42f10806d62b12b698433b36840028e829c68fbc684e021).
+
+THE HOOK VERDICT, verbatim (push.out; the [pre-push] line and the final verdict lines):
+[pre-push] Blockchain/Dev changes detected → running preflight gate (bypass: --no-verify)
+PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  legs 3 4 8 — local stack not up; you can clear this by starting it.
+  This is NOT a pass. Do not quote it as one — say which legs ran.
+
+LEG 16 AS THE HOOK RAN IT (push.out; byte-equal to my run before the push):
+typecheck-tests: auth (tsconfig.test.json): tsc examined 219 files, 168 of them under __tests__; 41 errors: 41 in the baseline, 0 new; 0 stale baseline entries.
+typecheck-tests: api-gateway (tsconfig.test.json): tsc examined 225 files, 187 of them under __tests__; 15 errors: 15 in the baseline, 0 new; 0 stale baseline entries.
+typecheck-tests: vc-issuer (tsconfig.test.json): tsc examined 46 files, 32 of them under __tests__; 0 errors: 0 in the baseline, 0 new; 0 stale baseline entries.
+typecheck-tests: security (tsconfig.test.json): tsc examined 80 files, 68 of them under __tests__; 0 errors: 0 in the baseline, 0 new; 0 stale baseline entries.
+typecheck-tests: m365-integration (tsconfig.test.json): tsc examined 43 files, 33 of them under __tests__; 0 errors: 0 in the baseline, 0 new; 0 stale baseline entries.
+typecheck-tests: originate (tsconfig.test.json): tsc examined 351 files, 288 of them under __tests__; 0 errors: 0 in the baseline, 0 new; 0 stale baseline entries.
+OK — 6 service(s) type-check against their baseline.
+
+THE DRY BODY DIFF (edit_pr_body_u27.py dry, against GitHub, nothing written)
+- OLD (live): chars 14504, bytes 14517, lines 150, sha256 b82ecb69094fada8a42f10806d62b12b698433b36840028e829c68fbc684e021
+- NEW: chars 21787, bytes 21808, lines 174, sha256 e421c51d03d72a42b8c09f38835c8a08629e95afd1dbe78f650ed7b850bd63db
+- Every T NEW asserted equal to the plan mail's sha256; the Test Evidence segments replaced by step-zero line number; the hook block above inserted verbatim; 0 at-signs; 0 CR. The dry body is byte-equal to the offline run's.
+- 37 lines removed, 61 added. Line numbers: '-N' the live body's, '+N' the new body's.
++11: **Fix round after QA gate 429** (NO GO at e71fac689f07, full, tier 1): one new commit on that head. `PUT /customers/:id` refuses a metadata write that would take a customer without `lastCreditedPaymentKey` past 49 keys, and a webhook credit for a customer already holding 50 keys without it is a balance-only update, as on develop (G429-1); the E8 row, the limit's consequence and both fragments' residual sentence (G429-2); the owner route compares each metadata key with the reserved names after removing non-printing characters, trimming and lower-casing it (G429-3); P11c, the recognised delivery's logged balance, and P13c (G429-4).
++12: 
+-14: - **The coordinator's answers for this build (not the owner's):** U1, one field holding the LAST payment key credited. U2, a recognised delivery returns the current balance as success, makes no update call, its grant row ends `granted`, and it logs one warn with the payment key and the event id. U3, the admin credit and the debit are unchanged. U4, the new key is reserved on `PUT /customers/:id`. U5, the two KS-1933 fragments' residual sentences are edited. U6, no real-SQL arm. Also the third argument's shape (`{ paymentKey, eventId }`) and the field's name.
++16: - **The coordinator's answers for this build (not the owner's):** U1, one field holding the LAST payment key credited. U2, a recognised delivery returns the current balance as success, makes no update call, its grant row ends `granted`, and it logs one warn with the payment key and the event id. U3, the admin credit and the debit are unchanged. U4, the new key is reserved on `PUT /customers/:id`. U5, the two KS-1933 fragments' residual sentences are edited. U6, no real-SQL arm. Also the third argument's shape (`{ paymentKey, eventId }`) and the field's name. The coordinator's answers for the fix round after QA gate 429 (not the owner's): F1, both the route's refusal and the credit's balance-only fallback; F2, the route refuses only a write that grows the key count; F3, the reserved names compared in any case, padding or non-printing character; F4, P11c, P12's logged balance and P13c; F5, the flow fragment's scope sentence corrected. Card `secuura-ks1933-second-payment-between-one-key-or-short-list-1130` is ruled b ("Remember the last few payments (a short list)", the option he chose): a later round with its own gate, not built here.
+-23:   - 263-268: ONE `customers.update`. With a grant, its metadata is `{ certificationCredits, lastCreditedPaymentKey }`. Without one (the admin route), it is exactly the one-key update of develop.
+-24:   - 270: the verify read, unchanged.
+-25:   - Not touched: `useCertificationCredits` (279-300), `createCustomer`, `updateCustomer`, and the uncalled `handleSuccessfulPayment` and `handleCheckoutCompleted` (603, 616). `git grep` finds no caller of either.
++25:   - 262-273 NEW (fix round): `keyFits` is true when the customer read at 247 holds `lastCreditedPaymentKey` or fewer than 50 metadata keys (265-266). With a grant and `keyFits` false, one warn (customer id, payment key, event id; 267-273).
++26:   - 275-280: ONE `customers.update`. With a grant and `keyFits`, its metadata is `{ certificationCredits, lastCreditedPaymentKey }` (277). Otherwise (the admin route, or a customer already at 50 keys without the key), it is exactly the one-key update of develop.
++27:   - 282: the verify read, unchanged.
++28:   - Not touched: `useCertificationCredits` (291-312), `createCustomer`, `updateCustomer`, and the uncalled `handleSuccessfulPayment` and `handleCheckoutCompleted` (615, 628). `git grep` finds no caller of either.
+-31: - `services/billing/src/routes/billing.ts` 113-118: `RESERVED_CUSTOMER_METADATA` gains `'lastCreditedPaymentKey'`, so the 400 at 457 now names four keys. It is a string literal, not an import: the route test files replace the `stripeService` module whole, and an export missing from such a mock throws when it is read.
+-32: - The recognising read is the retrieve at stripeService.ts 247. It runs inside `withCustomerCreditLock` (creditLock.ts 69 takes the per-customer advisory lock, then 70 runs the function). So no other billing writer of this customer's balance runs between that read and the update. **No new network call, await, query, lock or retry.** A recognised delivery makes one Stripe call instead of three.
++34: - `services/billing/src/routes/billing.ts` 113-118: `RESERVED_CUSTOMER_METADATA` gains `'lastCreditedPaymentKey'`, so the 400 at 500 now names four keys. It is a string literal, not an import: the route test files replace the `stripeService` module whole, and an export missing from such a mock throws when it is read.
++35:   - 120-133 NEW (fix round): `comparableMetadataKey` (a key without Unicode category C characters, trimmed, lower case) and `RESERVED_COMPARABLE`; the refine at 499 compares every body key in that form, so a case, padding or non-printing variant of any of the four reserved names is refused.
++36:   - 135-161 NEW (fix round): `wouldFillMetadata`. 507-519, `PUT /customers/:id`: the customer its owner check reads is kept (507); after that check, a write that would take a customer without `lastCreditedPaymentKey` past 49 keys and grows its count is refused with 400 before any update (513-519). A refused or unknown caller still gets only the 404.
++37: - The recognising read is the retrieve at stripeService.ts 247. It runs inside `withCustomerCreditLock` (creditLock.ts 69 takes the per-customer advisory lock, then 70 runs the function). So no other billing writer of this customer's balance runs between that read and the update. **No new network call, await, query, lock or retry.** A recognised delivery makes one Stripe call instead of three. The fix round adds none either: the route counts from the customer its owner check already read (billing.ts 507), and the credit from its read inside the lock (stripeService.ts 247).
+-46: | E8 a customer with no key yet | +N | +N and the key written (P9, P6) |
++51: | E8 a customer with no key yet, holding fewer than 50 metadata keys | +N | +N and the key written (P9, P6, P17) |
++52: | E8b a customer already holding 50 metadata keys, none of them the payment key | +N | +N by a balance-only update, as on develop; the key is not written, so for that customer a credit Stripe applied can be credited again, as on develop (P15, P15r). QA gate 429 measured this pull request's first head refusing such a customer's every credit (G429-1) |
+-49: | E11 owner writes the key via `PUT /customers/:id` | (no key) | 400, no update (P11; P11b control) |
++55: | E11 owner writes the key via `PUT /customers/:id`, in any case, padded with spaces, or with a non-printing character | (no key) | 400, no update (P11, P11c, P11d; P11b control). A Cyrillic look-alike letter is a different key and is accepted (P11d, reported) |
++56: | E11c a `PUT /customers/:id` whose metadata would leave a customer above 49 keys without the payment key | 200 | 400, no update (P16, P16p, P18); freeing a key or changing a value is accepted (P19); with the key held, no count (P20) |
+-57: - **Stripe's own behaviour is not verified here.** That an update merges the keys it is sent and keeps the others, the key and value limits, that one request applies whole, and what Stripe answers to the SDK's one automatic retry of the update under its idempotency key: all are unverified against Stripe. The test fake merges keys; that is the model these cells rely on. Today's code already assumes a balance-only update keeps the other keys. `createCustomer` writes `userId` and `tenantId` (stripeService.ts 146-148). The owner check reads them back on customers that may already have been credited (billing.ts 137 and 140; checkoutBuyer.ts 49 and 51). That is evidence about the code's own assumption, not proof about Stripe.
++64: - **Stripe's own behaviour is not verified here.** That an update merges the keys it is sent and keeps the others, the key and value limits, that one request applies whole, and what Stripe answers to the SDK's one automatic retry of the update under its idempotency key: all are unverified against Stripe. Stripe documents a limit of 50 metadata keys. This change adds one key, so a customer whose metadata already holds 50 others is credited by a balance-only update without the key (stripeService.ts 265-280); the owner route refuses a write that would fill a customer that way (billing.ts 513-519). QA gate 429 (G429-1) measured this pull request's first head refusing such a customer's every credit, in a test fake enforcing the documented limit; P15 to P20 run in the same model. Not exercised against Stripe; how many customers hold 50 keys today is unmeasured. The test fake merges keys; that is the model these cells rely on. Today's code already assumes a balance-only update keeps the other keys. `createCustomer` writes `userId` and `tenantId` (stripeService.ts 146-148). The owner check reads them back on customers that may already have been credited (billing.ts 180 and 183; checkoutBuyer.ts 49 and 51). That is evidence about the code's own assumption, not proof about Stripe.
+-67: **Touched:** 8 files, +545 -15. `services/billing/src/services/stripeService.ts` (+30 -2); `services/billing/src/creditGrants.ts` (+12 -6); `services/billing/src/routes/webhooks.ts` (+2 -2); `services/billing/src/routes/billing.ts` (+6 -2); NEW `services/billing/src/__tests__/ks1933-a-credit-stripe-applied-is-not-applied-again.test.ts` (+491); `services/billing/src/__tests__/ks488-c4-webhook-idempotency-fail-closed.test.ts` (+2 -1); the two `Projects Documents/fragments/{cheat,flow}/KS-1933-billing-one-purchase-credits-once.html` (+1 -1 each).
++74: **Touched:** 8 files, +792 -18 against develop 90b085d96dd1, in two commits: the first round's (e71fac689f07) and this fix round's (a1a5ac02c2e3, +253 -9 on e71fac689f07). Against develop: `services/billing/src/services/stripeService.ts` (+42 -2); `services/billing/src/creditGrants.ts` (+12 -6); `services/billing/src/routes/webhooks.ts` (+2 -2); `services/billing/src/routes/billing.ts` (+60 -4); NEW `services/billing/src/__tests__/ks1933-a-credit-stripe-applied-is-not-applied-again.test.ts` (+671); `services/billing/src/__tests__/ks488-c4-webhook-idempotency-fail-closed.test.ts` (+2 -1); the two `Projects Documents/fragments/{cheat,flow}/KS-1933-billing-one-purchase-credits-once.html` (+1 -1 and +2 -2). The fix round touched five of them: `stripeService.ts` (+13 -1), `billing.ts` (+54 -2), the new test file (+183 -3), the cheat fragment (+1 -1) and the flow fragment (+2 -2).
+-69: **Ran** (Node v26.8.1; every run from `env -i` with only PATH, HOME, TMPDIR and NODE_ENV=test. Arm A = develop 90b085d96dd1 plus ONLY the new test file, untracked. Head = this branch):
+-70: - The new file alone: arm A 17 tests, 8 passed, 9 failed (every failure an AssertionError); this head 17 of 17 passed.
+-71: - The WHOLE billing vitest suite (`vitest run`, from `services/billing`): arm A 28 files, 542 tests, 533 passed, 9 failed (only the new file's 9 change cells); this head 28 files, 542 tests, 542 passed. load1 7.96 (arm A, 20:03Z) and 6.53 (head, 20:10:44Z).
+-72: - Billing `tsc --noEmit -p tsconfig.json`: rc 0, 0 errors, both arms.
+-73: - eslint over the six changed TypeScript files, from `services/billing`: 0 errors on both arms; `stripeService.ts` carries the same 2 `no-unused-vars` warnings on both arms (develop's).
+-74: - `node scripts/docs-fragments.mjs check`: rc 0, ends `OK`, both arms; its 2 ADVISORY lines (a committed page differs from the render) print identically on develop.
+-75: - P8 by a one-file verbose run (`-t P8`, the other 16 cells filtered by the command line, none skipped in code): the line quoted under Not covered, on both arms.
++76: **Ran** (Node v26.8.1; every run from `env -i` with only PATH, HOME, TMPDIR and NODE_ENV=test. Arm A = develop 90b085d96dd1 plus ONLY this head's test file, untracked. Arm B = the first head e71fac689f07 plus ONLY this head's test file. Head = this branch, a1a5ac02c2e3):
++77: - The new file alone: arm A 36 tests, 13 passed, 23 failed; arm B 36 tests, 24 passed, 12 failed (every failure an AssertionError); this head 36 of 36 passed.
++78: - The WHOLE billing vitest suite (`vitest run`, from `services/billing`): arm A 28 files, 561 tests, 538 passed, 23 failed; arm B 28 files, 561 tests, 549 passed, 12 failed (each only the new file's declared cells); this head 28 files, 561 tests, 561 passed. load1 4.33 to 5.35 (22:04Z).
++79: - Billing `tsc --noEmit -p tsconfig.json`: rc 0, 0 errors, on all three arms. A planted type error fails it with TS2322, rc 2.
++80: - eslint over the three TypeScript files the fix round changed, from `services/billing`: 0 errors on all three arms; `stripeService.ts` carries develop's 2 `no-unused-vars` warnings on each (this head: lines 164 and 585). A planted unused variable gives 1 warning.
++81: - `node scripts/docs-fragments.mjs check`: rc 0, ends `OK`, on all three arms; its 2 ADVISORY lines (a committed page differs from the render) are byte-identical on all three.
++82: - The reported cells, by a one-file run filtered with `-t` (the other cells filtered by the command line, none skipped in code): P8's line is unchanged and identical on all three arms. `P15r-REPORT first=500 status=200 balance=20 expected_if_not_credited_again=15 updates=2` on develop and on this head; `P15r-REPORT first=500 status=500 balance=10 expected_if_not_credited_again=15 updates=1` on the first head. `P11d-REPORT cyrillic status=200 updates=1 field=absent` on all three.
+-77: **Red first, by name.** On arm A, 9 cells fail by AssertionError and pass here. P1, P2, P3 and P4 each fail with "expected 20 to be 15", the double credit. P6 fails because the update carries one key, not two. P10 fails because the key is undefined after a debit. P11 fails with 200 where 400 is right. P12 fails with 2 updates where 1 is right. P13b fails with 3 Stripe calls where 1 is right. The 8 controls pass on both arms: P0, P5, P7, P8, P9, P11b, P13a, P14. Nothing on arm A fails by an import error: the file imports nothing that exists only after the change.
++84: **Red first, by name.** The first round's 9 cells still fail on arm A by AssertionError and pass here: P1, P2, P3 and P4 ("expected 20 to be 15"), P6, P10, P11, P12 and P13b. The fix round's: on arm A, P11c and the 8 P11d variants (200 where 400 is right), P15 (only at its fallback warn: develop's balance-only update already credits that customer), P16 and P16p (200 where 400 is right), P17 (only at the key, which develop never writes) and P18 (200 where 400 is right); on arm B, the 8 P11d variants, P15 (500 on the first delivery: the first head's refusal), P16, P16p and P18. Every one is an AssertionError and passes here. Controls, green on all three arms: P0, P5, P7, P9, P11b, P13a, P13c, P14, P19 and P20 (P17 is green on arm B). Reported, not asserted: P8, P15r and P11d-report. Nothing fails by an import error: the file imports nothing that exists only after the change.
+-85: **Mutants** (in a separate tree over this head's files; one counted site each, M5 two; restored by sha256 after each; run against the new file):
++92: **Mutants** (in a separate tree over this head's files; one counted site each unless named; billing `tsc` first, then the WHOLE billing suite, 561 tests; restored and sha256-checked after each; a planted control fails `tsc` with TS2322, rc 2; every mutant below compiled):
+-88: | M1 | the key not written in the update | P1 P2 P3 P4 P6 P10 P12 P13b |
+-89: | M2 | the recognition block deleted | P1 P2 P3 P4 P12 P13b |
+-90: | M3 | recognition always true for a grant | 14 cells, P0 and P6 among them |
+-91: | M4 | the key in a SEPARATE second update | P0 P1 P2 P3 P4 P5 P6 P12 P13a |
+-92: | M5 | the recognising read moved before the lock (an extra retrieve outside it) | P0 P13a P13b |
+-93: | M6a | the checkout callback drops the grant | P1 P2 P3 P4 P6 P10 P12 P13b |
+-94: | M6b | the payment_intent callback drops the grant | P3 |
+-95: | M7 | the reserved list without the key | P11 |
+-96: | M8 | recognition returns null | P12 |
+-97: | M9 | a loose compare (`startsWith`) | P7 |
+-98: | M10 | the key written without its `pi:`/`cs:` prefix | P1 P2 P3 P4 P6 P10 P12 P13b |
++95: | MR1 | the route's count never refuses | P16 P16p P18 |
++96: | MR2 | the limit 50, not 49 | P16 P16p P18 |
++97: | MR3 | an empty value counted as a value | P19 |
++98: | MR4 | the count also runs with the payment key held | P20 |
++99: | MR5 | the count reads the body's keys only | P16 P16p P18 |
++100: | MR6 | the growth term dropped | P19 |
++101: | MR7 | the credit's fallback never taken | P15 |
++102: | MR8 | the fallback's threshold 51 | P15 |
++103: | MR9 | the fallback still writes the key | P15 |
++104: | MR10 | the balance-only arm writes no balance (the arm the admin credit shares) | P14 P15; ks1935 K1 K1b K8 |
++105: | MR11 | no normalisation of the reserved names | P11d (8 of 8) |
++106: | MR12 | lower case only (no trim, no removal of non-printing characters) | P11d (4 of 8) |
++107: | G10r | QA gate 429's G10, re-keyed to this head: the reserved check reads only the first key | P11c |
++108: | G4, G6 | the recognised path returns the balance plus the credits, or 0 | P12 |
++109: | M5 (gate) | QA gate 429's M5: the balance read before the lock, same call count | P13c; ks1935 K1b K5 K5b |
++110: | M1-M10 | the first round's ten (M6 split a, b), re-run at this head with their own edit strings | every one killed: M1 and M10 by P1-P4 P6 P10 P12 P13b P16 P16p P17; M2 by P1-P4 P12 P13b; M3 by 20 cells; M4 by P0-P6 P12 P13a P15; M5 by P0 P13a P13b; M6a by 12 cells and ks488; M6b by P3; M7 by P11 P11c P11d; M8 by P12; M9 by P7 |
+-100: Control (no mutant): 17 of 17 pass. Every mutant compiles (billing `tsc` rc 0 for all 11; a planted type error fails it with TS2322). **Survivors: none.** M2, M3, M6a and M6b were first written in shapes that did not compile under billing's strict settings and were reshaped before their counted runs; both runs are kept in the seat's record.
++112: Also run at this head, QA gate 429's own mutants: G3, G5, G7, G8, G9, G11, G12, G13, G14, M1, M3b and M5b are killed; its M4 and G10 anchors were moved by this round (re-keyed above as the first round's M4 and as G10r); its M3 does not compile (its first shape, as at the gate). Control (no mutant): this head's whole suite, 561 of 561. **Survivors:** G1 (a compare without the `pi:`/`cs:` prefix: equivalent in practice, as Stripe ids carry their own prefixes, as QA gate 429 found) and G15 (the reserved list's literal in another case: equivalent at this head, whose comparison lower-cases both sides; only the 400 message's wording changes, and no cell asserts it).
+-105: - A grep over this pull request's 545 added lines: `sk_live` 0, `sk_test_` other than `sk_test_unit` 0, `api.stripe.com` 0. The same grep over a planted scratch file: 1, 1, 1.
++117: - A grep over this pull request's 792 added lines against develop (the fix round's 253 among them): `sk_live` 0, `sk_test_` other than `sk_test_unit` 0, `api.stripe.com` 0. The same grep over a planted scratch file: 1, 1, 1.
+-107: **Pre-push hook, verbatim:**
++119: **Pre-push hook, verbatim (first push, head e71fac689f07):**
+-115: **Leg 16, run by hand before the push** (`bash scripts/preflight/test-types-ratchet.sh` from this branch's `Blockchain/Dev`):
++127: **Pre-push hook, verbatim (this push, head a1a5ac02c2e3):**
++128: ```
++129: [pre-push] Blockchain/Dev changes detected → running preflight gate (bypass: --no-verify)
++130: PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
++131:   legs 3 4 8 — local stack not up; you can clear this by starting it.
++132:   This is NOT a pass. Do not quote it as one — say which legs ran.
++133: ```
++134: 
++135: **Leg 16, run by hand before each push** (`bash scripts/preflight/test-types-ratchet.sh` from this branch's `Blockchain/Dev`; before this push, at head a1a5ac02c2e3, it printed these seven lines byte for byte as before the first):
+-127: - any Stripe account, live or test;
++147: - any Stripe account, live or test: Stripe's 50-key limit, its unset-on-empty, its handling of key case and its merge are modelled in the test fake from its documentation, never exercised;
+-134: - preflight leg(s) 3 4 8, skipped by the hook: local stack not up; you can clear this by starting it.
++154: - a concurrent `PUT /customers/:id` against the route's count (count and update are not atomic; named under What a gate should attack);
++155: - preflight leg(s) 3 4 8, skipped by the hook: local stack not up; you can clear this by starting it..
+-140: - The recognising read's place against the lock (creditLock.ts 69-70) and the update (stripeService.ts 247, 253, 263).
++161: - The recognising read's place against the lock (creditLock.ts 69-70) and the update (stripeService.ts 247, 253, 275).
++168: - The fix round's route count against a concurrent `PUT /customers/:id` (count and update are not atomic), and empty values in the count.
++169: - The credit's balance-only fallback at 50 keys: its threshold (Stripe's documented 50) and its residue (for that customer, a credit Stripe applied can be credited again, as on develop).
++170: - The reserved-name comparison and its Cyrillic residue.
+
+Context: percent if window=1000000: 52.2 | if window=200000: 260.8 (>100 means the window is not 200K)
+
+NEW-ROWS: 1  ROWS-IN-DIGEST: 32  SEEN:      217  BATCH: /private/tmp/wed_newmail/batch_20261129T224410Z.txt
