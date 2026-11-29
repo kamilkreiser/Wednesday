@@ -1,0 +1,147 @@
+EVIDENCE of gate B2300 (outputs as printed; instruments named in VERDICT.md)
+
+## fingerprints and job texts (scripts/fp.py, the file's own functions loaded in-process)
+BASE constants equal BASE workflow: True True True
+HEAD constants equal HEAD workflow: True True True
+control: HEAD constants vs BASE workflow: False False False
+jobs at head: ['push', 'pull_request', 'workflow_dispatch', 'linux', 'windows', 'secret-scan', 'rules']
+JOB push base lines 4 head lines 4 diff []
+JOB pull_request base lines 1 head lines 1 diff []
+JOB workflow_dispatch base lines 15 head lines 15 diff []
+JOB linux base lines 30 head lines 31 diff ['+    timeout-minutes: 15']
+   head minus its one added line == base: True
+JOB windows base lines 28 head lines 29 diff ['+    timeout-minutes: 25']
+   head minus its one added line == base: True
+JOB secret-scan base lines 116 head lines 117 diff ['+    timeout-minutes: 5']
+   head minus its one added line == base: True
+JOB rules base lines 21 head lines 22 diff ['+    timeout-minutes: 5']
+   head minus its one added line == base: True
+whole workflow diff: ['+    timeout-minutes: 15', '+    timeout-minutes: 25', '+    timeout-minutes: 5', '+    timeout-minutes: 5']
+timeout-minutes lines at head: [(27, '    timeout-minutes: 15'), (58, '    timeout-minutes: 25'), (87, '    timeout-minutes: 5'), (204, '    timeout-minutes: 5')]
+control 'runs-on' lines: [26, 57, 86, 203]
+step-level timeout lines (indent > 4): []
+
+## job durations, last 60 completed ci runs (scripts/durations.py, gh api GET)
+runs read 60 oldest 2026-11-28T23:19:00Z newest 2026-11-29T20:38:56Z
+linux green jobs 60 max (255.0, 46271827922, 'pull_request', 'f4c2dadf', 1) median 208.0 limit 900 max/limit 0.28
+   top5 [(255, 'pull_request', 'f4c2dadf'), (250, 'pull_request', 'cb5c60e8'), (244, 'push', '07afc5fc'), (243, 'pull_request', '6363a3fd'), (242, 'push', 'db0892d4')]
+rules green jobs 61 max (13.0, 46247017969, 'push', '4ecaf232', 1) median 8.0 limit 300 max/limit 0.04
+   top5 [(13, 'push', '4ecaf232'), (11, 'pull_request', '338f49e8'), (10, 'pull_request', '332135b8'), (10, 'pull_request', 'dc571667'), (10, 'push', 'a16e41f5')]
+secret-scan green jobs 61 max (40.0, 46288596806, 'pull_request', '338f49e8', 2) median 32.0 limit 300 max/limit 0.13
+   top5 [(40, 'pull_request', '338f49e8'), (40, 'push', '21bf8ff8'), (39, 'push', '07afc5fc'), (39, 'push', 'c4fa94b4'), (39, 'pull_request', 'd03dad15')]
+windows green jobs 61 max (383.0, 46240301438, 'pull_request', '7891ee59', 1) median 311.0 limit 1500 max/limit 0.26
+   top5 [(383, 'pull_request', '7891ee59'), (381, 'push', '33e3598a'), (375, 'push', 'ca735b72'), (374, 'push', '171e1be4'), (373, 'pull_request', '9b8b35d3')]
+
+## probe results (GateProbe2300.cs sha256 9c2b3beb..., scratch copy only)
+07:56:57 PROBE backlog-full fillers: connected 1, still connecting 0, faulted 15
+07:57:24 PROBE immediate-200 | RawHttp.SendAsync | RETURNED | 0.22 s | 200
+07:57:24 PROBE immediate-200 | HostRig.RawPostToAsync | RETURNED | 0.22 s | 200
+07:57:24 PROBE headers-never-end | RawHttp.SendAsync | TimeoutException | 30.00 s | RawHttp.SendAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300.P_shapes_the_landed_cells_do_not_plant
+07:57:24 PROBE headers-never-end | HostRig.RawPostToAsync | RETURNED | 0.02 s | 200
+07:57:24 PROBE status-line-trickle | RawHttp.SendAsync | TimeoutException | 30.00 s | RawHttp.SendAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300.P_shapes_the_landed_cells_do_not_plant
+07:57:24 PROBE status-line-trickle | HostRig.RawPostToAsync | TimeoutException | 30.00 s | HostRig.RawPostAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300.P_shapes_the_landed_cells_do_not_plant
+07:57:24 PROBE slow-20s-204 | RawHttp.SendAsync | RETURNED | 20.03 s | 204
+07:57:24 PROBE slow-20s-204 | HostRig.RawPostToAsync | RETURNED | 20.02 s | 204
+07:57:24 PROBE slow-28s-204 | RawHttp.SendAsync | RETURNED | 28.02 s | 204
+07:57:24 PROBE slow-28s-204 | HostRig.RawPostToAsync | RETURNED | 28.03 s | 204
+07:57:24 PROBE slow-35s-204 | RawHttp.SendAsync | TimeoutException | 30.00 s | RawHttp.SendAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300.P_shapes_the_landed_cells_do_not_plant
+07:57:24 PROBE slow-35s-204 | HostRig.RawPostToAsync | TimeoutException | 30.00 s | HostRig.RawPostAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300.P_shapes_the_landed_cells_do_not_plant
+07:57:24 PROBE close-after-request | RawHttp.SendAsync | InvalidOperationException | 0.02 s | no status line in the answer
+07:57:24 PROBE close-after-request | HostRig.RawPostToAsync | InvalidOperationException | 0.02 s | no status line in the answer
+07:57:24 PROBE backlog-full | RawHttp.SendAsync | SocketException | 0.00 s | Connection reset by peer
+07:57:24 PROBE backlog-full | HostRig.RawPostToAsync | SocketException | 0.00 s | Connection reset by peer
+07:57:24 CHECK immediate-200 | RawHttp.SendAsync | expected RETURNED | OK
+07:57:24 CHECK immediate-200 | HostRig.RawPostToAsync | expected RETURNED | OK
+07:57:24 CHECK headers-never-end | RawHttp.SendAsync | expected TimeoutException | OK
+07:57:24 CHECK headers-never-end | HostRig.RawPostToAsync | expected RETURNED | OK
+07:57:24 CHECK status-line-trickle | RawHttp.SendAsync | expected TimeoutException | OK
+07:57:24 CHECK status-line-trickle | HostRig.RawPostToAsync | expected TimeoutException | OK
+07:57:24 CHECK slow-20s-204 | RawHttp.SendAsync | expected RETURNED | OK
+07:57:24 CHECK slow-20s-204 | HostRig.RawPostToAsync | expected RETURNED | OK
+07:57:24 CHECK slow-28s-204 | RawHttp.SendAsync | expected RETURNED | OK
+07:57:24 CHECK slow-28s-204 | HostRig.RawPostToAsync | expected RETURNED | OK
+07:57:24 CHECK slow-35s-204 | RawHttp.SendAsync | expected TimeoutException | OK
+07:57:24 CHECK slow-35s-204 | HostRig.RawPostToAsync | expected TimeoutException | OK
+07:57:24 CHECK close-after-request | RawHttp.SendAsync | expected InvalidOperationException | OK
+07:57:24 CHECK close-after-request | HostRig.RawPostToAsync | expected InvalidOperationException | OK
+07:57:24 CHECK backlog-full | RawHttp.SendAsync | expected TimeoutException | DIFFERS
+07:57:24 CHECK backlog-full | HostRig.RawPostToAsync | expected TimeoutException | DIFFERS
+07:57:33 LOAD processors 18, min worker threads 18, blockers 144
+07:58:04 LOAD fast RawHttp.SendAsync | RETURNED | 1.80 s | 200
+07:58:04 LOAD fast HostRig.RawPostToAsync | RETURNED | 0.92 s | 200
+07:58:04 LOAD silent RawHttp.SendAsync | TimeoutException | 30.41 s | RawHttp.SendAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300Load.L_a_starved_pool_against_the_bound
+07:58:04 LOAD silent HostRig.RawPostToAsync | TimeoutException | 30.41 s | HostRig.RawPostAsync had no answer within 30 s in cell Datasec.Suite.Server.Tests.GateProbe2300Load.L_a_starved_pool_against_the_bound
+
+## runner lines
+probe-build:     0 Warning(s)
+probe-build:     0 Error(s)
+probe-shapes:    Datasec.Suite.Server.Tests  Total: 1, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 34.020s
+probe-load:    Datasec.Suite.Server.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 98.071s
+2026-11-30 07:56:24 probe-restore load1 4.76 (slot-1 rule)
+2026-11-30 07:56:24 probe-restore lock taken after 0 waits (slot 1)
+2026-11-30 07:56:31 probe-build load1 4.62 (slot-1 rule)
+2026-11-30 07:56:31 probe-build lock taken after 0 waits (slot 1)
+2026-11-30 07:56:50 probe-shapes load1 4.93 (slot-1 rule)
+2026-11-30 07:56:50 probe-shapes lock taken after 0 waits (slot 1)
+2026-11-30 07:57:33 probe-load load1 5.37 (slot-1 rule)
+2026-11-30 07:57:33 probe-load lock taken after 0 waits (slot 1)
+
+## hosted3.py at 4b82a6bb (sha256 969fe376...)
+07:59:46 check runs 4: linux completed success | rules completed success | secret-scan completed success | windows completed success
+RUN linux | completed | success | app github-actions | started 2026-11-29T20:38:58Z | completed 2026-11-29T20:41:56Z | job 141486696147
+RUN rules | completed | success | app github-actions | started 2026-11-29T20:38:58Z | completed 2026-11-29T20:39:07Z | job 141486696175
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T20:38:58Z | completed 2026-11-29T20:39:36Z | job 141486696091
+RUN windows | completed | success | app github-actions | started 2026-11-29T20:38:58Z | completed 2026-11-29T20:43:51Z | job 141486695871
+check runs beside the four: 0 []
+JOB linux | run 46307685256 | attempt 1 | success | steps 12, every step success or skipped: True | log bytes 66817 | echo lines left out 85
+   OK   count 2 (required 2) | total: 3474
+   OK   count 1 (required 1) | succeeded: 3470
+   OK   count 1 (required 1) | skipped: 4
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (32 files)
+   every total line: ['total: 3474', 'total: 3474'] | skipped: ['skipped: 4']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB windows | run 46307685256 | attempt 1 | success | steps 11, every step success or skipped: True | log bytes 65857 | echo lines left out 76
+   OK   count 2 (required 2) | total: 3474
+   OK   count 1 (required 1) | succeeded: 3453
+   OK   count 1 (required 1) | skipped: 21
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (33 files)
+   every total line: ['total: 3474', 'total: 3474'] | skipped: ['skipped: 21']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB secret-scan | run 46307685256 | attempt 1 | success | steps 9, every step success or skipped: True | log bytes 39288 | echo lines left out 149
+   OK   count 1 (required 1) | PLANTED-CONTROL secret-scan: rc 1
+   OK   count 1 (required 1) | PLANTED-CONTROL neutral-scan: planted in 11 places, found by name 1, found under a neutral name 25 of 25, rc 1
+   OK   count 1 (required 1) | NEUTRAL-SCAN: stored objects
+   OK   count 1 (required 1) | objects of this commit not among them 0
+   OK   count 1 (required 1) | commits scanned.
+   OK   count 3 (required 3) | no leaks found
+   OK   count 2 (required 2) | NEUTRAL-EXPORT: listed
+   OK   count 2 (required 2) | , wrong 0
+   OK   count 1 (required 1) | NEUTRAL-SCAN-REACH:
+   OK   count 1 (required 1) | not among the stored objects 0
+   WHOLE | 8:39PM INF 210 commits scanned.
+   WHOLE | NEUTRAL-EXPORT: listed 18, copies of the right length 36, wrong 0
+   WHOLE | NEUTRAL-EXPORT: listed 2704, copies of the right length 5408, wrong 0
+   WHOLE | NEUTRAL-SCAN: stored objects 2704 (1413 blob, 217 commit, 1074 tree), copies written 5408, objects of this commit not among them 0
+   WHOLE | NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches 2704, not among the stored objects 0
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB rules | run 46307685256 | attempt 1 | success | steps 6, every step success or skipped: True | log bytes 37791 | echo lines left out 42
+   OK   count 1 (required 1) | Ran 117 tests in
+   OK   count 1 (required 1) | UNIT-TEST FLOOR: ran 117, floor 117
+   OK   count 1 (required 1) | RULES: clean (889 files)
+   OK   count 2 (required 2) | lines exactly OK
+   control NOT-A-LINE-OF-ANY-LOG count 0
+HOSTED 4b82a6bbc841b4a46780d614165fca6b6762b6a5: PASS
+## control --total 3475
+HOSTED 4b82a6bbc841b4a46780d614165fca6b6762b6a5: FAIL 4 (linux: 'total: 3475' count 0, required 2; linux: 'succeeded: 3471' count 0, required 1; windows: 'total: 3475' count 0, required 2; windows: 'succeeded: 3454' count 0, required 1)
+
+## squash_scan (subject with #90)
+SQUASH-SCAN: function neutral_export cut from the workflow (22 lines); scanner options: --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+SQUASH-SCAN: control (the message plus the planted value): rc 1, found 2, stored objects 2, copies written 4
+SQUASH-SCAN: message: rc 0, found 0, stored objects 2, copies written 4
+SQUASH-SCAN: clean
