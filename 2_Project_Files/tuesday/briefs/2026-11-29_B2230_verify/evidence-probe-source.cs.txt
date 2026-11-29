@@ -1,0 +1,460 @@
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Tests;
+
+// Gate probes: written only into the gate's own scratch worktree, never committed or pushed. Every value SYNTHETIC.
+// Each probe writes one line per shape to OUT; no id or credential VALUE is written (booleans, lengths, kinds only).
+public class ZProbeG2230Tests
+{
+    private const string OUT = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2230/probe-out/probe.txt";
+    private const string Setting = "SYNTHETIC_OXPD1_SETTING";
+    private const string Password = "synthetic-admin-0001";
+    private const string S = "http://www.w3.org/2003/05/soap-envelope";
+    private const string AuthNs = "http://www.hp.com/schemas/imaging/OXPd/service/authentication/2013/03/01";
+    private const string AccNs = "http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14";
+    private const string Id32 = "SYNTHETICcontext0000000000000001";
+    private const string AccessoryId = "SYNTHETICaccessory00000000000001";
+    private const string ServerContext = "synthetic-server-0001";
+    private static readonly Guid AgentId = Guid.Parse("5a1e0000-0000-4000-8000-00000000c001");
+    private static readonly Uri Callback = new("https://lab-host.example:8443/hid");
+    private static readonly object Lock = new();
+
+    private static CancellationToken Guard => TestContext.Current.CancellationToken;
+
+    private static void W(string line)
+    {
+        lock (Lock)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(OUT)!);
+            File.AppendAllText(OUT, line + "\n");
+        }
+    }
+
+    private static (Oxpd1Client Client, Func<int> Reads) Client(StubDevice stub, string? settingValue = Password, TimeSpan? timeout = null, string? recordFile = null)
+    {
+        int reads = 0;
+        Oxpd1ClientOptions options = new("127.0.0.1", [TestCertificates.Sha256(stub.Certificate)], Setting)
+        {
+            SoapPort = stub.Port,
+            TreePort = stub.Port,
+            Timeout = timeout ?? TimeSpan.FromSeconds(10),
+        };
+        Oxpd1Client client = new(options, name =>
+        {
+            Interlocked.Increment(ref reads);
+            return name == Setting ? settingValue : null;
+        }, recordFile);
+        return (client, () => Volatile.Read(ref reads));
+    }
+
+    private static string Envelope(string inner) => "<s:Envelope xmlns:s=\"" + S + "\"><s:Body>" + inner + "</s:Body></s:Envelope>";
+
+    private static string EmptyAnswer(string ns, string operation) => Envelope("<" + operation + "Response xmlns=\"" + ns + "\"/>");
+
+    private static string ReserveAnswer(string inside) =>
+        Envelope("<ReserveAuthenticationContextResponse xmlns=\"" + AuthNs + "\"><ReserveAuthenticationContextResult>" + inside + "</ReserveAuthenticationContextResult></ReserveAuthenticationContextResponse>");
+
+    private static string FaultWith(string code) =>
+        Envelope("<s:Fault><s:Code><s:Value>" + code + "</s:Value></s:Code><s:Reason><s:Text xml:lang=\"en\">synthetic fault </s:Text></s:Reason></s:Fault>");
+
+    private static Oxpd1ContextCall[] Six() =>
+    [
+        Oxpd1ContextCall.ReserveAuthenticationContext(AgentId),
+        Oxpd1ContextCall.ReleaseAuthenticationContext(Id32),
+        Oxpd1ContextCall.HidOpen(AccessoryId),
+        Oxpd1ContextCall.HidStartReading(AccessoryId, Callback, ServerContext),
+        Oxpd1ContextCall.HidStopReading(AccessoryId),
+        Oxpd1ContextCall.HidClose(AccessoryId),
+    ];
+
+    private static string AnswerFor(Oxpd1ContextKind k) => k == Oxpd1ContextKind.ReserveAuthenticationContext
+        ? ReserveAnswer(Id32)
+        : EmptyAnswer(k == Oxpd1ContextKind.ReleaseAuthenticationContext ? AuthNs : AccNs, k.ToString());
+
+    private static bool HoldsAnId(string? text) =>
+        text is not null && new[] { Id32, AccessoryId, AgentId.ToString("D"), AgentId.ToString("N"), Password, Oxpd1Client.GuestPassword }
+            .Any(h => text.Contains(h, StringComparison.OrdinalIgnoreCase));
+
+    private static string Undo(Oxpd1ContextCall? u) => u is null ? "none" : u.Kind + " Execute " + u.Execute + " sameId " + (u.ContextId == AccessoryId || u.ContextId == Id32);
+
+    // (a) the credential of each executed call, with the setting holding the admin value and reading null.
+    [Fact]
+    public async Task GA1_credential_of_each_executed_call()
+    {
+        string adminBasic = Convert.ToBase64String(Encoding.UTF8.GetBytes("guest:" + Password));
+        foreach (string setting in new[] { "admin", "null" })
+        {
+            foreach (Oxpd1ContextCall call in Six())
+            {
+                await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = AnswerFor(call.Kind) });
+                (Oxpd1Client client, Func<int> reads) = Client(stub, settingValue: setting == "admin" ? Password : null);
+                using (client)
+                {
+                    Oxpd1ContextResult r = await new Oxpd1ContextCaller(client).CallAsync(call with { Execute = true }, Guard);
+                    SeenRequest seen = Assert.Single(stub.Seen);
+                    string auth = seen.Authorization ?? string.Empty;
+                    string decoded = auth.StartsWith("Basic ", StringComparison.Ordinal) ? Encoding.UTF8.GetString(Convert.FromBase64String(auth[6..])) : string.Empty;
+                    int colon = decoded.IndexOf(':', StringComparison.Ordinal);
+                    string user = colon < 0 ? "(none)" : decoded[..colon];
+                    bool fixedValue = colon >= 0 && decoded[(colon + 1)..] == Oxpd1Client.GuestPassword;
+                    bool adminValue = colon >= 0 && decoded[(colon + 1)..] == Password;
+                    W($"GA1 setting {setting} | {call.Kind} | outcome {r.Outcome} applied {r.Applied} | requests {stub.Seen.Count} | user {user} | password half is the fixed value {fixedValue} | is the admin setting value {adminValue} | header holds the admin Basic {auth.Contains(adminBasic, StringComparison.Ordinal)} | setting reads {reads()}");
+                }
+            }
+        }
+    }
+
+    // (a) dry runs read nothing; (b) a cancellation before the send, for each of the six.
+    [Fact]
+    public async Task GB1_dry_runs_and_cancellation_before_the_send()
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = ReserveAnswer(Id32) });
+        (Oxpd1Client client, Func<int> reads) = Client(stub);
+        using (client)
+        {
+            Oxpd1ContextCaller caller = new(client);
+            foreach (Oxpd1ContextCall call in Six())
+            {
+                Oxpd1ContextResult dry = await caller.CallAsync(call, Guard);
+                using CancellationTokenSource cts = new();
+                cts.Cancel();
+                string end;
+                try
+                {
+                    Oxpd1ContextResult r = await caller.CallAsync(call with { Execute = true }, cts.Token);
+                    end = "result " + r.Outcome;
+                }
+                catch (Exception e)
+                {
+                    end = "exception " + e.GetType().Name;
+                }
+
+                Oxpd1ContextResult dryCanceled = await caller.CallAsync(call, cts.Token);
+                W($"GB1 {call.Kind} | dry DryRun {dry.DryRun} | executed with a canceled token: {end} | dry with a canceled token DryRun {dryCanceled.DryRun} | seen {stub.Seen.Count} | reads {reads()}");
+            }
+        }
+    }
+
+    // (b) a cancellation after the send, before the answer, for each of the six.
+    [Fact]
+    public async Task GB2_cancellation_in_flight_each_call()
+    {
+        foreach (Oxpd1ContextCall call in Six())
+        {
+            await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = AnswerFor(call.Kind), Delay = TimeSpan.FromSeconds(3) });
+            (Oxpd1Client client, _) = Client(stub);
+            using (client)
+            {
+                using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(500));
+                string end;
+                try
+                {
+                    Oxpd1ContextResult r = await new Oxpd1ContextCaller(client).CallAsync(call with { Execute = true }, cts.Token);
+                    end = "result " + r.Outcome + " undo " + Undo(r.Undo);
+                }
+                catch (Oxpd1ContextCanceledException e)
+                {
+                    end = "exception Oxpd1ContextCanceledException (is OperationCanceledException " + (e is OperationCanceledException) + ") undo " + Undo(e.Undo)
+                        + " | token is the caller's " + (e.CancellationToken == cts.Token) + " | inner null " + (e.InnerException is null)
+                        + " | message holds an id or a password " + HoldsAnId(e.Message) + " | ToString holds one " + HoldsAnId(e.ToString())
+                        + " | undo ToString holds one " + HoldsAnId(e.Undo?.ToString());
+                }
+                catch (Exception e)
+                {
+                    end = "exception " + e.GetType().Name;
+                }
+
+                await Task.Delay(TimeSpan.FromSeconds(3), Guard);
+                W($"GB2 {call.Kind} | caller cancels at 0.5 s, stub answers at 3 s | {end} | stub seen {stub.Seen.Count}");
+            }
+        }
+    }
+
+    // (b) after the answer: a token canceled after the call returned changes nothing; the client's own time-out.
+    [Fact]
+    public async Task GB3_after_the_answer_and_the_clients_own_timeout()
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = EmptyAnswer(AccNs, "HidOpen") });
+        (Oxpd1Client client, _) = Client(stub);
+        using (client)
+        {
+            using CancellationTokenSource cts = new();
+            Oxpd1ContextResult r = await new Oxpd1ContextCaller(client).CallAsync(Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true }, cts.Token);
+            cts.Cancel();
+            W($"GB3 answered then the token canceled | outcome {r.Outcome} applied {r.Applied} undo {Undo(r.Undo)} | seen {stub.Seen.Count}");
+        }
+
+        await using StubDevice slow = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = EmptyAnswer(AccNs, "HidOpen"), Delay = TimeSpan.FromSeconds(3) });
+        (Oxpd1Client c2, _) = Client(slow, timeout: TimeSpan.FromSeconds(1));
+        using (c2)
+        {
+            string end;
+            try
+            {
+                Oxpd1ContextResult r = await new Oxpd1ContextCaller(c2).CallAsync(Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true }, Guard);
+                end = "result " + r.Outcome + " applied " + r.Applied + " undo " + Undo(r.Undo);
+            }
+            catch (Exception e)
+            {
+                end = "exception " + e.GetType().Name;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(3), Guard);
+            W($"GB3 the client's own time-out 1 s, stub answers at 3 s, caller token live | {end} | seen {slow.Seen.Count}");
+        }
+    }
+
+    // (b) a race: the caller cancels within 0 to 4 ms of the start, 60 times; every end is tallied.
+    [Fact]
+    public async Task GB4_cancellation_race()
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = EmptyAnswer(AccNs, "HidOpen") });
+        (Oxpd1Client client, _) = Client(stub);
+        Dictionary<string, int> tally = new(StringComparer.Ordinal);
+        int lost = 0;
+        using (client)
+        {
+            Oxpd1ContextCaller caller = new(client);
+            for (int i = 0; i < 60; i++)
+            {
+                int before = stub.Seen.Count;
+                using CancellationTokenSource cts = new();
+                cts.CancelAfter(TimeSpan.FromMilliseconds(i % 5));
+                string end;
+                bool undo;
+                try
+                {
+                    Oxpd1ContextResult r = await caller.CallAsync(Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true }, cts.Token);
+                    end = "result " + r.Outcome;
+                    undo = r.Undo is not null;
+                }
+                catch (Oxpd1ContextCanceledException e)
+                {
+                    end = "Oxpd1ContextCanceledException";
+                    undo = e.Undo is not null;
+                }
+                catch (OperationCanceledException e)
+                {
+                    end = e.GetType().Name;
+                    undo = false;
+                }
+                catch (Exception e)
+                {
+                    end = "OTHER " + e.GetType().Name;
+                    undo = false;
+                }
+
+                await Task.Delay(50, Guard);
+                int sent = stub.Seen.Count - before;
+                string key = end + " | undo " + undo + " | sent " + sent;
+                tally[key] = tally.GetValueOrDefault(key) + 1;
+                if (sent > 0 && !undo && end != "result Forbidden")
+                {
+                    lost++;
+                }
+            }
+        }
+
+        foreach (KeyValuePair<string, int> kv in tally.OrderBy(k => k.Key, StringComparer.Ordinal))
+        {
+            W($"GB4 race | {kv.Key} | {kv.Value} times");
+        }
+
+        W($"GB4 race | a request seen by the stub and no undo: {lost} of 60");
+    }
+
+    // (b, adversarial) the client disposed before the call and while a call is in flight.
+    [Fact]
+    public async Task GB5_client_disposed()
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = EmptyAnswer(AccNs, "HidOpen"), Delay = TimeSpan.FromSeconds(3) });
+        (Oxpd1Client client, _) = Client(stub);
+        Oxpd1ContextCaller caller = new(client);
+        Task<Oxpd1ContextResult> t = caller.CallAsync(Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true }, Guard);
+        await Task.Delay(500, Guard);
+        client.Dispose();
+        string end;
+        try
+        {
+            Oxpd1ContextResult r = await t;
+            end = "result " + r.Outcome + " applied " + r.Applied + " undo " + Undo(r.Undo);
+        }
+        catch (Exception e)
+        {
+            end = "exception " + e.GetType().Name;
+        }
+
+        await Task.Delay(3000, Guard);
+        W($"GB5 client disposed 0.5 s into an executed open | {end} | seen {stub.Seen.Count}");
+        int seenBefore = stub.Seen.Count;
+        try
+        {
+            Oxpd1ContextResult r = await caller.CallAsync(Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true }, Guard);
+            end = "result " + r.Outcome + " applied " + r.Applied + " undo " + Undo(r.Undo);
+        }
+        catch (Exception e)
+        {
+            end = "exception " + e.GetType().Name;
+        }
+
+        W($"GB5 executed open on the disposed client | {end} | new requests seen {stub.Seen.Count - seenBefore}");
+    }
+
+    // (c) the reader's settings and entity shapes through Parse; the default bound measured on these settings.
+    [Fact]
+    public void GC1_reader_settings_and_entities()
+    {
+        XmlReaderSettings s = Oxpd1Soap.ReaderSettings();
+        W($"GC1 ReaderSettings | DtdProcessing {s.DtdProcessing} | MaxCharactersFromEntities {s.MaxCharactersFromEntities} | MaxCharactersInDocument {s.MaxCharactersInDocument} | IgnoreComments {s.IgnoreComments} | IgnorePIs {s.IgnoreProcessingInstructions} | new XmlReaderSettings().MaxCharactersFromEntities {new XmlReaderSettings().MaxCharactersFromEntities}");
+        string inner = "<ReserveAuthenticationContextResponse xmlns=\"" + AuthNs + "\"><ReserveAuthenticationContextResult>&n;</ReserveAuthenticationContextResult></ReserveAuthenticationContextResponse>";
+        string laughs = "<!DOCTYPE s:Envelope [<!ENTITY a \"aaaaaaaaaaaaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\"><!ENTITY d \"&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;\"><!ENTITY e \"&d;&d;&d;&d;&d;&d;&d;&d;&d;&d;\"><!ENTITY f \"&e;&e;&e;&e;&e;&e;&e;&e;&e;&e;\"><!ENTITY n \"&f;&f;&f;&f;&f;&f;&f;&f;&f;&f;\">]>" + Envelope(inner);
+        (string Name, string Text)[] shapes =
+        [
+            ("control, no declaration", ReserveAnswer(Id32)),
+            ("internal subset entity to a nonce", "<!DOCTYPE s:Envelope [<!ENTITY n \"" + Id32 + "\">]>" + Envelope(inner)),
+            ("billion laughs (2e7 characters)", laughs),
+            ("DOCTYPE with no subset", "<!DOCTYPE s:Envelope>" + ReserveAnswer(Id32)),
+            ("DOCTYPE SYSTEM external", "<!DOCTYPE s:Envelope SYSTEM \"https://dtd.example/x.dtd\">" + ReserveAnswer(Id32)),
+            ("undeclared entity", Envelope(inner)),
+            ("predefined entity in text", ReserveAnswer("a&amp;b")),
+        ];
+        foreach ((string name, string text) in shapes)
+        {
+            XDocument? d = Oxpd1Soap.Parse(Encoding.UTF8.GetBytes(text));
+            W($"GC1 Parse | {name} | parsed {d is not null}");
+        }
+
+        foreach (long bound in new long[] { -1, 0 })
+        {
+            XmlReaderSettings let = Oxpd1Soap.ReaderSettings();
+            let.DtdProcessing = DtdProcessing.Parse;
+            if (bound == 0)
+            {
+                let.MaxCharactersFromEntities = 0;
+            }
+
+            string end;
+            try
+            {
+                using XmlReader r = XmlReader.Create(new StringReader(laughs), let);
+                XDocument d = XDocument.Load(r);
+                end = "expanded to " + d.Descendants().Last().Value.Length + " characters";
+            }
+            catch (XmlException e)
+            {
+                end = "XmlException naming MaxCharactersFromEntities " + e.Message.Contains("MaxCharactersFromEntities", StringComparison.Ordinal);
+            }
+
+            W($"GC1 instrument: ReaderSettings with DtdProcessing.Parse let through on purpose, MaxCharactersFromEntities {(bound == 0 ? "0" : "default " + let.MaxCharactersFromEntities)} | {end}");
+        }
+    }
+
+    // (c) the same through the caller: a reserve answered by the billion laughs ends MalformedAnswer with no id.
+    [Fact]
+    public async Task GC2_billion_laughs_through_the_caller()
+    {
+        string inner = "<ReserveAuthenticationContextResponse xmlns=\"" + AuthNs + "\"><ReserveAuthenticationContextResult>&n;</ReserveAuthenticationContextResult></ReserveAuthenticationContextResponse>";
+        string laughs = "<!DOCTYPE s:Envelope [<!ENTITY a \"aaaaaaaaaaaaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY n \"&b;&b;\">]>" + Envelope(inner);
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = laughs });
+        (Oxpd1Client client, _) = Client(stub);
+        using (client)
+        {
+            Oxpd1ContextResult r = await new Oxpd1ContextCaller(client).CallAsync(Oxpd1ContextCall.ReserveAuthenticationContext(AgentId) with { Execute = true }, Guard);
+            W($"GC2 reserve answered with a declared entity | outcome {r.Outcome} applied {r.Applied} id null {r.ContextId is null} undo {Undo(r.Undo)}");
+        }
+    }
+
+    // Adversarial: fault codes beyond N15.
+    [Fact]
+    public async Task GD1_fault_code_shapes()
+    {
+        string filler = new('x', 256 - 9 - 16);
+        (string Name, Oxpd1ContextCall Call, string Code)[] shapes =
+        [
+            ("id straddling the client's 256 cut", Oxpd1ContextCall.HidOpen(AccessoryId), "s:Sender " + filler + AccessoryId),
+            ("id after the 256 cut", Oxpd1ContextCall.HidOpen(AccessoryId), "s:Sender " + new string('x', 260) + AccessoryId),
+            ("agent id N form (R13)", Oxpd1ContextCall.ReserveAuthenticationContext(AgentId), "s:Sender " + AgentId.ToString("N")),
+            ("agent id B form", Oxpd1ContextCall.ReserveAuthenticationContext(AgentId), "s:Sender " + AgentId.ToString("B")),
+            ("server context id of a start", Oxpd1ContextCall.HidStartReading(AccessoryId, Callback, ServerContext), "s:Sender " + ServerContext),
+            ("callback address of a start", Oxpd1ContextCall.HidStartReading(AccessoryId, Callback, ServerContext), "s:Sender " + Callback.AbsoluteUri),
+            ("a release's id twice", Oxpd1ContextCall.ReleaseAuthenticationContext(Id32), Id32 + " " + Id32.ToLowerInvariant()),
+            ("another call's id (not this call's)", Oxpd1ContextCall.HidOpen(AccessoryId), "s:Sender " + Id32),
+            ("the fixed guest password", Oxpd1ContextCall.HidOpen(AccessoryId), "s:Sender " + Oxpd1Client.GuestPassword),
+            ("the id split by a space", Oxpd1ContextCall.HidOpen(AccessoryId), "s:Sender " + AccessoryId[..16] + " " + AccessoryId[16..]),
+        ];
+        foreach ((string name, Oxpd1ContextCall call, string code) in shapes)
+        {
+            await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = FaultWith(code), ForceStatus = 500 });
+            (Oxpd1Client client, _) = Client(stub);
+            using (client)
+            {
+                Oxpd1ContextResult r = await new Oxpd1ContextCaller(client).CallAsync(call with { Execute = true }, Guard);
+                string fc = r.FaultCode ?? string.Empty;
+                bool whole = new[] { AccessoryId, Id32, AgentId.ToString("D"), AgentId.ToString("N"), ServerContext, Oxpd1Client.GuestPassword }.Any(h => fc.Contains(h, StringComparison.OrdinalIgnoreCase));
+                bool part = fc.Contains(AccessoryId[..16], StringComparison.OrdinalIgnoreCase) || fc.Contains(AccessoryId[16..], StringComparison.OrdinalIgnoreCase);
+                W($"GD1 {name} | outcome {r.Outcome} | code length {fc.Length} | holds a whole id/value {whole} | holds 16 characters of the accessory id {part} | holds the callback host {fc.Contains("lab-host.example", StringComparison.Ordinal)} | placeholders id {CountOf(fc, Oxpd1ContextCaller.IdPlaceholder)} password {CountOf(fc, Oxpd1Soap.Placeholder)} | ToString equals the code's carriage {r.ToString().Contains(fc, StringComparison.Ordinal)}");
+            }
+        }
+    }
+
+    private static int CountOf(string text, string what)
+    {
+        int n = 0;
+        for (int i = text.IndexOf(what, StringComparison.Ordinal); i >= 0; i = text.IndexOf(what, i + what.Length, StringComparison.Ordinal))
+        {
+            n++;
+        }
+
+        return n;
+    }
+
+    // Adversarial: Finish over results the client could hand it; the record file.
+    [Fact]
+    public async Task GD2_finish_shapes_and_the_record()
+    {
+        Uri url = new("https://127.0.0.1:7627/hp/device/webservices/OXPd/AuthenticationService");
+        Oxpd1ContextCall reserve = Oxpd1ContextCall.ReserveAuthenticationContext(AgentId) with { Execute = true };
+        Oxpd1ContextCall open = Oxpd1ContextCall.HidOpen(AccessoryId) with { Execute = true };
+        XName rn = XName.Get("ReserveAuthenticationContextResult", AuthNs);
+        (string Name, Oxpd1ContextCall Call, Oxpd1ReadResult Result)[] shapes =
+        [
+            ("reserve Answered with no element", reserve, new Oxpd1ReadResult(Oxpd1Outcome.Answered, 200)),
+            ("reserve Answered with a 129-character text", reserve, new Oxpd1ReadResult(Oxpd1Outcome.Answered, 200, new XElement(rn, new string('A', 129)))),
+            ("reserve Answered with the password placeholder inside 32 letters", reserve, new Oxpd1ReadResult(Oxpd1Outcome.Answered, 200, new XElement(rn, "AAAAAAAAAAAAAAAA" + Oxpd1Soap.Placeholder + "AAAAAAAAAAAAAAAA"))),
+            ("reserve Fault holding a nonce element", reserve, new Oxpd1ReadResult(Oxpd1Outcome.Fault, 500, new XElement(rn, Id32), null, "s:Sender")),
+            ("reserve TimedOut", reserve, new Oxpd1ReadResult(Oxpd1Outcome.TimedOut)),
+            ("open Answered with an element", open, new Oxpd1ReadResult(Oxpd1Outcome.Answered, 200, new XElement(rn, Id32))),
+            ("open NoCredential", open, new Oxpd1ReadResult(Oxpd1Outcome.NoCredential)),
+            ("open TransportFailed", open, new Oxpd1ReadResult(Oxpd1Outcome.TransportFailed)),
+        ];
+        foreach ((string name, Oxpd1ContextCall call, Oxpd1ReadResult result) in shapes)
+        {
+            string end;
+            try
+            {
+                Oxpd1ContextResult r = Oxpd1ContextCaller.Finish(call, result, url, "a", string.Empty);
+                end = "outcome " + r.Outcome + " applied " + r.Applied + " id null " + (r.ContextId is null) + " undo " + Undo(r.Undo);
+            }
+            catch (Exception e)
+            {
+                end = "exception " + e.GetType().Name;
+            }
+
+            W($"GD2 Finish | {name} | {end}");
+        }
+
+        string record = Path.Combine(Path.GetDirectoryName(OUT)!, "record-" + Guid.NewGuid().ToString("N") + ".log");
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = ReserveAnswer(Id32) });
+        (Oxpd1Client client, _) = Client(stub, recordFile: record);
+        using (client)
+        {
+            await new Oxpd1ContextCaller(client).CallAsync(reserve, Guard);
+        }
+
+        string logged = string.Join("\n", Directory.GetFiles(Path.GetDirectoryName(OUT)!, Path.GetFileNameWithoutExtension(record) + "*").Select(File.ReadAllText));
+        W($"GD2 record | bytes {logged.Length} | holds the admin value {logged.Contains(Password, StringComparison.Ordinal)} | holds the fixed guest value {logged.Contains(Oxpd1Client.GuestPassword, StringComparison.Ordinal)} | holds the guest Basic {logged.Contains(Convert.ToBase64String(Encoding.UTF8.GetBytes("guest:" + Oxpd1Client.GuestPassword)), StringComparison.Ordinal)} | holds the reserved id {logged.Contains(Id32, StringComparison.Ordinal)} | holds the agent id {logged.Contains(AgentId.ToString("D"), StringComparison.OrdinalIgnoreCase)}");
+    }
+}

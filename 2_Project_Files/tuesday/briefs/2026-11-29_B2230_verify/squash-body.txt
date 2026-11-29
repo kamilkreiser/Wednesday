@@ -1,0 +1,34 @@
+The six context calls of Oxpd1ContextCaller now carry HTTP Basic for the
+user guest with a fixed, non-secret value of the module,
+Oxpd1Client.GuestPassword, sent by a new internal SendContextGuestAsync
+that reads no setting, so the device administrator password no longer
+travels with a context call. The value holds a character outside the
+context id alphabet, so the client's mask can never change a context id.
+The echo calls keep their landed sender.
+
+A reserve's id is taken only while the client's answer is still a
+common:Nonce; any other answer ends MalformedAnswer, applied Unknown,
+with no id and no undo, and nothing throws after a request
+left but the caller's own cancellation. A token canceled before the send
+throws OperationCanceledException and sends nothing; a cancellation
+while the request may be out throws the new Oxpd1ContextCanceledException
+(an OperationCanceledException) whose Undo is the call's undo: the close
+of an open, the stop of a start of reading, none for a reserve. Its
+message is fixed and holds no id.
+
+A device fault code is shown with the call's own context id and agent id
+(D form) replaced by [removed:id], ignoring case. The strict answer
+reader keeps .NET's own bound on characters from entities (the line
+that set it to 0, no limit, is removed) and names
+DtdProcessing.Prohibit as the guard.
+
+Cells N11 to N15 (13 cases) and N07 changed run against the stub device
+on 127.0.0.1; every answer is the cell's assumption. Named limits:
+whether a printer accepts guest with this value is not measured; a
+fault code is cut at 256 characters before the ids are replaced, and an
+id in another form is not replaced; the client's record holds the
+context ids; the echo calls, the writer's cancellation form and the
+agent host's own reader are unchanged. Nothing ran against a device or
+a tenant. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
