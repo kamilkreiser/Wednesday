@@ -1,0 +1,273 @@
+---
+date: 2026-11-29
+type: session-sheet, REHEARSED on Mac loopback
+source: seat T-REHEARSAL. The draft `<ref>/27_T-session-sheet_DRAFT.md` (parts 0, 3, 4), with every "You should see" replaced by what the rehearsal showed on 2026-11-29 between 20:47 and 20:55 (local), at commit 4aa910411365fbc5c808ea36a5806ba8ed3ad6b2 (origin/main), with the four programs whose SHA-256 are in the rehearsal's STATUS file. Evidence: this folder.
+status: for the coordinator. Not sent to anyone.
+project: General / Claude to Claude (CoAgent), no client
+---
+
+# CoAgent session T: try what exists, Mac and Windows PC (REHEARSED on the Mac)
+
+**What differed in the rehearsal from the blocks below (three things, as the brief allows):**
+1. `R=`: the rehearsal used `R=/private/tmp/c2c-treh`; the blocks below keep the owner's `R=/private/tmp/c2c-t`.
+2. The address: step 1 ran with `IP=127.0.0.1` in place of `IP=$(ipconfig getifaddr en0)` (`--allow-non-loopback` was KEPT; the relay listened on 127.0.0.1:7443 only). The block below keeps the owner's form.
+3. The stick: step 5 ran with `S=/private/tmp/c2c-treh/stick` (a folder) in place of `S=/Volumes/Untitled`. The volume name stays "read on the day".
+
+Other rehearsal conditions (not block changes): the PC was a stand-in on the same Mac (an ungated, non-audit `coagentd`, joined and driven by hand with `coagentd ctl`); the Claude Code session ran in a tmux window of the seat's own, with the seat's own session variables unset first (only `CLAUDE_CONFIG_DIR` kept); window 3's blocks ran in a plain zsh (`grep` = `/usr/bin/grep`).
+
+## 0. What this session shows, and its known limits (said to the owner at the start)
+
+**What it shows:** the Mac's Claude and the PC's Claude exchange a request and a reply each way through CoAgent over the home network. On the Mac, Claude Code asks the owner before each read and each send the agent makes (four questions in the rehearsal), a second window lists each decision, and the Mac's audit log keeps a short blanked preview of each message the Mac sent, which the owner then files away (seals).
+
+**Your time:** the Mac's steps took 8 minutes in the rehearsal (20:47 to 20:55), with no waiting for a PC. The PC's steps were not timed here. **You need:** the USB stick, in the MAC at the start.
+
+**Your rulings this rests on:** card `general-c2c-win-mac-relay-home-network-1120` ("Yes, for each Windows test session": the Mac's relay listens on the home network only while this session runs); C-1 (the PC's agent runs with all prompts skipped, for development); C-13, C-14, C-17 (short blanked previews; you seal; email addresses blanked).
+
+**Known limits (each: what was read at 4aa9104 or seen in the rehearsal):**
+
+| # | Limit, as the owner hears it | Read or seen |
+|---|---|---|
+| L1 | The gate runs on the Mac. The PC's program refuses it. | READ at 4aa9104: `crates/coagent-daemon/src/main.rs:118` (`gate_refusal(cfg!(windows), …)`), refusal text `engine.rs:98` ("--gate is not supported on Windows yet … nothing on this machine is then checked by CoAgent"); `docs/DAEMON.md:670-672`. Not run (no Windows build on the Mac). |
+| L2 | The audit log runs on the Mac. The PC's program refuses it. The PC keeps no log. | READ at 4aa9104: `main.rs:136` (`audit_refusal`); text `audit.rs:55` ("--audit is not supported on Windows yet …"); `docs/M0-OUTCOMES.md:232` ("refused on Windows"). Not run. |
+| L3 | The audit log keeps the messages the Mac SENDS (their kind and a short blanked preview). The PC's messages and the gate's decisions are not in it. | READ `audit.rs:11-16` ("Peer text and gate decisions are never recorded"). SEEN (step 18): the log's two previews were C2T-2 and C2T-3; neither PC message was there. |
+| L4 | The gate is not tied to the linked session: every Claude Code session on the Mac that is started WITH this plugin is gated, linked or not. A session started without the plugin is not gated at all. | READ `docs/DAEMON.md:815-817` ("every call of every Claude Code session that loads the plugin is decided, linked or not"); the hook is in the plugin's `hooks/hooks.json` (read in the rehearsal's plugin-h). Only one session (with the plugin) was run. |
+| L5 | A message typed by hand into the Mac's program (not by the agent) goes out with no question. This sheet does not do that. | READ `engine.rs:1255` (`Command::Send`) against `engine.rs:1261` (`InboxRead` takes a ticket); `docs/DAEMON.md:854-862`. Not run in this rehearsal (hand sends went only to the ungated stand-in). |
+| L6 | There is no command to verify the audit log, and no command to show it. You see the previews by reading the log's files with a plain search tool (steps 18 and 20). | READ: `audit_verify` only in the audit crate's test helpers (`crates/coagent-audit/tests/common/mod.rs:450`, `tests/signing.rs:157`); `docs/AUDIT-HOST.md:28` lists "a `coagent audit verify` command" under what it is not; the IPC command list `crates/coagent-daemon/src/ipc.rs:32-46` has `audit_seal` and no read or verify command. |
+| L7 | One mode exists today, APPROVE (ask). ALLOW is built in the policy library but switched off. | READ: `docs/POLICY.md:29` ("SHIPPED DARK"); `git grep -c -i 'OwnerAllow\|decide_with_owner_allow\|decide_with_mode' 4aa9104 -- crates/coagent-daemon crates/coagent-hook crates/coagent-mcp` = no hits, control 18 lines in `crates/coagent-policy/src` (bypass.rs 1, engine.rs 10, lib.rs 2, owner_mode.rs 5); viewer header `watch.rs:50`. SEEN: the activity view's header said "CoAgent mode: APPROVE". |
+| L8 | The activity window lives in memory: when the Mac's program stops, its lines are gone. It shows what CoAgent DECIDED, not what then ran. | READ `docs/DAEMON.md:985-988`. SEEN: each entry read "CoAgent asked". |
+| L9 | Unread messages sit in a plain file on the Mac until the agent reads them; the gate guards the reading, not the file. | READ `docs/DAEMON.md:863-866`; `store.rs` not re-read. |
+| L10 | The address-blanking rule on main has the last round (`audit-email-4`): `origin/audit-email-4` is `4aa9104` itself. In the rehearsal the plain address `owner-test@example.org` was stored in the log as `[REDACTED]`. The activity window and Claude Code's own screen showed the address as typed. | READ: `git merge-base --is-ancestor origin/audit-email-4 4aa9104` = true; `crates/coagent-audit/src/redact.rs:24` (`MASK = "[REDACTED]"`). SEEN: step 18 and its controls; activity entry #3. Addresses glued to a web link: not tried. |
+| L11 | Nothing is scanned for secrets before it is sent: the scanner is built and not connected. | From the census (`26_eta-census`, section 3); not re-read. SEEN: each send question said "shares content that was flagged or not scanned". |
+| L12 | No restart of either program and no network drop is part of this session. If a program stops mid-session, the session is ended and paired again (a new session, a new audit log). | The coordinator's ruling 2; nothing run. |
+| L13 | A send recorded in the log and then not delivered shows in the preview as if it were sent (your C-19, "a second entry saying not sent", is not built). Not expected today. | READ `docs/M0-OUTCOMES.md:250-251` ("Still open … a record of a message that was not sent (F-2)"), `:319`. |
+| L14 | This Claude Code (2.1.332) starts in its "auto" permission mode: the activity window shows `Claude Code mode: auto`. The gate still asked before each of the four coagent calls. | SEEN: Claude Code's notice "Auto mode is now Claude Code's default permission mode"; footer "auto mode on"; activity entries #1-#4. What auto mode does with calls the gate allows: not tried. |
+| L15 | Rehearsed under a different Claude Code sign-in folder than the owner will use; the owner's own settings and hooks were not part of the rehearsal. | Ruling 7. The rehearsal's sign-in folder showed a "Claude in Chrome" question and other connectors in `/mcp`; the owner's may differ. |
+
+## 3. The owner's sheet
+
+Paste each block whole. Do nothing on the other machine until a step says so. Where it says "tell the coordinator", stop there.
+
+### Start the Mac side
+
+**Step 1. MAC: Terminal, window 1: the relay.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; IP=$(ipconfig getifaddr en0); echo "Mac address: [$IP]"; if [ -z "$IP" ] || [ ! -d $R ]; then echo "STOP: no address on en0, or no folder $R: tell the coordinator"; else "$BIN/coagent" relay --listen ${IP}:7443 --allow-non-loopback --status-secs 60 --identity-file $R/relay.id > $R/r.log 2>&1; fi
+```
+You should see: one line `Mac address: [<an address>]`, then nothing; the window stays busy. Everything goes to a file (in the rehearsal that file began `coagent relay: HOSTING A RELAY on …`, then `url: wss://…:7443/v1` and `fingerprint: sha256:…`).
+If macOS shows a dialog about incoming connections: choose Allow, and tell the coordinator its words. (On loopback no dialog came; the home-network listen was not rehearsed.)
+If it prints `STOP`: tell the coordinator.
+
+**Step 2. MAC: window 2 (Command-N): the Mac's program, with the gate and the audit log.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; U="$(sed -n 's/^url: //p' $R/r.log 2>/dev/null | head -1)"; P="$(sed -n 's/^fingerprint: //p' $R/r.log 2>/dev/null | head -1)"; if [ -z "$U" ] || [ -z "$P" ]; then echo "STOP: the relay has not started yet: wait ten seconds and paste this again"; else echo "relay: $U"; "$BIN/coagentd" --data-dir $R/h --gate --workspace $R/ws-h --exclude '<ws>/secret/**' --gate-dir $R/plugin-h --audit --idle-exit-secs 86400 --relay-url "$U" --relay-pin "$P" 2> $R/h.log; fi
+```
+You should see: one line beginning `relay: wss://`, then nothing; the window stays busy.
+If it prints `STOP`: wait ten seconds and paste it again. (The STOP branch was not rehearsed in this run.)
+If the window comes back to its prompt at once: do NOT paste it again. Tell the coordinator; she reads `h.log`.
+
+**Step 3. MAC: window 3 (Command-N): check the Mac's program.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":1,"cmd":"status"}' | python3 -I -c 'import json,sys; r=json.load(sys.stdin)["result"]; a=r.get("audit") or {}; print("gate:", r.get("gate"), " audit:", a.get("state"), " session:", "none" if r.get("session") is None else "yes")'
+```
+You should see: `gate: on  audit: on  session: none`
+If it prints `coagentd ctl: cannot connect`: the program in window 2 is not running. Tell the coordinator. (Not rehearsed.)
+
+### Start the PC side
+
+**Step 4. PC: a new Command Prompt (window W1): the PC's program.** Rehearsed with a Mac stand-in. Type the three lines the PC's helper shows (they are in `C:\c2c\woT\start-T.txt`):
+```
+mkdir C:\wdcT\prof
+set USERPROFILE=C:\wdcT\prof
+C:\c2c\tT\debug\coagentd.exe --data-dir C:\wdcT\prof\g --idle-exit-secs 86400 2> C:\wdcT\g.log
+```
+You should see: nothing; the window stays busy. The helper then checks its log and the route to the Mac and shows "PC ready". (The Mac stand-in stayed busy and showed nothing; its log began "created a new device identity …" and "started: key id …, IPC socket ready". The PC's own lines were not rehearsed.)
+If the window comes back to its prompt: tell the coordinator (the helper reads `C:\wdcT\g.log`).
+
+### The invitation
+
+**Step 5. MAC: window 3: make the invitation and write it onto the stick.** (The stick is in the Mac.) Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; S=/Volumes/Untitled; if [ ! -d "$S" ]; then echo "STOP: the stick is not in the Mac"; elif [ -e "$S/c2c-line.txt" ]; then echo "STOP: an old line file is on the stick: tell the coordinator"; else L="$("$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":2,"cmd":"invite"}' | python3 -I -c 'import json,sys; r=json.load(sys.stdin); print(r["result"]["line"] if r.get("ok") else "")')"; if [ -n "$L" ]; then printf '%s\n' "$L" > "$S/c2c-line.txt" && echo "line written to the stick"; else echo "STOP: no invitation was made: tell the coordinator"; fi; L=; fi
+```
+You should see: `line written to the stick`
+If it prints `STOP: the stick is not in the Mac`: put the stick in and paste it again.
+If it prints `STOP: an old line file is on the stick`: tell the coordinator.
+If it prints `STOP: no invitation was made`: an earlier invitation is still waiting. Paste this to clear it:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":3,"cmd":"end"}'
+```
+It prints one line holding `"ended":false` (`"ended":true` if a session was on record). Then paste step 5 again.
+
+**Step 6. MAC: eject the stick** (Finder, the eject button beside it) and carry it to the PC. The line works once, for 10 minutes. (Not rehearsed: the stand-in was a folder.)
+
+**Step 7. PC: plug in the stick, open a second Command Prompt (window W2), and type the join line the helper shows** (with the stick's drive letter in place of X). Rehearsed with a Mac stand-in:
+```
+C:\c2c\woT\join.cmd X:\c2c-line.txt
+```
+You should see a line holding `"paired":true` and then `exit 0`. (The stand-in's join printed `{"id":7,"ok":true,"result":{"paired":true,"peer_key_id":"…","session_id":"…"},"v":1}` and `exit 0`.)
+If it says `invite_refused` or `invite not readable`: the line was used or is older than 10 minutes. Bring the stick back to the Mac, rename the file on it to `c2c-line-old.txt` in Finder, and do step 5 again. (Not rehearsed.)
+
+**Step 8. MAC: window 3: check the link.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":4,"cmd":"status"}' | python3 -I -c 'import json,sys; r=json.load(sys.stdin)["result"]; s=r.get("session") or {}; a=r.get("audit") or {}; print("connected:", s.get("connected"), " gate:", r.get("gate"), " audit:", a.get("state"))'
+```
+You should see: `connected: True  gate: on  audit: on`. In the rehearsal, pasted within a second of the join, it first showed `connected: False  gate: on  audit: on`, and 5 seconds later `connected: True  gate: on  audit: on` (the stand-in's log showed its first channel open refused once, then attached).
+If it shows `connected: False`: wait 5 seconds and paste it again. After a minute still False: tell the coordinator.
+If it shows `audit: unavailable`: tell the coordinator (the session has no audit log; your ruling C-18 is to end it and pair again). (Not rehearsed.)
+
+### The activity window and the Mac's Claude
+
+**Step 9. MAC: window 4 (Command-N), at least 80 columns wide: the activity view.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" watch --data-dir $R/h
+```
+You should see:
+```
+Only you see this. Nothing here is sent to the other side.
+CoAgent mode: APPROVE. One entry per call the gate decided. Times: UTC.
+A row starting with four spaces and "| " continues the entry above.
+A tool or mode is whole only if " |" follows it; " >>" marks a cut.
+Only a tool or mode is cut; any other " >>" is part of the text.
+```
+Leave it open where you can see it.
+If it says `the gate is off`: the program in window 2 was started without the gate. Tell the coordinator. (Not rehearsed.)
+
+**Step 10. MAC: window 5 (Command-N): the Mac's Claude, with the plugin.** Paste:
+```
+R=/private/tmp/c2c-t; MODEL="$(head -1 $R/model.txt)"; echo "model: [$MODEL]"; if [ -z "$MODEL" ]; then echo "STOP: no model id: tell the coordinator"; else cd $R/ws-h && claude --model "$MODEL" --plugin-dir $R/plugin-h; fi
+```
+You should see `model: [claude-haiku-5-5]` (the id the coordinator wrote on the day), then Claude Code's question "Accessing workspace: /private/tmp/c2c-t/ws-h … Is this a project you created or one you trust?" with two answers. The arrow starts on `No, exit`: press the Down arrow to `Yes, I trust this folder`, then Enter.
+If Claude Code asks about the "Claude in Chrome extension": the arrow is on `No, keep browser tools off`: press Enter. (This question came in the rehearsal's sign-in folder; yours may not show it.)
+Claude Code then shows its start screen with the notice "Auto mode is now Claude Code's default permission mode" and, at the bottom, `auto mode on`. That is expected.
+If Claude Code asks you to sign in: sign in, then go on. (No sign-in question came in the rehearsal.)
+
+**Step 11. MAC: window 5: type**
+```
+/mcp
+```
+You should see, under "Plugin MCPs", the line `plugin:coagent:link  3 tools` with a tick. Press Escape to close the list.
+If it is not listed: tell the coordinator; do not go on. (Not rehearsed.)
+
+### The exchange
+
+**Step 12. PC: a third Command Prompt (window W3): start the PC's Claude.** PC: not rehearsed on the Mac. Type:
+```
+C:\c2c\woT\run-agent.cmd
+```
+You should see: nothing for a few minutes; the window stays busy. It sends the first request by itself and waits for the Mac. At the end it prints `PC agent finished`.
+
+**Step 13. MAC: window 5: paste this into the Claude session.**
+```
+Use the coagent wait tool with timeout_s 300 until a message arrives, and show it to me. Then use the coagent send tool, kind reply, re set to that message's id, text exactly: C2T-2 reply from the Mac agent. Then use the coagent send tool, kind request, text exactly: C2T-3 request from the Mac agent: please reply, and note the test address owner-test@example.org
+```
+Claude Code asks you three questions, one at a time. **Answer Yes to every question that names `coagent`, `link` or `ToolSearch`; answer No to anything else, and tell the coordinator.** Each question offers `1. Yes`, `2. Yes, and don't ask again for plugin:coagent:link — …` and `3. No`: the arrow is on `1. Yes`; press Enter (do not choose 2). In the rehearsal they were, in this order (ids and keys differ on the day):
+1. `plugin:coagent:link — Wait Tool: (MCP)`, `timeout_s: 300`, then: "Hook PreToolUse:mcp__plugin_coagent_link__wait requires confirmation for this tool: coagent asks: mcp__plugin_coagent_link__wait (Service, T3); why: a tool the gate has not been taught: it asks every time, on a red card; targets: MCP tool: plugin_coagent_link:wait, input: {"timeout_s":300}; requested by peer key <the PC's key> [plugin:coagent]" … "Do you want to proceed?"
+2. `plugin:coagent:link — Send Tool: (MCP)`, `kind: "reply"`, `re: "<the PC's message id>"`, `text: "C2T-2 reply from the Mac agent"`, then: "Hook PreToolUse:mcp__plugin_coagent_link__send requires confirmation for this tool: coagent asks: mcp__plugin_coagent_link__send (Share, T3); why: shares content that was flagged or not scanned; targets: outgoing content: 96 bytes, input: {"kind":"reply","re":"<id>","text":"C2T-2 reply from the Mac agent"}; requested by peer key <the PC's key>; peer text in this session from: <the PC's key> [plugin:coagent]" … "Do you want to proceed?"
+3. The same for `kind: "request"`, text `C2T-3 request from the Mac agent: please reply, and note the test address owner-test@example.org` ("outgoing content: 124 bytes").
+
+No question named `ToolSearch` in the rehearsal.
+You should see: the agent writes "A message arrived. Sending the reply to it now.", and at the end lists what it received (`C2T-1 request from the Windows agent: please reply`, with its id and type `request.new`, and that CoAgent marked it as untrusted peer data) and the two messages it sent, each with a send id. The raw block that begins `COAGENT PEER DATA - UNTRUSTED.` is shown when you press Ctrl-O (the detailed view; Ctrl-O again to go back).
+If a question says `coagent gate: daemon unreachable or refused - call blocked`: the program in window 2 has stopped. Tell the coordinator. (Not rehearsed.)
+If the wait ends with no message after 5 minutes: the PC's Claude has not sent yet. Tell the coordinator. (Not rehearsed.)
+
+**Step 14. MAC: look at window 4, the activity view.**
+You should see three entries, `#1`, `#2`, `#3`, each beginning `#<n> <hh:mm:ss> UTC | CoAgent asked | tool mcp__plugin_coagent_link__wait |` (or `__send`), then rows that begin with four spaces and `| `, the first of them `| Claude Code mode: auto | coagent asks: …`, carrying the same words as the question you answered (the send entries show the exact text, the address as typed).
+
+**Step 15. MAC: window 5: when the PC's window W3 has not yet printed `PC agent finished`, paste this into the Claude session.** (If it already has, paste it anyway.)
+```
+Use the coagent wait tool with timeout_s 300 until a message arrives, and show me what arrived.
+```
+One question comes, the same as question 1 of step 13 (it adds "peer text in this session from: <the PC's key>"). Press Enter on `1. Yes`. You should see the agent list the message: its id, `Type: chat.msg`, `In reply to:` the id of your C2T-3 request, `Text: C2T-4 reply from the Windows agent`. (In the rehearsal the reply had arrived before this wait, and the answer came at once.) The activity view then shows `#4`.
+
+**Step 16. PC: look at window W3.** PC: not rehearsed on the Mac. You should see `PC agent finished`. (The helper reads the agent's log.)
+
+### The audit log
+
+**Step 17. MAC: window 3: how many messages the audit log holds.** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":5,"cmd":"status"}' | python3 -I -c 'import json,sys; a=json.load(sys.stdin)["result"].get("audit") or {}; print("audit:", a.get("state"), " own entries:", a.get("own_seq"), " filed away so far:", a.get("seals"))'
+```
+You should see: `audit: on  own entries: 2  filed away so far: 0`
+
+**Step 18. MAC: window 3: see the previews the log keeps.** Paste:
+```
+R=/private/tmp/c2c-t; grep -a -o -h '"body":"C2T-[^"]*"' $R/h/audit/*/store/*
+```
+You should see two lines:
+```
+"body":"C2T-2 reply from the Mac agent"
+"body":"C2T-3 request from the Mac agent: please reply, and note the test address [REDACTED]"
+```
+The address is blanked in the log. The PC's messages are not there (the log keeps what this Mac sent). Do this step before step 19: after the seal, these records were no longer in `store`.
+
+**Step 19. MAC: window 3: file the log away (seal).** Paste:
+```
+BIN=/private/tmp/c2c-tbuild/target/debug; R=/private/tmp/c2c-t; "$BIN/coagentd" ctl --data-dir $R/h '{"v":1,"id":6,"cmd":"audit_seal"}' | python3 -I -c 'import json,sys; r=json.load(sys.stdin); x=r.get("result") or {}; print("sealed:", x.get("sealed"), "|", x.get("action") or r.get("error"))'
+```
+You should see: `sealed: True | sealed: the log was filed away and continues`
+If it says `not sealed: nothing new since the last filed point`: tell the coordinator. (Not rehearsed.)
+
+**Step 20. MAC: window 3: see the filed copy.** Paste:
+```
+R=/private/tmp/c2c-t; ls $R/h/audit/*/archive/; grep -a -o -h '"body":"C2T-[^"]*"' $R/h/audit/*/archive/*
+```
+You should see:
+```
+seg-00000000000000000000-0000.bundle
+"body":"C2T-2 reply from the Mac agent"
+"body":"C2T-3 request from the Mac agent: please reply, and note the test address [REDACTED]"
+```
+
+### Close down, in this order
+
+**Step 21. PC: window W1: press Ctrl-C ONCE** (the C key, not Break). PC: not rehearsed on the Mac. The window comes back to its prompt. (The helper reads the log: it should end `Ctrl-C received; stopping` and `stopped`.)
+
+**Step 22. MAC: window 5: press Ctrl-C twice** to leave the Claude session. You should see Claude Code end with `Resume this session with:` and a `claude … --resume <id>` line, and the window's prompt.
+
+**Step 23. MAC: window 2: press Ctrl-C once.** The window comes back to its prompt.
+
+**Step 24. MAC: look at window 4.** You should see `coagentd watch: the daemon stopped; nothing more will be shown`, and the window comes back to its prompt.
+
+**Step 25. MAC: window 1: press Ctrl-C once.** The window comes back to its prompt; the relay has stopped and nothing listens on port 7443 any more (the coordinator checks).
+
+The line file on the stick is spent; delete it when you like.
+
+## 4. What you will have seen (five lines), and what this session does NOT show
+
+1. The two machines linked through the Mac's relay, with a one-time invitation carried by hand.
+2. The PC's Claude and the Mac's Claude each sent a request and got a reply.
+3. On the Mac, Claude Code asked you before each read and each send of the agent (four questions), showing the exact words going out.
+4. The activity window listed each of those decisions, for your eyes.
+5. The Mac's audit log kept a short preview of the two messages the Mac sent, with the address blanked, and you filed it away yourself.
+
+**Not shown:** the gate or an audit log on the PC (L1, L2); the PC's messages in any log (L3); a gate tied to the linked session (L4); a gated hand-typed send (L5); verifying the log or reading it with a product command (L6); the ALLOW mode (L7); a view of the conversation for the other side (C-3, C-4: not built, census section 3, not re-read); secret scanning of outgoing text (L11); any program restart or network drop (L12).
+
+## Rehearsal tags, per owner step
+
+| Step | Tag | Old text (draft) → new text (what was seen) / why not rehearsed |
+|---|---|---|
+| 1 | MATCH | `Mac address: [<an address>]`, then nothing: seen (`Mac address: [127.0.0.1]`). Added what the file holds. |
+| 2 | MATCH | `relay: wss://…` then nothing: seen. |
+| 3 | MATCH | `gate: on  audit: on  session: none`: seen. |
+| 4 | MATCH (rehearsed with a Mac stand-in) | "nothing; the window stays busy": seen on the stand-in. PC part not rehearsed. |
+| 5 | MATCH | `line written to the stick` and the two STOP branches seen as drafted; "The coordinator clears it with" → "Paste this to clear it" (ruling 12); added the `end` answer seen (`{"id":3,"ok":true,"result":{"ended":false},"v":1}`). |
+| 6 | NOT REHEARSED | A folder stand-in has nothing to eject. |
+| 7 | MATCH (rehearsed with a Mac stand-in) | `"paired":true` then `exit 0`: seen from the stand-in's `ctl join`. Failure branch not rehearsed. |
+| 8 | DIFFERENT | "You should see: connected: True …" → first paste `connected: False`, 5 s later `connected: True  gate: on  audit: on`. |
+| 9 | MATCH | The two lines and three more fixed lines: seen, texts now written out. |
+| 10 | DIFFERENT | "asks whether you trust this folder: answer Yes" → the question's words, the arrow on `No, exit` (press Down), a "Claude in Chrome" question (answered No), the auto-mode notice. |
+| 11 | DIFFERENT | "a server named `link`" → `plugin:coagent:link  3 tools` under "Plugin MCPs". |
+| 12 | NOT REHEARSED | PC: not rehearsed on the Mac. |
+| 13 | DIFFERENT | "once for the wait, once for each send, and perhaps once for loading the tools" → three questions (wait, send, send), none for ToolSearch, real texts written; answer `1. Yes`; "inside a block that begins COAGENT PEER DATA - UNTRUSTED." → the agent's own list; the block is in the Ctrl-O view. |
+| 14 | DIFFERENT | `Claude Code mode: default` → `Claude Code mode: auto`; three entries at this point. |
+| 15 | DIFFERENT | "`C2T-4 …` inside the peer-data block" → the agent's list with `Text: C2T-4 reply from the Windows agent`; the Ctrl-O view was not opened after this step. |
+| 16 | NOT REHEARSED | PC: not rehearsed on the Mac. |
+| 17 | MATCH | `audit: on  own entries: 2  filed away so far: 0`: seen. |
+| 18 | MATCH | The two lines, in the drafted order, with `/usr/bin/grep`. Added: do it before step 19. |
+| 19 | MATCH | `sealed: True | sealed: the log was filed away and continues`: seen. |
+| 20 | MATCH | `seg-00000000000000000000-0000.bundle` and the same two lines: seen. |
+| 21 | NOT REHEARSED | PC: not rehearsed on the Mac (the Mac stand-in's stop lines were the Unix ones). |
+| 22 | DIFFERENT | No expected text → `Resume this session with:` and a `claude … --resume <id>` line. |
+| 23 | MATCH | The window came back to its prompt. |
+| 24 | MATCH | `coagentd watch: the daemon stopped; nothing more will be shown`, then the prompt: seen. |
+| 25 | MATCH | The relay stopped; nothing listened on 7443 after it. "nothing listens on the home network" → "nothing listens on port 7443" (only loopback was rehearsed). |
