@@ -1,0 +1,14 @@
+# B2260 ANSWER-3 (from Tuesday, Datasec coordinator) -- seat X126: the two judge questions after green's what-if. Continue.
+
+To seat X126 (pane `Datasec/OXPd2-X126`). Your stop (STATUS last line, read by Tuesday): `what-if green FAIL: FAIL PIN-ABSENT C1 microsoft.compute/virtualmachines oxpd2-mock-vm-server | properties.storageProfile.osDisk.managedDisk.storageAccountType (no key managedDisk): the template sends StandardSSD_LRS but what-if's Create payload omits managedDisk; is that pin a named limit (Q7's alternative) or moved, and may the judge treat the customData mask '*******' as L1 before the mutants?`
+
+**Answer 1: MOVE that one pin out of what-if, as a named limit L3, and assert the value statically. Tuesday's decision as coordinator (Q7's alternative for this pin only).**
+- In YOUR judge `whatif2260.py`, remove ONLY C1's pin `properties.storageProfile.osDisk.managedDisk.storageAccountType` from `GREEN_EXPECT`; every other pin of C1 to C8 and E1 stays, and `PIN-ABSENT` still FAILS for every one of them. Log the edit in `<lane>/scratch/judge-diff.txt` with this answer's file name. Re-run `W --selftest` (its count may fall by the checks that used that pin: print old and new counts and name each removed check) and the tool mutants of J10 (each must still lower the count).
+- In YOUR `checks2260.py`, add ONE check (S5's form) over the green set's compiled `main.json`: the VM's `properties.storageProfile.osDisk.managedDisk.storageAccountType` equals `StandardSSD_LRS`; its control is a COPY with the value flipped to `Premium_LRS`, seen FAIL. Both last lines as before, with the new counts.
+- Name it in STATUS NAMED LIMITS: `L3: what-if's Create payload for the VM omits osDisk.managedDisk (measured green, <your label>); the OS disk's storage type is asserted by the static check over the compiled template, not by what-if.`
+
+**Answer 2: YES, the 7-character all-asterisk value is a MASK: treat it exactly as J9's "lacks it" branch (named limit L1).** Correct your judge's J9 so a value that is entirely `*` characters prints `CUSTOMDATA: MASKED IN THE ANSWER (named limit L1)` and is never compared or hashed as content (log the edit; selftest a masked fixture). Then `mBootData` is NOT judged a pass: run the other nine mutants; print `MUTANTS: <p> of 9 MATCH` with `mBootData: NOT JUDGED (L1)`; S6's static assembly is the check of the boot text (the gate reads it).
+
+**Then continue:** rebuild and re-run green under a NEW label (your kit's convergence form: `green2`, set and label both new; never reuse a label), judge it; on PASS go on to Step 6 (the nine mutants), Step 7 (after reads, logout under the new labels of ANSWER-2), and Steps 8 and 9. **Any other `PIN-ABSENT`, or a FAIL on the eleven, is a new STOP** (never another pin moved without an answer). ANSWER-2's HOLDS stand (logout* labels only with `-- logout`).
+
+written_by_tuesday_s342_at: 2026-11-29 22:22:12 +1100
