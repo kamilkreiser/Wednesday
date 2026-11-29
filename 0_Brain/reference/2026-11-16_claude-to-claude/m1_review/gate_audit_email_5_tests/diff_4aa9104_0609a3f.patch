@@ -1,0 +1,1018 @@
+diff --git a/BACKLOG.md b/BACKLOG.md
+index cf3385f..17bd5ac 100644
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+@@ -371,6 +371,7 @@
+   - 2026-11-26: older rules already make a summary near the limit refusable (measured: 400 x `K=v` joined by spaces, 1,599 bytes, become 5,199 bytes and are refused, at the commit this rule was cut from and after it; the text holds no address); the six-byte figure above was measured with a top label that is not a reserved name; measured with a reserved name instead: 455 x `a@b.test` joined by spaces, 4,094 bytes, become 5,004 bytes and are refused
+   - 2026-11-27 (the coordinator's ruling): narrowing the email rule's exclusions makes more summaries refusable that the version before stored (measured: 125 x `https://x.example.com,a@b.test` joined by spaces, 3,874 bytes, 95% of the limit, become 4,124 bytes; 274 x `a@b.test:x/y`, 3,561 bytes, 87% of the limit, become 4,109 bytes; both stored before and refused now); the daemon sends no summary, so only a program calling the library sees the refusal
+   - 2026-11-28 (the coordinator's ruling): ending a link's user-info part also at a `.` and at a byte outside RFC 3986 user-info makes more summaries refusable that the version before stored (measured: 125 x `https://x.example.com=a@b.test` joined by spaces, 3,874 bytes, 95% of the limit, become 4,124 bytes; 147 x `http://localhost^a@b.test` joined by spaces, 3,821 bytes, 93% of the limit, become 4,115 bytes; both stored before and refused now); the daemon sends no summary, so only a program calling the library sees the refusal
++  - 2026-11-30 (the coordinator's ruling): blanking copy targets and prompts (the owner's ruling, CLARIFICATIONS C-29) makes more summaries refusable that the version before stored (measured: 316 to 372 x `a@b.test:/` or `a@b.test:~` joined by spaces, 3,475 to 4,091 bytes; 257 to 292 x `a@b.test:.git` joined by spaces, 3,597 to 4,087 bytes; each stored before and refused now; `scp x alice@host.example.com:/x` repeated is not, since its mask is shorter than the address); the daemon sends no summary, so only a program calling the library sees the refusal
+ - [ ] No re-anchor path for a joiner (QA gate M3 A-m6)
+   - Where: crates/coagent-audit/src/session.rs `join_author`, src/received.rs `join`
+   - Symptom: if a joiner receives any event of an author before `join_author`, a from-genesis view is created and the anchor is then refused; a stale but genuine anchor leaves every live event refused as `Gap`. Liveness only
+@@ -1855,6 +1856,11 @@
+   - 2026-11-26 (the coordinator's ruling): three of the misses above are now masked, and the two exclusions read: only an `@` in the user-info part of a `scheme://` token (from the `://` to the first `/`, `?` or `#` of the token) is left to the URL rule, so an address in a link's path, query or fragment is masked (`https://user@host.example/` is still masked by neither rule); an address followed by `:` is kept only when the text after the `:`, to the end of its token, starts with `/` or `~`, holds a `/`, or ends `.git` (an scp target with a path is not masked; `<address>:<port>` and an scp target with a bare file name now are); an address with more domain characters glued after it has the longest prefix of the run that passes the domain test masked. On the independent check's corpus the addresses left visible in a preview fall from 1,294 to 140 in its placements (50 glued to a following link, 50 followed by `:` and a link, 40 cut by the window end) and from 1,679 to 80 in its glued corpus (all glued to a following link)
+   - 2026-11-27 (the coordinator's ruling): both exclusions are narrowed again. An `@` is left to the URL rule only in the user-info part of a `scheme://` token whose `://` follows an ASCII letter, digit, `+`, `.` or `-`: from the `://` to the first `/`, `?`, `#`, `,`, `;`, `)`, `]`, `}`, `|`, `&`, `(`, `[`, `{` or byte 0x0B of the token, or the token's end (the line above leaves out "or the token's end"); so an address joined to a link with no path (`https://x.example.com,a@b.example`, `see ://a@b.example`) is masked, and a password or user name holding one of those bytes hides the link's host as an address. An address followed by `:` is kept only when the test of the line above keeps it AND the text after the `:` starts with `/` or `~`, or the local part is `git`, or that token ends `.git`; so a relative scp or rsync target of a user other than `git` (`deploy@host.example.com:backup/`), an rsync module and a Windows target are now masked, accepted over-masking: no test of the token can tell `host:rel/path` from an address followed by a path-led subject. On the independent check's corpus, the addresses left visible in links with no path fall from 798 to 0 and those before a colon with a later `/` from 1,312 to 0; those kept by a leading `/` or `~` or a `.git` token remain
+   - 2026-11-28 (the coordinator's ruling): a link's user-info part now also ends at a `.` and at a byte outside RFC 3986 user-info (`\`, `^`, a control byte 0x00 to 0x1F or 0x7F), so an address joined to a link with no path after a dotted host (`https://x.example.com=a@b.example`) or by one of those bytes (`http://localhost^a@b.example`, a JSON `\n`) is masked. The line above's "a password or user name holding one of those bytes hides the link's host as an address" holds when the bytes just before the `@` read as a local part (a run of ASCII letters, digits and `.`, `_`, `%`, `+`, `-` that is not dots alone): `https://bob:p,w@host.example.com/r` gives `https://[REDACTED]/r`, `https://bob:pw,@host.example.com/r` gives `https://[REDACTED]@host.example.com/r`; a dot, `\`, `^` or control byte in the user name or password now hides the host too (`https://first.last@git.example.com/r` gives `https://[REDACTED]/r`). Still readable: after a link whose host has no dot, an address whose local part has no dot joined to it by `=`, `~`, `!`, `$`, `*`, `+`, `-`, `_`, `%`, `:`, an earlier `@` or nothing (`http://localhost=alice@example.org`); a link whose user name has no dot and whose user and host read as an address (`https://alice@example.org`). On the independent check's corpus the addresses left visible fall from 9,827 to 2,067, and those shown only by their domain from 2,648 to 40
++  - 2026-11-30 (the owner's ruling (CLARIFICATIONS C-29): copy targets and prompts blanked, git remotes kept): an address followed by `:` is kept only when the earlier test keeps it AND its user, after its leading `.` are trimmed, is exactly `git`; so a copy target (`scp notes.txt [REDACTED]:/srv/notes/`), a prompt with a full host name (`[REDACTED]:~/src$`), a subject or an access-log field led by `/`, `~` alone, an address glued to a following link (`a@b.examplehttps://x.example/p` gives `[REDACTED]://x.example/p`) and, by the coordinator's ruling, a token of another user ending `.git` (`[REDACTED]:notes.git`) are masked, the user and the host together. A prompt whose host has no dot (`alice@laptop:~/src$`) is not an address and stays readable, and so does a link's own user name. On the third check's corpus the addresses left visible fall from 2,107 to 1,149 (558 followed by `:` and `/`, 240 by `:` and `~`, 160 by another user's `.git` token); over 233,921 inputs of ten corpora the old and new redactor differ on 11,657, each where an address the old colon test kept by a removed clause is now masked (0 unattributed), and none shows a byte the old redactor masked
++  - 2026-11-30 (correction, the coordinator's ruling): the Symptom line's "an scp or ssh target (`user@host.example.com:/path` keeps its user name)" and the "Why deferred" line's "scp targets not masked" no longer hold: by the owner's ruling (CLARIFICATIONS C-29) an scp target is masked unless its user is exactly `git` (`scp notes.txt [REDACTED]:/srv/notes/`)
++  - 2026-11-30 (correction, the coordinator's ruling): the two indented lines dated 2026-11-29 at the end of this file, which begin "the 2026-11-28 line above keeps" and "the 2026-11-28 line above says a dot", belong to this entry; they were appended at the end of the file after another lane's entry and read there as part of it.
++  - 2026-11-30 (record only, the coordinator's ruling): the code keeps every `%` in a link's user-info part, which RFC 3986 allows only before two hex digits (`http://localhost=al%zzice@example.org` is kept, as before, measured)
++  - 2026-11-30 (correction, the coordinator's ruling): the subject of the commit that pinned "the email rule's trailing-dot git user, the control-byte range and the kept dotless-host joins" says "the control-byte range"; that commit pinned the four boundary samples of it (0x02, 0x08, 0x0E, 0x1F); every control byte a link token can hold now has its own sample
+   - 2026-11-26 (record only, the coordinator's ruling): invisible characters that `strip_format_chars` does not remove (U+2066 to U+2069, U+FE0F, U+034F) count as non-ASCII bytes: before the `@` or in the domain they keep an address whole while it looks whole to a reader; adding them to `is_format_char` would change what every rule matches, so it is not done here
+   - Why deferred: the coordinator's ruling on the grammar (ASCII, dotted domain, URL tokens left to the URL rule, scp targets not masked)
+   - 2026-11-27 (correction, the coordinator's ruling): the "Why deferred" line above names the exclusions as first written; they were narrowed twice since (the dated lines above it); the email rule's doc comment holds the current grammar
+@@ -1909,4 +1915,5 @@
+   - Discovered: 2026-11-27 by the independent check of POLICY-B (m-4); recorded 2026-11-27 in the POLICY-B fix round
+ - Correction (POLICY-B fix round, 2026-11-27): in the measure entry above, "no window is slower at the head than at the base by more than 60 ms" holds for its 265 rows and its two lists (the default list and `**/.env*`) in a debug build. The independent check of POLICY-B measured, in a debug build, 22 ordinary texts (lists of distinct CJK characters, kana or emoji) more than 60 ms slower with the default list (the largest +92.0 ms) and 56 with a longer list (the largest +250.1 ms); in a release build none (the largest +13.0 ms with the default list, +34.4 ms with the longer list). At the fix round's head (397 ordinary rows, five tools, against the base `5cab5e4`): in a release build none more than 60 ms slower (the largest +18.2 ms with the default list, +5.2 ms with `**/.env*`, +46.4 ms with the longer list); in a debug build 66 cells with the default list (the largest +120.9 ms), none with `**/.env*` (the largest +33.8 ms) and 97 with the longer list (the largest +317.2 ms), the largest on lists of distinct CJK characters as a web fetch prompt.
+   - 2026-11-29 (correction, the coordinator's ruling): the 2026-11-28 line above keeps "a link whose user name has no dot and whose user and host read as an address" readable; that is wider than the rule: the user name must also hold none of the end bytes (a `\`, `^` or control byte ends the part, so `https://ali^ce@example.org` gives `https://ali^[REDACTED]`). "The independent check's corpus" names two corpora: the 2026-11-27 line's figures (798 to 0, 1,312 to 0) are on the second check's corpus, the 2026-11-28 line's (9,827 to 2,067, 2,648 to 40) on the third check's corpus
++  - 2026-11-30 (correction, the coordinator's ruling): the line above says "the independent check's corpus" names two corpora; it names three corpora: the 2026-11-27 line's figures (798 to 0, 1,312 to 0) are on the second check's corpus, the 2026-11-28 line's (9,827 to 2,067, 2,648 to 40) on the third check's corpus, and the 2026-11-26 line's (1,294 to 140, 1,679 to 80) on the first check's corpus
+   - 2026-11-29 (correction, the coordinator's ruling): the 2026-11-28 line above says a dot, `\`, `^` or control byte in the user name or password now hides the host; that holds when the bytes just before the `@` read as a local part (`https://first.last^@git.example.com/r` keeps its host and is shown whole, as before)
+diff --git a/crates/coagent-audit/Cargo.toml b/crates/coagent-audit/Cargo.toml
+index 99a0c6b..169695a 100644
+--- a/crates/coagent-audit/Cargo.toml
++++ b/crates/coagent-audit/Cargo.toml
+@@ -132,6 +132,9 @@ name = "ae3_email"
+ # The coordinator's ruling: the email rule's unguarded branches, and links joined to an address by other bytes
+ [[test]]
+ name = "ae4_email"
++# The owner's ruling: copy targets and prompts blanked, git remotes kept
++[[test]]
++name = "ae5_email"
+ 
+ [lints]
+ workspace = true
+diff --git a/crates/coagent-audit/build.rs b/crates/coagent-audit/build.rs
+index cfa95f7..ea02597 100644
+--- a/crates/coagent-audit/build.rs
++++ b/crates/coagent-audit/build.rs
+@@ -184,6 +184,9 @@ const RED: &[&str] = &[
+     "email_git_before_dot_trim",
+     "email_userinfo_no_rfc_end",
+     "email_userinfo_no_dot_end",
++    // The owner's ruling: copy targets and prompts blanked, git remotes kept (CLARIFICATIONS C-29)
++    "email_colon_path_led_kept",
++    "email_colon_git_token_kept",
+ ];
+ 
+ fn main() {
+diff --git a/crates/coagent-audit/src/redact.rs b/crates/coagent-audit/src/redact.rs
+index c3388c8..1bc568b 100644
+--- a/crates/coagent-audit/src/redact.rs
++++ b/crates/coagent-audit/src/redact.rs
+@@ -694,8 +694,8 @@ pub mod patterns {
+     }
+ 
+     /// Email addresses (the owner's ruling, previews; the coordinator's ruling, summaries and the
+-    /// grammar below). The whole address (local part, `@` and domain) is one span, so it becomes one
+-    /// [`super::MASK`].
++    /// grammar below). The whole address (local part, `@` and domain) is one span, so it becomes
++    /// one [`super::MASK`].
+     ///
+     /// **What it matches**, at each `@` of the text (the text [`super::PatternRedactor`] matches
+     /// on, after [`super::strip_format_chars`]):
+@@ -703,11 +703,12 @@ pub mod patterns {
+     ///   (plus-tags and dotted local parts included), leading `.` trimmed, at least 1 byte (so a
+     ///   local part of dots only, `...@example.com`, is not an address). The run stops at any other
+     ///   byte: `@`, `:`, `/`, `<`, `"`, `'`, whitespace, and every non-ASCII byte;
+-    /// - the domain: the longest run of ASCII `[A-Za-z0-9.-]` starting just after the `@`, trailing
+-    ///   `.` and `-` trimmed, holding at least two labels separated by `.`, no empty label, and a last
+-    ///   label of at least 2 ASCII letters only, or a last label starting `xn--` (punycode; compared
+-    ///   case-insensitively). When the whole run fails that test, the domain is the longest prefix of
+-    ///   the run that, trimmed of trailing `.` and `-`, passes it (so in `alice@example.com-1`,
++    /// - the domain: the longest run of ASCII `[A-Za-z0-9.-]` starting just after the `@`,
++    ///   trailing `.` and `-` trimmed, holding at least two labels separated by `.`, no empty
++    ///   label, and a last label of at least 2 ASCII letters only, or a last label starting `xn--`
++    ///   (punycode; compared case-insensitively). When the whole run fails that test, the domain is
++    ///   the longest prefix of the run that, trimmed of trailing `.` and `-`, passes it (so in
++    ///   `alice@example.com-1`,
+     ///   `alice@example.com2026` and `alice@example.com--flag` the address `alice@example.com` is
+     ///   masked and what is glued after it is not); with no such prefix there is no address.
+     ///
+@@ -716,8 +717,11 @@ pub mod patterns {
+     /// trailer, in a link's path, query or fragment (`https://x.example/c?to=a@b.example`), before
+     /// `.`, `,`, `)` or `: `, and before a `:` unless the colon test below keeps it
+     /// (`a@b.example:8080`, `key:a@b.example:profile`, `a@b.example:fix the build`,
+-    /// `a@b.example:net/ipv4: fix`), and after a link with no path joined to it by an end byte of
+-    /// its user-info part (`https://x.example.com,a@b.example`).
++    /// `a@b.example:net/ipv4: fix`, `a@b.example:/etc/hosts: fix typo`), glued to a following link
++    /// (`a@b.examplehttps://x.example/p` gives `[REDACTED]://x.example/p`: the run
++    /// `b.examplehttps` passes the domain test, so the scheme word goes into the mask), and after a
++    /// link with no path joined to it by an end byte of its user-info part
++    /// (`https://x.example.com,a@b.example`).
+     ///
+     /// **Not an address** (not masked by this rule; other rules may still mask part of it):
+     /// - an `@` in the user-info part of a `scheme://` token whose `://` follows an ASCII letter,
+@@ -748,42 +752,40 @@ pub mod patterns {
+     ///   read as a local part (`https://first.last@git.example.com/r` gives `https://[REDACTED]/r`,
+     ///   the encoded user name `https://alice%40example.org@git.example.com/repo.git` gives
+     ///   `https://[REDACTED]/repo.git`);
+-    /// - an address followed immediately by `:` that the colon test keeps (the coordinator's
+-    ///   ruling): BOTH (a) the text after the `:`, up to the end of its token (ASCII whitespace,
+-    ///   `"`, `'`, `<`, `>`, `` ` ``, a non-ASCII byte; not `,`, `;`, `)` or 0x0B), starts with
+-    ///   `~`, holds a `/`, or ends `.git`; AND (b) that text starts with `/` or `~`, or the local
+-    ///   part is exactly `git` (lower case), or the token ends `.git` (lower case). Kept:
+-    ///   `user@host.example.com:/tmp/x`, `user@host.example.com:~/x`, `git@host.example:org/repo`,
+-    ///   `git@host.example:repo.git`; and, by name, an address followed by an absolute path or a
+-    ///   subject led by `/` (`a@b.example:/etc/hosts: fix typo`), by `~` (`a@b.example:~`,
+-    ///   `a@b.example:~bob/x`), a mailbox named `git` followed by text with a `/`
+-    ///   (`git@example.org:security/report`), and any address followed by a token ending `.git`
+-    ///   (`a@b.example:notes.git`). Masked: everything else after a `:`, including a relative scp
+-    ///   or rsync target of a user other than `git` (`user@host.example.com:rel/path`); no test of
+-    ///   the token can tell `host:rel/path` from an address followed by a path-led subject
+-    ///   (`a@b.example:net/ipv4: fix`). So, by the coordinator's ruling, these stay readable: a
+-    ///   shell prompt with a full host name (`alice@host.example.com:~/src$`), an access-log
+-    ///   `user:/path` field, a subject led by a slash (`a@b.example:/etc/hosts: fix typo`), and an
+-    ///   absolute or home copy target (`user@host.example.com:/tmp/x`,
+-    ///   `user@host.example.com:~/x`); whether they stay readable is an open question for the
+-    ///   owner;
++    /// - an address followed immediately by `:` that the colon test keeps (the owner's ruling
++    ///   (CLARIFICATIONS C-29): copy targets and prompts blanked, git remotes kept): BOTH (a) the
++    ///   text after the `:`, up to the end of its token (ASCII whitespace, `"`, `'`, `<`, `>`,
++    ///   `` ` ``, a non-ASCII byte; not `,`, `;`, `)` or 0x0B), starts with `~`, holds a `/`, or
++    ///   ends `.git`; AND (b) the local part, after its leading `.` are trimmed, is exactly `git`
++    ///   (lower case). Kept: `git@host.example.com:/srv/repo.git`, `git@host.example:org/repo`,
++    ///   `git@host.example:~/repo`, `git@host.example:repo.git`, and a mailbox named `git`
++    ///   followed by text with a `/` (`git@example.org:security/report`). Masked, the user and the
++    ///   host together, whatever follows the `:`, when the user is not `git`: an absolute or home
++    ///   copy target (`scp notes.txt alice@host.example.com:/srv/notes/` gives
++    ///   `scp notes.txt [REDACTED]:/srv/notes/`), a shell prompt with a full host name
++    ///   (`alice@host.example.com:~/src$` gives `[REDACTED]:~/src$`), a subject or an access-log
++    ///   field led by `/` (`a@b.example:/etc/hosts: fix typo`), `~` alone (`a@b.example:~`), a
++    ///   token ending `.git` (`a@b.example:notes.git`; by the coordinator's ruling a `.git` token
++    ///   of another user is not a git remote) and a relative target (`user@host.example.com:x/y`).
++    ///   The user `git` before a token with no `/`, no leading `~` and no `.git` end is masked too
++    ///   (`git@host.example:repo`). A prompt whose host has no dot (`alice@laptop:~/src$`) is not
++    ///   an address (below) and stays readable;
+     /// - `@mentions` and decorators (`@name`, `@app.route`): no local part;
+     /// - version pins (`pkg@1.2.3`): no prefix of the domain run has a last label of letters;
+     /// - `a@b`, `user@localhost`: no dot in the domain.
+     ///
+-    /// **Not caught:** quoted local parts (`"john doe"@example.com`). Non-ASCII bytes: both runs stop
+-    /// at the first one, so a non-ASCII byte in the domain keeps the address whole
++    /// **Not caught:** quoted local parts (`"john doe"@example.com`). Non-ASCII bytes: both runs
++    /// stop at the first one, so a non-ASCII byte in the domain keeps the address whole
+     /// (`alice@bücher.example` is kept); in the local part or a later label the address is masked
+     /// only in part (`jörg@example.com` gives `jö[REDACTED]`, `alice@mail.exämple.test` gives
+-    /// `[REDACTED]ämple.test`), and not at all when what is left around the `@` is not an address (a
+-    /// non-ASCII byte just before the `@`, or a domain left with one label). Invisible characters
+-    /// that [`super::strip_format_chars`] does not remove are non-ASCII bytes too. Also not caught:
+-    /// a percent-encoded `@` (`%40`), HTML entities (`&#64;`), spelled-out forms
++    /// `[REDACTED]ämple.test`), and not at all when what is left around the `@` is not an address
++    /// (a non-ASCII byte just before the `@`, or a domain left with one label). Invisible
++    /// characters that [`super::strip_format_chars`] does not remove are non-ASCII bytes too. Also
++    /// not caught: a percent-encoded `@` (`%40`), HTML entities (`&#64;`), spelled-out forms
+     /// (`alice at example dot com`), an address split across lines or by spaces; a single-label or
+     /// numeric domain (`a@localhost`, `a@[192.0.2.1]`); an address cut by the end of
+-    /// [`super::REDACT_WINDOW_BYTES`]; an address glued to a following link
+-    /// (`a@b.examplehttps://x.example/p`: the run `b.examplehttps` passes, and its `:` is followed by
+-    /// a path); the user-info part of a link and the colon forms kept (above).
++    /// [`super::REDACT_WINDOW_BYTES`]; the user-info part of a link and the colon forms kept
++    /// (above).
+     ///
+     /// **Over-masking** (accepted, like the other rules; the coordinator's ruling): anything of the
+     /// shape, such as a file-like `name@file.rs` or a Python matrix product with an attribute
+@@ -791,18 +793,17 @@ pub mod patterns {
+     /// `[REDACTED]1`, `torch@2.1.0.dev20231001` gives `[REDACTED]20231001`); an ssh or scp target
+     /// with a port or a bare file name (`user@host.example.com:22`,
+     /// `user@host.example.com:file.txt`); `.GIT` in upper case (`git@host.example:Repo.GIT`); a
+-    /// `.git` target followed in the same token by `)` or `,` (`(git@host.example:repo.git)`); a
+-    /// relative scp or rsync target of a user other than `git` (`deploy@host.example.com:backup/`,
+-    /// `user@host.example.com:releases/v2/`), an rsync module (`user@host.example.com::module/`)
+-    /// and a Windows target (`user@host.example.com:C:/x`).
++    /// `.git` target followed in the same token by `)` or `,` (`(git@host.example:repo.git)`); an
++    /// rsync module (`user@host.example.com::module/`) and a Windows target
++    /// (`user@host.example.com:C:/x`).
+     ///
+     /// **Linear time.** Neither run includes `@`, so a byte is visited at most twice by the runs:
+     /// once as a domain byte of the `@` before it and once as a local byte of the `@` after it; the
+-    /// domain test and the longest-prefix test each read the domain run once; the `scheme://` tokens
+-    /// and the ends of their user-info parts are found in one pass before the scan and walked with
+-    /// one forward index; the colon test reads the end of the token after the `:` and the next `/`
+-    /// from two forward-only indexes (a domain ends before the next `@`, so the points asked grow),
+-    /// then the byte after the `:` and at most 3 bytes of the local part.
++    /// domain test and the longest-prefix test each read the domain run once; the `scheme://`
++    /// tokens and the ends of their user-info parts are found in one pass before the scan and
++    /// walked with one forward index; the colon test reads the end of the token after the `:` and
++    /// the next `/` from two forward-only indexes (a domain ends before the next `@`, so the points
++    /// asked grow), then at most 3 bytes of the local part.
+     pub fn emails(b: &[u8], r: &mut Vec<(usize, usize)>) {
+         let local =
+             |c: u8| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'%' | b'+' | b'-');
+@@ -966,7 +967,10 @@ pub mod patterns {
+                     let git = after.ends_with(b".git");
+                     // (a): the test as first narrowed, unchanged
+                     let old_keep = tilde || slash < tok_end || git;
+-                    // (b): a path-led target, a home-led target, the user `git`, or a `.git` token.
++                    // (b): the user `git` alone. A `/`- or `~`-led target and a `.git` token of
++                    // another user are masked (the owner's ruling (CLARIFICATIONS C-29): copy
++                    // targets and prompts blanked, git remotes kept; the `.git` token by the
++                    // coordinator's ruling on it).
+                     // RED CONTROL `email_git_before_dot_trim`: the broken variant compares the
+                     // local run before its leading `.` are trimmed.
+                     let user = if cfg!(coagent_audit_red = "email_git_before_dot_trim") {
+@@ -982,10 +986,15 @@ pub mod patterns {
+                         user == b"git"
+                     };
+                     // RED CONTROL `email_colon_later_slash`: the broken variant keeps on (a) alone.
++                    // RED CONTROL `email_colon_path_led_kept`: the broken variant keeps an address
++                    // before a `:` followed by `/` or `~`.
++                    // RED CONTROL `email_colon_git_token_kept`: the broken variant keeps an
++                    // address before a `:` and a token ending `.git`.
+                     let led = cfg!(coagent_audit_red = "email_colon_later_slash")
+-                        || matches!(b.get(q), Some(b'/' | b'~'))
++                        || (cfg!(coagent_audit_red = "email_colon_path_led_kept")
++                            && matches!(b.get(q), Some(b'/' | b'~')))
+                         || git_user
+-                        || git;
++                        || (cfg!(coagent_audit_red = "email_colon_git_token_kept") && git);
+                     if old_keep && led {
+                         continue;
+                     }
+diff --git a/crates/coagent-audit/tests/ae2_email.rs b/crates/coagent-audit/tests/ae2_email.rs
+index f8204ac..a49c350 100644
+--- a/crates/coagent-audit/tests/ae2_email.rs
++++ b/crates/coagent-audit/tests/ae2_email.rs
+@@ -216,6 +216,12 @@ fn ae2_addresses_before_a_colon_are_masked() {
+                 "curl -u alice@example.com:secret",
+                 "curl -u [REDACTED]",
+             ),
++            (
++                "absolute path",
++                "scp build.tar user@host.example.com:/tmp/x",
++                "scp build.tar [REDACTED]:/tmp/x",
++            ),
++            ("home path", "user@host.example.com:~/x", "[REDACTED]:~/x"),
+         ],
+     );
+     // an scp target with a path keeps its user name
+@@ -223,16 +229,6 @@ fn ae2_addresses_before_a_colon_are_masked() {
+         "AE2-2",
+         "scp target with a path changed",
+         &[
+-            (
+-                "absolute path",
+-                "scp build.tar user@host.example.com:/tmp/x",
+-                "scp build.tar user@host.example.com:/tmp/x",
+-            ),
+-            (
+-                "home path",
+-                "user@host.example.com:~/x",
+-                "user@host.example.com:~/x",
+-            ),
+             (
+                 "path holding a slash",
+                 "git@host.example:org/repo",
+@@ -290,18 +286,13 @@ fn ae2_glued_addresses_are_masked() {
+                 "alice@example.com-1:8080",
+                 "[REDACTED]-1:8080",
+             ),
++            (
++                "glued to a link",
++                "alice@example.comhttps://x.example/p",
++                "[REDACTED]://x.example/p",
++            ),
+         ],
+     );
+-    // an address glued to a following link: the run passes whole, and its `:` is followed by a path
+-    check_kept(
+-        "AE2-3",
+-        "glued link changed",
+-        &[(
+-            "glued to a link",
+-            "alice@example.comhttps://x.example/p",
+-            "alice@example.comhttps://x.example/p",
+-        )],
+-    );
+ }
+ 
+ #[test]
+@@ -353,11 +344,6 @@ fn ae2_not_an_address_is_still_kept() {
+         &[
+             // the first email lane's list (`tests/ae_email.rs` `not_addresses`), less the query
+             // address this lane masks on purpose (`ae2_addresses_in_links_are_masked`)
+-            (
+-                "scp target",
+-                "scp build.tar user@host.example.com:/tmp/x",
+-                "scp build.tar user@host.example.com:/tmp/x",
+-            ),
+             (
+                 "ssh git remote",
+                 "git@git.example.com:org/repo.git",
+@@ -410,11 +396,6 @@ fn ae2_not_an_address_is_still_kept() {
+             ("one-letter last label", "bob@example.c", "bob@example.c"),
+             ("lone at", "a @ b", "a @ b"),
+             // this lane's additions
+-            (
+-                "scp home path",
+-                "user@host.example.com:~/x",
+-                "user@host.example.com:~/x",
+-            ),
+             (
+                 "ssh remote, no .git",
+                 "git@host.example:org/repo",
+diff --git a/crates/coagent-audit/tests/ae3_email.rs b/crates/coagent-audit/tests/ae3_email.rs
+index 57f111b..2a3fd4c 100644
+--- a/crates/coagent-audit/tests/ae3_email.rs
++++ b/crates/coagent-audit/tests/ae3_email.rs
+@@ -333,22 +333,18 @@ fn ae3_address_before_a_colon_is_masked() {
+                 "[REDACTED]:org/repo",
+             ),
+             (
+-                "chain: only the last address is kept",
++                "chain: every address masked",
+                 "a@b.example:c@d.example:e@f.example:/x",
+                 "a@b.example",
+-                "[REDACTED]:[REDACTED]:e@f.example:/x",
++                "[REDACTED]:[REDACTED]:[REDACTED]:/x",
+             ),
+         ],
+     );
+     check_kept(
+         "AE3-2k",
+         &[
+-            ("absolute target", "user@host.example.com:/abs"),
+-            ("home target", "user@host.example.com:~/x"),
+             ("git remote", "git@host.example.com:org/repo.git"),
+             ("git user, no .git", "git@host.example:org/repo"),
+-            ("tilde alone", "scp notes.txt alice@example.org:~"),
+-            ("a .git token", "alice@example.org:notes.git"),
+         ],
+     );
+ }
+@@ -360,17 +356,8 @@ fn ae3_colon_forms_as_documented() {
+     check_kept(
+         "AE3-2d",
+         &[
+-            (
+-                "absolute path",
+-                "scp notes.txt alice@example.org:/srv/notes/",
+-            ),
+-            ("subject led by /", "alice@example.org:/etc/hosts: fix typo"),
+-            ("tilde then user", "alice@example.org:~bob/x"),
+             ("git mailbox, path", "git@example.org:security/report"),
+             ("git mailbox, notes", "git@example.org:release/notes"),
+-            ("another user, .git", "deploy@host.example.com:repo.git"),
+-            ("glued link", "alice@example.comhttps://x.example/p"),
+-            ("tilde alone, no command", "alice@example.org:~"),
+         ],
+     );
+     check_masked(
+@@ -436,6 +423,66 @@ fn ae3_colon_forms_as_documented() {
+                 "torch@2.1.0.dev20231001",
+                 "pip install [REDACTED]20231001",
+             ),
++            (
++                "absolute target",
++                "user@host.example.com:/abs",
++                "user@host.example.com",
++                "[REDACTED]:/abs",
++            ),
++            (
++                "home target",
++                "user@host.example.com:~/x",
++                "user@host.example.com",
++                "[REDACTED]:~/x",
++            ),
++            (
++                "tilde alone",
++                "scp notes.txt alice@example.org:~",
++                "alice@example.org",
++                "scp notes.txt [REDACTED]:~",
++            ),
++            (
++                "absolute path",
++                "scp notes.txt alice@example.org:/srv/notes/",
++                "alice@example.org",
++                "scp notes.txt [REDACTED]:/srv/notes/",
++            ),
++            (
++                "subject led by /",
++                "alice@example.org:/etc/hosts: fix typo",
++                "alice@example.org",
++                "[REDACTED]:/etc/hosts: fix typo",
++            ),
++            (
++                "tilde then user",
++                "alice@example.org:~bob/x",
++                "alice@example.org",
++                "[REDACTED]:~bob/x",
++            ),
++            (
++                "glued link",
++                "alice@example.comhttps://x.example/p",
++                "alice@example.com",
++                "[REDACTED]://x.example/p",
++            ),
++            (
++                "tilde alone, no command",
++                "alice@example.org:~",
++                "alice@example.org",
++                "[REDACTED]:~",
++            ),
++            (
++                "a .git token",
++                "alice@example.org:notes.git",
++                "alice@example.org",
++                "[REDACTED]:notes.git",
++            ),
++            (
++                "another user, .git",
++                "deploy@host.example.com:repo.git",
++                "deploy@host.example.com",
++                "[REDACTED]:repo.git",
++            ),
+         ],
+     );
+ }
+@@ -502,7 +549,7 @@ fn ae3_non_ascii_ends_the_colon_token() {
+ /// `~` alone after the colon keeps the address (the `~` clause of the old test).
+ #[test]
+ fn ae3_tilde_alone_is_kept() {
+-    check_kept("AE3-5", &[("tilde alone", "a@b.example:~")]);
++    check_kept("AE3-5", &[("tilde alone", "git@host.example:~")]);
+ }
+ 
+ /// The longest valid prefix does not end in `-`.
+diff --git a/crates/coagent-audit/tests/ae4_email.rs b/crates/coagent-audit/tests/ae4_email.rs
+index 230f56c..ac188b3 100644
+--- a/crates/coagent-audit/tests/ae4_email.rs
++++ b/crates/coagent-audit/tests/ae4_email.rs
+@@ -200,6 +200,18 @@ fn ae4_git_user_is_lower_case_only() {
+                 "git..@host.example",
+                 "[REDACTED]:x/y",
+             ),
++            (
++                "user ending in git",
++                "legit@host.example:x/y",
++                "legit@host.example",
++                "[REDACTED]:x/y",
++            ),
++            (
++                "three letters starting gi",
++                "gix@host.example:x/y",
++                "gix@host.example",
++                "[REDACTED]:x/y",
++            ),
+         ],
+     );
+ }
+@@ -275,7 +287,8 @@ fn ae4_link_joined_by_a_control_byte_or_escape_is_masked() {
+                 "alice@example.org",
+                 "{\"msg\":\"see http://[REDACTED]\"}",
+             ),
+-            // one sample per control byte class: 0x02-0x08 and 0x0E-0x1F
++            // a sample at each end of 0x02-0x08 and 0x0E-0x1F; the loop below adds every control
++            // byte that a link token can hold (0x09, 0x0A, 0x0C and 0x0D end the token first)
+             (
+                 "control byte 0x02, dotless host",
+                 "http://localhost\u{2}alice@example.org",
+@@ -302,6 +315,32 @@ fn ae4_link_joined_by_a_control_byte_or_escape_is_masked() {
+             ),
+         ],
+     );
++    let owned: Vec<(String, String, String)> = (0x00..=0x08u8)
++        .chain([0x0B])
++        .chain(0x0E..=0x1F)
++        .chain([0x7F])
++        .map(|c| {
++            let ch = char::from(c);
++            (
++                format!("control byte 0x{c:02X} in a loop, dotless host"),
++                format!("http://localhost{ch}alice@example.org"),
++                format!("http://localhost{ch}[REDACTED]"),
++            )
++        })
++        .collect();
++    assert_eq!(owned.len(), 29, "control: the loop's byte count");
++    let samples: Vec<(&str, &str, &str, &str)> = owned
++        .iter()
++        .map(|(name, text, want)| {
++            (
++                name.as_str(),
++                text.as_str(),
++                "alice@example.org",
++                want.as_str(),
++            )
++        })
++        .collect();
++    check_masked("AE4-6", &samples);
+ }
+ 
+ /// A `.` ends the user-info part, so a dotted host shelters nothing glued after it. Each join
+@@ -361,8 +400,8 @@ fn ae4_link_with_a_dotted_host_shelters_nothing_after_it() {
+ }
+ 
+ /// The documented still-kept class (the coordinator's ruling): after a link whose host has no dot,
+-/// an address whose local part has no dot, joined to it by a byte RFC 3986 allows in user-info
+-/// and that is not an end byte, is the link's user name and stays readable.
++/// an address whose local part has no dot, joined to it by `=`, `~`, `!`, `$`, `*`, `+`, `-`, `_`
++/// or `%`, is the link's user name and stays readable.
+ #[test]
+ fn ae4_dotless_host_joins_are_still_kept() {
+     check_kept(
+diff --git a/crates/coagent-audit/tests/ae5_email.rs b/crates/coagent-audit/tests/ae5_email.rs
+new file mode 100644
+index 0000000..60b4ca7
+--- /dev/null
++++ b/crates/coagent-audit/tests/ae5_email.rs
+@@ -0,0 +1,351 @@
++//! The owner's ruling (CLARIFICATIONS C-29): copy targets and prompts blanked, git remotes kept.
++//!
++//! The colon test of `patterns::emails` (crates/coagent-audit/src/redact.rs) keeps an address
++//! before a `:` only when the token after the `:` starts `~`, holds a `/` or ends `.git`, AND the
++//! address's user is exactly `git` (after its leading `.` are trimmed). An address before a `:`
++//! followed by `/` or `~` (a copy target, a prompt with a full host name, a commit subject or an
++//! access-log field that starts with `/`) is masked, and so is an address of another user before
++//! a token ending `.git` (the coordinator's ruling: that is not a git remote). Then logs already
++//! written.
++//!
++//! Every helper names the kind of failure first (`address shown`, `masked differently`, `no
++//! span`, `kept address masked`); each test's first sample is a guard that a neighbouring fault
++//! fails first, so a red row's evidence names a sample that the neighbouring controls do not
++//! reach.
++//!
++//! Every address here uses a reserved example name.
++mod common;
++
++use coagent_audit::bundle::verify;
++use coagent_audit::chain::EventInput;
++use coagent_audit::redact::{patterns, preview, PatternRedactor, Redactor};
++use coagent_audit::session::SessionAudit;
++use coagent_audit::store::MemStore;
++use common::{every, t, World};
++
++struct Identity;
++impl Redactor for Identity {
++    fn redact(&self, text: &str) -> String {
++        text.to_string()
++    }
++}
++
++fn patterns_emails(text: &str) -> Vec<(usize, usize)> {
++    let mut r = Vec::new();
++    patterns::emails(text.as_bytes(), &mut r);
++    r
++}
++
++/// The preview shows the planted address: whole, or its `@` with one byte on each side.
++fn shows(p: &str, addr: &str) -> bool {
++    let at = addr.find('@').expect("a planted address holds an @");
++    p.contains(addr) || (at >= 1 && at + 2 <= addr.len() && p.contains(&addr[at - 1..at + 2]))
++}
++
++/// Each (name, text, planted address, expected preview): the preview must not show the address,
++/// must be exactly the expected string, and `emails` must find a span in the text.
++fn check_masked(tag: &str, samples: &[(&str, &str, &str, &str)]) {
++    for (name, text, addr, want) in samples {
++        // positive control: without redaction the text reaches the preview whole
++        assert_eq!(&preview(&Identity, text), text, "control: {name}");
++        assert!(text.contains(addr), "control: {name}: address not planted");
++        let p = preview(&PatternRedactor, text);
++        assert!(
++            !shows(&p, addr),
++            "{tag}: address shown: {name}: {text:?} -> {p:?}"
++        );
++        assert!(
++            &p == want,
++            "{tag}: masked differently: {name}: {text:?} -> {p:?}, expected {want:?}"
++        );
++        assert!(
++            !patterns_emails(text).is_empty(),
++            "{tag}: no span: {name}: {text:?}"
++        );
++    }
++}
++
++/// Each (name, text): the preview is the text byte for byte, and `emails` finds no span.
++fn check_kept(tag: &str, samples: &[(&str, &str)]) {
++    for (name, text) in samples {
++        let p = preview(&PatternRedactor, text);
++        let spans = patterns_emails(text);
++        assert!(
++            &p == text && spans.is_empty(),
++            "{tag}: kept address masked: {name}: {text:?} -> {p:?}, spans {spans:?}"
++        );
++    }
++}
++
++// ---------------------------------------------------------------------------------------------
++// The ruling: an address before `:/` or `:~` is masked; the user `git` is kept
++// ---------------------------------------------------------------------------------------------
++
++/// An address before a `:` followed by `/` or `~` is masked, the user and the host together: a
++/// copy target, a prompt with a full host name, a commit subject or an access-log field led by
++/// `/`, and an address glued to a following link.
++#[test]
++fn ae5_path_led_colon_address_is_masked() {
++    check_masked(
++        "AE5-1",
++        &[
++            // guard: no `/` or `~` right after the `:` (a fault that keeps on the later slash
++            // fails here first)
++            (
++                "a later slash",
++                "alice@example.org:net/ipv4: fix the checksum",
++                "alice@example.org",
++                "[REDACTED]:net/ipv4: fix the checksum",
++            ),
++            (
++                "subject led by /",
++                "alice@example.org:/etc/hosts: fix typo",
++                "alice@example.org",
++                "[REDACTED]:/etc/hosts: fix typo",
++            ),
++            (
++                "home copy target",
++                "user@host.example.com:~/x",
++                "user@host.example.com",
++                "[REDACTED]:~/x",
++            ),
++            (
++                "absolute copy target",
++                "scp notes.txt alice@host.example.com:/srv/notes/",
++                "alice@host.example.com",
++                "scp notes.txt [REDACTED]:/srv/notes/",
++            ),
++            (
++                "shell prompt, home",
++                "alice@host.example.com:~/src$",
++                "alice@host.example.com",
++                "[REDACTED]:~/src$",
++            ),
++            (
++                "shell prompt, absolute",
++                "alice@host.example.com:/var/log# ls",
++                "alice@host.example.com",
++                "[REDACTED]:/var/log# ls",
++            ),
++            (
++                "access-log field",
++                "alice@example.org:/api/v1/users 200",
++                "alice@example.org",
++                "[REDACTED]:/api/v1/users 200",
++            ),
++            (
++                "tilde alone",
++                "alice@example.org:~",
++                "alice@example.org",
++                "[REDACTED]:~",
++            ),
++            (
++                "tilde then user",
++                "alice@example.org:~bob/x",
++                "alice@example.org",
++                "[REDACTED]:~bob/x",
++            ),
++            // the domain run `example.comhttps` passes the domain test, so the scheme word goes
++            // into the mask
++            (
++                "glued to a following link",
++                "alice@example.comhttps://x.example/p",
++                "alice@example.com",
++                "[REDACTED]://x.example/p",
++            ),
++            (
++                "rsync absolute target",
++                "rsync -av alice@host.example.com:/srv/ .",
++                "alice@host.example.com",
++                "rsync -av [REDACTED]:/srv/ .",
++            ),
++            // the user `git` is compared whole: a user ending in `git` is masked here too
++            (
++                "user ending in git, absolute target",
++                "legit@host.example.com:/srv/x",
++                "legit@host.example.com",
++                "[REDACTED]:/srv/x",
++            ),
++        ],
++    );
++}
++
++/// A documented answer: the user `git` before a token that starts `~`, holds a `/` or ends
++/// `.git` stays readable, at any dotted host.
++#[test]
++fn ae5_git_remotes_still_kept() {
++    check_kept(
++        "AE5-2k",
++        &[
++            ("absolute .git path", "git@host.example.com:/srv/repo.git"),
++            ("home path", "git@host.example:~/repo"),
++            ("tilde alone", "git@host.example:~"),
++            ("relative path", "git@host.example:org/repo"),
++            ("remote add", "git remote add o git@host.example:repo.git"),
++            ("git mailbox, path", "git@example.org:security/report"),
++        ],
++    );
++}
++
++/// An address of another user before a `:` and a token ending `.git` is masked (the
++/// coordinator's ruling: a `.git` token of another user is not a git remote).
++#[test]
++fn ae5_git_token_of_another_user_is_masked() {
++    check_masked(
++        "AE5-3",
++        &[
++            // guard: as AE5-1's
++            (
++                "a later slash",
++                "alice@example.org:net/ipv4: fix the checksum",
++                "alice@example.org",
++                "[REDACTED]:net/ipv4: fix the checksum",
++            ),
++            (
++                "a .git token",
++                "alice@example.org:notes.git",
++                "alice@example.org",
++                "[REDACTED]:notes.git",
++            ),
++            (
++                "another user, .git",
++                "deploy@host.example.com:repo.git",
++                "deploy@host.example.com",
++                "[REDACTED]:repo.git",
++            ),
++            (
++                "absolute .git path",
++                "deploy@host.example.com:/srv/app.git",
++                "deploy@host.example.com",
++                "[REDACTED]:/srv/app.git",
++            ),
++        ],
++    );
++}
++
++// ---------------------------------------------------------------------------------------------
++// Logs already written
++// ---------------------------------------------------------------------------------------------
++
++fn own_previews(b: &coagent_audit::bundle::Bundle) -> Vec<(u64, String)> {
++    b.own_events
++        .iter()
++        .filter_map(|e| {
++            e.full
++                .as_ref()
++                .map(|f| (e.header.author_seq, f.body.clone()))
++        })
++        .collect()
++}
++
++/// A log written before this rule (an identity redactor stands in for it), resumed, sealed and
++/// exported with `PatternRedactor`: every stored preview is kept byte for byte, and the export
++/// and the sealed bundle verify. Both addresses were kept by the rule before this one, so the
++/// new-event control's answer depends on the new rule.
++#[test]
++fn ae5_old_previews_are_kept_as_written() {
++    let w = World::new(0xa5, 2, 2);
++    let me = &w.ids[0];
++    let raw = |n: u64| {
++        format!(
++            "event {n}: scp notes.txt alice@host.example.com:/srv/notes/ then \
++             deploy@host.example.com:repo.git"
++        )
++    };
++    let mut old = SessionAudit::start(
++        MemStore::new(),
++        me,
++        &w.ids[0].verified(),
++        &w.rosters[0],
++        every(1_000),
++        Box::new(Identity),
++        t(0),
++    )
++    .unwrap();
++    for n in 1..=4u64 {
++        let text = raw(n);
++        old.record(
++            me,
++            EventInput {
++                kind: "ae5.old",
++                summary: Some(&text),
++                full: Some(&text),
++            },
++            t(n),
++        )
++        .unwrap();
++        if n == 3 {
++            old.checkpoint_now(me, t(n)).unwrap();
++        }
++    }
++    let written = own_previews(&old.export(me).unwrap());
++    assert_eq!(written.len(), 4);
++    for (n, body) in &written {
++        // positive control: the old log does hold both addresses
++        assert_eq!(
++            body,
++            &raw(*n),
++            "control: the old preview {n} is not as written"
++        );
++    }
++    let store = old.store().clone();
++    drop(old);
++
++    // resumed with the pattern redactor: nothing is re-masked
++    let mut a = SessionAudit::resume(
++        store,
++        w.s,
++        me,
++        &w.ids[0].verified(),
++        every(1_000),
++        Box::new(PatternRedactor),
++        t(100),
++    )
++    .unwrap();
++    let resumed = a.export(me).unwrap();
++    assert_eq!(
++        own_previews(&resumed),
++        written,
++        "a resumed log changed a stored preview"
++    );
++    verify(&resumed).expect("the resumed export verifies");
++
++    // sealed: the sealed bundle holds the old previews as written and verifies
++    let plan = a.seal_export(me).unwrap();
++    assert_eq!(
++        own_previews(&plan.bundle),
++        written,
++        "the sealed bundle changed a stored preview"
++    );
++    verify(&plan.bundle).expect("the sealed bundle verifies");
++    a.seal_commit(me, &plan, t(200)).unwrap();
++
++    // after the seal: the event the seal did not cut is kept as written; a new event is masked
++    let text = raw(5);
++    a.record(
++        me,
++        EventInput {
++            kind: "ae5.new",
++            summary: Some(&text),
++            full: Some(&text),
++        },
++        t(300),
++    )
++    .unwrap();
++    let after = a.export(me).unwrap();
++    verify(&after).expect("the export after the seal verifies");
++    let kept = own_previews(&after);
++    assert_eq!(
++        kept.first(),
++        Some(&(4, raw(4))),
++        "the uncut old preview changed: {kept:?}"
++    );
++    assert_eq!(
++        kept.last(),
++        Some(&(
++            5,
++            "event 5: scp notes.txt [REDACTED]:/srv/notes/ then [REDACTED]:repo.git".to_string()
++        )),
++        "control: a new event is masked by the new rule: {kept:?}"
++    );
++}
+diff --git a/crates/coagent-audit/tests/ae_email.rs b/crates/coagent-audit/tests/ae_email.rs
+index 15b7f5d..0e9bbce 100644
+--- a/crates/coagent-audit/tests/ae_email.rs
++++ b/crates/coagent-audit/tests/ae_email.rs
+@@ -223,11 +223,6 @@ fn patterns_emails(text: &str) -> Vec<(usize, usize)> {
+ fn not_addresses() -> Vec<(&'static str, &'static str, &'static str)> {
+     vec![
+         // first: the shapes the exclusions keep (the red control's evidence comes from them)
+-        (
+-            "scp target",
+-            "scp build.tar user@host.example.com:/tmp/x",
+-            "scp build.tar user@host.example.com:/tmp/x",
+-        ),
+         (
+             "ssh git remote",
+             "git@git.example.com:org/repo.git",
+diff --git a/docs/AUDIT.md b/docs/AUDIT.md
+index cbc6895..388e09f 100644
+--- a/docs/AUDIT.md
++++ b/docs/AUDIT.md
+@@ -43,7 +43,10 @@ ruling that narrowed the email rule's exclusions again makes some summaries the
+ spaces, stored before, refused now). The coordinator's ruling that ends a link's user-info part also at a `.` and at a
+ byte outside RFC 3986 user-info does the same (measured: 125 × `https://x.example.com=a@b.test`, 3,874 bytes, and 147 ×
+ `http://localhost^a@b.test`, 3,821 bytes, both joined by spaces, stored before, refused now); only a program calling
+-the library sees this, since the daemon sends no summary. A preview received from a peer is stored as the peer
++the library sees this, since the daemon sends no summary. The owner's ruling that blanks copy targets and prompts
++(CLARIFICATIONS C-29; for summaries, the coordinator's ruling) does the same (measured: 316 × `a@b.test:/` or
++`a@b.test:~`, 3,475 bytes, and 257 × `a@b.test:.git`, 3,597 bytes, each joined by spaces, stored before, refused now;
++`scp x alice@host.example.com:/x` repeated is not, since its mask is shorter than the address). A preview received from a peer is stored as the peer
+ wrote it, since its body is committed under the author's signature and a receiver cannot re-mask it.
+ 
+ **Receiving.** `ReceivedChain` accepts an event only if its fields are in limits, it is for this
+@@ -688,7 +691,7 @@ Added by this build (each pinned by a test so the docs cannot drift — `tamper.
+   token glued to other letters, an unusual encoding, a secret split across lines, or a format nobody listed passes
+   through. So does an email address with a quoted local part, an encoded or spelled-out `@`, a single-label or numeric
+   domain, a non-ASCII byte in the domain (`alice@bücher.example` is kept; one in the local part or a later label is
+-  masked only in part), one glued to a following link, or one cut by the 64 KiB window end. An `@` in a link's user-info
++  masked only in part), or one cut by the 64 KiB window end. An `@` in a link's user-info
+   part is left to the URL rule (so `https://user@host.example/` is masked by neither rule): from a `://` that follows an
+   ASCII letter, digit, `+`, `.` or `-` to the first `/`, `?`, `#`, `,`, `;`, `)`, `]`, `}`, `|`, `&`, `(`, `[`, `{`,
+   `.`, `\`, `^` or control byte (0x00 to 0x1F, 0x7F) of the token, or the token's end (the coordinator's ruling; the `.`
+@@ -707,18 +710,23 @@ Added by this build (each pinned by a test so the docs cannot drift — `tamper.
+   `https://[REDACTED]@host.example.com/r`, and a dot in the user name or password hides the host too when the bytes just
+   before the `@` read as a local part (`https://first.last@git.example.com/r` gives `https://[REDACTED]/r`). An address
+   followed by `:` is kept only when the text after the `:`, to the end of its token, starts with `~`, holds a `/` or
+-  ends `.git`, AND that text starts with `/` or `~`, or the local part is `git`, or it ends `.git` (kept:
+-  `user@host.example.com:/tmp/x`, `user@host.example.com:~/x`, `git@host.example:org/repo`, `a@b.example:notes.git`). By
+-  the coordinator's ruling a relative scp or rsync target of a user other than `git` (`deploy@host.example.com:backup/`,
+-  `user@host.example.com:releases/v2/`), an rsync module (`user@host.example.com::module/`) and a Windows target
++  ends `.git`, AND the local part, after its leading `.` are trimmed, is exactly `git` (kept:
++  `git@host.example.com:/srv/repo.git`, `git@host.example:org/repo`, `git@host.example:~/repo`,
++  `git@example.org:security/report`). By the owner's ruling (CLARIFICATIONS C-29: copy targets and prompts blanked, git
++  remotes kept) an address of any other user before a `:` is masked, the user and the host together: an absolute or
++  home copy target (`scp notes.txt alice@host.example.com:/srv/notes/` gives `scp notes.txt [REDACTED]:/srv/notes/`), a
++  shell prompt with a full host name (`alice@host.example.com:~/src$` gives `[REDACTED]:~/src$`), an access-log
++  `user:/path` field, a subject led by a slash (`a@b.example:/etc/hosts: fix typo`), `~` alone, and, by the
++  coordinator's ruling (a `.git` token of another user is not a git remote), a token ending `.git`
++  (`a@b.example:notes.git`); as before, a relative scp or rsync target of a user other than `git`
++  (`deploy@host.example.com:backup/`), an rsync module (`user@host.example.com::module/`) and a Windows target
+   (`user@host.example.com:C:/x`) are masked, because no test of the token can tell `host:rel/path` from an address
+-  followed by a path-led subject (`a@b.example:net/ipv4: fix`). By the coordinator's ruling these stay readable before a
+-  `:`: a shell prompt with a full host name (`alice@host.example.com:~/src$`), an access-log `user:/path` field, a
+-  subject led by a slash (`a@b.example:/etc/hosts: fix typo`), and an absolute or home copy target
+-  (`user@host.example.com:/tmp/x`, `user@host.example.com:~/x`); whether they stay readable is an open question for the
+-  owner. An address in a link's path, query or fragment, `<address>:<port>`, an scp target with a bare file name, `.GIT`
++  followed by a path-led subject (`a@b.example:net/ipv4: fix`). Still readable: a prompt whose host has no dot
++  (`alice@laptop:~/src$`, not an address) and a link's own user name (`https://alice@example.org`,
++  `sftp://alice@files.example.com/x`). An address in a link's path, query or fragment, `<address>:<port>`, an scp target with a bare file name, `.GIT`
+   in upper case, a `.git` target followed by `)` or `,` (`(git@host.example:repo.git)`), a version pin with a letters
+-  label (`pkg@2.0.0.beta1` gives `[REDACTED]1`), and an address with domain characters glued after it are masked. It
++  label (`pkg@2.0.0.beta1` gives `[REDACTED]1`), an address with domain characters glued after it, and one glued to a
++  following link (`a@b.examplehttps://x.example/p` gives `[REDACTED]://x.example/p`) are masked. It
+   also over-masks (hashes, UUIDs, `PATH=`, file-like `name@file.rs`). It is a seatbelt.
+ - **Share level is not secrecy from the author's daemon**: the author holds every tier body and salt of
+   its own events (it must, to disclose them).
+@@ -915,7 +923,7 @@ Hashes:
+ | Pairwise `verify_together` | 04 §3.9 | `test9_verify_together_*` (together_no_compare) |
+ | Frame cap before use; no allocation by claimed length | hostile input | `alloc_cap::test9_*`, `test9_malformed_*` (parse_no_frame_cap) |
+ | Redact then truncate, 240 chars / 3 lines | 04 §6.5 (proposed) | `test10_*` (redact_no_pem, _bearer, _assign, _prefix, _long, _url, preview_241, preview_no_line_cap), `gate_redaction_misses` (redact_keep_format_chars) |
+-| Email addresses masked whole (ASCII, dotted domain; not in a link's user-info part, which also ends at `,` `;` `)` `]` `}` `\|` `&` `(` `[` `{` `.` `\` `^` or a control byte and opens only after a scheme byte, and not at a later `://` of a token that did not open; not before a `:` the colon test keeps; addresses in a link's path, query or fragment, joined to a link with no path, before `:<port>`, before a relative path of a user other than `git`, and glued to more domain characters are masked) | the owner's ruling (previews); the coordinator's ruling (summaries, the grammar) | `ae_listed_addresses_never_appear_in_a_preview` (redact_no_email, email_keeps_domain), `ae_prop_generated_addresses_never_survive` (redact_no_email, email_keeps_domain), `ae_what_is_not_an_address_is_kept_exactly` (email_eats_scp_and_urls), `ae2_addresses_in_links_are_masked` (email_url_whole_token), `ae2_addresses_before_a_colon_are_masked` (email_colon_any), `ae2_glued_addresses_are_masked` (email_whole_run_only), `ae2_xn_last_label_in_upper_case_is_masked` (email_xn_case_sensitive), `ae2_trailing_dash_is_trimmed` (email_no_dash_trim), `ae2_not_an_address_is_still_kept`, `ae3_address_joined_to_a_link_is_masked` (email_userinfo_slash_only), `ae3_address_before_a_colon_is_masked` (email_colon_later_slash), `ae3_stop_bytes_end_the_colon_token` (email_stop_whitespace_only), `ae3_non_ascii_ends_the_colon_token` (email_stop_keeps_non_ascii), `ae3_tilde_alone_is_kept` (email_tilde_not_kept), `ae3_prefix_does_not_take_a_dash` (email_prefix_takes_dash), `ae3_link_forms_still_kept`, `ae3_colon_forms_as_documented`, `ae3_old_previews_are_kept_as_written`, `ae_email_time_scales_linearly`, `ae2_email_time_scales_linearly` (release, ignored; `emails` alone 0.34/0.68/1.36 ms for 64/128/256 KiB of `a@`, one release run on one machine, 2026-11-26) and `ae3_email_time_scales_linearly` (release, ignored; `emails` alone 0.33/0.69/1.37 ms for 64/128/256 KiB of `a@`, one release run on one machine, 2026-11-27), `ae4_unopened_link_token_shelters_nothing` (email_unopened_token_reopens), `ae4_link_at_text_start_shelters_nothing` (email_scheme_at_text_start), `ae4_scheme_bytes_plus_dot_dash_open_a_link` (email_scheme_letters_digits_only), `ae4_git_user_is_lower_case_only` (email_git_any_case), `ae4_git_user_after_leading_dots` (email_git_before_dot_trim), `ae4_link_joined_by_a_control_byte_or_escape_is_masked` (email_userinfo_no_rfc_end), `ae4_link_with_a_dotted_host_shelters_nothing_after_it` (email_userinfo_no_dot_end), `ae4_old_previews_are_kept_as_written` and `ae4_email_time_scales_linearly` (release, ignored; `emails` alone 0.20/0.40/0.77 ms for 64/128/256 KiB of `http://localhost` then `\na@b.example` repeated, one release run on one machine, 2026-11-28) |
++| Email addresses masked whole (ASCII, dotted domain; not in a link's user-info part, which also ends at `,` `;` `)` `]` `}` `\|` `&` `(` `[` `{` `.` `\` `^` or a control byte and opens only after a scheme byte, and not at a later `://` of a token that did not open; not before a `:` the colon test keeps, which keeps the user `git` alone; addresses in a link's path, query or fragment, joined to a link with no path, before `:<port>`, before a `:` and a path, a `~` or a `.git` token of a user other than `git`, glued to more domain characters, and glued to a following link are masked) | the owner's ruling (previews); the coordinator's ruling (summaries, the grammar) | `ae_listed_addresses_never_appear_in_a_preview` (redact_no_email, email_keeps_domain), `ae_prop_generated_addresses_never_survive` (redact_no_email, email_keeps_domain), `ae_what_is_not_an_address_is_kept_exactly` (email_eats_scp_and_urls), `ae2_addresses_in_links_are_masked` (email_url_whole_token), `ae2_addresses_before_a_colon_are_masked` (email_colon_any), `ae2_glued_addresses_are_masked` (email_whole_run_only), `ae2_xn_last_label_in_upper_case_is_masked` (email_xn_case_sensitive), `ae2_trailing_dash_is_trimmed` (email_no_dash_trim), `ae2_not_an_address_is_still_kept`, `ae3_address_joined_to_a_link_is_masked` (email_userinfo_slash_only), `ae3_address_before_a_colon_is_masked` (email_colon_later_slash), `ae3_stop_bytes_end_the_colon_token` (email_stop_whitespace_only), `ae3_non_ascii_ends_the_colon_token` (email_stop_keeps_non_ascii), `ae3_tilde_alone_is_kept` (email_tilde_not_kept), `ae3_prefix_does_not_take_a_dash` (email_prefix_takes_dash), `ae3_link_forms_still_kept`, `ae3_colon_forms_as_documented`, `ae3_old_previews_are_kept_as_written`, `ae_email_time_scales_linearly`, `ae2_email_time_scales_linearly` (release, ignored; `emails` alone 0.34/0.68/1.36 ms for 64/128/256 KiB of `a@`, one release run on one machine, 2026-11-26) and `ae3_email_time_scales_linearly` (release, ignored; `emails` alone 0.33/0.69/1.37 ms for 64/128/256 KiB of `a@`, one release run on one machine, 2026-11-27), `ae4_unopened_link_token_shelters_nothing` (email_unopened_token_reopens), `ae4_link_at_text_start_shelters_nothing` (email_scheme_at_text_start), `ae4_scheme_bytes_plus_dot_dash_open_a_link` (email_scheme_letters_digits_only), `ae4_git_user_is_lower_case_only` (email_git_any_case), `ae4_git_user_after_leading_dots` (email_git_before_dot_trim), `ae4_link_joined_by_a_control_byte_or_escape_is_masked` (email_userinfo_no_rfc_end), `ae4_link_with_a_dotted_host_shelters_nothing_after_it` (email_userinfo_no_dot_end), `ae4_old_previews_are_kept_as_written` and `ae4_email_time_scales_linearly` (release, ignored; `emails` alone 0.20/0.40/0.77 ms for 64/128/256 KiB of `http://localhost` then `\na@b.example` repeated, one release run on one machine, 2026-11-28), `ae5_path_led_colon_address_is_masked` (email_colon_path_led_kept), `ae5_git_remotes_still_kept`, `ae5_git_token_of_another_user_is_masked` (email_colon_git_token_kept), `ae5_old_previews_are_kept_as_written` |
+ | Redaction linear in its input; summary input capped before redaction | A-m3 | `gate_redaction_time_scales_linearly` (release, ignored; 3/6/12 ms for 64/128/256 KiB) |
+ | No content in `Debug`/`Display` | brief item 10 | `test10_excluded_content_*` (debug_raw) |
+ | Bundle is a function of the set of records | determinism | `test11_*` (export_store_order) |
+diff --git a/docs/M0-OUTCOMES.md b/docs/M0-OUTCOMES.md
+index d6091b0..439ad77 100644
+--- a/docs/M0-OUTCOMES.md
++++ b/docs/M0-OUTCOMES.md
+@@ -407,3 +407,45 @@ fix typo`), and an absolute or home copy target (`user@host.example.com:/tmp/x`,
+ these stay readable is an open question for the owner.
+ 
+ Correction (2026-11-29, the coordinator's ruling): in the 2026-11-28 section, a link whose user name has no dot and whose user and host read as an address is kept only when its user name also holds none of the end bytes (`https://ali^ce@example.org` gives `https://ali^[REDACTED]`); and "the independent check's corpus" names two corpora: the 2026-11-27 paragraph's figures (798, 1,312, 575, 269, 80) are on the second check's corpus, the 2026-11-28 section's (25,704 inputs, 9,827 to 2,067, 2,648 to 40) on the third check's corpus.
++
++Correction (2026-11-30, the coordinator's ruling): the line above says "the independent check's corpus" names two corpora; it
++names three corpora: the 2026-11-27 paragraph's figures are on the second check's corpus, the 2026-11-28 section's on the third
++check's corpus, and the 2026-11-26 section's (1,294 to 140, 1,679 to 80) on the first check's corpus.
++
++Correction (2026-11-30, the coordinator's ruling): in the 2026-11-28 section, of the addresses still visible on that lane's own
++corpus of 24,110 inputs (2,876 shown, 2,108 shown only by their domain), 560 are generated strings no grammar reads as an
++address: 312 split from their local part by a whitespace byte just before the `@` (shown), and 248 shown only by their
++host (measured again at the commit this lane was cut from).
++
++Correction (2026-11-30, the coordinator's ruling): in the 2026-11-28 section, "every one left is kept by the colon test […] or
++reads as the link's user and host" holds for the third check's corpus, whose joins follow dotted hosts only.
++
++Correction (2026-11-30, the coordinator's ruling): in the 2026-11-28 section, "Logs already written are kept as written" is as
++wide as its test: an identity redactor stands in for the older build, and the stored full-tier bodies are compared.
++
++## 2026-11-30 — Copy targets and prompts blanked, git remotes kept
++
++Under the owner's ruling (CLARIFICATIONS C-29: copy targets and prompts blanked, git remotes kept) an address followed
++by `:` is kept only when the text after the `:`, to the end of its token, starts with `~`, holds a `/` or ends `.git`,
++and the address's user, after its leading dots are trimmed, is exactly `git`. Now masked, the user and the machine
++together: a copy target (`scp notes.txt [REDACTED]:/srv/notes/`), a shell prompt with a full host name
++(`[REDACTED]:~/src$`), a commit subject or an access-log field led by `/`, `~` alone, an address glued to a following
++link (`a@b.examplehttps://x.example/p` gives `[REDACTED]://x.example/p`), and, by the coordinator's ruling (a `.git`
++token of another user is not a git remote), an address of another user before a token ending `.git`
++(`[REDACTED]:notes.git`). The cost, by name: the log no longer shows which user and machine a copy target or a prompt
++with a full host name named. Still readable: a remote whose user is exactly `git` (`git@host.example.com:org/repo`), a
++mailbox called `git` before a path (`git@example.org:security/report`), a link's own user name
++(`https://alice@example.org`, `sftp://alice@files.example.com/x`), and a prompt whose host has no dot
++(`alice@laptop:~/src$`), which is not an address. The paragraph of the 2026-11-28 section that begins "By the
++coordinator's ruling an address stays readable before `:/` or `:~`" ends in an open question for the owner; this ruling
++answers it. Measured on the third check's corpus of 25,704 inputs, the addresses left visible fall from 2,107 to 1,149:
++558 followed by `:` and `/`, 240 by `:` and `~` and 160 by another user's `.git` token are now masked, and the 880 the
++colon test still keeps there have the user `git` (800 with no `.git` token, 80 with one). On the fourth builder's corpus
++of 24,110 inputs they fall from 4,984 to 4,252 (618 by `:` and `/`, 110 by `:` and `~`, and 4 copies of an address
++shown elsewhere); the 320 the colon test still keeps there have the user `git`. Every other rule answers as before: over
++233,921 inputs of ten corpora the old and new redactor differ on 11,657, each only where an address the old colon test
++kept by a removed clause is now masked (0 unattributed), and on none of them does the new redactor show a byte the old
++one masked. Logs already written are kept as written. Two red controls (`email_colon_path_led_kept`,
++`email_colon_git_token_kept`) and two red rows. The two test gaps the last check found (a user ending in `git` or three
++letters starting `gi`, and the control bytes between the boundary samples) now have tests; with those tests alone the
++old and new redactor differ on no input.
+diff --git a/scripts/red-controls-audit.sh b/scripts/red-controls-audit.sh
+index 8cf4116..d977221 100755
+--- a/scripts/red-controls-audit.sh
++++ b/scripts/red-controls-audit.sh
+@@ -269,6 +269,9 @@ ROWS=(
+   "email_git_before_dot_trim|ae4_email|ae4_git_user_after_leading_dots|AE4-5|AE4-5: kept address masked: leading dot"
+   "email_userinfo_no_rfc_end|ae4_email|ae4_link_joined_by_a_control_byte_or_escape_is_masked|AE4-6|AE4-6: address shown: json escaped line break, dotless host"
+   "email_userinfo_no_dot_end|ae4_email|ae4_link_with_a_dotted_host_shelters_nothing_after_it|AE4-7|AE4-7: address shown: equals after a dotted host"
++  # The owner's ruling: copy targets and prompts blanked, git remotes kept
++  "email_colon_path_led_kept|ae5_email|ae5_path_led_colon_address_is_masked|AE5-1|AE5-1: address shown: subject led by /"
++  "email_colon_git_token_kept|ae5_email|ae5_git_token_of_another_user_is_masked|AE5-3|AE5-3: address shown: a .git token"
+ )
+ 
+ bad=0

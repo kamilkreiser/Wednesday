@@ -1,0 +1,66 @@
+diff --git a/crates/coagent-audit/tests/ae4_email.rs b/crates/coagent-audit/tests/ae4_email.rs
+index 230f56c..2df6375 100644
+--- a/crates/coagent-audit/tests/ae4_email.rs
++++ b/crates/coagent-audit/tests/ae4_email.rs
+@@ -200,6 +200,18 @@ fn ae4_git_user_is_lower_case_only() {
+                 "git..@host.example",
+                 "[REDACTED]:x/y",
+             ),
++            (
++                "user ending in git",
++                "legit@host.example:x/y",
++                "legit@host.example",
++                "[REDACTED]:x/y",
++            ),
++            (
++                "three letters starting gi",
++                "gix@host.example:x/y",
++                "gix@host.example",
++                "[REDACTED]:x/y",
++            ),
+         ],
+     );
+ }
+@@ -275,7 +287,8 @@ fn ae4_link_joined_by_a_control_byte_or_escape_is_masked() {
+                 "alice@example.org",
+                 "{\"msg\":\"see http://[REDACTED]\"}",
+             ),
+-            // one sample per control byte class: 0x02-0x08 and 0x0E-0x1F
++            // a sample at each end of 0x02-0x08 and 0x0E-0x1F; the loop below adds every control
++            // byte that a link token can hold (0x09, 0x0A, 0x0C and 0x0D end the token first)
+             (
+                 "control byte 0x02, dotless host",
+                 "http://localhost\u{2}alice@example.org",
+@@ -302,6 +315,32 @@ fn ae4_link_joined_by_a_control_byte_or_escape_is_masked() {
+             ),
+         ],
+     );
++    let owned: Vec<(String, String, String)> = (0x00..=0x08u8)
++        .chain([0x0B])
++        .chain(0x0E..=0x1F)
++        .chain([0x7F])
++        .map(|c| {
++            let ch = char::from(c);
++            (
++                format!("control byte 0x{c:02X} in a loop, dotless host"),
++                format!("http://localhost{ch}alice@example.org"),
++                format!("http://localhost{ch}[REDACTED]"),
++            )
++        })
++        .collect();
++    assert_eq!(owned.len(), 29, "control: the loop's byte count");
++    let samples: Vec<(&str, &str, &str, &str)> = owned
++        .iter()
++        .map(|(name, text, want)| {
++            (
++                name.as_str(),
++                text.as_str(),
++                "alice@example.org",
++                want.as_str(),
++            )
++        })
++        .collect();
++    check_masked("AE4-6", &samples);
+ }
+ 
+ /// A `.` ends the user-info part, so a dotted host shelters nothing glued after it. Each join

@@ -1,0 +1,11 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb2/cbc897/logs/orig/y2.orig	2026-11-30 03:44:43
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb2/cbc897/trees/m_y2/crates/coagent-daemon/src/ipc.rs	2026-11-30 03:44:43
+@@ -289,7 +289,7 @@
+             let refused = (id, code::BAD_ARGS, "this command takes no arguments", false);
+             let a: ReadArgs = if no_args(&raw.args) {
+                 ReadArgs { call_id: None }
+-            } else if let Some(v @ serde_json::Value::Object(_)) = raw.args {
++            } else if let Some(v) = raw.args {
+                 serde_json::from_value(v).map_err(|_| refused)?
+             } else {
+                 return Err(refused);
