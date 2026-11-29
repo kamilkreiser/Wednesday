@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-11-30 10:10 from 297 lesson files (1,248,814 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 8 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-11-30 10:14 from 298 lesson files (1,251,187 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 9 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (8) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md
+**UNTAGGED (9) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8286,6 +8286,18 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - "What if it fails" and "what if it never returns" are two questions. Any ruling that adds an await, a retry, a lock or a poll to a request path states the bound, and what the caller receives when it passes, in the same sentence.
 - A method borrowed from another seat ("the gate did the same") is checked against what THIS seat will run that the other did not (a hook, a push, a deploy step).
 - These questions go to the builder in the plan answer. The gate is the check on the answer, not the first place the question is asked.
+
+
+## Platform K payment work is retired: client engagement and payments go through Platform S
+`2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md` · correction · 2026-11-30 · status: live · tier: UNTAGGED
+
+**The lesson:** Before commissioning, gating or carding any Secuura work, ask whether it touches PAYMENT on Platform K (billing service, Stripe, credits, checkout). If it does, it is retirable by Kam's word: do not start new work on it; card it for retirement instead.
+
+**How to apply:**
+- Every Secuura brief, gate commission and morning sweep filters Platform K payment tickets OUT of the work queue and INTO one retire list for Kam (card secuura-platform-k-payment-tickets-retire-1130 decides the form for PR 2299 and the batch).
+- A card about Platform K payment work cites this lesson; the KS-1933 short-list round (his 07:14 answer b) is cancelled by the 09:56 word.
+- Retiring is closing by Kam's word, not deleting: a PR is closed unmerged (reopenable), a ticket is moved to its retired or cancelled state with a comment citing his words; nothing is removed from the code without its own ruling.
+- "Don't forget" from Kam with no record found: say so plainly, record the direction here the same hour, and do not argue whether it was said.
 
 
 ## When a card offers 'leave the gap, named' or 'close it with one more round', recommend closing it
