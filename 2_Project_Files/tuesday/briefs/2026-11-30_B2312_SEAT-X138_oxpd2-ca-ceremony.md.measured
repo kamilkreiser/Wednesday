@@ -1,0 +1,116 @@
+296a3f45 | az <verb> --help under the OXPd folder 10:19 -> rc 0 each, saved h-sign/h-merge/h-pshow/h-create/h-kshow/h-racreate/h-radelete.txt
+948444e0 | az account show under <project>/4_Credentials/.azure 10:16:50 -> ec01829b-... a6b8fe11-... user
+c770f5dd | az role definition list --name <3 roles> 10:16:58 -> rc 0 x3, saved role-*.json
+5d250978 | role-Key_Vault_Certificates_Officer.json dataActions -> Microsoft.KeyVault/vaults/certificatecas/* present (10:16:58)
+e328dce8 | same file -> Microsoft.KeyVault/vaults/certificates/* present (10:16:58)
+682b668f | same file -> no keys/sign; role-Key_Vault_Crypto_User.json -> Microsoft.KeyVault/vaults/keys/sign/action present (10:16:58); gate B2313 i3 re-read -> equal
+76b3f465 | role-Key_Vault_Crypto_User.json -> Microsoft.KeyVault/vaults/keys/read present; absent from Certificates Officer (10:16:58)
+50f9e70d | statement of which K8 lines are certificate ops: dataAction mapping from role-*.json; the two certificate show lines NEVER RUN against Azure
+b3dce5b0 | key show = keys/read (Crypto User only), role-*.json 10:16:58; gate B2313 m4 -> same reading
+f17a4743 | role-Key_Vault_Crypto_User.json roleName -> Key Vault Crypto User (10:16:58)
+3102ca83 | test -e on <lane>, <srv>, mock-ca-root folder, /Volumes/OXPD2-MOCK-CA at 10:18 -> rc 1 each; gate B2313 i1 at 10:36:39 -> rc 1 each
+4fe6c580 | python3 -I json read models_latest.json levels.opus.model_id -> claude-opus-5-5 (10:17)
+22744a08 | same read checked_at_local -> 2026-11-30 09:52:21 +1100 (10:17)
+64ba8bed | NEVER RUN against Azure; DERIVED from _transformers.py:366-371 (policy keyProperties.exportable in certificate show output); the value false is what K8 must print, read live
+112ba676 | az role assignment list --scope <vault> --include-inherited 10:18:13 -> 1 row: Owner, User, principal 60270b08 (the target state after K10); post-K10 NEVER RUN
+d31e0976 | cmp seat-tools/ca2312.py d2313/fix1/ca2312_fix.py at 10:38 -> rc 0
+71b86964 | patched selftest, drafter scratch d2312/selftest-r2, 10:39:24, rc 0 -> 'SELFTEST: 12 of 12 PASS' (12 PASS lines); gate B2313 -> same
+89568a6b | folder of the run above: d2312/selftest-r2 created by the selftest (10:39:24)
+3b400d3f | PKCS#1 v1.5 equivalence: DERIVED custom.py:1340-1344 (crypto_client.sign RS256 over the given digest); selftest stand-in openssl pkeyutl -pkeyopt digest:sha256 -> verified by openssl dgst -verify (selftest PASS 'assemble verified the good signature'); real key sign JSON NEVER RUN
+bd57605c | ca2312.py source read; patched selftest, drafter scratch d2312/selftest-r2, 10:39:24, rc 0 row 'tbs: stand-in SKI, leaf AKI and issuer name all match' -> PASS
+94428a6d | ca2312.py cmd_assemble source (dgst -sha256 -verify); selftest controls flipped byte and other key -> refused (PASS)
+78f428e6 | openssl dgst -verify prints 'Verified OK' on success: selftest-r2 good path assembled only after that check -> ASSEMBLED printed
+feff917a | read _command_type.py:14-28 (def _encode_hex, base64 of bytes) at 10:14
+0d220026 | sed -n 10,40p _command_type.py -> _encode_hex at line 14, b64encode at 27-28
+669502ee | azure/keyvault/keys/crypto/_models.py:564-576 SignResult(key_id, algorithm, signature); todict camelCase -> keyId (DERIVED); live JSON NEVER RUN
+1e910ed1 | same SignResult field algorithm; enum value RS256 (h-sign.txt allowed values) DERIVED
+1be4b76b | same SignResult field signature (bytes -> base64 by _encode_hex) DERIVED
+4bf16b94 | h-pshow.txt rc 0: az keyvault certificate pending show --name --vault-name (10:19)
+0a240eae | _transformers.py:266 'csr': base64.b64encode(csr) read at 10:14; gate rehearsal: one-line base64 DER CSR accepted by `csr` (RELAYED)
+1b5f07ce | sed -n 255,275p _transformers.py -> csr line at 266
+c87284a5 | grep -n 'def get_json_object' core/util.py -> 538 (converts keys to snake case)
+3ce5276f | grep -n 'def to_snake_case' knack/util.py -> 128
+8e48dc61 | _validators.py build_certificate_policy: issuer_parameters.get('name') read at 10:15
+e5429f54 | same function: key_properties exportable/key_type/key_size/reuse_key read at 10:15
+8c7c72b9 | custom.py:1745 'if policy.issuer_name.lower() == \'unknown\'' returns get_certificate_operation at once (read 10:13)
+cbca3ac1 | sed -n 1737,1770p custom.py -> the unknown-issuer branch at 1745-1747
+8e01f8de | h-kshow.txt rc 0 (10:19): --name --vault-name --version
+a7b7a99a | _transformers.py:133-138 'exportable': result.properties.exportable read at 10:15; live value NEVER RUN
+dcb0d9c2 | _transformers.py:147 'managed': result.properties.managed read at 10:15; live value NEVER RUN
+e7d7b6ac | grep -n -A40 'def transform_key_output' _transformers.py -> lines 120-160
+c476658d | h-create.txt rc 0 (10:19): --policy -p [Required], --name, --vault-name, --tags
+250503f8 | h-racreate.txt / h-radelete.txt rc 0 (10:19): --assignee-object-id, --assignee-principal-type (create), --role, --scope
+08c066a4 | ls d2312/h-*.txt -> 7 files written 10:19
+e9b972c0 | az ad signed-in-user show --query id -o tsv 10:17 -> rc 0, GUID-shaped (python re check True)
+69978db5 | same output prefix -> 60270b08; equals the Owner row's principal prefix (role assignment list 10:18:13)
+fe682d0b | man hdiutil | col -b, -stdinpass paragraph (10:19) -> text quoted verbatim
+6fb06940 | /usr/bin/grep -c -i -F oxpd2-mock-issuing-ca history.md, CLARIFICATIONS.md, BACKLOG.md -> 0, 0, 0; control OXPd 114, 270, 507 (10:20)
+382d431d | /usr/bin/grep -c -i -F ca-ceremony same three -> 0, 0, 0; control as above (10:20)
+d93b4f22 | UNMEASURED by design (FACT 6 a lists it as unmeasured and decisive); read live at K5/K8
+23af27e8 | instruction to the seat (print hit lines by grep -n); the drafter's only hit line: history.md:46 (grep -n -i ceremony, 10:20)
+b9b54016 | instruction to the seat; the source file exists in seat-tools (ls 10:24); cp+cmp NEVER RUN by the drafter
+0a36618e | cmp of two copies of one file -> rc 0 expected; instruction to the seat
+b0d9d439 | the same argv shape run by the drafter: python3 -I -B seat-tools/ca2312.py selftest d2312/selftest-r2 root-req.cnf issuing.ext leaf.ext -> SELFTEST: 12 of 12 PASS (10:39:24)
+8fb3ebae | patched selftest, drafter scratch d2312/selftest-r2, 10:39:24, rc 0 -> SELFTEST: 12 of 12 PASS
+8c4cb51e | test -e <project>/3_Access_Keys/mock-server-tls 10:18 -> rc 1
+240935c0 | instruction to the seat; parent 3_Access_Keys test -d rc 0 (10:18), test -w rc 0 (gate B2313 i1, RELAYED)
+d1231b49 | test -e <project>/3_Access_Keys/mock-ca-root 10:18 -> rc 1
+a759e87b | instruction to the seat; parent writable as 240935c0
+d6b3fac6 | its folder absent (10:18, rc 1) so the file is absent
+2f373d45 | test -e /Volumes/OXPD2-MOCK-CA 10:18 -> rc 1
+c5ca197c | the same command run by the drafter 10:16:50 -> ec01829b-fdcb-4503-9834-eb2ffbd99169 / a6b8fe11-d1b5-4293-8727-b34aba08a705
+fe34cd03 | as c5ca197c
+f7154266 | as c5ca197c
+300b5dba | table text; C0's six sha256: shasum -a 256 seat-tools/* 10:24 (5 files) and 10:38 (ca2312.py 0fa8fcf7...) -> the six kit lines
+fd141ec9 | gate B2313 m1: hdiutil isencrypted on a throwaway AES-256 image -> 'encrypted: YES' (RELAYED); on <img> NEVER RUN
+8df7c3db | as fd141ec9
+07804a2e | file written by his K2 tee line; NEVER RUN
+3c252d4e | Owner row present on the vault now (role assignment list 10:18:13 -> Owner User); the two new rows NEVER RUN
+2b715f0d | gate B2313 m1: printf <throwaway> | hdiutil create -size 64m -fs APFS -volname GATE2313-TEST -encryption AES-256 -stdinpass -> 'created: ...' + deprecation WARNING, rc 0 (RELAYED); his tty run NEVER RUN
+da082e7f | gate B2313 rehearsal (VERDICT i2, RELAYED): root 4096 / CA:TRUE pathlen:1 critical / KU / SKI printed by the same openssl x509 flags
+dca5028e | table fragment (K5 Forbidden retry rule); role propagation UNMEASURED (FACT 6 c)
+c3035a84 | gate B2313 rehearsal (VERDICT i2, RELAYED): csr on a one-line base64 DER CSR in CN,O,C order -> subject printed and '(3072 bit)'; real KV CSR NEVER RUN
+8b7cf52a | issuing-policy.json subject holds 'CN=OXPd2 Mock Client Issuing CA 1' (file written 10:24, json load OK); KV encoding NEVER RUN (FACT 6 d)
+ea2cc465 | h-merge.txt rc 0 (10:19): --file -f [Required], --name, --vault-name; _validators.py:490-500 PEM blocks; live merge NEVER RUN (FACT 6 b)
+2990cf7b | NEVER RUN against Azure; DERIVED _transformers.py:366-371; expected false per issuing-policy.json keyProperties.exportable false
+29719605 | as 2990cf7b
+0df22944 | role-*.json 10:16:58: keys/read only in Crypto User
+c375fe14 | table fragment; C6 deadline is a kit rule, not a measurement
+cb4eb551 | gate B2313 rehearsal (VERDICT i2, RELAYED): same -> PASS on equal DER, FAIL rc 3 on the root's DER; ca2312.py cmd_same source prints 'SAME: PASS|FAIL'
+d9047fae | as cb4eb551
+f6206e65 | as dcb0d9c2 (DERIVED, live NEVER RUN)
+3d97dedd | JsonWebKey field kty -> keyType alias in the kit's own --query; DERIVED (_transformers.py:127-146); live NEVER RUN
+fd6f4389 | as 64ba8bed
+aa7429e3 | patched selftest, drafter scratch d2312/selftest-r2, 10:39:24, rc 0 ran cmd_tbs with the same argument shape -> SKI, TBS bytes 669, DIGEST printed
+1f7ff6d4 | patched selftest, drafter scratch d2312/selftest-r2, 10:39:24, rc 0 ran cmd_assemble with the same argument shape -> ASSEMBLED .../leaf.pem | sha256 Fingerprint=DD:6A:...
+3fe0e509 | as 1f7ff6d4: the line starts 'ASSEMBLED'
+5d809cb2 | table fragment naming the exchange folder; path absent (lane test -e rc 1, 10:18)
+93154b90 | hdiutil detach: man hdiutil verb present; NEVER RUN on <vol> (gate could not attach in its sandbox, VERDICT i2)
+524837b6 | rule: after detach, test -e '<vol>' must print rc 1; NEVER RUN
+4915421e | keyvault commands.py certificate group lists delete (sed -n 245,275p, 10:13); NEVER RUN, rollback only
+c0c01804 | a new file name for a second signature (R3a, gate m5 fix text); NEVER RUN
+67169314 | AZ-5 hand-off text; RELAYED X129 STATUS (restart-1, restart-2 by the agent login) and gate B2301 (vm show); not run by this kit
+ecfe483f | RELAYED X129 STATUS lines 113-139: 'datasec-suite-boot: secrets: ok 3 staged' in J1 boot reads
+e6ad7ebd | as 112ba676
+9507d505 | /usr/bin/grep -c -F 'STOPPED: NEEDS TUESDAY' over this kit -> 8 (control STOPPED 9) at 10:44; the seat WRITES this last line, matches nothing
+84afb949 | standing-line prose (shell rules), no literal to match
+069bd9c2 | rule text: the detach rc is printed by the seat; NEVER RUN
+c0fadcc5 | HOLDS prose fragment, no literal to match
+c49ca274 | HOLDS prose fragment, no literal to match
+fa401745 | HOLDS prose fragment, no literal to match
+f2696011 | path of P4's key; absent at 10:18 (folder rc 1); written by the seat
+824bbda1 | RELAYED gate B2301 ask 3: R7 Key Vault Secrets Officer for the agent login on oxpd2-mock-kv, live by role assignment list --all
+556f8742 | AZ-5 hand-off text; RELAYED X129 STATUS (restart-1, restart-2 by the agent login) and gate B2301 (vm show); not run by this kit (line moved +1 by round 3)
+dd4221bc | RELAYED X129 STATUS lines 113-139: 'datasec-suite-boot: secrets: ok 3 staged' in J1 boot reads (line moved +1 by round 3)
+41082d72 | as 112ba676 (line moved +1 by round 3)
+b1999acb | standing-line prose (shell rules), no literal to match (line moved +1 by round 3)
+8ad88434 | rule text: the detach rc is printed by the seat; NEVER RUN (line moved +1 by round 3)
+22aa10b8 | HOLDS prose fragment, no literal to match (line moved +1 by round 3)
+b4cc4030 | HOLDS prose fragment, no literal to match (line moved +1 by round 3)
+9cac2da6 | HOLDS prose fragment, no literal to match (line moved +1 by round 3)
+c9f26598 | path of P4's key; absent at 10:18 (folder rc 1); written by the seat (line moved +1 by round 3)
+53f5b546 | RELAYED gate B2301 ask 3: R7 Key Vault Secrets Officer for the agent login on oxpd2-mock-kv, live by role assignment list --all (line moved +1 by round 3)
+e9970b31 | /usr/bin/grep -c -i -F 'STOPPED: NEEDS TUESDAY' over this kit -> 8 (control STOPPED 9) at round 3; the seat WRITES this last line, matches nothing
+16c80f81 | hdiutil info: man hdiutil verb (lists attached images with their image-path and mount points); on <img> NEVER RUN (gate B2313 could not attach in its sandbox)
+380c8ab1 | path of the image; absent now (its folder test -e rc 1, 10:18); made by his step 3; NEVER RUN
+cd4e564a | rule text from gate B2313 R2-M1 fix (mv the marker to quarantine); NEVER RUN
