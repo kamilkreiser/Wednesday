@@ -1,0 +1,66 @@
+B2275 LANDING TEXT for Tuesday. Gate G2 (Sonnet), a DELTA read of the counts merge, round 1: see VERDICT.md for the grade; this text assumes a grade with no Blocker.
+Repo datasecau/Reporting_Dashboard_Au. NO pull request exists yet (open PR heads [], read 01:27 AEDT Mon 30 Nov). Branch b2257/l4-rd1046-rd249.
+HEAD (pin) 5a06c6b63159c5eb27277941ade5da36993b2852 = M2, a MERGE commit, parents K 741b24b42bd26b7b020f866d22fbd27238a933e0 (first) and main 5a95a51d58536b3c42e8257781243748ecc478cc (second, the merge commit of pull request 271). K's chain: K <- A2 8215765b77f3cabd3cec555297d3532a3d5c9466 (RD-249) <- A1 f5771f91e2a3cf1f96bf3ac236176775d4c02cab (RD-1046) <- e98b6fd984bf7eaaf55fa0302dac222b5e6ee5f3. Gate B2265 (GO WITH FINDINGS) graded A1, A2 and K; gate B2268 (GO) graded main's new commits; this gate graded M2 alone (VERDICT.md).
+Main at gate 5a95a51d58536b3c42e8257781243748ecc478cc (read by gh api -X GET at 01:27:23 and 01:28:20); compare main...M2 ahead 4, behind 0, five files.
+Every gh call is made with GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/4_Credentials/.gh-config'.
+
+0. HOLDS FIRST
+   a. The pin is a merge commit built from main at 5a95a51d. If main moved, read step 1 BEFORE opening: a move of the counts file, scripts/qa-surface-up.sh, __tests__/rd1044-*, rd1046-*, rd249-*, __tests__/helpers/**, scripts/verify-suite.sh, package*.json, jest.config.js, .github/** or any of L3's six paths means a seat redoes the merge (merge commit, project command, never "Update branch", never rebase).
+   b. Main's own `Build` run at 5a95a51d was in_progress at 01:28 (run 46267729003; Gitleaks Scan, npm-audit, Deploy demo, Push on main already done). Read it complete and green (6659/422) before merging: it is the baseline this branch merges onto.
+
+1. RE-MEASURE BEFORE OPENING
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/main --jq .object.sha  -> 5a95a51d58536b3c42e8257781243748ecc478cc
+     If main moved: git diff --name-only 5a95a51d58536b3c42e8257781243748ecc478cc..<new main> must touch none of the paths of 0a, and not the six L3 paths (static/js/index.js, static/css/index-styles.css, static/css/dark-mode.css, __tests__/rd1038-high-risk-label-contrast.test.js, tests/e2e/light-baselines.json, the counts file). Other paths (HISTORY.md, BACKLOG.md, JIRA.md, docs/**, other static/** or backend/** files) do not break the pin; GitHub's merge commit M then has a tree that differs from M2's by exactly those paths, so say so in step 4.
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/matching-refs/heads/b2257 --jq '.[]|[.ref,.object.sha]|@tsv'  -> exactly one row: refs/heads/b2257/l4-rd1046-rd249  5a06c6b63159c5eb27277941ade5da36993b2852
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/5a06c6b63159c5eb27277941ade5da36993b2852 --jq '[.parents[].sha]'  -> ["741b24b42bd26b7b020f866d22fbd27238a933e0","5a95a51d58536b3c42e8257781243748ecc478cc"]
+   gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/compare/main...5a06c6b63159c5eb27277941ade5da36993b2852' --jq '[.status,.ahead_by,.behind_by,([.files[]|[.filename,.status,.additions,.deletions]])]'
+     -> ["ahead",4,0,[["__tests__/rd1044-qa-surface-first-boot-block.test.js","modified",9,2],["__tests__/rd1046-qa-surface-first-boot-retry.test.js","added",156,0],["__tests__/rd249-qa-surface-concurrent-stands.test.js","added",167,0],["scripts/qa-surface-up.sh","modified",85,3],["scripts/verify-expected-counts.json","modified",3,3]]]
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/pulls?state=open --jq '[.[]|.head.ref]'  -> []
+   The ruleset (read 01:28, rules/branches/main): deletion, non_fast_forward, code_scanning, required_status_checks. No check is required by name; NEVER press "Update branch" (it would move the pin).
+
+2. OPEN THE PULL REQUEST (Tuesday's verb, the seat never)
+   Title: pr-title.txt. Body: pr-body.md (no name, card, seat or build id; the choices named as the coordinator's; the named limits).
+   Base main, head b2257/l4-rd1046-rd249, NOT a draft. build.yml builds pull requests to main, so the PR's own checks include the hosted `build` job: the FIRST real Linux run of the merged tree (the three cell files and the counts pair 6668/424).
+
+3. WAIT FOR THE CHECKS
+   bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh' datasecau/Reporting_Dashboard_Au <n> 5a06c6b63159c5eb27277941ade5da36993b2852 60 40 --min-checks 7
+   The last merged NexusAI pull request is 271 (merged 2026-11-29T13:29:34Z, head 2a4f284a, merge commit 5a95a51d). Its set, read at 01:28: check-runs total 8 on the head, every one completed/success, SEVEN distinct names, EIGHT runs: CodeQL | Analyze (actions) | Analyze (python) | Analyze (javascript-typescript) | audit-production-deps (twice: push and pull_request) | build | scan.
+     arm-ttk does NOT start (its paths are azure-marketplace/**, scripts/arm-ttk-check.sh and its own file; none touched). One audit-production-deps run (push) may already exist on 5a06c6b6 from the branch push.
+     Exit 0 = all green; exit 1 or 5 = STOP: read the run, never re-run blindly.
+   Read the `build` job log (gh api -X GET --allow-escape-sequences repos/datasecau/Reporting_Dashboard_Au/actions/jobs/<id>/logs) for: `VERDICT: PASS` with `6668/6668 tests passed across 424 suites` (match the words, the dash may be an em dash); `PASS __tests__/rd1046-qa-surface-first-boot-retry.test.js`; `PASS __tests__/rd249-qa-surface-concurrent-stands.test.js`; `PASS __tests__/rd1044-qa-surface-first-boot-block.test.js`; `PASS __tests__/rd1038-high-risk-label-contrast.test.js`; counts of `FAIL ` lines 0 and `EADDRINUSE` 0 (print a control for each literal on a line known to hold it).
+     A red on a new cell there = NO MERGE, a fix round: read the failure text, send it to a seat; never re-run to a green. Linux premises not measured on Linux (UNMEASURED): GNU mktemp, date -u, mv, ls -A, git on the runner, a case-sensitive file system; the rd249 file runs two stands with a 3 second stand-in install.
+   Code scanning against main's baseline (read 01:28): the javascript-typescript analysis at 5a95a51d reads 29 results (python 0, actions 0; the same 29 at e98b6fd9); 22 open alerts on main, in backend/incidents.js, backend/jsonStorage.js, backend/routes/entraProvisioning.js, backend/server.js, backend/services/emailService.js, tests/uat-run.js (control: the listing is a 22-row array). NONE sits in a changed path (qa-surface-up, rd1044, rd1046, rd249, the counts file: 0 rows). NO local CodeQL was run at M2 (kit Q-5); the merge adds no path beyond those of gate B2265's read, which read local CodeQL at K: results head 29 base 29, NEW 0.
+     gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/code-scanning/analyses?ref=refs/pull/<n>/head&per_page=6' --jq '.[]|[.commit_sha[0:8],.results_count,.category]|@tsv'
+       A 0 or "no new alert" read here cannot fail as proof of absence; it is NOT a landing condition. The check that can fail is 4b. If the PR's code-scanning check names any alert as new: NO MERGE, read it; never dismiss.
+
+4. LAND: A MERGE COMMIT PINNED TO THE HEAD. NEVER SQUASH, NEVER REBASE.
+   Rule: C-190 (/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/1_Project_Definition/CLARIFICATIONS.md line 2067; print with awk NR==2067): "2. Merge path: open a PR from the gated branch, wait for CodeQL (a background wait that EXITS), then land the SAME commit. Never squash, never rebase ([[C-68]])."
+   A squash would fold A1, A2, K and M2 into one commit and lose the merge's own record of the counts; a rebase would rewrite all four and drop M2. Only --merge keeps 5a06c6b6 and its two parents on main.
+   gh pr merge <n> --repo datasecau/Reporting_Dashboard_Au --merge --match-head-commit 5a06c6b63159c5eb27277941ade5da36993b2852
+   Then: gh api -X GET repos/datasecau/Reporting_Dashboard_Au/pulls/<n> --jq .merge_commit_sha   (call it M)
+         gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/<M> --jq '[.parents[].sha]'
+           -> two parents: 5a95a51d58536b3c42e8257781243748ecc478cc (or the main before the merge) and 5a06c6b63159c5eb27277941ade5da36993b2852; one parent = squashed or rebased: STOP.
+         gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/main --jq .object.sha -> M
+         M's tree must equal M2's tree when main has not moved: gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/<M> --jq .commit.tree.sha  vs  .../commits/5a06c6b63159c5eb27277941ade5da36993b2852 --jq .commit.tree.sha -> equal (the gate read M2's tree ff0bd5c4a4b2dd0259822fd93697301f85e68225 and main's 9a80731ebb2145e0f6cd7dab8f570989263fe9a0).
+   4b. AFTER THE MERGE (the check that can fail): gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/code-scanning/analyses?ref=refs/heads/main&per_page=6' --jq '.[]|[.commit_sha[0:8],.results_count,.category]|@tsv'
+       -> the javascript-typescript analysis at M reads 29 (as main). A higher count is a new round: read each new alert; never dismiss one. Open alerts expected 22.
+   4c. Main's own push `build` at M: read it for `VERDICT: PASS` 6668/424 as in step 3.
+
+5. DEPLOY DEMO: READ ONLY. A RUN WILL START; BOTH JOBS MUST READ SKIPPED; APPROVE NOTHING. THE C-224 HOLD STANDS.
+   .github/workflows/deploy-demo.yml at M2 (gate read with git show; the branch changes nothing under .github/: 0 paths vs main): `on: push` to main with `paths-ignore` '**.md', docs/**, 'tests/**' (the e2e folder, not `__tests__/`) plus workflow_dispatch. This merge touches `__tests__/**` and `scripts/**`, which are NOT ignored, so the push STARTS a `Deploy demo` run (workflow id 333076536).
+   WHY NOTHING DEPLOYS: both jobs carry `if: ${{ ... vars.CI_DEPLOY_ENABLED == 'true' ... }}` (build line 53, deploy line 91). Read 01:28: repository Actions variables total_count 0; organization variables 0; environment `demo` variables 0; environments demo [required_reviewers], dev []. Newest Deploy demo runs on main: 46267729079 at 5a95a51d push completed/skipped (jobs: build completed/skipped, deploy completed/skipped, read 01:28); 46026849711 at e98b6fd9; 45997366088 at 826bb7a8; 45948221672 at d2aeecf8, all completed/skipped. THE DEMO DEPLOY HOLD STANDS (CLARIFICATIONS.md line 2412). The hold is about the act, not the content.
+   BEFORE PRESSING MERGE, Tuesday re-reads and requires all three (the switch reads BEFORE the merge):
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/variables --jq .total_count              -> 0 (or, if not 0, CI_DEPLOY_ENABLED absent from .variables[].name)
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/organization-variables --jq .total_count -> 0 (same rule)
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/environments --jq '[.environments[]|[.name,[.protection_rules[]|.type]]]' -> demo with required_reviewers, dev with none; and .../environments/demo/variables total_count 0
+     Any of these reading the switch ON: DO NOT MERGE; card it to the product owner under the C-224 hold.
+   AFTER THE MERGE:
+     gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/actions/workflows/333076536/runs?head_sha=<M>' --jq '.workflow_runs[] | [.id,.event,.status,.conclusion] | @tsv'
+       Expect one push run, completed/skipped within about a minute. If none appears after about 5 minutes read runs?per_page=5 and say so. Do not dispatch one.
+     gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/actions/runs/<run id>/jobs' --jq '.jobs[] | [.name,.status,.conclusion] | @tsv'
+       Expected: build completed skipped, deploy completed skipped. BOTH must read skipped: the landing reads it as NOT DEPLOYING.
+   IF EITHER JOB RUNS (queued, in_progress, waiting, success), THE SWITCH IS ON: approve nothing, and do not cancel, re-run or dispatch. Card it to the product owner at once under the C-224 hold with the run id and job states. Make no HTTP request to the demo site in any case.
+
+6. AFTER THE LANDING
+   a. Tell any seat that stands surfaces: scripts/qa-surface-up.sh on main now holds the setup lock (two stands of one head wait for each other from the worktree step to the seed; the server start is outside the lock).
+   b. Hand FOR-RECORDS.md to the records pass (RD-1046 and RD-249 comments and moves; the ticket candidates).
