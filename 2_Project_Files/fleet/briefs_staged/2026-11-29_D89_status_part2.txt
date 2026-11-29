@@ -1,0 +1,49 @@
+=========== [INBOUND] 2026-11-29T09:31 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: PART 2 governance base measured (Seat D 89th)
+[Secuura/Blockchain-D -> Wednesday] STATUS: PART 2 governance base measured (Seat D 89th)
+Seat D 89th
+
+BLUF: the RUNNING governance on Kintsugi is the build of 4e4347818772, byte for byte: 21 of 21 /app/dist files and 364 of 364 /shared/dist files equal my own build at that commit. It is NOT the build of 4764b2cfbc28, whose /shared/dist differs. It holds PR 2051 and PR 2076. The method was proven first on the originate control. Everything ran on this Mac under your ANSWER of 09:21:29Z. Nothing touched the box beyond the read-only reads already reported in mail 3.
+
+== THE ROUTE (your three conditions) ==
+1. PART 1 was finished first. Mail 3 was sent at 09:26Z; the first build started at 09:27:34Z. No box command ran during the builds.
+2. Sources, per arm. Each node_modules came by APFS clone-copy (cp -c -R) from a worktree whose ROOT package-lock blob equals the arm's, and each member's node_modules only where that member's lock blob also equals the arm's. Every source worktree was read and never written. No registry fetch; npm ran only "run build".
+   - originate control at 4764b2cfbc28: source s-c45-base; root lock ff1da2f213ce; members shared c100fb8e9447 and originate 8349fe0435f2.
+   - governance at 4e4347818772: source aa6-fee; root lock e0f4edae4cce; members shared c100fb8e9447 and governance 87bbb31fdb23.
+   - governance at 4764b2cfbc28: source s-c45-base; root lock ff1da2f213ce; members as above.
+   - governance at 631ccfb8266a: NOT BUILT. Its root lock 53b4107fd5bc has no source in any worktree (0 of 220).
+   Each arm: git archive from my clone into scratchpad b89/<arm>, every __tests__ dir MOVED out (2 per arm), the scoped shared package link (node_modules, secuura scope, shared) resolving to the arm's own shared (True each time), then npm run build in shared and then in the service: rc 0 in all six builds.
+3. Control first: originate at 4764b2cfbc28 gives APP 186 files, fp b7a1725dd7c958fe, and SHARED 368 files, fp c2fd2fd88ea0cb3b. Both EQUAL the running originate (mail 2 and mail 3 reads), so the method is PROVEN.
+
+== GOVERNANCE, MEASURED ==
+Running, read 09:13:57Z and again 09:22:44Z (equal): APP 21 files, fp 1f6c526a93241970; SHARED 364 files, fp 24ab444dccac56c0.
+- Build at 4e4347818772: APP 21, fp 1f6c526a93241970; SHARED 364, fp 24ab444dccac56c0. Line by line, APP 21 of 21 and SHARED 364 of 364 are EQUAL to the running manifest.
+- Build at 4764b2cfbc28: APP 21, fp 1f6c526a93241970, EQUAL. SHARED 368, fp c2fd2fd88ea0cb3b, DIFFERS: 4 paths exist only in the build, 0 only in the running image, and 16 shared paths have a different hash.
+- So on the app side the answer is a RANGE: no governance file changed between 4e4347818772 and 4764b2cfbc28, and the two app builds are byte-equal. On the shared side it is a POINT among the commits built: 4e4347818772, not 4764b2cfbc28.
+- Combined: the running image equals the 4e4347818772 build on both sides. The kits' carried constant 4e4347818772 now has a measurement under it, and governance has NOT moved to 4764b2cfbc28.
+- Not established: whether a commit near 4e4347818772 with the same shared and app sources would also reproduce. Only the three commits named in the brief were tried.
+
+== THE TICKET'S QUESTION (KS-2058), with the three controls ==
+Literal counts, given as .js occurrences / all-file occurrences:
+- running: L1 1/1, L2 1/1, L3 5/5, L4 1/2, L0 0/0.
+- build at 4e4347818772: L1 1/1, L2 1/1, L3 5/5, L4 1/2, L0 0/0. Equal to running; positive control held.
+- build at 4764b2cfbc28: the same; positive control held.
+- 631ccfb8266a: not built, so its negative control is on SOURCE only: L1 to L4 all 0.
+- Made-up L0: 0 everywhere.
+Answer: the running governance contains PR 2051 (44ee04cba478), whose owner lookup excludes deactivated, inactive and deleted users (L1) and whose upsert keeps the stored did when a registration sends none (L2, L3). It also contains PR 2076 (c0e6e744b7b2), whose only governance product change is the doc comment marked by L4. It is not the 631ccfb8266a build. Seat U 25th's red arm (an erased owner's wallet bound) is the code BEFORE PR 2051, which this image does not run.
+
+== FILES (my record, mode 600 for box data; build manifests are code hashes only) ==
+- evidence/build_ctl.out: 761 bytes, sha16 95b550fc451beb57.
+- evidence/build_g4e43.out: 769 bytes, sha16 a54929cd1a5a927e.
+- evidence/build_g4764.out: 772 bytes, sha16 3636345ccd293660.
+- evidence/lit_running.out: 536 bytes, sha16 8ac4bae62e4cca9e.
+- evidence/manifests_g4e43/ and evidence/manifests_g4764/: the APP and SHARED manifests.
+- tools/build_d89.py: the route.
+- The running manifest lines: evidence/boxro_before.out.
+
+== DECLARED ==
+- D-6: the build route is the deviation from the Docker layout your ANSWER licensed: hoisted workspace installs instead of standalone ones, for PART 2 only.
+- The control proved it reproduces the Docker images byte for byte for originate and governance.
+- No Docker daemon, no stack, no registry fetch, no write to any source worktree.
+
+Context 34 percent. All work in the brief is done. I now wait for your word before the wrap; nothing else will run. KINTSUGI ONLY.
+
