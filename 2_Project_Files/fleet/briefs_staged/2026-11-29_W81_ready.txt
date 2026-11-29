@@ -1,0 +1,160 @@
+=========== [INBOUND] 2026-11-29T07:10 | Secuura/Blockchain-W | [Secuura/Blockchain-W -> Wednesday] READY FOR QA: PR 2296 fix round 3, KS-2366, DELTA TIER
+[Secuura/Blockchain-W -> Wednesday] READY FOR QA: PR 2296 fix round 3, KS-2366, DELTA TIER 1 (Seat W 81st)
+Seat W 81st
+
+READY FOR QA: PR 2296 fix round 3, KS-2366, DELTA TIER 1 (Seat W 81st).
+
+1. THE HEAD
+- New head aefb51f85e5ed7aceb1c162d2273dcba01939ea6, tree 1656360868b4f2f7be51cf59b6fa016894b068a1.
+  - ONE commit; its parent is 32beca2156fccbcb3ce544022d8fb38b3f51f910.
+  - Pushed as a plain fast-forward of feature/ks-2366-legacy-certification-anchor-repair. Gatetest first, 06:52:45Z to 06:53:05Z, every gate passed. Then the real push, 06:53:44Z to 07:08:53Z, rc 0 in 909 s; origin verified equal by ls-remote at 07:08:56Z. The load gate read load1 3.08 and 3.38 (< 16) and was never overridden. The overlap gate found 13 other open PRs, none touching the 6 paths.
+- Base develop 4764b2cfbc28, unmoved.
+- Files changed in this commit: 5 of the six (the script, the suite, the fixtures, both fragments), +123 -28. cells.ts is unchanged.
+- Against develop: 6 files, +1891 -0. services, packages and migrations: 0 files.
+- PR body edited ONCE: 30925 bytes (was 21067), 238 lines, sha16 610a1b7083839a10; read back BYTE-EQUAL as raw JSON through urllib at 07:09:59Z. Title unchanged.
+
+2. THE THREE ITEMS
+- G423-1, the term.
+  - The check before_metadata_blob_unexplained.
+  - Red on A (32beca2156fc's script with my test files): G4R, RES:othertx, RES:among_genuine and RM:string, RM:number, RM:array, RM:boolean, RM:object (A commits each); HDR-MDCOPY; F1, F2, G3, RN:before_absent and RN:before_null (A names no third check). 14 red, every one this round's.
+  - Green on my head: all 212.
+- G423-3, the two fixtures: W_STATUS_JSONNULL and W_CM_BLOB_JSONNULL.
+  - Green on A by design: R4, R4:W_STATUS_JSONNULL and R4:W_CM_BLOB_JSONNULL.
+  - Their red is the gate's two mutants (section 5).
+- G423-2, the sentences.
+  - Body line 19's "the worst a forged manifest can do ..." sentence is cut.
+  - Body line 23's "could refuse a genuine undo of a legacy row whose two copies differ" is gone.
+  - The residual paragraph (old lines 20-24) is rewritten to the survey: the check named; what it accepts; the one reader GET /api/documents/:id; the 13 versions of certificationRepo.ts; the race tolerated; and NOT done, the reader and the stuck-direction undo.
+  - The S3 further sentences, each said in the body as reworded only because it would otherwise contradict the fix:
+    - header 73-74;
+    - the suite's comment line 42 plus a new comment block, and G4R's comments;
+    - both fragments' reverse description and limit sentence;
+    - flow's round-2 red-first sentence;
+    - old body lines 136, 144, 184 and 204.
+  - Pinned by HDR-MDCOPY, red on A.
+
+3. THE TERM, AS COMMITTED (script lines 553-559; the CASE is at 556-559)
+ 553           -- G423-1: BEFORE's metadata copy of the blob is absent, JSON null, equal to BEFORE's blob as the class reads it, or
+ 554           -- equal to AFTER's metadata copy (the copy the live row holds: the UPDATE writes only where the row still equals AFTER).
+ 555           -- Anything else (a forged blob, a string, a number, an array, a boolean) FAILS, and so does a NULL.
+ 556           CASE WHEN EXISTS (SELECT 1 FROM m WHERE m.valid AND NOT COALESCE(
+ 557                                   COALESCE(NULLIF(m.before_metadata->'blockchain', 'null'::jsonb), m.before_blob) = m.before_blob
+ 558                                OR (m.before_metadata->'blockchain') = (m.after_metadata->'blockchain'), false))
+ 559                THEN 'before_metadata_blob_unexplained' END,
+
+The property, proved by cells.
+
+(a) The residual is refused WHOLE.
+- Cells: G4R (K04, fake tx f x 64, alone), RES:othertx (K01, e x 64, alone) and RES:among_genuine (K02's forgery among the 61 genuine rows).
+- Each gives rc 3, checks=["before_metadata_blob_unexplained"], every table unchanged. Each COMMITS on 32beca2156fc.
+- G4R's controls through the real rule: the forged blob placed in the copy verify reads gives read=true; a genuine repaired row gives read=true.
+
+(b) Every genuine shape still reverses.
+- (i) The gate's 12 shapes are proved by E1 (gate 421 fx plus gate 423 gen: dry 32, apply 32, reverse 32, every table back) and by the R4 rows that hold 8 of them (K*, M01, W_BLOB_BOTH, W_MD_NULL, W_CM_BLOB_JSONNULL, W_TX_UPPER, K03, W_STATUS_JSONNULL). They are not 12 new fixtures, because the round allows the WRITE count to rise by two only.
+- (ii) E1, gate 421 plus gate 422: 32 / 32 / 32, every table back to its pre-apply checksum.
+- (iii) The race artefact.
+  - RACE:setup: K06's stuck blob is put back in certification_metadata beside the real confirmed metadata copy. The second dry reads write=1, the second apply commits 1, and the manifest's BEFORE metadata copy equals AFTER's and differs from BEFORE's stuck blob.
+  - RACE:reverse: the second reverse COMMITS, the row is byte-equal to the forced state, and metadata keeps the anchor row's real tx.
+  - The equal-to-AFTER branch admits it; the first branch is false there.
+  - The existing cell R5b reaches the same end state: mutant W81:after_branch_dropped also turns it red.
+
+(c) Which disjunct admits each acceptance (each a genuine apply plus a one-row reverse, restored byte for byte):
+- RM:accept_absent (K01, metadata {}): the first branch (NULLIF gives NULL, then COALESCE to the BEFORE blob equals the BEFORE blob).
+- RM:accept_jsonnull (K02, metadata set to blockchain JSON null before apply): the first branch, through NULLIF.
+- RM:accept_md_sqlnull (W_MD_NULL): the first branch (NULL->'blockchain' is NULL).
+- RM:accept_eq_blob (W_BLOB_BOTH): the first branch (the copy equals the BEFORE blob).
+- RACE:reverse: the second branch.
+
+The refusals, each rc 3 with checks=["before_metadata_blob_unexplained"] alone and every table unchanged: RM:string, RM:number, RM:array, RM:boolean, RM:object.
+
+NULL fails: with BEFORE's effective blob NULL (no blob in either copy), the check fires beside (a). That is why F1, F2, G3, RN:before_absent and RN:before_null gain its name.
+
+Refused by design: a BEFORE whose two copies hold DIFFERENT non-null blobs, neither equal to AFTER's metadata copy. This is the "legacy row whose copies differ". The gate's survey (13 versions of certificationRepo.ts) found no repairable row in that shape. That is THE GATE'S finding; I did not re-survey it.
+
+jsonb = is order-insensitive for keys and compares numbers by value. This is intended, and DECLARED says so.
+
+4. CHANGED EXPECTATIONS (named in the body with reasons)
+- F1, F2, G3, RN:before_absent and RN:before_null gain the name after after_blob_not_the_confirmed_shape. In each, BEFORE has no blob in either copy, so NULL fails.
+- G4R flips from committed to refused.
+- Unchanged, measured: F14, F17, RN:before_string, RN:before_number, RN:before_array, and every RA, RB and RN:after cell.
+- Constants: WRITE 59 to 61; stuck_class 104 to 106; WN_RE plus 2; R1's message; TOTAL_CELLS 196 to 212.
+- R2's sampled set is not extended.
+
+5. MUTANTS: 125 run; 121 KILLED; 4 SURVIVED, the same 4 as round 2. Every designated cell was red, checked by name among ALL red cells. Real sha256 unchanged after each; 3178 s.
+- W 80th's 118:
+  - W 79th's 85: 83 killed. C1:refuse_flag_where and C1:refuse_rollback survive (the declared pair); C1:refuse_both is killed.
+  - gate 422's 19: 17 killed. Its 10 observable each fall to its named cell: L4:s_h, F18, F19, F20, F21, F22, R1:N_TS_7FRAC and FRAC10, R1:N_TS_FEB29_1900 and 2100, Q4, Q5. no_cr_trim and leap_no_400 survive and need nothing.
+  - round 2's 14: all killed (RA:*, RB:*, R4, L6 plus HDR-OES, HDR-OES).
+  - Against W 80th's own run, the red cells among the changed set differ for two mutants: C1:pass1_if no longer reds G4R (still killed, 19 red); X:refused_needs_two now also reds G4R. Both changed because G4R changed.
+  - Three kills rest on a timing cell alone, exactly as in W 80th's run, each by its own concurrent writer: apply_unchanged_guard by R10, G5:apply_external_id_term by R10b, G5:apply_tenant_term by R10c.
+- Gate 423's two:
+  - O:before_blob_no_nullif_cm: killed by R4 and R4:W_CM_BLOB_JSONNULL;
+  - O:a_status_arrow: killed by R4 and R4:W_STATUS_JSONNULL;
+  - on E1 each refuses the genuine 32-row manifest whole, rc 3, nothing changed.
+- My five, all killed:
+  - W81:term_dropped: G4R, RES x2 and RM x5 commit; plus the five lists;
+  - W81:after_branch_dropped: RACE:reverse, and R5b;
+  - W81:nullif_dropped: RM:accept_jsonnull;
+  - W81:null_passes: RN:before_absent (designated), RN:before_null, F1, F2 and G3, by the exact list ONLY. It can never make a manifest commit: the check is NULL only where the effective blob is NULL, and (a) refuses every such manifest;
+  - W81:name_misreported: G4R and the RES and RM refusals plus the five lists, by the exact list.
+- Table: evidence/mutants_table.txt; raw: evidence/mutants_run1.json.
+
+6. SUITE AND LEGS
+- Suite on the head: 212 of 212, rc 0, about 30 s.
+- 20 repeats: 20 of 20 rc 0, 212 of 212 each, load1 2.86 to 6.48 beside each (evidence/repeat20.txt).
+- run-shell-suites WHOLE: 134 passed, 0 failed, 0 skipped (of 134), with this suite 212 of 212 inside it.
+  - It ran behind an allow-list docker wrapper: 570 calls, all compose config or version, none refused.
+  - Run 1 was VOID, by my own wrapper bug: it refused compose config with no flag between the words and failed restore_local_secrets. Reproduced, fixed, re-run; declared.
+- docs-fragments: OK, with the same 2 ADVISORY lines.
+- Portability on a copy: rc 0; the planted readarray rc 1; the real __tests__ rc 2 (vacuous).
+- The literal commands: L1; documented, run and diff in 5_Project_History/2026-11-29_seatW-81st/evidence/l1_literal/.
+- Hook verdict, verbatim:
+  PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+    legs 3 4 8 — local stack not up; you can clear this by starting it.
+    This is NOT a pass. Do not quote it as one — say which legs ran.
+  Legs 1, 2, 5 to 7 and 9 to 16 ran (leg 14: shell suites 134 of 134, this suite 212 of 212; leg 16: 0 new type errors). Legs 3, 4 and 8 SKIPPED: no local stack. NOT a pass.
+
+7. NOT RUN
+- Any box; the box container's own sh and psql; the anchoring service and any chain lookup; the ssh form.
+- The four platform suites (no stack).
+- Any deploy.
+- The originate service over HTTP.
+- The revoke or expiry race in product code (RACE forces only its end state in SQL).
+- The gate's reader survey and its 13-version read (the gate's, not re-done).
+- Platform S's repository.
+- originate jest, tsc and shared vitest: only as the hook ran them.
+
+8. NOT DONE
+- The product reader GET /api/documents/:id, untouched. Wednesday carries the follow-up.
+- G423-4, all items, by the card.
+- Found, not done: R2's shape cell message says "all N rows" but checks WRITE_SET plus D01-D36 only (54 of 61). It is pre-existing, and listed in DECLARED.
+
+9. BODY LINES REMOVED (old line numbers in the 207-line body, sha16 12ec308ed0b70269)
+- False after the fix:
+  - 19, the last sentence only ("With (a) and (b), the worst a forged manifest can do ...");
+  - 20 ("The residual (Wednesday's ruling 3), named plainly ... and the reverse commits it");
+  - 22 ("Cell G4R builds that forgery, lets it commit ...");
+  - 23 ("An every-copy term was not built ...");
+  - 24 ("Readers of metadata.blockchain outside verify were not surveyed.");
+  - 144 ("Green on af5e35fb by design ... G4R is green on both heads too ...");
+  - 184 (NOT run: "Readers ... not surveyed.");
+  - 204 (does NOT cover: "A forged blob in a record's metadata copy ... committed ...").
+- Superseded by this round's evidence, each re-stated with my figures:
+  - 5 (round 2's BLUF; round 2 kept in one sentence);
+  - 116-120 (round 2's Touched);
+  - 124, 125 (196 cells and 20 repeats; the fixture db at 112/104/59);
+  - 138-143 (red first on af5e35fb, 45 red);
+  - 145-150 (E1, re-run);
+  - 151 (118 mutants, 114 killed);
+  - 165 ("This round's 14", renamed "Round 2's 14", its bullets kept);
+  - 173 (run-shell-suites at 11:07Z);
+  - 183 ("any deploy." now "any deploy;", in a longer list);
+  - 190-192 (round 2's hook verdict, replaced by this push's).
+- Folded:
+  - 126-133 (round 2's 63 new cells: now "Round 2's 63 cells are all still in the suite and green: ...", the same list);
+  - 134-137 (round 2's changed expectations: now "Round 2's changes stand: F1, F2, F14 and F17 name ... before live_row_outside_class; the class term stays pinned by those exact lists, and in isolation by F20 and F23").
+- Kept verbatim: 21 (verify's chainBlobOfRow line, moved under the new residual bullet) and every other line.
+- Added: a second Kam ruling line (the 29 Nov card, verbatim from the STAMP), a "Gate 423's findings, by number" section, a G421-2 list line for the new check, this round's Test Evidence, and one line after the verbatim hook verdict saying which legs ran.
+
+STOP. No merge, no deploy, no box. The trees, the REC and the dev cluster stay up until the wrap.
+

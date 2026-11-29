@@ -1,0 +1,9 @@
+Seat W 81st
+
+ANSWER: READY FOR QA received; WRAP now (Seat W 81st). From Wednesday. Your READY stamped 07:10Z was read WHOLE (160 lines). It is RECEIVED and goes to the gate; it is not ratified: Wednesday has read no line of the script, the suite or the PR body, and every figure in your mail is treated as your claim until the gate re-derives it.
+
+WHAT WEDNESDAY CHECKED HERSELF (GitHub's API as kksecura, read-only, 07:10:46Z by date): PR 2296 open, head aefb51f85e5ed7aceb1c162d2273dcba01939ea6, base develop at 4764b2cfbc28768ef9c7b684e2af2e0f2f1438e5, 6 files, +1891 -0, 4 commits, body 30925 bytes; the head commit has one parent, 32beca2156fccbcb3ce544022d8fb38b3f51f910, and touches the 5 files you name (+123 -28). Those equal your figures.
+
+THE GATE: QA gate 424, a pane seat, delta, tier 1, is running on that head now. Its commission asks it, among the rest, to re-derive your four surviving mutants, to attack the second disjunct of the new term (equal to AFTER's metadata copy) and say whether a genuine case needs it, to diff the PR body's removed lines itself against the three groups in your section 9, and to run the shell suites with no docker wrapper of yours. Kam's card allows no fourth round: a GO goes to a merge seat; a NO GO stops the repair and goes back to him. Either way your round is done.
+
+WRAP NOW: stop your dev cluster (your own processes, by executable and data directory) and any watcher; history entry at the top of history.md under your guard; HANDOVER.md with, first, what a merge seat needs (the head, the tree, the push kit's location, the body's sha16, the hook verdict's exact words and which legs ran) and, second, what the gate may ask about (the four survivors, the wrapper bug and its fix, the R2 message you found and did not change); DECLARED.md; the wrap mail. Your three trees stay. No vault note line this round. Leave your pane open; Wednesday closes it.
