@@ -1,0 +1,410 @@
+// Gate B2224 probe: drives the head's PUBLIC API over an in-process handler. Every value synthetic; hosts under
+// example.test; no socket, no network. Prints outcomes only (never a token).
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Datasec.Suite.AdminApi.UniversalPrint;
+using Datasec.Suite.Graph;
+using Datasec.Suite.UniversalPrint.Registration;
+
+const string Base = "https://register.example.test/";
+const string Sid = "SYNTHETICREG0001";
+RegistrationId.TryParse("0123456789abcdef0123456789abcdef", out RegistrationId local);
+byte[] csr = [0x30, 0x03, 0x02, 0x01, 0x01];
+byte[] key = [0x30, 0x03, 0x02, 0x01, 0x02];
+string certB64 = Convert.ToBase64String(Enumerable.Repeat((byte)0x5A, 12).ToArray());
+PrintRegistrationSubmission Sub(string name = "namesynthetic0001", string model = "modelsynthetic0001") => new(local, name, model, csr, key);
+
+static HttpResponseMessage J(string body, HttpStatusCode s = HttpStatusCode.OK) => new(s) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+static HttpResponseMessage JB(byte[] body, HttpStatusCode s = HttpStatusCode.OK)
+{
+    ByteArrayContent c = new(body);
+    c.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+    return new(s) { Content = c };
+}
+
+string Completion(string? member = null, string? json = null)
+{
+    Dictionary<string, string> m = new()
+    {
+        ["cloud_device_id"] = "\"SYNTHETIC-CLOUD-0001\"",
+        ["certificate"] = "\"" + certB64 + "\"",
+        ["print_svc_url"] = "\"https://print.example.test/printers/\"",
+        ["device_token_url"] = "\"https://token.example.test/device\"",
+        ["mcp_svc_resource_id"] = "\"https://resource.example.test\"",
+    };
+    if (member is not null)
+    {
+        if (json is null) m.Remove(member); else m[member] = json;
+    }
+
+    return "{" + string.Join(",", m.Select(kv => "\"" + kv.Key + "\":" + kv.Value)) + "}";
+}
+
+(PrintRegistrationClient Client, Fake Fake, HttpClient Http, Delays Delays) Rig(Func<int, HttpRequestMessage, HttpResponseMessage> answer, string baseText = Base)
+{
+    Fake f = new(answer);
+    HttpClient h = new(f);
+    Delays d = new();
+    return (new PrintRegistrationClient(new GraphClient(h, new GraphOptions(new Uri(baseText)), null, d)), f, h, d);
+}
+
+static string Out(Exception e) => e switch
+{
+    PrintRegistrationException p => "PrintRegistrationException " + p.Kind,
+    GraphCallException g => "GraphCallException " + g.Kind + " status " + (g.StatusCode is null ? "none" : ((int)g.StatusCode).ToString()),
+    _ => e.GetType().FullName!,
+};
+
+async Task Case(string label, Func<Task<string>> run)
+{
+    string r;
+    try
+    {
+        r = "ok: " + await run();
+    }
+    catch (Exception e)
+    {
+        r = "THROWS " + Out(e);
+    }
+
+    Console.WriteLine(label + " | " + r);
+}
+
+async Task<string> SubmitWith(Func<int, HttpRequestMessage, HttpResponseMessage> answer)
+{
+    var rig = Rig(answer);
+    try
+    {
+        PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+        return "pending " + p.RetryAfter.TotalSeconds + " s, requests " + rig.Fake.Seen.Count;
+    }
+    finally
+    {
+        Console.Write("[requests " + rig.Fake.Seen.Count + "] ");
+    }
+}
+
+async Task<string> PollWith(Func<HttpResponseMessage> poll, string? sid = null)
+{
+    var rig = Rig((i, _) => i == 0 ? J("{\"registration_id\":\"" + (sid ?? Sid) + "\"}") : poll());
+    try
+    {
+        PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+        PrintRegistrationPoll r = await rig.Client.PollAsync(p, new Tokens(), CancellationToken.None);
+        return r.IsComplete
+            ? "complete cloud=" + r.Completion!.CloudDeviceId.Length + "ch cert " + r.Completion.Certificate.Length + " bytes print " + r.Completion.PrintServiceAddress.AbsoluteUri + " token " + r.Completion.DeviceTokenAddress.AbsoluteUri + " resource " + r.Completion.ServiceResourceId
+            : "pending " + r.RetryAfter.TotalSeconds + " s";
+    }
+    finally
+    {
+        Console.Write("[requests " + rig.Fake.Seen.Count + "] ");
+    }
+}
+
+string Id(string text) => "{\"registration_id\":" + text + "}";
+string Sur = "\"\\uD800\"";
+
+Console.WriteLine("== A. D-1: text that is not valid UTF-16 / UTF-8");
+await Case("A0 bare System.Text.Json GetString of \"\\uD800\"", () => Task.FromResult(JsonDocument.Parse("{\"a\":\"\\uD800\"}").RootElement.GetProperty("a").GetString()!.Length.ToString()));
+await Case("A0b bare GetString of raw 0xFF", () => Task.FromResult(JsonDocument.Parse(new byte[] { 0x7B, 0x22, 0x61, 0x22, 0x3A, 0x22, 0xFF, 0x22, 0x7D }).RootElement.GetProperty("a").GetString()!.Length.ToString()));
+await Case("A1 submit registration_id lone high surrogate", () => SubmitWith((_, _) => J(Id(Sur))));
+await Case("A2 submit registration_id lone low surrogate", () => SubmitWith((_, _) => J(Id("\"\\uDC00\""))));
+await Case("A3 submit registration_id raw byte 0xFF", () => SubmitWith((_, _) => JB(Encoding.ASCII.GetBytes("{\"registration_id\":\"A").Concat(new byte[] { 0xFF }).Concat(Encoding.ASCII.GetBytes("\"}")).ToArray())));
+await Case("A4 poll cloud_device_id lone surrogate", () => PollWith(() => J(Completion("cloud_device_id", Sur))));
+await Case("A5 poll certificate lone surrogate", () => PollWith(() => J(Completion("certificate", Sur))));
+await Case("A6 poll print_svc_url lone surrogate", () => PollWith(() => J(Completion("print_svc_url", Sur))));
+await Case("A7 poll device_token_url lone surrogate", () => PollWith(() => J(Completion("device_token_url", Sur))));
+await Case("A8 poll mcp_svc_resource_id lone surrogate", () => PollWith(() => J(Completion("mcp_svc_resource_id", Sur))));
+await Case("A9 poll unread notification_url lone surrogate", () => PollWith(() => J(Completion()[..^1] + ",\"notification_url\":" + Sur + "}")));
+await Case("A10 submit surrogate in an unread member's NAME", () => SubmitWith((_, _) => J("{\"\\uD800\":1,\"registration_id\":\"" + Sid + "\"}")));
+
+Console.WriteLine("== B. D-1 narrowness: exceptions from outside the reading");
+await Case("B1 disposed HttpClient", async () =>
+{
+    var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+    rig.Http.Dispose();
+    PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+    return "pending (requests " + rig.Fake.Seen.Count + ")";
+});
+await Case("B2 caller token cancelled before the call", async () =>
+{
+    var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+    using CancellationTokenSource c = new();
+    c.Cancel();
+    try { await rig.Client.SubmitAsync(Sub(), new Tokens(), c.Token); return "pending"; }
+    finally { Console.Write("[requests " + rig.Fake.Seen.Count + "] "); }
+});
+await Case("B3 token source throws InvalidOperationException", async () =>
+{
+    var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+    try { await rig.Client.SubmitAsync(Sub(), new ThrowingTokens(), CancellationToken.None); return "pending"; }
+    finally { Console.Write("[requests " + rig.Fake.Seen.Count + "] "); }
+});
+await Case("B4 handler throws InvalidOperationException", () => SubmitWith((_, _) => throw new InvalidOperationException("synthetic")));
+await Case("B5 caller cancels inside the handler (poll)", async () =>
+{
+    using CancellationTokenSource c = new();
+    var rig = Rig((i, _) => { if (i == 1) { c.Cancel(); } return i == 0 ? J(Id("\"" + Sid + "\"")) : J(Completion()); });
+    PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), c.Token);
+    PrintRegistrationPoll r = await rig.Client.PollAsync(p, new Tokens(), c.Token);
+    return "poll complete " + r.IsComplete;
+});
+await Case("B6 poll on a disposed client", async () =>
+{
+    var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+    PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+    rig.Http.Dispose();
+    PrintRegistrationPoll r = await rig.Client.PollAsync(p, new Tokens(), CancellationToken.None);
+    return "poll " + r.IsComplete;
+});
+
+Console.WriteLine("== C. Stamp S1 shapes outside the frame");
+await Case("C1a registration_id twice: bad then good", async () =>
+{
+    var rig = Rig((i, _) => i == 0 ? J("{\"registration_id\":\"a/b\",\"registration_id\":\"GOODTWO\"}") : J("{}", HttpStatusCode.Accepted));
+    PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+    await rig.Client.PollAsync(p, new Tokens(), CancellationToken.None);
+    return "pending; poll query " + rig.Fake.Seen[1].Address.Query;
+});
+await Case("C1b registration_id twice: good then bad", () => SubmitWith((_, _) => J("{\"registration_id\":\"GOODONE\",\"registration_id\":\"a/b\"}")));
+await Case("C1c certificate twice: good then empty", () => PollWith(() => J(Completion()[..^1] + ",\"certificate\":\"\"}")));
+await Case("C1d certificate twice: bad then good", () => PollWith(() => J("{\"certificate\":\"@@@@\"," + Completion()[1..])));
+await Case("C1e print_svc_url twice: http then https", () => PollWith(() => J("{\"print_svc_url\":\"http://evil.example.test/\"," + Completion()[1..])));
+foreach ((string n, string t) in new[]
+{
+    ("U+202E inside", "a\u202Eb"), ("U+200B inside", "a\u200Bb"), ("U+200B at end", "ab\u200B"), ("U+FEFF at start", "\uFEFFab"),
+    ("U+2028 inside", "a\u2028b"), ("U+2028 at end", "ab\u2028"), ("U+00A0 at end", "ab\u00A0"), ("U+3000 at start", "\u3000ab"),
+    ("U+E000 private use", "a\uE000b"), ("U+FFFF nonchar", "a\uFFFFb"), ("quote and backslash", "a\"b\\c"), ("e-acute", "caf\u00E9"),
+})
+{
+    await Case("C2 name " + n, async () =>
+    {
+        bool taken = PrintRegistrationSubmission.IsText(t);
+        var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+        await rig.Client.SubmitAsync(Sub(t, t), new Tokens(), CancellationToken.None);
+        string body = await Task.FromResult(rig.Fake.Seen[0].Body!);
+        string back = JsonDocument.Parse(body).RootElement.GetProperty("name").GetString()!;
+        int start = body.IndexOf("\"name\":", StringComparison.Ordinal);
+        string wire = body[start..body.IndexOf(",\"manufacturer\"", StringComparison.Ordinal)];
+        return "IsText " + taken + "; sent; wire " + wire.Replace("namesynthetic0001", "<n>") + "; round-trips " + (back == t);
+    });
+}
+
+foreach (string iv in new[] { "5.0", "5e0", "5E0", "1e2", "-0", "300.0", "0.5e1", "true", "1e400", "5.000000000000000001", "2147483648" })
+{
+    await Case("C3 interval " + iv, () => SubmitWith((_, _) => J("{\"registration_id\":\"" + Sid + "\",\"interval\":" + iv + "}")));
+}
+
+Console.WriteLine("== D. poll address over every id the rule takes");
+{
+    const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-";
+    Random rnd = new(2224);
+    List<string> ids = [".", "..", "...", "~", "-", "_", "a..b", "./", new string('A', 256), alphabet, "%", "A%2FB"];
+    for (int n = 0; n < 3000; n++)
+    {
+        int len = rnd.Next(1, 257);
+        ids.Add(new string(Enumerable.Range(0, len).Select(_ => alphabet[rnd.Next(alphabet.Length)]).ToArray()));
+    }
+
+    int taken = 0, unchanged = 0, refused = 0, wrongRefused = 0, oneMember = 0, pathOk = 0;
+    foreach (string id in ids)
+    {
+        bool ruleTakes = PrintRegistrationClient.IsServiceId(id);
+        var rig = Rig((i, _) => i == 0 ? J(Id(JsonSerializer.Serialize(id))) : J("{}", HttpStatusCode.Accepted));
+        try
+        {
+            PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+            await rig.Client.PollAsync(p, new Tokens(), CancellationToken.None);
+            taken++;
+            Uri a = rig.Fake.Seen[1].Address;
+            if (a.Query == "?registration_id=" + id && a.OriginalString.EndsWith("?registration_id=" + id, StringComparison.Ordinal))
+            {
+                unchanged++;
+            }
+
+            if (a.AbsolutePath == "/api/v1.0/register" && a.Host == "register.example.test" && a.Fragment.Length == 0)
+            {
+                pathOk++;
+            }
+
+            string q = a.Query.TrimStart('?');
+            if (!q.Contains('&') && !q.Contains('#') && q.Count(ch => ch == '=') == 1)
+            {
+                oneMember++;
+            }
+        }
+        catch (PrintRegistrationException)
+        {
+            refused++;
+            if (ruleTakes)
+            {
+                wrongRefused++;
+            }
+        }
+    }
+
+    Console.WriteLine("D1 ids " + ids.Count + " | taken " + taken + " | query unchanged " + unchanged + " | path+host ok " + pathOk + " | one member, no & no # " + oneMember + " | refused " + refused + " (of which the rule takes " + wrongRefused + ")");
+    foreach (string bad in new[] { "a&b=c", "a=b", "a#b", "a?b", "a%26b", "a+b", "a/b", "a b", "a\\b", "a;b", "a,b", "a:b", "a@b", "\u00E9", "\uFF0F", "a\u0000" })
+    {
+        await Case("D2 id " + JsonSerializer.Serialize(bad), () => SubmitWith((_, _) => J(Id(JsonSerializer.Serialize(bad)))));
+    }
+
+    var r2 = Rig((i, _) => i == 0 ? J(Id("\"" + Sid + "\"")) : J("{}", HttpStatusCode.Accepted), "https://register.example.test/tenant/x/");
+    PendingPrintRegistration p2 = await r2.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+    await r2.Client.PollAsync(p2, new Tokens(), CancellationToken.None);
+    Console.WriteLine("D3 base with a path: submit " + r2.Fake.Seen[0].Address.AbsoluteUri.Replace(Sid, "<sid>") + " poll " + r2.Fake.Seen[1].Address.AbsoluteUri.Replace(Sid, "<sid>"));
+}
+
+Console.WriteLine("== E. the 429 / 503 re-send of the submit");
+foreach (int[] script in new[] { new[] { 429, 200 }, new[] { 503, 503, 200 }, new[] { 401, 200 } })
+{
+    await Case("E " + string.Join(",", script), async () =>
+    {
+        var rig = Rig((i, _) => script[i] == 200 ? J(Id("\"" + Sid + "\"")) : J("{}", (HttpStatusCode)script[i]), Base);
+        await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+        List<Seen> s = rig.Fake.Seen;
+        string[] dev = s.Select(x => JsonDocument.Parse(x.Body!).RootElement.GetProperty("device_id").GetString()!).ToArray();
+        return "requests " + s.Count + ", request ids distinct " + s.Select(x => x.RequestId).Distinct().Count() + ", device ids distinct " + dev.Distinct().Count() + ", bodies distinct " + s.Select(x => x.Body).Distinct().Count() + ", waits " + rig.Delays.Waits.Count + ", every request a POST to the register path " + s.All(x => x.Method == HttpMethod.Post && x.Address.AbsolutePath == "/api/v1.0/register");
+    });
+}
+
+Console.WriteLine("== F. the Bearer: hosts that received requests");
+{
+    var rig = Rig((i, _) => i == 0 ? J(Id("\"" + Sid + "\"")) : J(Completion()));
+    PendingPrintRegistration p = await rig.Client.SubmitAsync(Sub(), new Tokens(), CancellationToken.None);
+    PrintRegistrationPoll r = await rig.Client.PollAsync(p, new Tokens(), CancellationToken.None);
+    Console.WriteLine("F1 requests " + rig.Fake.Seen.Count + " hosts [" + string.Join(",", rig.Fake.Seen.Select(x => x.Address.Host).Distinct()) + "] every request carries a Bearer " + rig.Fake.Seen.All(x => x.Authorization == "Bearer synthetic-access-0001") + "; completion print host " + r.Completion!.PrintServiceAddress.Host + ", token host " + r.Completion.DeviceTokenAddress.Host + " (no request to either)");
+}
+
+Console.WriteLine("== G. adversarial beyond the kit");
+foreach ((string n, string v) in new[]
+{
+    ("cert with line feeds", "\"" + certB64[..8] + "\\n" + certB64[8..] + "\""),
+    ("cert with spaces", "\"" + certB64[..8] + " " + certB64[8..] + "\""),
+    ("cert url-safe alphabet", "\"-_-_\""),
+    ("cert unpadded", "\"WlpaWg\""),
+    ("cert 65536 bytes", "\"" + Convert.ToBase64String(new byte[65536]) + "\""),
+    ("cert data: prefix PEM", "\"-----BEGIN CERTIFICATE-----\""),
+})
+{
+    await Case("G1 " + n, () => PollWith(() => J(Completion("certificate", v))));
+}
+
+foreach ((string n, string v) in new[]
+{
+    ("lead+trail spaces", " https://print.example.test/printers/ "),
+    ("upper-case scheme and host", "HTTPS://PRINT.EXAMPLE.TEST/printers/"),
+    ("backslashes", "https:\\\\print.example.test\\printers"),
+    ("IPv6 literal", "https://[::1]/printers/"),
+    ("IPv4 loopback", "https://127.0.0.1/printers/"),
+    ("explicit port 8443", "https://print.example.test:8443/printers/"),
+    ("bad port", "https://print.example.test:99999/printers/"),
+    ("empty user info @", "https://@print.example.test/printers/"),
+    ("encoded @ in host", "https://user%40print.example.test/"),
+    ("empty fragment #", "https://print.example.test/printers/#"),
+    ("query", "https://print.example.test/printers/?a=b"),
+    ("IDN host", "https://pr\u00EFnt.example.test/"),
+    ("tab inside", "https://print.exa\tmple.test/"),
+    ("wss scheme", "wss://print.example.test/"),
+    ("no host", "https:///printers/"),
+    ("exactly 2048", "https://print.example.test/" + new string('a', 2048 - 27)),
+})
+{
+    await Case("G2 print_svc_url " + n, () => PollWith(() => J(Completion("print_svc_url", JsonSerializer.Serialize(v)))));
+}
+
+foreach ((string n, string v) in new[] { ("dash only", "\"-\""), ("128", "\"" + new string('a', 128) + "\""), ("number", "5"), ("fullwidth A", "\"\uFF21\"") })
+{
+    await Case("G3 cloud_device_id " + n, () => PollWith(() => J(Completion("cloud_device_id", v))));
+}
+
+foreach ((string n, string v) in new[] { ("DEL", "\"a\\u007Fb\""), ("2048", "\"" + new string('a', 2048) + "\""), ("2049", "\"" + new string('a', 2049) + "\""), ("tab", "\"a\\tb\"") })
+{
+    await Case("G4 mcp_svc_resource_id " + n, () => PollWith(() => J(Completion("mcp_svc_resource_id", v))));
+}
+
+await Case("G5 submit answered 202 with an id", () => SubmitWith((_, _) => J(Id("\"" + Sid + "\""), HttpStatusCode.Accepted)));
+await Case("G5b submit answered 201 with an id", () => SubmitWith((_, _) => J(Id("\"" + Sid + "\""), HttpStatusCode.Created)));
+await Case("G5c submit answered 204 empty", () => SubmitWith((_, _) => new HttpResponseMessage(HttpStatusCode.NoContent)));
+await Case("G5d submit answered 302", () => SubmitWith((_, _) => { var m = J("{}", HttpStatusCode.Found); m.Headers.Location = new Uri("https://elsewhere.example.test/"); return m; }));
+await Case("G6 poll 200 empty body", () => PollWith(() => new HttpResponseMessage(HttpStatusCode.OK)));
+await Case("G6b poll 202 with a completion body", () => PollWith(() => J(Completion(), HttpStatusCode.Accepted)));
+await Case("G6c poll 200 with a BOM", () => PollWith(() => JB(new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes(Completion())).ToArray())));
+await Case("G6d poll 200 JSON with comments", () => PollWith(() => J("/*c*/" + Completion())));
+await Case("G6e poll 200 trailing comma", () => PollWith(() => J(Completion()[..^1] + ",}")));
+await Case("G7 submit answer nested 200 levels", () => SubmitWith((_, _) => J("{\"registration_id\":\"" + Sid + "\",\"x\":" + new string('[', 200) + new string(']', 200) + "}")));
+await Case("G8 poll 403 message text", async () =>
+{
+    try { await PollWith(() => J("{}", HttpStatusCode.Forbidden)); return "?"; }
+    catch (GraphCallException e) { return "message holds sid " + e.Message.Contains(Sid, StringComparison.OrdinalIgnoreCase) + ", holds path " + e.Message.Contains("register?", StringComparison.OrdinalIgnoreCase) + ", holds base host " + e.Message.Contains("register.example.test", StringComparison.OrdinalIgnoreCase); }
+});
+await Case("G9 exception messages of refused arguments", () =>
+{
+    List<string> m = [];
+    foreach (Func<object> f in new Func<object>[] { () => Sub("a\u0001SECRETNAME", "m"), () => Sub("n", " SECRETMODEL"), () => new PrintRegistrationSubmission(default, "n", "m", csr, key) })
+    {
+        try { f(); } catch (ArgumentException e) { m.Add(e.Message); }
+    }
+
+    return Task.FromResult(m.Count + " messages, any holds SECRET " + m.Any(x => x.Contains("SECRET", StringComparison.Ordinal)));
+});
+await Case("G10 caller-mutated arrays after construction", async () =>
+{
+    byte[] mine = [0x30, 0x03, 0x02, 0x01, 0x01];
+    PrintRegistrationSubmission s = new(local, "n", "m", mine, key);
+    mine[4] = 0x7F;
+    var rig = Rig((_, _) => J(Id("\"" + Sid + "\"")));
+    await rig.Client.SubmitAsync(s, new Tokens(), CancellationToken.None);
+    string data = JsonDocument.Parse(rig.Fake.Seen[0].Body!).RootElement.GetProperty("certificate_request").GetProperty("data").GetString()!;
+    return "sent data is the copy taken at construction " + (data == Convert.ToBase64String(csr));
+});
+Console.WriteLine("PROBE END");
+
+sealed record Seen(HttpMethod Method, Uri Address, string? Authorization, string? RequestId, string? Body);
+
+sealed class Fake(Func<int, HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+{
+    private readonly List<Seen> _seen = [];
+
+    public List<Seen> Seen { get { lock (_seen) { return [.. _seen]; } } }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        string? body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+        string? rid = request.Headers.TryGetValues("client-request-id", out IEnumerable<string>? v) ? string.Join(",", v) : null;
+        int i;
+        lock (_seen)
+        {
+            i = _seen.Count;
+            _seen.Add(new Seen(request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), rid, body));
+        }
+
+        return answer(i, request);
+    }
+}
+
+sealed class Tokens : IGraphTokenSource
+{
+    public ValueTask<GraphToken> GetTokenAsync(CancellationToken cancellationToken) => ValueTask.FromResult(new GraphToken("synthetic-access-0001"));
+
+    public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken cancellationToken) => ValueTask.FromResult<GraphToken?>(new GraphToken("synthetic-access-0002"));
+}
+
+sealed class ThrowingTokens : IGraphTokenSource
+{
+    public ValueTask<GraphToken> GetTokenAsync(CancellationToken cancellationToken) => throw new InvalidOperationException("synthetic");
+
+    public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken cancellationToken) => throw new InvalidOperationException("synthetic");
+}
+
+sealed class Delays : IGraphDelay
+{
+    public List<TimeSpan> Waits { get; } = [];
+
+    public ValueTask DelayAsync(TimeSpan delay, CancellationToken cancellationToken)
+    {
+        Waits.Add(delay);
+        return ValueTask.CompletedTask;
+    }
+}

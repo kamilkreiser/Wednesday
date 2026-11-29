@@ -1,0 +1,119 @@
+== A. D-1: text that is not valid UTF-16 / UTF-8
+A0 bare System.Text.Json GetString of "\uD800" | THROWS System.InvalidOperationException
+A0b bare GetString of raw 0xFF | THROWS System.InvalidOperationException
+[requests 1] A1 submit registration_id lone high surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] A2 submit registration_id lone low surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] A3 submit registration_id raw byte 0xFF | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A4 poll cloud_device_id lone surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A5 poll certificate lone surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A6 poll print_svc_url lone surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A7 poll device_token_url lone surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A8 poll mcp_svc_resource_id lone surrogate | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] A9 poll unread notification_url lone surrogate | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 1] A10 submit surrogate in an unread member's NAME | ok: pending 5 s, requests 1
+== B. D-1 narrowness: exceptions from outside the reading
+B1 disposed HttpClient | THROWS GraphCallException Transport status none
+[requests 1] B2 caller token cancelled before the call | THROWS System.Threading.Tasks.TaskCanceledException
+[requests 0] B3 token source throws InvalidOperationException | THROWS GraphCallException Unauthorized status none
+[requests 1] B4 handler throws InvalidOperationException | THROWS GraphCallException Transport status none
+B5 caller cancels inside the handler (poll) | THROWS System.Threading.Tasks.TaskCanceledException
+B6 poll on a disposed client | THROWS GraphCallException Transport status none
+== C. Stamp S1 shapes outside the frame
+C1a registration_id twice: bad then good | ok: pending; poll query ?registration_id=GOODTWO
+[requests 1] C1b registration_id twice: good then bad | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] C1c certificate twice: good then empty | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] C1d certificate twice: bad then good | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] C1e print_svc_url twice: http then https | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+C2 name U+202E inside | ok: IsText True; sent; wire "name":"a\u202Eb"; round-trips True
+C2 name U+200B inside | ok: IsText True; sent; wire "name":"a\u200Bb"; round-trips True
+C2 name U+200B at end | ok: IsText True; sent; wire "name":"ab\u200B"; round-trips True
+C2 name U+FEFF at start | ok: IsText True; sent; wire "name":"\uFEFFab"; round-trips True
+C2 name U+2028 inside | ok: IsText True; sent; wire "name":"a\u2028b"; round-trips True
+C2 name U+2028 at end | THROWS System.ArgumentException
+C2 name U+00A0 at end | THROWS System.ArgumentException
+C2 name U+3000 at start | THROWS System.ArgumentException
+C2 name U+E000 private use | ok: IsText True; sent; wire "name":"a\uE000b"; round-trips True
+C2 name U+FFFF nonchar | ok: IsText True; sent; wire "name":"a\uFFFFb"; round-trips True
+C2 name quote and backslash | ok: IsText True; sent; wire "name":"a\u0022b\\c"; round-trips True
+C2 name e-acute | ok: IsText True; sent; wire "name":"caf\u00E9"; round-trips True
+[requests 1] C3 interval 5.0 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 5e0 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 5E0 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 1e2 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval -0 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 300.0 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 0.5e1 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval true | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 1e400 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 5.000000000000000001 | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] C3 interval 2147483648 | THROWS PrintRegistrationException MalformedAnswer
+== D. poll address over every id the rule takes
+D1 ids 3012 | taken 3009 | query unchanged 3009 | path+host ok 3009 | one member, no & no # 3009 | refused 3 (of which the rule takes 0)
+[requests 1] D2 id "a\u0026b=c" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a=b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a#b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a?b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a%26b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a\u002Bb" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a/b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a\\b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a;b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a,b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a:b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a@b" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "\u00E9" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "\uFF0F" | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] D2 id "a\u0000" | THROWS PrintRegistrationException MalformedAnswer
+D3 base with a path: submit https://register.example.test/tenant/x/api/v1.0/register poll https://register.example.test/tenant/x/api/v1.0/register?registration_id=<sid>
+== E. the 429 / 503 re-send of the submit
+E 429,200 | ok: requests 2, request ids distinct 1, device ids distinct 1, bodies distinct 1, waits 1, every request a POST to the register path True
+E 503,503,200 | ok: requests 3, request ids distinct 1, device ids distinct 1, bodies distinct 1, waits 2, every request a POST to the register path True
+E 401,200 | ok: requests 2, request ids distinct 1, device ids distinct 1, bodies distinct 1, waits 0, every request a POST to the register path True
+== F. the Bearer: hosts that received requests
+F1 requests 2 hosts [register.example.test] every request carries a Bearer True; completion print host print.example.test, token host token.example.test (no request to either)
+== G. adversarial beyond the kit
+[requests 2] G1 cert with line feeds | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G1 cert with spaces | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G1 cert url-safe alphabet | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G1 cert unpadded | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G1 cert 65536 bytes | ok: complete cloud=20ch cert 65536 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G1 cert data: prefix PEM | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url lead+trail spaces | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url upper-case scheme and host | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url backslashes | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url IPv6 literal | ok: complete cloud=20ch cert 12 bytes print https://[::1]/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url IPv4 loopback | ok: complete cloud=20ch cert 12 bytes print https://127.0.0.1/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url explicit port 8443 | ok: complete cloud=20ch cert 12 bytes print https://print.example.test:8443/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url bad port | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url empty user info @ | ok: complete cloud=20ch cert 12 bytes print https://@print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url encoded @ in host | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url empty fragment # | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url query | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/?a=b token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url IDN host | ok: complete cloud=20ch cert 12 bytes print https://prïnt.example.test/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G2 print_svc_url tab inside | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url wss scheme | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url no host | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G2 print_svc_url exactly 2048 | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa token https://token.example.test/device resource https://resource.example.test
+[requests 2] G3 cloud_device_id dash only | ok: complete cloud=1ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G3 cloud_device_id 128 | ok: complete cloud=128ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 2] G3 cloud_device_id number | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G3 cloud_device_id fullwidth A | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G4 mcp_svc_resource_id DEL | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G4 mcp_svc_resource_id 2048 | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[requests 2] G4 mcp_svc_resource_id 2049 | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G4 mcp_svc_resource_id tab | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] G5 submit answered 202 with an id | ok: pending 5 s, requests 1
+[requests 1] G5b submit answered 201 with an id | ok: pending 5 s, requests 1
+[requests 1] G5c submit answered 204 empty | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] G5d submit answered 302 | THROWS GraphCallException HttpStatus status 302
+[requests 2] G6 poll 200 empty body | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G6b poll 202 with a completion body | ok: pending 5 s
+[requests 2] G6c poll 200 with a BOM | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G6d poll 200 JSON with comments | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G6e poll 200 trailing comma | THROWS PrintRegistrationException MalformedAnswer
+[requests 1] G7 submit answer nested 200 levels | THROWS PrintRegistrationException MalformedAnswer
+[requests 2] G8 poll 403 message text | ok: message holds sid False, holds path False, holds base host True
+G9 exception messages of refused arguments | ok: 3 messages, any holds SECRET False
+G10 caller-mutated arrays after construction | ok: sent data is the copy taken at construction True
+PROBE END

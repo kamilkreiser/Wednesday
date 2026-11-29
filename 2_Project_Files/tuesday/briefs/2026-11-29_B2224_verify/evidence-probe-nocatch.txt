@@ -1,0 +1,14 @@
+== A. D-1: text that is not valid UTF-16 / UTF-8
+A0 bare System.Text.Json GetString of "\uD800" | THROWS System.InvalidOperationException
+A0b bare GetString of raw 0xFF | THROWS System.InvalidOperationException
+[requests 1] A1 submit registration_id lone high surrogate | THROWS System.InvalidOperationException
+[requests 1] A2 submit registration_id lone low surrogate | THROWS System.InvalidOperationException
+[requests 1] A3 submit registration_id raw byte 0xFF | THROWS System.InvalidOperationException
+[requests 2] A4 poll cloud_device_id lone surrogate | THROWS System.InvalidOperationException
+[requests 2] A5 poll certificate lone surrogate | THROWS System.InvalidOperationException
+[requests 2] A6 poll print_svc_url lone surrogate | THROWS System.InvalidOperationException
+[requests 2] A7 poll device_token_url lone surrogate | THROWS System.InvalidOperationException
+[requests 2] A8 poll mcp_svc_resource_id lone surrogate | THROWS System.InvalidOperationException
+[requests 2] A9 poll unread notification_url lone surrogate | ok: complete cloud=20ch cert 12 bytes print https://print.example.test/printers/ token https://token.example.test/device resource https://resource.example.test
+[requests 1] A10 submit surrogate in an unread member's NAME | ok: pending 5 s, requests 1
+== B. D-1 narrowness: exceptions from outside the reading

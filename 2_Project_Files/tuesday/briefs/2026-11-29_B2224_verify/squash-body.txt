@@ -1,0 +1,43 @@
+The admin API project gains the first part of a Universal Print
+printer's registration: the registration call itself, against a fake.
+
+PrintRegistrationClient.SubmitAsync checks every argument before any
+request (the printer name and model 1 to 256 characters with no control
+character, no surrogate and no white space at either end; the signing
+request and the public key not empty; the local registration id not
+the default),
+then sends ONE POST api/v1.0/register through the shared Graph client
+under the caller's admin token source: a JSON body with name,
+manufacturer HP, model, a new random device_id, device_type printer and
+certificate_request (type pkcs10, data and transport_key as base64 of
+the DER), and a new client-request-id header. The answer is taken only
+with a registration_id of 1 to 256 ASCII letters, digits and . _ ~ -
+and an interval absent, null or a whole number of seconds from 1 to 300
+(default 5); anything else is MalformedAnswer.
+
+PollAsync sends ONE GET api/v1.0/register?registration_id=<id>. A 202
+is pending with the submitted wait; a 200 is taken only as a completion
+with a cloud_device_id of 1 to 128 ASCII letters, digits and -, a
+certificate of 1 to 65536 bytes of base64, print_svc_url and
+device_token_url absolute https addresses of at most 2048 characters
+with no user info and no fragment, and a resource id of printable ASCII;
+notification_url is not read. Any other success status is
+UnexpectedStatus. A string member that is not valid text is
+MalformedAnswer. A Graph-layer failure leaves unwrapped. ToString and
+every message hold kinds, counts and waits only. The module references
+the Graph layer and the Universal Print registration material (for the
+local registration id); no other project references the admin API, and
+no package is added.
+
+Cells R01 to R12 (53 cases) run against a fake handler; every fake
+answer is an assumption of its cell. How the registration service
+answers is not measured; the README names the limits (the Graph layer
+re-sends a submit on 429 or 503 with the same request id and body; the
+hosts of the two returned endpoints are not bound; the certificate is
+handed back as given; a member named twice is read by its last copy;
+one poll per call). Not built: the admin sign-in, the wait between
+polls, the attach of the issued certificate, the device token, the
+admin API's endpoints and the host wiring. Nothing ran against a
+device, a tenant or the registration service. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
