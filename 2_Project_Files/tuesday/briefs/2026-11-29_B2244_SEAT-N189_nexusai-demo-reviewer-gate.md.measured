@@ -1,0 +1,59 @@
+8cabab10 | command text, not an output: the Step 3 write; never sent by the drafter (UNMEASURED by design; HOLD 1)
+aae0a33b | gh auth status 2>&1 | grep -i scopes (18:09:10) -> - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+c74f30ff | same run (18:09:10) -> scopes list holds 'repo'
+64505e2a | same run (18:09:10) -> scopes list holds 'workflow'
+e6ac0daf | gh api -X GET repos/datasecau/Reporting_Dashboard_Au --jq .default_branch (18:09:10) -> main
+c3c0ba84 | gh api -X GET repos/.../contents/.github/workflows --jq '.[].name' (18:09:10) -> 6 names (arm-ttk build deploy-demo deploy gitleaks npm-audit .yml)
+e4243485 | /usr/bin/grep -c -E '^[[:space:]]*environment:' over the 6 files at main e98b6fd9 (18:16:04) -> deploy-demo=1; arm-ttk, build, deploy, gitleaks, npm-audit = 0 each
+7c63b789 | same run -> deploy-demo.yml 1
+99dd9045 | grep -n on deploy-demo.yml at main (18:09:19) -> line 51 '  build:'
+a543d2ac | same -> line 53 and line 91 start '    if:'
+7159eb9f | awk NR==53 deploy-demo.yml (18:14:01) -> "    if: ${{ vars.CI_DEPLOY_ENABLED == 'true' && (github.event_name == 'push' || ..."
+92a77d64 | grep -n (18:09:19) -> line 85 '  deploy:'
+5b1f07ad | awk NR==91 (18:14:01) -> "    if: ${{ always() && vars.CI_DEPLOY_ENABLED == 'true' && (needs.build.result == ..."
+36262d3e | awk NR==95 (18:14:01) -> '    environment: demo'
+ba9583bf | gh api -X GET orgs/datasecau/actions/variables (18:09:41) -> HTTP 403; gh prints: This API operation needs the "admin:org" scope
+9cc58a3d | check2244.py vars fix/vars-repo.json fix/vars-org.json (real reads 18:13:39; run 18:13:48) -> CHECK2244 VARS PASS (control vars-set.json -> CHECK2244 VARS FAIL)
+a3ef7c49 | ls NexusAI/.tools | grep -i -c b2244 (18:12:35) -> 0; control grep -i -c b2202 -> 1
+786b53dc | same -> b2244 0; [ -e .tools/b2244 ] (18:16:04) -> absent
+5b835359 | same -> b2202 1; [ -d .tools/b2202 ] (18:16:04) -> yes
+cb3ed120 | ls NexusAI/1_Project_Definition/Briefs | grep -c -i B2244 (18:14:01) -> 0; B2202 -> 2
+425c4d8a | same run -> B2244 0
+3fa2d5dc | same run -> B2202 2
+adb6edda | check2244.py before envs.json (18:13:48) -> CHECK2244 BEFORE PASS; control before-demo.json -> FAIL 'demo already exists'
+c25c507a | check2244.py vars (18:13:48) -> CHECK2244 VARS PASS; control FAIL fired
+28338366 | check2244.py runs runs1 runs2 (18:13:48) -> CHECK2244 RUNS PASS; control runs-new.json -> FAIL 'a new Deploy demo run appeared'
+5e946788 | form literal, the STATUS last-line marker of the template kit B2202 (line 1); not a tool output
+31e36340 | [ -d '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2202' ] && echo yes (18:16:04) -> b2202 yes
+6791e324 | command text; the export target is Launch_Claude.command line 159 (awk NR==159, 18:15:46) -> export GH_CONFIG_DIR="$PROJECT_DIR/4_Credentials/.gh-config"
+16d9e381 | gh api -X GET user --jq .id (18:16:04) -> 88359143
+aa14ce11 | gh auth status 2>&1 | grep -v -i token (18:09:01) -> 'Logged in to github.com account <login> (keyring)', Active account: true (no token value printed)
+488e038a | same as 6791e324: the dir exists (ls -d, 18:09:01) -> /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/4_Credentials/.gh-config
+e3c206ff | check2244.py before on real environments read (18:13:48) -> CHECK2244 BEFORE PASS
+0eb21562 | gh api -X GET .../environments (18:09:10) -> total 1: dev 11311932494 [] null True; environments/dev --jq .name -> dev
+941b19b8 | gh api -X GET contents/.github/workflows/deploy-demo.yml?ref=e98b6fd9 --jq .sha (18:14:01) -> 597b3487c59e73fa8ffb518578a3e044a80a47e4
+6c000022 | /usr/bin/grep -c -E '^[[:space:]]+environment: demo$' wf/deploy-demo.yml (18:15:46) -> 1; control grep -c -F CI_DEPLOY_ENABLED -> 3
+8b9af076 | same run (18:15:46) -> 1
+cac9a8b8 | prose of the HOLDS (git identity standing line), no literal to match
+4a5c5aa7 | prose of the HOLDS, no literal to match
+0a157c6f | prose of the HOLDS, no literal to match
+7a702b79 | HOLD 1: on an error the seat reads environments once; the drafter's read (18:09:10) -> total 1 (dev)
+f5b5b252 | forbidden command names (HOLD 2), never run; no output expected
+95f95fc4 | forbidden command names (HOLD 2), never run; no output expected
+7a12243a | prose of the Steps header, no literal
+688e6727 | prose of the Steps header, no literal
+77e2e384 | date '+%Y-%m-%d %H:%M:%S %z' (first, 18:08:45) -> 2026-11-29 18:08:45 +1100
+bb038151 | gh api -X GET repos/.../git/ref/heads/main --jq .object.sha (18:16:04) -> e98b6fd984bf7eaaf55fa0302dac222b5e6ee5f3
+90efb02b | /usr/bin/grep -n -E 'environment|CI_DEPLOY_ENABLED' wf/deploy-demo.yml | wc -l (18:16:04) -> 7 lines: 5 15 16 17 53 91 95 (line 93 'Environments' is capitalised, not matched)
+90ed304a | gh api -X GET .../environments/demo (18:16:04) -> {"message":"Not Found",..."status":"404"} gh: Not Found (HTTP 404)
+3bb43a96 | same command (18:15:46) -> true; control: admin list length 5
+e64c92f8 | same run (18:15:46) -> true
+4a921a5f | cat body-b2244.json; python json parse (at drafting, between 18:13:39 and 18:14:01) -> {'wait_timer': 0, 'prevent_self_review': False, 'reviewers': [{'type': 'User', 'id': 88359143}]}; 89 bytes; sha256 5b5e0c39...
+5691f2dc | date (last, see report) prints the clock; no fixed value expected
+ae37b2a1 | after the PUT: UNMEASURED (never sent); before: HTTP 404 (18:16:04)
+ac885b5e | check2244.py runs (18:13:48) -> PASS on two equal reads; FAIL fired on runs-new.json
+0ee5ba2a | gh api -X GET .../deploy-demo.yml/runs?per_page=5 (18:09:55) -> event push on all 5
+54cfb19d | same run -> head_sha e98b6fd9 on the newest (46026849711)
+acf2fbc7 | same run -> actor and triggering_actor = the authenticated account on all 5
+165e3e25 | section heading the seat writes; template form (B2202 READY section)
+d908c6ab | ls tuesday/briefs | grep -i -E SEAT-N189 (18:16:04) -> 2 lines: this kit and its .measured sidecar
