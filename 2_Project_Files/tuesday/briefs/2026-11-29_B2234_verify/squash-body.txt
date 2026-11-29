@@ -1,0 +1,33 @@
+The first slice of the OXPd 1.x callback credential, in the agent host
+project's new folder Callbacks/. Oxpd1CallbackCredentials.Issue gives a
+device its credential: the device key (1 to 64 ASCII letters, digits or
+hyphens) as the user name and 32 random bytes written as 43 base64url
+characters as the password; only the SHA-256 of the password goes to
+the store the host supplies, and the password is returned once, for
+the registration's network credentials. TryVerify reads one HTTP Basic
+value (the scheme in any letter case, one space, padded standard base64
+of at most 256 characters, printable ASCII inside), reads the store only
+for a value of that form, and makes exactly one constant-time
+comparison per call, against a random value drawn once per instance
+when the value is not of the form or the device has none stored. Forget
+removes the hash. A store failure propagates; it is never a false.
+
+Oxpd1CheckedAgentEndpoint checks the caller first: a refused caller
+gets status 401, a fixed SOAP 1.2 Sender fault and the Basic challenge
+for the host to send as WWW-Authenticate, and no byte of the body is
+read and no handler is asked; a passed caller is answered by the
+landed authentication agent endpoint over the handler the host gives
+for that device. The landed endpoint changes in one doc line only.
+
+Cells K01 to K12 (44 cases) against fakes; twelve mutants turn them
+red. How a device presents the credential (at once or after a
+challenge, padded or not) is not measured. Not built: the store over
+the server's secret store and its vault, the host's wiring of the
+checked endpoint and its WWW-Authenticate header, the registration that
+writes the credential to a device and rotates it, the same check in
+front of the accessories callback, a hash cache, and the binding of the
+key to the call's server context id. The bare landed endpoint still
+answers any caller. Nothing ran against a device, a printer, a vault or
+a tenant. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

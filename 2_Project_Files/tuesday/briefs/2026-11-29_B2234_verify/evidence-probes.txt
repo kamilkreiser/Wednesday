@@ -1,0 +1,136 @@
+CONTROL positive: the issued value
+VERIFY control-good | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+CONTROL negative: a wrong password
+VERIFY control-wrong | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+S1(i) NUL / DEL in the decoded bytes
+VERIFY NUL-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY NUL-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY NUL-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY NUL-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY NUL-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY DEL-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY DEL-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY DEL-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY DEL-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY DEL-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY US-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY US-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY US-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY US-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY US-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY TAB-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY TAB-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY TAB-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY TAB-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY TAB-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY CR-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY CR-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY CR-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY CR-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY CR-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY LF-before-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY LF-after-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY LF-after-colon | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY LF-at-end | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY LF-replacing-last-pw-char | len 94 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+S1(ii) hyphen-edge keys
+ISDEVICEKEY lead len 22 | True
+ISDEVICEKEY trail len 22 | True
+ISDEVICEKEY leadtrail len 1 | True
+ISDEVICEKEY leadtrail len 2 | True
+ISDEVICEKEY leadtrail len 23 | True
+VERIFY lead-with-key-password-not-issued | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY trail-with-key-password-not-issued | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY lead-own | len 94 | accepted True | device-empty False | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY trail-own | len 94 | accepted True | device-empty False | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY lead-password-on-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY key-password-on-lead | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY trail-password-on-key | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY key-still-own-after-neighbours | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY lead-after-forget | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY key-after-lead-forget | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+S1(iii) the 256 bound
+VERIFY widest-valid-own | len 150 | accepted True | device-empty False | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-252 | len 252 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-250(asked 252) | len 250 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-253 | len 253 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-250(asked 253) | len 250 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-254 | len 254 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-254(asked 254) | len 254 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-255 | len 255 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-254(asked 255) | len 254 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-256 | len 256 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-254(asked 256) | len 254 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-257 | len 257 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-254(asked 257) | len 254 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-258 | len 258 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-258(asked 258) | len 258 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY A-filler-total-260 | len 260 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY pair-plus-x-total-258(asked 260) | len 258 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY good-plus-spaces-to-256 | len 256 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY good-plus-spaces-to-257 | len 257 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+TUESDAY(b) the shape of the work
+VERIFY shape-unknown-device | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY shape-wrong-password | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY shape-forgotten-device | len 94 | accepted False | device-empty True | device-is-key False | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY shape-malformed | len 10 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY shape-null | len -1 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+ODDSTORE store-true-null | accepted False | gets 1 | comparisons 1 | stored-side-len 32
+ODDSTORE store-true-31 | accepted False | gets 1 | comparisons 1 | stored-side-len 32
+ODDSTORE store-true-33 | accepted False | gets 1 | comparisons 1 | stored-side-len 32
+ODDSTORE store-false-but-hash-of-pw | accepted False | gets 1 | comparisons 1 | stored-side-len 32
+ODDSTORE store-true-hash-of-pw | accepted True | gets 1 | comparisons 1 | stored-side-len 32
+TIMING pass 1 ns/check median: unknown 923 | wrong 906 | right 903 | malformed 254
+TIMING pass 2 ns/check median: unknown 865 | wrong 910 | right 424 | malformed 246
+TUESDAY(c) refused shapes through the endpoint
+ENDPOINT none | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT empty | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT bearer | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT basix | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT tab | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT twospaces | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT noseparator | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT trailingspace | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT leadingspace | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT notbase64 | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT innerspace | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT nopadding | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT nocolon | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT emptyuser | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT wrongpassword | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT unknowndevice | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT shortpassword | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT longpassword | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT toolong | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT exactly256 | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT exactly257 | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT nul-after-colon | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT del-at-end | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT lead-hyphen-key | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT forgotten | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT two-headers-joined | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT crlf-injected | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT uppercase-key | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT colon-in-password | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT dotless-i-scheme | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT long-s-scheme | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT fullwidth-scheme | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT nbsp-separator | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT fullwidth-space | status 401 | fault Sender | counting-reads 0 | factory-calls 0 | handler-requests 0 | strict-body status 401 touches 0
+ENDPOINT rows 34 | refused 34 | answered 0
+REFUSAL-BODIES byte-equal across none/wrong/unknown/malformed: True | length 282 | sha256 372F6EDF629D223E
+REFUSAL-BODY text: <?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"><s:Body><s:Fault><s:Code><s:Value>s:Sender</s:Value></s:Code><s:Reason><s:Text xml:lang="en">the caller is not a registered device</s:Text></s:Reason></s:Fault></s:Body></s:Envelope>
+ADVERSARIAL base64 forms of the same bytes
+pair length 88 padding 1
+non-canonical differs from canonical: True | decodes to the same bytes: True
+VERIFY non-canonical-trailing-bits | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY equals-inside | len 98 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY base64url-alphabet | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+VERIFY extra-padding-block | len 98 | accepted False | device-empty True | device-is-key False | store-gets 0 | comparisons 1 | stored-side-len 32
+VERIFY scheme-mixed-case | len 94 | accepted True | device-empty False | device-is-key True | store-gets 1 | comparisons 1 | stored-side-len 32
+ADVERSARIAL failure paths
+ISSUE put-throws: the exception propagated, no credential returned
+FACTORY throws: propagated | reads 0
+CANCELLED token, refused caller: status 401 | reads 0
+ISDEVICEKEY 64 True | 65 False | null False
+PARALLEL 2000 right checks on one instance: true 2000

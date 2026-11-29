@@ -1,0 +1,403 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using Datasec.Suite.Adapters.Oxpd1.Agents.Callbacks;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Agents.Tests.Callbacks;
+
+// GATE PROBE (never committed). Records what the head's code does on shapes outside the kit's cells.
+// Every value is synthetic and made here; no password or Authorization value is written out (only booleans and counts).
+public class GateProbes
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2234/scratch/probes.txt";
+
+    private static CancellationToken Guard => TestContext.Current.CancellationToken;
+
+    private static readonly List<string> Lines = [];
+
+    private static void P(string line) => Lines.Add(line);
+
+    private static string B64(byte[] bytes) => Convert.ToBase64String(bytes);
+
+    private static string Basic(string text) => "Basic " + B64(Encoding.ASCII.GetBytes(text));
+
+    private sealed class OddStore : IOxpd1CallbackHashStore
+    {
+        internal byte[]? Answer { get; set; }
+
+        internal bool Says { get; set; }
+
+        internal int Gets { get; private set; }
+
+        public bool TryGet(string deviceKey, out byte[]? hash)
+        {
+            Gets++;
+            hash = Answer;
+            return Says;
+        }
+
+        public void Put(string deviceKey, byte[] hash)
+        {
+        }
+
+        public void Delete(string deviceKey)
+        {
+        }
+    }
+
+    private sealed class ThrowingPutStore : IOxpd1CallbackHashStore
+    {
+        public bool TryGet(string deviceKey, out byte[]? hash)
+        {
+            hash = null;
+            return false;
+        }
+
+        public void Put(string deviceKey, byte[] hash) => throw new InvalidOperationException("probe put failure");
+
+        public void Delete(string deviceKey)
+        {
+        }
+    }
+
+    // A body that counts EVERY member touched (any read, length, position, seek, flags) and throws on any of them.
+    private sealed class StrictBody : Stream
+    {
+        internal int Touches { get; private set; }
+
+        private Exception Touch()
+        {
+            Touches++;
+            return new InvalidOperationException("probe body touched");
+        }
+
+        public override bool CanRead => throw Touch();
+
+        public override bool CanSeek => throw Touch();
+
+        public override bool CanWrite => throw Touch();
+
+        public override long Length => throw Touch();
+
+        public override long Position
+        {
+            get => throw Touch();
+            set => throw Touch();
+        }
+
+        public override void Flush() => throw Touch();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw Touch();
+
+        public override int Read(Span<byte> buffer) => throw Touch();
+
+        public override int ReadByte() => throw Touch();
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => throw Touch();
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => throw Touch();
+
+        public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback? callback, object? state) => throw Touch();
+
+        public override void CopyTo(Stream destination, int bufferSize) => throw Touch();
+
+        public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken) => throw Touch();
+
+        public override long Seek(long offset, SeekOrigin origin) => throw Touch();
+
+        public override void SetLength(long value) => throw Touch();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw Touch();
+    }
+
+    [Fact]
+    public async Task G00_probes()
+    {
+        string key = CallbackSynthetic.DeviceKey;
+        MemoryHashStore store = new();
+        CountingComparer comparer = new();
+        Oxpd1CallbackCredentials creds = new(store, comparer);
+        IssuedOxpd1CallbackCredential issued = creds.Issue(key);
+        string pw = issued.Password;
+        string good = Basic(key + ":" + pw);
+
+        bool Check(string label, string? value)
+        {
+            int g0 = store.Gets;
+            int c0 = comparer.Calls;
+            int l0 = comparer.StoredLengths.Count;
+            bool ok = creds.TryVerify(value, out string dev);
+            string len = comparer.StoredLengths.Count > l0 ? comparer.StoredLengths[^1].ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
+            P($"VERIFY {label} | len {(value is null ? -1 : value.Length)} | accepted {ok} | device-empty {dev.Length == 0} | device-is-key {dev == key} | store-gets {store.Gets - g0} | comparisons {comparer.Calls - c0} | stored-side-len {len}");
+            return ok;
+        }
+
+        P("CONTROL positive: the issued value");
+        Check("control-good", good);
+        P("CONTROL negative: a wrong password");
+        Check("control-wrong", Basic(key + ":" + pw[..^1] + (pw[^1] == 'A' ? "B" : "A")));
+
+        // S1 (i): NUL and DEL in the decoded bytes, at each place.
+        P("S1(i) NUL / DEL in the decoded bytes");
+        foreach ((string name, byte b) in new[] { ("NUL", (byte)0x00), ("DEL", (byte)0x7F), ("US", (byte)0x1F), ("TAB", (byte)0x09), ("CR", (byte)0x0D), ("LF", (byte)0x0A) })
+        {
+            byte[] k = Encoding.ASCII.GetBytes(key);
+            byte[] p = Encoding.ASCII.GetBytes(pw);
+            byte[] Cat(params byte[][] parts) => [.. parts.SelectMany(x => x)];
+            Check($"{name}-before-key", "Basic " + B64(Cat([b], k, [(byte)':'], p)));
+            Check($"{name}-after-key", "Basic " + B64(Cat(k, [b], [(byte)':'], p)));
+            Check($"{name}-after-colon", "Basic " + B64(Cat(k, [(byte)':', b], p)));
+            Check($"{name}-at-end", "Basic " + B64(Cat(k, [(byte)':'], p, [b])));
+            Check($"{name}-replacing-last-pw-char", "Basic " + B64(Cat(k, [(byte)':'], p[..^1], [b])));
+        }
+
+        // S1 (ii): keys that differ only by a leading or trailing hyphen.
+        P("S1(ii) hyphen-edge keys");
+        foreach (string hk in new[] { "-" + key, key + "-", "-", "--", "-" + key + "-" })
+        {
+            P($"ISDEVICEKEY {(hk.StartsWith('-') ? "lead" : "")}{(hk.EndsWith('-') ? "trail" : "")} len {hk.Length} | {Oxpd1CallbackCredentials.IsDeviceKey(hk)}");
+        }
+
+        string lead = "-" + key;
+        string trail = key + "-";
+        Check("lead-with-key-password-not-issued", Basic(lead + ":" + pw));
+        Check("trail-with-key-password-not-issued", Basic(trail + ":" + pw));
+        IssuedOxpd1CallbackCredential leadIssued = creds.Issue(lead);
+        IssuedOxpd1CallbackCredential trailIssued = creds.Issue(trail);
+        Check("lead-own", Basic(lead + ":" + leadIssued.Password));
+        Check("trail-own", Basic(trail + ":" + trailIssued.Password));
+        Check("lead-password-on-key", Basic(key + ":" + leadIssued.Password));
+        Check("key-password-on-lead", Basic(lead + ":" + pw));
+        Check("trail-password-on-key", Basic(key + ":" + trailIssued.Password));
+        Check("key-still-own-after-neighbours", good);
+        creds.Forget(lead);
+        Check("lead-after-forget", Basic(lead + ":" + leadIssued.Password));
+        Check("key-after-lead-forget", good);
+
+        // S1 (iii): the bound's edge. A valid value is at most 150 characters (64 + 1 + 43 bytes -> 144 base64 + 6).
+        P("S1(iii) the 256 bound");
+        string widest = new string('k', 64);
+        IssuedOxpd1CallbackCredential wide = creds.Issue(widest);
+        string wideValue = Basic(widest + ":" + wide.Password);
+        Check("widest-valid-own", wideValue);
+        foreach (int total in new[] { 252, 253, 254, 255, 256, 257, 258, 260 })
+        {
+            // printable filler that decodes: "Basic " + base64 of (key ":" pw + filler) cut or padded to the length.
+            int chars = total - 6;
+            string filler = new string('A', chars);
+            Check($"A-filler-total-{total}", "Basic " + filler);
+            int bytes = chars / 4 * 3;
+            string text = key + ":" + pw + new string('x', Math.Max(0, bytes - key.Length - 1 - pw.Length));
+            string v = "Basic " + B64(Encoding.ASCII.GetBytes(text));
+            Check($"pair-plus-x-total-{v.Length}(asked {total})", v);
+        }
+
+        string spacesAfter = good + new string(' ', 256 - good.Length);
+        Check("good-plus-spaces-to-256", spacesAfter);
+        Check("good-plus-spaces-to-257", good + new string(' ', 257 - good.Length));
+
+        // Tuesday (b): the work of TryVerify for an unknown device and a wrong password.
+        P("TUESDAY(b) the shape of the work");
+        Check("shape-unknown-device", Basic(CallbackSynthetic.NeverIssued + ":" + pw));
+        Check("shape-wrong-password", Basic(key + ":" + pw[..^1] + (pw[^1] == 'A' ? "B" : "A")));
+        Check("shape-forgotten-device", Basic(lead + ":" + leadIssued.Password));
+        Check("shape-malformed", "Basic @@@@");
+        Check("shape-null", null);
+        OddStore odd = new();
+        CountingComparer oddCmp = new();
+        Oxpd1CallbackCredentials oddCreds = new(odd, oddCmp);
+        foreach ((string name, bool says, byte[]? ans) in new (string, bool, byte[]?)[]
+        {
+            ("store-true-null", true, null), ("store-true-31", true, new byte[31]), ("store-true-33", true, new byte[33]),
+            ("store-false-but-hash-of-pw", false, SHA256.HashData(Encoding.UTF8.GetBytes(pw))), ("store-true-hash-of-pw", true, SHA256.HashData(Encoding.UTF8.GetBytes(pw))),
+        })
+        {
+            odd.Answer = ans;
+            odd.Says = says;
+            int g0 = odd.Gets;
+            int c0 = oddCmp.Calls;
+            bool ok = oddCreds.TryVerify(good, out _);
+            P($"ODDSTORE {name} | accepted {ok} | gets {odd.Gets - g0} | comparisons {oddCmp.Calls - c0} | stored-side-len {oddCmp.StoredLengths[^1]}");
+        }
+
+        // Wall clock (indicative only; a fake store, the real fixed-time comparer).
+        MemoryHashStore tStore = new();
+        Oxpd1CallbackCredentials tCreds = new(tStore);
+        IssuedOxpd1CallbackCredential tIssued = tCreds.Issue(key);
+        string tUnknown = Basic(CallbackSynthetic.NeverIssued + ":" + tIssued.Password);
+        string tWrong = Basic(key + ":" + tIssued.Password[..^1] + (tIssued.Password[^1] == 'A' ? "B" : "A"));
+        string tRight = Basic(key + ":" + tIssued.Password);
+        string tMalformed = "Basic @@@@";
+        double Median(string v)
+        {
+            const int Rounds = 15;
+            const int N = 4000;
+            List<double> ts = [];
+            for (int r = 0; r < Rounds; r++)
+            {
+                long t0 = Stopwatch.GetTimestamp();
+                for (int i = 0; i < N; i++)
+                {
+                    tCreds.TryVerify(v, out _);
+                }
+
+                ts.Add((Stopwatch.GetTimestamp() - t0) * 1e9 / Stopwatch.Frequency / N);
+            }
+
+            ts.Sort();
+            return ts[Rounds / 2];
+        }
+
+        foreach (int pass in new[] { 1, 2 })
+        {
+            P(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"TIMING pass {pass} ns/check median: unknown {Median(tUnknown):F0} | wrong {Median(tWrong):F0} | right {Median(tRight):F0} | malformed {Median(tMalformed):F0}"));
+        }
+
+        // Tuesday (c): every refused shape through the checked endpoint, counting body AND strict body.
+        P("TUESDAY(c) refused shapes through the endpoint");
+        string pair = B64(Encoding.ASCII.GetBytes(key + ":" + pw));
+        Dictionary<string, string?> refused = new()
+        {
+            ["none"] = null, ["empty"] = string.Empty, ["bearer"] = "Bearer " + pair, ["basix"] = "Basix " + pair,
+            ["tab"] = "Basic\t" + pair, ["twospaces"] = "Basic  " + pair, ["noseparator"] = "Basic" + pair,
+            ["trailingspace"] = "Basic " + pair + " ", ["leadingspace"] = " Basic " + pair, ["notbase64"] = "Basic @@@@",
+            ["innerspace"] = "Basic " + pair[..4] + " " + pair[4..], ["nopadding"] = "Basic " + pair.TrimEnd('='),
+            ["nocolon"] = Basic(key + pw), ["emptyuser"] = Basic(":" + pw),
+            ["wrongpassword"] = Basic(key + ":" + pw[..^1] + (pw[^1] == 'A' ? "B" : "A")),
+            ["unknowndevice"] = Basic(CallbackSynthetic.NeverIssued + ":" + pw), ["shortpassword"] = Basic(key + ":" + pw[..42]),
+            ["longpassword"] = Basic(key + ":" + pw + "A"), ["toolong"] = "Basic " + new string('A', 252),
+            ["exactly256"] = good + new string(' ', 256 - good.Length), ["exactly257"] = good + new string(' ', 257 - good.Length),
+            ["nul-after-colon"] = "Basic " + B64([.. Encoding.ASCII.GetBytes(key + ":"), 0, .. Encoding.ASCII.GetBytes(pw)]),
+            ["del-at-end"] = "Basic " + B64([.. Encoding.ASCII.GetBytes(key + ":" + pw), 0x7F]),
+            ["lead-hyphen-key"] = Basic("-" + CallbackSynthetic.OtherKey + ":" + pw), ["forgotten"] = Basic(lead + ":" + leadIssued.Password),
+            ["two-headers-joined"] = good + ", " + good, ["crlf-injected"] = good + "\r\nX-Probe: 1",
+            ["uppercase-key"] = Basic(key.ToUpperInvariant() + ":" + pw), ["colon-in-password"] = Basic(key + ":" + pw[..20] + ":" + pw[21..]),
+            ["dotless-i-scheme"] = "Basıc " + pair, ["long-s-scheme"] = "Baſic " + pair, ["fullwidth-scheme"] = "Ｂasic " + pair,
+            ["nbsp-separator"] = "Basic " + pair, ["fullwidth-space"] = "Basic　" + pair,
+        };
+        int refusedRows = 0;
+        int passedRows = 0;
+        foreach ((string name, string? value) in refused)
+        {
+            List<string> asked = [];
+            DeviceHandler handler = new();
+            Oxpd1CheckedAgentEndpoint endpoint = new(creds, k =>
+            {
+                asked.Add(k);
+                return handler;
+            });
+            using CountingBody counting = new(CallbackSynthetic.PrePrompt());
+            Oxpd1AgentReply r1 = await endpoint.AnswerAsync(counting, CallbackSynthetic.SoapType, value, Guard);
+            StrictBody strict = new();
+            string strictOutcome;
+            try
+            {
+                Oxpd1AgentReply r2 = await endpoint.AnswerAsync(strict, CallbackSynthetic.SoapType, value, Guard);
+                strictOutcome = "status " + r2.Status;
+            }
+            catch (InvalidOperationException)
+            {
+                strictOutcome = "THREW (body touched)";
+            }
+
+            bool refusedNow = r1.Status == 401;
+            if (refusedNow)
+            {
+                refusedRows++;
+            }
+            else
+            {
+                passedRows++;
+            }
+
+            P($"ENDPOINT {name} | status {r1.Status} | fault {r1.FaultCode ?? "-"} | counting-reads {counting.Reads} | factory-calls {asked.Count} | handler-requests {handler.Seen.Count} | strict-body {strictOutcome} touches {strict.Touches}");
+        }
+
+        P($"ENDPOINT rows {refused.Count} | refused {refusedRows} | answered {passedRows}");
+
+        // Byte equality of the refusals (no oracle in the reply).
+        Oxpd1CheckedAgentEndpoint eq = new(creds, _ => new DeviceHandler());
+        byte[][] bodies = new byte[4][];
+        string?[] eqValues = [null, refused["wrongpassword"], refused["unknowndevice"], refused["notbase64"]];
+        for (int i = 0; i < eqValues.Length; i++)
+        {
+            using CountingBody b = new(CallbackSynthetic.PrePrompt());
+            Oxpd1AgentReply r = await eq.AnswerAsync(b, CallbackSynthetic.SoapType, eqValues[i], Guard);
+            bodies[i] = r.Body;
+        }
+
+        P($"REFUSAL-BODIES byte-equal across none/wrong/unknown/malformed: {bodies.All(b => b.AsSpan().SequenceEqual(bodies[0]))} | length {bodies[0].Length} | sha256 {Convert.ToHexString(SHA256.HashData(bodies[0]))[..16]}");
+        P("REFUSAL-BODY text: " + Encoding.UTF8.GetString(bodies[0]));
+
+        // Base64 forms of the same pair: non-canonical trailing bits, '=' inside, a second padded block.
+        P("ADVERSARIAL base64 forms of the same bytes");
+        int padding = pair.Length - pair.TrimEnd('=').Length;
+        P($"pair length {pair.Length} padding {padding}");
+        const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        string core = pair.TrimEnd('=');
+        char last = core[^1];
+        int idx = Alphabet.IndexOf(last, StringComparison.Ordinal);
+        int nonCanon = padding == 1 ? (idx ^ 0x01) : padding == 2 ? (idx ^ 0x01) : idx;
+        string variant = core[..^1] + Alphabet[nonCanon] + new string('=', padding);
+        P($"non-canonical differs from canonical: {variant != pair} | decodes to the same bytes: {(padding > 0 && Convert.TryFromBase64String(variant, new byte[200], out int w) && w == key.Length + 1 + pw.Length)}");
+        Check("non-canonical-trailing-bits", "Basic " + variant);
+        Check("equals-inside", "Basic " + B64(Encoding.ASCII.GetBytes(key + ":")) + B64(Encoding.ASCII.GetBytes(pw)));
+        Check("base64url-alphabet", "Basic " + pair.Replace('+', '-').Replace('/', '_'));
+        Check("extra-padding-block", "Basic " + pair + "====");
+        Check("scheme-mixed-case", "bAsIc " + pair);
+
+        // Issue's failure path and the factory that throws.
+        P("ADVERSARIAL failure paths");
+        Oxpd1CallbackCredentials putFails = new(new ThrowingPutStore());
+        try
+        {
+            putFails.Issue(key);
+            P("ISSUE put-throws: returned a credential (UNEXPECTED)");
+        }
+        catch (InvalidOperationException)
+        {
+            P("ISSUE put-throws: the exception propagated, no credential returned");
+        }
+
+        Oxpd1CheckedAgentEndpoint throwing = new(creds, _ => throw new InvalidOperationException("probe factory failure"));
+        using (CountingBody tb = new(CallbackSynthetic.PrePrompt()))
+        {
+            try
+            {
+                await throwing.AnswerAsync(tb, CallbackSynthetic.SoapType, good, Guard);
+                P("FACTORY throws: answered (UNEXPECTED)");
+            }
+            catch (InvalidOperationException)
+            {
+                P($"FACTORY throws: propagated | reads {tb.Reads}");
+            }
+        }
+
+        using (CancellationTokenSource cts = new())
+        {
+            await cts.CancelAsync();
+            Oxpd1CheckedAgentEndpoint ce = new(creds, _ => new DeviceHandler());
+            using CountingBody cb = new(CallbackSynthetic.PrePrompt());
+            Oxpd1AgentReply cr = await ce.AnswerAsync(cb, CallbackSynthetic.SoapType, null, cts.Token);
+            P($"CANCELLED token, refused caller: status {cr.Status} | reads {cb.Reads}");
+        }
+
+        // Two instances draw two strangers; the comparison count holds for many shapes in one instance.
+        P($"ISDEVICEKEY 64 {Oxpd1CallbackCredentials.IsDeviceKey(new string('k', 64))} | 65 {Oxpd1CallbackCredentials.IsDeviceKey(new string('k', 65))} | null {Oxpd1CallbackCredentials.IsDeviceKey(null)}");
+
+        // Concurrency (indicative): many verifies on one instance in parallel, all the right value, all true.
+        int trues = 0;
+        Parallel.For(0, 2000, n =>
+        {
+            if (tCreds.TryVerify(tRight, out _))
+            {
+                Interlocked.Increment(ref trues);
+            }
+        });
+        P($"PARALLEL 2000 right checks on one instance: true {trues}");
+
+        File.WriteAllLines(Out, Lines);
+        Assert.True(Lines.Count > 0);
+    }
+}

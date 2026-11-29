@@ -1,0 +1,134 @@
+LANDING FORM for lane AZ-1X slice 1, the OXPd 1.x callback credential, round 1 of 2 (kit B2226, seat X114; S4: Q1 "a"
+and Q2 "a" IN WORDS, the rest the defaults; every choice the coordinator's). Head to land:
+9b8b35d38431f8de5dd35a50f7b942601f0030d7 on the branch b2226/x114-oxpd1-callback-credential, ONE commit, one parent
+171e1be42c7a13e6c3fabbe99f9b057d2fb08760 (PR 74's squash), tree 03e694e5224cb89e581516075ea1ea741aebd335, 832 files.
+The landing is ONE SQUASH, head-pinned (`--match-head-commit`), one parent on main, by <project>/CLAUDE.md:82 ("Tuesday
+lands a pull request by SQUASH, pinned to the reviewed head (`--match-head-commit`), one parent", kit THE AUTHORITY 5).
+Gate verdict (G1, round 1 of 2): VERDICT.md in this folder (B2234): GO WITH FINDINGS (Minor 2, Info 8, no Blocker or
+Major). Land only on GO or GO WITH FINDINGS. Who decides to land, and when: the coordinator (Tuesday), never the product
+owner. Landing deploys nothing, reaches no tenant, vault, printer or device, and sends no mail.
+
+MAIN AT THE GATE (MEASURED by gh api GET, 14:30:17 and again 14:47:54 AEDT): main
+171e1be42c7a13e6c3fabbe99f9b057d2fb08760, tree 3b4d754acf4165fe26b174d62d7724add23ac158, one parent, the head's own parent:
+the squash tree IS the head's tree 03e694e5 (832 files). Main's push run: `HOSTED 171e1be4...: PASS` at 2916 / 825, guards
+28 / 29 (the seat's re-read in its STATUS REBASE section; main's seven check runs read success by the gate at 14:3x).
+Code scanning: open alerts 0. Open pull requests at 14:47:54: ONE, PR 75 (b2211/x105-oxpd1-context-r2, base 171e1be4,
+4 files under src/Datasec.Suite.Adapters.Oxpd1/ and tests/Datasec.Suite.Adapters.Oxpd1.Tests/: a different project; no
+file overlap with this lane and no project of this lane references it). So this pull request is expected to be 76 or
+later: use the number GitHub gives.
+THE SQUASH TREE ON 171e1be4 (= the head's tree): the seat's chain at this tree (locked restore, 56 lock files equal;
+build 0 Warning(s) 0 Error(s); whole solution total 2960, failed 0, succeeded 2956, skipped 4; GUARD 28 / 29; Ran 117
+tests OK; RULES clean (832 files)) and the head's push run `HOSTED 9b8b35d3...: PASS` at 2960 / 832, guards 28 / 29
+(linux succeeded 2956, windows 2939), RE-READ by the gate with control `--total 2961` FAIL 4. The gate's own builds of this
+tree: locked restore rc 0, build 0 Warning(s) 0 Error(s), the agent executable `Total: 95, Failed: 0`.
+THE TREE WITH X113 (gate B2233's head fe70baec) ALSO LANDED, MEASURED BY THE GATE (combo worktree, no conflict): locked
+restore rc 0; build 0 Warning(s) 0 Error(s); whole solution `total: 2978`, `failed: 0`, `succeeded: 2974`, `skipped: 4`.
+
+Never land a head or a merge a gate did not read: if the branch moves off 9b8b35d3, stop. If main moves off 171e1be4
+before step 5, see MAIN MOVES.
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if it is needed, and the one
+merge line of step 5.
+
+1. THE PULL REQUEST TEXT. Base main, head b2226/x114-oxpd1-callback-credential. Title: pr-title.txt (one line). Body:
+   pr-body.md.
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT (the merge ref):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=9b8b35d38431f8de5dd35a50f7b942601f0030d7&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> 9b8b35d38431f8de5dd35a50f7b942601f0030d7 <main sha40 at that moment>
+
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 (no Merge line) is NOT a match. The one re-trigger is for a STALE merge ref only, never for a
+   red job.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES). Run as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM 9b8b35d38431f8de5dd35a50f7b942601f0030d7 60 40 --min-checks 8
+
+   8 = the distinct check names of PR 74's head efc2646d (MEASURED by the gate): Analyze (actions), Analyze (csharp),
+   Analyze (python), CodeQL, linux, rules, secret-scan, windows. Read the pull_request run's jobs and logs (GET,
+   --allow-escape-sequences):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|Oxpd1.Agents.Tests.dll|NU1004'
+
+   Required on the merge ref with <M> = 171e1be4: linux and windows each `total: 2960` (twice), `failed: 0`; linux
+   `succeeded: 2956`, `skipped: 4`, `GUARD: clean (28 files)`; windows `succeeded: 2939`, `skipped: 21`, `GUARD: clean
+   (29 files)`; the agent test dll `passed` on each leg; no `failed Datasec.` and no `NU1004` line on either leg; rules
+   `RULES: clean (832 files)`, `Ran 117 tests`, `UNIT-TEST FLOOR: ran 117, floor 117`; secret-scan both PLANTED-CONTROL
+   lines, `no leaks found`, `objects of this commit not among them 0`, both NEUTRAL-EXPORT lines `wrong 0`,
+   NEUTRAL-SCAN-REACH `not among the stored objects 0`. (2960 = 2916 + 44, 832 = 825 + 7, guards unchanged: no project
+   or lock file changes and the README is not published; each MEASURED on the branch push run.) A red test = STOP: a new
+   finding, never a re-run. A red on ONE leg alone is a STOP for the coordinator (the kit's platform line), never a skip or
+   a retry. hosted3.py ALWAYS with --guard-linux and --guard-windows as main's own PASS line reads them.
+
+   CODE SCANNING (the CodeQL authority for this change: local CodeQL cannot run on this Mac, kit FACTS 6). Read the
+   analyses FIRST, then the alerts:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required: a `/language:csharp` row at 9b8b35d38431f8de5dd35a50f7b942601f0030d7 with results_count 0 (and actions and
+   python at the same sha, 0); open alerts on the PR ref 0 and repository-wide 0 (read 0 at 14:47:54); mergeable true and
+   state clean (or behind, which a squash allows; blocked = STOP). No csharp row at the head's sha = not yet analysed:
+   wait, never read it as 0. Any open alert, a csharp results_count above 0, or blocked = STOP: an alert is fixed by a new
+   commit and a new gate, never dismissed. What a reader of the Analyze (csharp) rows may see in THIS diff: an HTTP Basic
+   value decoded from base64 and split at its first colon; a SHA-256 of a random password (no salt: 256 random bits, the
+   OXPd 2 credential's precedent); `CryptographicOperations.FixedTimeEquals` through an internal seam; a test fake comparer
+   that uses `SequenceEqual` (tests only) and test fakes holding synthetic keys made at run time.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals 9b8b35d3...; main equals the <M> that step 2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2226/x114 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file). First run
+   `python3 -I build/squash_scan.py <subject file with the number> squash-body.txt --scanner /opt/homebrew/bin/gitleaks`
+   from a clone of main: last line `SQUASH-SCAN: clean` (NOT RUN by the gate: run it with the real number; words.py over
+   squash-subject.txt, squash-body.txt and pr-title.txt by the gate: see FOR-RECORDS.md). squash-subject.txt is the
+   commit's own subject (297 characters) plus ` (#PRNUM)`.
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit 9b8b35d38431f8de5dd35a50f7b942601f0030d7 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the <M> of step 2) and, when <M> = 171e1be4, its tree
+   equals 03e694e5224cb89e581516075ea1ea741aebd335 (832 files); its push run reads four jobs success and the three Analyze
+   rows success; open alerts 0. **main's push run must read PASS**:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2234/gate/hosted3.py <new main sha40> <a new log folder> --wait --total <T> --rules <R> --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux <GL> --guard-windows <GW>
+
+   (hosted3.py sha256 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, the gate's copy.) A red here is a
+   NEW finding, never a re-run. Then the records pass reads FOR-RECORDS.md.
+
+MAIN MOVES (from 171e1be4, read at 14:47:54).
+(A) THIS LANE FIRST (main 171e1be4): steps 1 to 6 as written: T 2960, linux succeeded 2956, windows 2939, R 832, guards
+    28 / 29, squash tree 03e694e5.
+(B) ANY OTHER LANDING FIRST (live beside this lane: PR 75, X105 lane L1x round 2 in src/Datasec.Suite.Adapters.Oxpd1/**
+    and its tests; X113 lane L3b, gate B2233, head fe70baec, in src/Datasec.Suite.Server/** and its tests, which ADDS a
+    server reference to this lane's project): do not merge on this reading. In a SCRATCH folder (never the project
+    checkout) index the new main's tree and put this head's 8 blobs over it (the M path Oxpd1AuthenticationAgent.cs at
+    the new main still sha256 657be3ff898cde2cb0ec8f4c9d278b12445145fa1bb125bdf7f1da74c379ecab, every A path absent),
+    AND `compare 171e1be4...<new main>` names none of src/Datasec.Suite.Adapters.Oxpd1.Agents/**,
+    tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests/**, Directory.Packages.props, Directory.Build.props, global.json,
+    NuGet.config or the slnx = go on with the new main's own push-run totals (its hosted3.py PASS first) PLUS 44, its
+    rules count PLUS 7, its guards as that PASS line reads them (X113's server reference may change them; this lane adds no
+    assembly and no published file, so it moves neither), skipped as it reads them; then build that squash tree once
+    (locked restore, build, whole solution) and prove the merge ref (step 2). With X113 landed first the gate already
+    MEASURED that tree's content: whole solution total 2978 = 2916 + 18 + 44, failed 0 (VERDICT F8); re-measure on the real
+    new main. A path in that list = STOP: a new gate. FILE OVERLAP with the named live lanes: NONE (X105 and X113 touch
+    other projects; X113's lock files gain this project's entry, which this lane does not change because it adds no
+    package or reference).
+
+A merge deploys nothing (READ at main 171e1be4): the repository's only workflow is .github/workflows/ci.yml (218 lines;
+listing of .github/workflows by gh api GET: ci.yml only); a case-blind grep of ci.yml for
+`deploy|azure|az |upload-artifact|environment:|secrets\.|pull_request_target|permissions` hits only line 11
+(`permissions:`); jobs linux, windows, secret-scan, rules restore, build, test, publish into a runner-local out/ folder,
+run the release guard and the scans; plus GitHub's default CodeQL setup. No line above reaches a tenant, a vault, a
+printer or a device: every cell of this change runs against in-memory fakes. No setting is changed and no Jira call is
+made by any line above.
