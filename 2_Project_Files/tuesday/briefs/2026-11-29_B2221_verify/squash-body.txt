@@ -1,0 +1,27 @@
+Oxpd1AuthenticationAgentEndpoint.AnswerAsync now answers a cancellation
+the handler throws while the request's own token is not cancelled (for
+example a time-out of the handler's own call) as a Receiver fault with
+the fixed text "the agent could not answer": no exception leaves the
+endpoint and no text of the exception reaches the answer. Only a
+cancellation while the request's own token is cancelled (the host
+aborted the exchange) passes to the caller, as before. The handler's
+catch filter is the one changed line; the summary says so.
+
+Cells: G07 now names the rule; its handler-canceled row answers a
+Receiver fault instead of passing, and two rows are added (a handler's
+own TaskCanceledException carrying a detail, which no answer holds; an
+aborted request, which passes). Five rows pin four shapes the endpoint
+already refused but no cell pinned: text beside the operation in the
+SOAP body and a header block marked mustUnderstand="1" (G05), a child
+element inside a value whose joined text is a valid id and a server
+context id beyond the Basic Multilingual Plane (G06), and a failure
+message beyond that plane (G08). 7 new cases; no other line changes.
+
+Named limits: an exception from the request's body stream while it is
+read passes to the caller whatever its type (the host catches it); an
+AggregateException wrapping a cancellation is a Receiver fault; a
+handler's own cancellation that coincides with an aborted request
+passes as a cancellation. Nothing ran against a device, a printer, a
+tenant or Azure. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

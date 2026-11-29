@@ -1,0 +1,324 @@
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Agents.Tests;
+
+// GATE B2221 PROBE ONLY: never committed. Copied into the gate's scratch clone, run, and moved out after the run.
+// Every cell records what it saw into the gate's results file and asserts nothing (the record is the evidence).
+// Every value is synthetic and made here; no socket, no listener, no connection of any kind.
+public class GateProbeR2Tests
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2221/probe-results.txt";
+    private const string Ns = "http://www.hp.com/schemas/imaging/OXPd/service/authenticationagent/2013/03/01";
+    private const string Soap = "http://www.w3.org/2003/05/soap-envelope";
+    private const string Wsa = "http://www.w3.org/2005/08/addressing";
+    private const string SoapType = "application/soap+xml; charset=utf-8";
+    private const string Ctx = "GATEPROBEcontext0000000000000002";
+    private const string Srv = "gate-probe-server-context-0002";
+    private const string Mid = "urn:uuid:9a7e0000-0000-4000-8000-00000000b002";
+    private const string Detail = "GATEPROBE-detail-0002";
+    private static readonly Lock Sync = new();
+
+    private static void Note(string line)
+    {
+        lock (Sync)
+        {
+            File.AppendAllText(Out, line + "\n");
+        }
+    }
+
+    private sealed class Probe : IOxpd1AuthenticationAgentHandler
+    {
+        internal Func<CancellationToken, Task<Oxpd1PrePromptAnswer>>? Pre { get; init; }
+
+        internal Func<CancellationToken, Task<Oxpd1PostPromptAnswer>>? Post { get; init; }
+
+        internal Func<CancellationToken, Task>? Out { get; init; }
+
+        internal int Seen;
+
+        public Task<Oxpd1PrePromptAnswer> PrePromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Seen);
+            return Pre is null ? Task.FromResult(Oxpd1PrePromptAnswer.Continued()) : Pre(cancellationToken);
+        }
+
+        public Task<Oxpd1PostPromptAnswer> PostPromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Seen);
+            return Post is null ? Task.FromResult(Oxpd1PostPromptAnswer.Canceled()) : Post(cancellationToken);
+        }
+
+        public Task SignedOutAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Seen);
+            return Out is null ? Task.CompletedTask : Out(cancellationToken);
+        }
+    }
+
+    private sealed class FailingStream(Exception toThrow) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw toThrow;
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => throw toThrow;
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private static string Call(string op = "GetPrePromptResult", string context = Ctx, string? language = "en-US", string? server = Srv)
+    {
+        string l = language is null ? string.Empty : "<h:languageCode>" + language + "</h:languageCode>";
+        string s = server is null ? string.Empty : "<h:serverContextId>" + server + "</h:serverContextId>";
+        return "<h:" + op + " xmlns:h=\"" + Ns + "\"><h:authenticationContextId>" + context + "</h:authenticationContextId>" + l + s + "</h:" + op + ">";
+    }
+
+    private static string Env(string call, string op = "GetPrePromptResult", string header = "", string bodyBefore = "", string bodyAfter = "")
+    {
+        return "<s:Envelope xmlns:s=\"" + Soap + "\"><s:Header><a:Action xmlns:a=\"" + Wsa + "\">" + Ns + "/IAuthenticationAgentService/" + op + "</a:Action><a:MessageID xmlns:a=\"" + Wsa + "\">" + Mid + "</a:MessageID>" + header + "</s:Header><s:Body>" + bodyBefore + call + bodyAfter + "</s:Body></s:Envelope>";
+    }
+
+    private static byte[] U8(string s) => new UTF8Encoding(false).GetBytes(s);
+
+    private static async Task Run(string label, string text, Probe? handler = null, CancellationTokenSource? request = null, Stream? stream = null)
+    {
+        handler ??= new Probe();
+        Oxpd1AuthenticationAgentEndpoint endpoint = new(handler);
+        using CancellationTokenSource own = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        CancellationTokenSource cts = request ?? own;
+        string outcome;
+        try
+        {
+            using Stream body = stream ?? new MemoryStream(U8(text));
+            Oxpd1AgentReply reply = await endpoint.AnswerAsync(body, SoapType, cts.Token);
+            string b = Encoding.UTF8.GetString(reply.Body);
+            string reason = string.Empty;
+            string code = string.Empty;
+            try
+            {
+                XDocument d = XDocument.Parse(b);
+                reason = d.Descendants(XName.Get("Text", Soap)).FirstOrDefault()?.Value ?? string.Empty;
+                code = d.Descendants(XName.Get("resultCode", Ns)).FirstOrDefault()?.Value ?? string.Empty;
+            }
+            catch (XmlException)
+            {
+                reason = "REPLY NOT XML";
+            }
+
+            bool leak = b.Contains(Detail, StringComparison.Ordinal) || b.Contains(Ctx, StringComparison.Ordinal) || b.Contains(Srv, StringComparison.Ordinal);
+            bool tsLeak = reply.ToString().Contains(Detail, StringComparison.Ordinal) || reply.ToString().Contains(Ctx, StringComparison.Ordinal);
+            outcome = "ANSWERED status " + reply.Status + " fault " + (reply.FaultCode ?? "none") + " | reason '" + reason + "' | resultCode '" + code + "' | body holds detail/ids " + leak + " | ToString '" + reply + "' holds detail/id " + tsLeak;
+        }
+        catch (Exception e)
+        {
+            outcome = "THREW " + e.GetType().Name + " | message holds detail " + e.Message.Contains(Detail, StringComparison.Ordinal) + (e is OperationCanceledException oce ? " | its token is the request's " + (oce.CancellationToken == cts.Token) : string.Empty);
+        }
+
+        Note(label + " -> " + outcome + " | handler calls " + handler.Seen + " | request token cancelled " + cts.IsCancellationRequested);
+    }
+
+    [Fact]
+    public async Task R1_handler_cancellations_while_the_request_is_not_cancelled()
+    {
+        Note("==== R1 (P1) a cancellation the handler makes while the request's token is NOT cancelled");
+        string pre = Env(Call());
+        string post = Env(Call("GetPostPromptResult"), "GetPostPromptResult");
+        string signOut = Env(Call("SignOutNotification", language: null), "SignOutNotification");
+        using CancellationTokenSource other = new();
+        await other.CancelAsync();
+        await Run("a1 Pre throws OperationCanceledException()", pre, new Probe { Pre = _ => throw new OperationCanceledException() });
+        await Run("a2 Pre throws TaskCanceledException(detail)", pre, new Probe { Pre = _ => throw new TaskCanceledException(Detail) });
+        await Run("a3 Pre throws OperationCanceledException(detail, a DIFFERENT cancelled token)", pre, new Probe { Pre = _ => throw new OperationCanceledException(Detail, other.Token) });
+        await Run("a4 Post throws TaskCanceledException(detail)", post, new Probe { Post = _ => throw new TaskCanceledException(Detail) });
+        await Run("a5 SignOut throws TaskCanceledException(detail)", signOut, new Probe { Out = _ => throw new TaskCanceledException(Detail) });
+        await Run("a6 Pre RETURNS Task.FromCanceled(a different cancelled token) (not thrown)", pre, new Probe { Pre = _ => Task.FromCanceled<Oxpd1PrePromptAnswer>(other.Token) });
+        await Run("a7 Pre awaits Task.Delay under its OWN 20 ms time-out", pre, new Probe
+        {
+            Pre = async ct =>
+            {
+                using CancellationTokenSource mine = new(TimeSpan.FromMilliseconds(20));
+                await Task.Delay(Timeout.Infinite, mine.Token);
+                return Oxpd1PrePromptAnswer.Continued();
+            },
+        });
+        await Run("a8 Pre throws a SUBCLASS of OperationCanceledException(detail)", pre, new Probe { Pre = _ => throw new ProbeCanceled(Detail) });
+        using CancellationTokenSource notCancelled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        await Run("a9 Pre throws OperationCanceledException(detail, the REQUEST's token) while it is NOT cancelled", pre, new Probe { Pre = ct => throw new OperationCanceledException(Detail, ct) }, notCancelled);
+        await Run("a10 Post RETURNS a faulted task holding TaskCanceledException(detail)", post, new Probe { Post = _ => Task.FromException<Oxpd1PostPromptAnswer>(new TaskCanceledException(Detail)) });
+    }
+
+    [Fact]
+    public async Task R2_aborted_requests()
+    {
+        Note("==== R2 (P2) the request's token IS cancelled");
+        string pre = Env(Call());
+        string signOut = Env(Call("SignOutNotification", language: null), "SignOutNotification");
+        using CancellationTokenSource other = new();
+        await other.CancelAsync();
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("b1 Pre cancels the request then throws OperationCanceledException(request token)", pre, new Probe { Pre = ct => { r.Cancel(); throw new OperationCanceledException(ct); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            r.CancelAfter(30);
+            await Run("b2 Pre awaits Task.Delay(Infinite, request token); the host aborts after 30 ms", pre, new Probe { Pre = async ct => { await Task.Delay(Timeout.Infinite, ct); return Oxpd1PrePromptAnswer.Continued(); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await r.CancelAsync();
+            await Run("b3 the request token cancelled BEFORE AnswerAsync", pre, null, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("b4 Pre cancels the request then throws OperationCanceledException(detail, a DIFFERENT token)", pre, new Probe { Pre = _ => { r.Cancel(); throw new OperationCanceledException(Detail, other.Token); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("b5 Pre cancels the request then throws TaskCanceledException(detail) (its own time-out coinciding)", pre, new Probe { Pre = _ => { r.Cancel(); throw new TaskCanceledException(Detail); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("b6 SignOut cancels the request then throws OperationCanceledException(request token)", signOut, new Probe { Out = ct => { r.Cancel(); throw new OperationCanceledException(ct); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("b7 (R5) Pre cancels the request then throws InvalidOperationException(detail)", pre, new Probe { Pre = _ => { r.Cancel(); throw new InvalidOperationException(Detail); } }, r);
+        }
+    }
+
+    [Fact]
+    public async Task R3_tuesday_c_shapes()
+    {
+        Note("==== R3 Tuesday's (c): after the handler returned; a different token; an AggregateException");
+        string pre = Env(Call());
+        string signOut = Env(Call("SignOutNotification", language: null), "SignOutNotification");
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("c1 Pre answers Continued, the request cancelled after the handler's work, before the reply is written", pre, new Probe { Pre = _ => { r.Cancel(); return Task.FromResult(Oxpd1PrePromptAnswer.Continued()); } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("c1b SignOut completes, the request cancelled after it, before the reply is written", signOut, new Probe { Out = _ => { r.Cancel(); return Task.CompletedTask; } }, r);
+        }
+
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("c1c Pre returns a task that completes Continued 20 ms later; the host aborts at 5 ms and the handler ignores the token", pre, new Probe { Pre = async _ => { r.CancelAfter(5); await Task.Delay(20, CancellationToken.None); return Oxpd1PrePromptAnswer.Continued(); } }, r);
+        }
+
+        using CancellationTokenSource other = new();
+        await other.CancelAsync();
+        await Run("c2a OperationCanceledException(detail, a DIFFERENT cancelled token), request NOT cancelled", pre, new Probe { Pre = _ => throw new OperationCanceledException(Detail, other.Token) });
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("c2b OperationCanceledException(detail, a DIFFERENT token), request cancelled", pre, new Probe { Pre = _ => { r.Cancel(); throw new OperationCanceledException(Detail, other.Token); } }, r);
+        }
+
+        await Run("c3a AggregateException(OperationCanceledException(detail)), request NOT cancelled", pre, new Probe { Pre = _ => throw new AggregateException(new OperationCanceledException(Detail)) });
+        using (CancellationTokenSource r = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+        {
+            await Run("c3b AggregateException(OperationCanceledException(request token)), request cancelled", pre, new Probe { Pre = ct => { r.Cancel(); throw new AggregateException(new OperationCanceledException(ct)); } }, r);
+        }
+
+        await Run("c3c Pre returns Task.WhenAll of a canceled task (await unwraps to TaskCanceledException), request NOT cancelled", pre, new Probe { Pre = async _ => { await Task.WhenAll(Task.FromCanceled(other.Token)); return Oxpd1PrePromptAnswer.Continued(); } });
+    }
+
+    [Fact]
+    public async Task R4_body_stream_and_r7()
+    {
+        Note("==== R4 (R7) the body stream throws");
+        await Run("r7a body stream throws IOException(detail)", string.Empty, stream: new FailingStream(new IOException(Detail)));
+        await Run("r7b body stream throws OperationCanceledException(detail), request NOT cancelled", string.Empty, stream: new FailingStream(new OperationCanceledException(Detail)));
+        await Run("r7c body stream throws TaskCanceledException(detail), request NOT cancelled", string.Empty, stream: new FailingStream(new TaskCanceledException(Detail)));
+    }
+
+    [Fact]
+    public async Task R5_f4_shapes_beyond_the_cells()
+    {
+        Note("==== R5 (P3) the four F4 shapes and their neighbours");
+        string call = Call();
+        await Run("d1 white space only beside the operation", Env(call, bodyBefore: " \n\t ", bodyAfter: "\r\n"));
+        await Run("d2 text AFTER the operation", Env(call, bodyAfter: "after"));
+        await Run("d3 CDATA beside the operation", Env(call, bodyBefore: "<![CDATA[x]]>"));
+        await Run("d4 U+00A0 beside the operation", Env(call, bodyBefore: " "));
+        await Run("d5 a character reference &#65; beside the operation", Env(call, bodyBefore: "&#65;"));
+        await Run("d6 a character reference &#x20; beside the operation", Env(call, bodyBefore: "&#x20;"));
+        await Run("d7 a comment beside the operation", Env(call, bodyBefore: "<!--c-->"));
+        await Run("d8 a CDATA of white space beside the operation", Env(call, bodyBefore: "<![CDATA[ ]]>"));
+        string probe = "<p:Probe xmlns:p=\"urn:example:probe\" s:mustUnderstand=\"";
+        await Run("e1 mustUnderstand=\" 1 \"", Env(call, header: probe + " 1 \"/>"));
+        await Run("e2 mustUnderstand=\"0\"", Env(call, header: probe + "0\"/>"));
+        await Run("e3 mustUnderstand=\"false\"", Env(call, header: probe + "false\"/>"));
+        await Run("e4 mustUnderstand=\"1\" on an unknown block of the request's addressing namespace (a:FaultTo)", Env(call, header: "<a:FaultTo xmlns:a=\"" + Wsa + "\" s:mustUnderstand=\"1\"><a:Address>urn:example:x</a:Address></a:FaultTo>"));
+        await Run("e5 mustUnderstand=\"1\" on the understood a:To", Env(call, header: "<a:To xmlns:a=\"" + Wsa + "\" s:mustUnderstand=\"1\">urn:example:agent</a:To>"));
+        await Run("e6 mustUnderstand=\"1\" in NO namespace on an unknown block", Env(call, header: "<p:Probe xmlns:p=\"urn:example:probe\" mustUnderstand=\"1\"/>"));
+        await Run("e7 mustUnderstand=\"TRUE\" (not xs:boolean; F5)", Env(call, header: probe + "TRUE\"/>"));
+        await Run("e8 mustUnderstand=\"1\" written as a character reference &#49;", Env(call, header: probe + "&#49;\"/>"));
+        await Run("f1 an EMPTY child element inside the context id (text still a nonce)", Env(Call(context: Ctx[..16] + "<h:x/>" + Ctx[16..])));
+        await Run("f2 a child element inside the server context id", Env(Call(server: "gate<h:part>probe</h:part>")));
+        await Run("f3 a child element inside the language code", Env(Call(language: "en-<h:part>US</h:part>")));
+        await Run("f4 a child element of ANOTHER namespace inside the context id", Env(Call(context: Ctx[..16] + "<q:part xmlns:q=\"urn:example:q\">" + Ctx[16..] + "</q:part>")));
+        await Run("f5 a child element inside the sign-out context id", Env(Call("SignOutNotification", context: Ctx[..16] + "<h:part>" + Ctx[16..] + "</h:part>", language: null), "SignOutNotification"));
+        await Run("g1 U+1F600 written as a character reference &#x1F600; in the server context id", Env(Call(server: "gate-&#x1F600;")));
+        await Run("g2 U+1F600 in the language code", Env(Call(language: "en-😀")));
+        await Run("g3 U+00E9 (BMP, not ASCII) in the server context id", Env(Call(server: "gate-é")));
+        await Run("g4 U+FFFD in the server context id", Env(Call(server: "gate-�")));
+        await Run("g5 U+1F600 in the post-prompt server context id", Env(Call("GetPostPromptResult", server: "gate-😀"), "GetPostPromptResult"));
+        await Run("g6 a 256-unit server id of 128 surrogate pairs", Env(Call(server: string.Concat(Enumerable.Repeat("😀", 128)))));
+        foreach (string m in new[] { "a😀b", "😀", "a\uD83Db" })
+        {
+            string pre;
+            string post;
+            try
+            {
+                Oxpd1PrePromptAnswer.Failed(m);
+                pre = "MADE";
+            }
+            catch (ArgumentException e)
+            {
+                pre = "ArgumentException (message holds the value " + e.Message.Contains(m, StringComparison.Ordinal) + ")";
+            }
+
+            try
+            {
+                Oxpd1PostPromptAnswer.Failed(m);
+                post = "MADE";
+            }
+            catch (ArgumentException e)
+            {
+                post = "ArgumentException (message holds the value " + e.Message.Contains(m, StringComparison.Ordinal) + ")";
+            }
+
+            Note("h Failed(" + m.Length + " UTF-16 units, surrogates " + m.Count(char.IsSurrogate) + "): Pre " + pre + " | Post " + post);
+        }
+    }
+
+    private sealed class ProbeCanceled(string message) : OperationCanceledException(message);
+}
