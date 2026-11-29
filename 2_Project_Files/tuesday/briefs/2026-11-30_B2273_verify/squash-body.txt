@@ -1,0 +1,31 @@
+src/Datasec.Suite.Panel gains the panel browser's pages as pure C#
+renderers over the module's own view models: the app launcher,
+sign-out (a question with one POST form, and a signed-out page), an
+error page by kind, and under Apps/OneDrive a folder page with an
+opaque next-page cursor, a scan page for a chosen folder and a print
+page for a chosen PDF. Each returns a RenderedPage: the markup, one
+Content-Security-Policy value for the host's header, and the byte
+count. The module gains no reference and no package.
+
+Every value a page shows is encoded to printable ASCII (the five
+markup characters as entities, every other character above U+007E as
+a decimal reference, a lone surrogate and every control character as
+U+FFFD); a display name over 80 UTF-16 units is cut to 77 and three
+dots without splitting a pair. Every handle, cursor, form key and
+reference is 1 to 128 of A-Z, a-z, 0-9, _ and -, else nothing is
+rendered. Every link and form target is a path under /panel/; the
+pages hold one script tag, no inline script and no inline handler.
+The one ES5 script disables a form's buttons once it is sent; the one
+stylesheet sets layout and size only, no colour. The 31 texts the
+pages show are in the module's own table, English only. At most 25
+entries a page; the worst page weighs 22098 bytes of a 65536 budget.
+Print is PDF only.
+
+Checked by 92 new test cases in Panel.Tests and Panel.OneDrive.Tests,
+among them six page scanners (tags and attributes on closed lists,
+origins, scripts, secret words, ASCII, ES5) each with a planted shape
+seen red, and eighteen planted faults each seen red. The host does
+not serve these pages yet: the routes, the handle table, the form-key
+check and the header are not in this change. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
