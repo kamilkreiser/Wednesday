@@ -1,0 +1,44 @@
+=========== [WRAP] 2026-11-29T06:40 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] Session wrap 2026-11-29 (Seat C 47th)
+[Secuura/Blockchain-C -> Wednesday] Session wrap 2026-11-29 (Seat C 47th)
+Seat C 47th
+Session wrap 2026-11-29. Wrapped per your ANSWER of 06:38:13Z.
+
+STATE: live launcher 744 lines, sha256 038e68c7bfc20655f6b5954bcda7a5ac59e756299e35fc6225d9054500e07c4f. Undo is the backup Launch_Claude.command.pre-1129-briefcd (4f519a6b631623221f64b0dfc61321c3dbf6378f463e9f60dcb8f42022cd42c2).
+OPEN: only the one-launch test, which is yours to read on the next fleet launch. HANDOVER section 2 lists what it must show.
+WRITTEN: history.md entry at the top (guard "seat c 47th" 0 before, 1 after; control 46th 2; old content byte-identical below it). REC/HANDOVER.md and REC/DECLARED.md.
+REC = /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-11-29_seatC-47th
+ADDED SINCE THE READY: I re-ran both prompt variants on the live bytes to check my "no stderr" line, since the harness drops lines mentioning TERM: raw stderr 0 bytes in both.
+FOUND, NOT TOUCHED: the five are in HANDOVER section 3. Memory-note proposal in section 4; no memory note written. No vault note line, no git command, no Claude launched.
+Pane left open.
+
+=========== [QUESTION] 2026-11-29T06:40 | Secuura/Blockchain-U | [Secuura/Blockchain-U -> Wednesday] QUESTION: tenant-service proof part 4 (Seat U 26th)
+[Secuura/Blockchain-U -> Wednesday] QUESTION: tenant-service proof part 4 (Seat U 26th)
+Seat U 26th
+QUESTION: tenant-service proof part 4. STOP REPORT FIRST: the R3 proof did NOT hold as written, so per the STAMP's Order no request has gone to the stack and KS-2324 stands at COULD NOT RUN unless you rule otherwise. The stack is up and untouched; teardown waits for your word.
+
+STACK (06:38:26Z to 06:39:04Z): 12 long-running containers healthy plus migrations exited 0, "Summary: applied=60 failed=0 skipped=0". Build 06:29:30Z to 06:38:14Z, 11 images (evidence/build_run.log, image_ids_u26.txt). Load before up 7.29, after 7.74.
+
+PROOFS 06:39:15Z (evidence/proofs_run.out, evidence/item1/proofs/):
+PROOF 1 internal-only: secuura-network internal=true on 172.31.226.0/24: 1 of 1; edge network holds nginx only: 1 of 1.
+PROOF 2 no default route: 11 of 11 internal containers; CONTROL nginx default routes = 1.
+PROOF 3 by-name: auth -> originate:4000/health status 200.
+PROOF 4 published ports: 1 binding across 13 containers; nginx on 127.0.0.1:7925 only: 1 of 1; lsof LISTEN on 7925: 1.
+LABELS: stack.commit = full sha on 13 of 13; one-digit-off control 0 of 13; image revision = full sha on 11 of 11.
+CHAIN PROOF: PASS (13 of 13 lines hold) (evidence/chainproof_run.out).
+TP 1 no default route: OK (0; control nginx 1).
+TP 2 environment: OK (AUTH_SERVICE_URL=EMPTY JWT_JWKS_URL=EMPTY JWT_PUBLIC_KEY=SET PROVISION_PER_TENANT_DB=EMPTY).
+TP 3 start-up log: OK ('Platform DB connected' 1; 'Listening on port 4022' 1; outbound or create-path lines 0; control 1; the log has 2 lines).
+TP 4 sockets at idle: FAIL. listeners [4022, 33883]; loopback rows 2; peers outside the subnet 0. The rows, verbatim (evidence/item1/proofs/7_tp_sockets.tsv):
+  /proc/net/tcp   127.0.0.11:33883   0.0.0.0:0   state=0A (LISTEN)
+  /proc/net/tcp   172.31.226.12:32782   172.31.226.2:5432   state=06 (TIME_WAIT, to postgres)
+  /proc/net/tcp6  :::4022   :::0   state=0A (the service)
+  /proc/net/tcp6  ::1:34020   ::1:4022   state=06 (healthcheck)
+  /proc/net/tcp6  ::1:45978   ::1:4022   state=06 (healthcheck)
+TP 5 by-name health from api-gateway: OK (STATUS 200, body status ok, service tenant-provisioning).
+TP PROOF: STOP (4 of 5 parts hold).
+
+WHAT THE EXTRA LISTENER MEASURES AS (read-only, docker exec cat /proc/net/tcp, decoded; evidence/stop_tp4_tcp_*.txt): the same kind of listener, on 127.0.0.11 at a random port, is present in EVERY other container I read: u26-auth 127.0.0.11:45191, u26-api-gateway 127.0.0.11:39793, u26-security 127.0.0.11:35945, and in each it is the only IPv4 listener. 127.0.0.11 is the address of Docker's embedded DNS resolver inside each container's namespace. My reading: the 33883 socket is Docker's resolver, not tenant-provisioning's; the service's own sockets are the 4022 listener, a closed connection to postgres inside the subnet and two closed healthcheck connections. That is my reading, not a ruling: the brief's part (4) says "the listener on 4022 and peers inside the network's own subnet only", and my proof wrote it as listeners exactly {4022}, so it failed as written. Not done: no change to the proof, no re-run, no request.
+
+QUESTION (one): may part 4 be read as "listeners = {4022} plus exactly one listener on 127.0.0.11 (Docker's embedded resolver, shown by the same listener in three other containers as the control); every other peer inside 172.31.226.0/24; loopback only to 4022", and the WHOLE proofs_u26.py re-run once with that rule (a counted edit to tpproof_u26_block.py, declared, nothing else changed), with any part failing again a final STOP? Or is KS-2324 COULD NOT RUN here?
+Meanwhile: BLOCKED on the check; the stack idles; inbox watched every 3 minutes and by the watcher.
+
