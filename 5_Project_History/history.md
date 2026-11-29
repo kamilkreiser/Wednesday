@@ -1,3 +1,17 @@
+## 2026-11-30 07:34 -> (entry written at the 70 percent checkpoint, 08:46 by the machine's clock) — Wednesday (Secuura + general seat; the sixth launch on the wake pack; the FIRST on Opus 5.5)
+
+- **Boot**: ctx 13% after the pack (Opus, per Kam's card on the Fable allowance); the 292 KB 29 Nov note not read whole (recorded for WED-177).
+- **Lesson written** (owed first): when a card offers leaving a gap named or closing it with one more round, recommend closing it unless a measured cost says otherwise (Kam chose b three times this morning). Rules index, card and both digests regenerated.
+- **PR 2298 (KS-1688) merged** as c3c630d31525, verified at source; NOT deployed. K 97th 0.98.
+- **KS-1991 backfill applied on Kintsugi**: the 8 rows, once, after a read-only stage and a separate APPLY GO; written 8, failed 0, CMP PASS; Kam told before and after. D 93rd.
+- **Demo KS-2366 chain lookup**: 31 of 36 found at demo's block and slot; 35 of 36 meet the script's rule per row; a draft line for Stuart in Kam's drawer. D 92nd 0.98.
+- **PR 2299 (KS-1933)**: gate 429 NO GO (G429-1: the new metadata key and Stripe's 50-key limit); C 53rd final 0.92; ONE fix round launched as Seat U 27th, F1 = (a)+(c).
+- **Recipient change (KS-1688, Kam's b)**: a correction card (my card understated who it reaches and what a version carries); Kam ruled a (no detail changes by a recipient) and a future direction; Seat C 54th building.
+- **Board**: Seat S 142nd filed KS-2387 to KS-2390 and a comment on KS-2384 after two stops on my licence (a 65-character hash; a tool refusing Backlog). 0.97.
+- **General**: Kam's 256 GB Mac models: research shortlist in his drawer; a pinned, hash-checked download of 2.6 TB (three abliterated builds first) running to the NAS; tool hf_fetch.py.
+- **Ledger**: four rows (carried sentences, one reaching Kam twice; a licence check that could not fail; a commission into partial clones; a batched check). Scoreboard rows for every seat scored.
+- **Open / next**: C 54th's commit and push go; U 27th's plan; D 93rd's wrap; the NAS download's end; the KS-1933 short-list round after PR 2299's gate; a board seat for the owed ticket comments.
+
 ## 2026-11-30 06:16 -> (entry written at the 70 percent checkpoint, 07:10 by the machine's clock) — Wednesday (Secuura + general seat; the fifth launch on the wake pack; Fable 5.2)
 
 - **Boot**: ctx 13% after the pack, 30% after both daily notes. The start-up line showed 80% of the account's Fable allowance used, renewing 6 Dec: carded to Kam, ruled a within the hour; the launcher now boots this seat on the opus alias until 6 Dec 13:00 and returns to fable by itself (a date test, proven both ways; the first real boot on Opus is the next rotation).
