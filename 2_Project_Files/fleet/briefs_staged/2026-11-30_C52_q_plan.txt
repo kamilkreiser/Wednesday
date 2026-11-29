@@ -1,0 +1,139 @@
+NEW ROWS: 1 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T172327Z.txt)
+     1	[QUESTION] 2026-11-29T17:23 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] QUESTION: plan confirmation (Seat C 52nd)
+=========== [QUESTION] 2026-11-29T17:23 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] QUESTION: plan confirmation (Seat C 52nd)
+[Secuura/Blockchain-C -> Wednesday] QUESTION: plan confirmation (Seat C 52nd)
+Seat C 52nd
+QUESTION: plan confirmation. Fix round on PR 2298 after gate 427. Nothing committed, nothing pushed, no tree beyond s-c52-base. One question needs your ruling before I build: Q-P (placement), section 5.
+
+== 1. LAUNCH REPORT ==
+- 17:11:09Z (first call; time from date -u in the same call): printed the cwd (/Volumes/DevMASTER/!CODING/Secuura/Blockchain), read 4_Credentials/.launch_preflight_last.txt (line 1: "# launch 2026-11-29T17:11:00Z"). In the same turn: wrote an inbox-reading python script into my session scratchpad (not a project file).
+- Then: listed the project inbox with that script (key read inside python from 4_Credentials/.env). Exactly ONE brief in the two minutes before the stamp: 17:10:55Z, from wednesday-agent, subject "[Wednesday -> Secuura/Blockchain-C] BRIEF: the one fix round on PR 2298 after gate 427, bound the awaited write and correct the text (Seat C 52nd)", 5 s before the stamp. Opened it (197 lines, 50,790 bytes, saved; copy sha256 64c48cab77de0b14...) and read it WHOLE with the Read tool, before 17:11:51Z (my next date call).
+- Before the brief: no folder change (no cd anywhere in this session), no git command, no memory note opened (the harness auto-loads only the memory index; I opened no note at all so far).
+- Extranet: the session's start hook itself made a read and printed: "SESSION-START EXTRANET CHECK (auto, read-only): [Extranet · kam] 6 task(s) for you · 0 new replies · 1 new doc(s)." and invited: "→ Fold these into your first message, then POST /api/seen {person} to reset (extranet skill). Never block on this." NOT acted on. I made no extranet call.
+- Launcher sentences that conflict with the brief (not run, brief wins): FIRST ACTIONS 1 (git pull in the shared checkout), 4 (daily note), 6 (Linear), 7 (extranet), 8 ("CC Kam on every email you send"), 9 (plan to Kam); scope rule 7's "notify Stuart AND Peter on any push" (brief: no message to any person, no Linear).
+
+== 2. PREFLIGHT WARNINGS, VERBATIM ==
+# launch 2026-11-29T17:11:00Z
+[F-02] No SSH identity available for git (keychain not seeded, on-disk fallback off).
+       Run: ssh-add --apple-use-keychain ~/.ssh/secuura_blockchain_deploy_rw
+       Or temporarily: export SECUURA_ALLOW_ONDISK_KEY=1 before launching.
+       (git will use whatever core.sshCommand is already in the repo config.)
+Effect so far: none. My clone and ls-remote used the copied core.sshCommand and worked.
+
+== 3. FACTS IN THIS BRIEF MEASURED WRONG ==
+None found among the code facts. Checked at my head (s-c52-base = b3d1a2c77144): documents.ts 164-188 (helper 174-187, Promise.resolve 176, write+catch 177-186, warn 185), 847, 849-855 (call at 852-855), 2665-2668, 2670-2675, 2797, 3240, the only recordConnectorProvenance calls (847, 2797, 3240, grep), 118-148 and 830-839 and 2790 (the onBehalfOf writes are fire-and-forget), T7/T8/T10's lines (below); provenance.ts 233-252, 321-334, 326; db.ts 178-208 (no scope 187-188; own $transaction per raw call 190-198), 354, 375-377; tenant-guc.ts 178-205; tenant-pool-manager.ts 168-173 (max 10 at 170, 5_000 at 172); services.bicep 818; erasure 250-262; health.ts 51-56 (CHECK_TIMEOUT 3000 at 45); UNIT 28-33, 39-40, 113 (logger mock), 206-212, 309-323; INTEG 228-235, 246-262, no logger mock (0 matches; control: 9 describe/it); jest.integration.config.js testTimeout 30000 (line 21); attack file 335-336, 345-375; step zero; ordinals (52nd 0, 51st 1); trees (s-c52 0, s-c51 4).
+Three notes, none a brief error:
+- Gate verdict line 33 says every raw statement in a request runs in ONE Prisma transaction; db.ts 190-198 runs each raw call in its own (the brief's self-check (1) is right).
+- health.ts's timer REJECTS (54) and is never cleared; shape R's resolves, is cleared and unref'd. The precedent is the race only.
+- NOT COVERED BY THE BRIEF, material: any line added inside recordConnectorProvenance moves every documents.ts line after it. The body cites about 45 such numbers (lines 3, 5, 15, 17, 19, 27, 28, 30, 33, 35, 36, 40, 58, 122, 126; T7, T8 and T10 cite more). The fragments cite none (read whole). See Q-P.
+
+== 4. STEP ZERO, DEVELOP, IDENTITY ==
+- PR 2298 live, raw JSON via urllib, 17:12:49Z: open, not draft, not merged, mergeable true, mergeable_state unstable, updated 15:53:16Z; head b3d1a2c771447cb9f80559c7cf809c38ac2d2469; base develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf; develop ref and branch ref read equal; 1 commit, 5 files, +641 -9. Body: 18,633 characters, 18,642 bytes, 132 lines, sha256 90bf0257f0c1b78ca14c33b5b84ce5510563066a3bdeb5e6affa6fd256f4d218, no trailing newline, 0 CR, 0 at-signs. C51/drafts/pr_body.md is 18,643 bytes; minus its one trailing newline it equals the live body byte for byte (sha16 90bf0257f0c1b78c, 132 lines); control: the unstripped compare is False. EQUAL to your read.
+- develop tip 90b085d96dd1 (gh api ref, the PR read, and my clone's origin/develop). gh auth status (GH_CONFIG_DIR = the project's .gh-config): kksecura, active.
+
+== 5. F1: BOTH SHAPES RE-READ, AND Q-P ==
+Shape R holds as described. The write keeps its own catch (184-186), so its late rejection is handled; Promise.race also subscribes. Timer cleared on settle, unref'd (lib ES2022 + node types: NodeJS.Timeout has unref). eslint here is js + typescript-eslint recommended only: no no-use-before-define, no max-len. Under R the pending INSERT keeps its connection as on develop; a cut-off write lands if it commits inside Prisma's 5 s window (single-tenant) or whenever the lock clears (multi-tenant, tenant-guc.ts 187-193), else it is lost. Shape L still needs provenance.ts or db.ts (the INSERT's per-call transaction is not handed to the caller, db.ts 191-198), and bounds neither the pool wait nor a commit stall. I build R at 2000 ms, as ruled.
+Q-P, where the race sits (both are shape R, documents.ts only, five files):
+- P1 (as the STAMP words it, "inside recordConnectorProvenance"; RECOMMENDED): 177 "return recordActionProvenance({" becomes "const write = recordActionProvenance({"; 178-186 unchanged (warn stays at 185); 14 lines inserted after 186: a 4-line comment, "const boundMs = 2000;", the timer promise (warn 'connector provenance record timed out' with documentId, action, boundMs; resolve), timer.unref(), and "return Promise.race([write, bound]).finally(() => clearTimeout(timer));". Cost: every documents.ts line from 187 on moves by +14, so the body edit also renumbers every cited documents.ts line past 186 (about 45 numbers in 15 body lines, and T7/T8/T10's). Done by a counted tool: per body line, each listed number counted once, replaced by number+14, and the cited line's text at b3d1a2c77 asserted equal to the text at the new head's shifted line. Gate 427's checks of those numbers then need repeating.
+- P2 (line-neutral): the race in a new function boundConnectorProvenanceWait(write, documentId, action) appended at the END of documents.ts (after 3863); in the helper only 177 ("return boundConnectorProvenanceWait(recordActionProvenance({") and 186 ("}), documentId, action);") change, plus JSDoc line 172 reworded in place. No cited line moves; the body's numbers stay true. Cost: the bound sits about 3,700 lines below the helper (function hoisting; lint-legal), placed for the text's sake.
+I recommend P1: the code reads naturally and the renumber is mechanical and checked line by line against the code. Rule P1 or P2 in the ANSWER.
+
+== 6. CLOSED FILE LIST (unchanged, five) ==
+Blockchain/Dev/services/originate/src/routes/documents.ts; .../src/__tests__/ks1688-version-needs-access-to-its-source.test.ts (UNIT); .../ks1688-version-needs-access-to-its-source.integration.test.ts (INTEG); Projects Documents/fragments/cheat/KS-1688-version-needs-access-to-its-source.html; Projects Documents/fragments/flow/KS-1688-version-needs-access-to-its-source.html.
+
+== 7. CELLS, EXPECTED PER ARM (A = develop 90b085d96dd1 + the round's two test files; B = b3d1a2c77144 + those files; FIX = the new head) ==
+The ceiling 3000 and the floor 1950 are literals in the test, never the code's constant.
+- C12 UNIT, a write that never settles: create and version fired together; each 201, elapsed in [1950, 3000] ms, one bound warn each, no row. Each fetch aborts at 4500 ms; cell timeout 5000. A: red, fails at the 1950 floor and the bound warn (develop never waits), not counted as evidence. B: RED (the aborted fetch: the unbounded await never answers). FIX: green.
+- C13 UNIT, mockRecordDelayMs 250: create and version, each row present at its 201. A: RED. B: green. FIX: green.
+- C14 UNIT, a normal write: version, wait 2200 ms, no bound warn. Green on all three (MB6's killer).
+- C15 UNIT, the write rejects: create and version 201, one 'connector provenance record failed' warn each (read after a 50 ms settle), no row. Green on all three (MB7 and G11's killer).
+- C16 UNIT, roles 'Connector' and ' connector' holding A's id and documents:write: 404 each. A: RED. B, FIX: green (G4).
+- C17 UNIT, the refusal's status, headers (all but Date) and body equal the unknown-source answer's; post() extended to return headers. A: RED. B, FIX: green (G9).
+- C18 UNIT, the creator addresses its source by a primary-key alias the getDocument mock resolves to the same record: 201. Green on all three, a control (G14).
+- C10, C11 (60 ms): A red (as the build round), B and FIX green.
+- I5 INTEG, B's row polled every 50 ms up to 3 s (fails with what it saw) before the refusal: A: RED at the refusal (201; the line quoted). B, FIX: green.
+- I9 INTEG, both roles: second superuser client, BEGIN, LOCK TABLE action_provenance IN SHARE MODE; t0; connector A's version of its owner-less document and A's create fired together (no onBehalfOf: so no other awaited write); hold 8000 ms; COMMIT in finally; settle 1500 ms. Assert each 201 at or under 3000 ms from t0, no create:connector row for either new id, one bound warn per call (jest.spyOn on the real logger's warn) logged before its 201, the minter's version of each then 404. Later warns recorded, not asserted. A: red only at the bound-warn assertion (develop answers fast with no bound): not evidence. B: RED (201 at about 8 s). FIX: green.
+- I10 INTEG REPORT, both roles: the same with a 3500 ms lock; prints whether each row landed after its 201 and the minter's answer then. Asserts only that each call answered. All arms: printed.
+- I11 INTEG, both roles: trigger ks1688_slow (pg_sleep 0.25, BEFORE INSERT ON action_provenance); create, version, sign-cert back to back, no sleep: each 201, each row present at its 201; trigger dropped in finally and afterAll. A: RED. B, FIX: green.
+- I12 INTEG, both roles: a version:watermark row naming B planted on A's owner-less document; B versions it: 404. A: RED. B, FIX: green (G13).
+- Order: section A and B first; then C16, C17, C15, C18, I12 (C15 moved ahead of C18 and I12 as your F2 asks if the budget is short).
+- All of X1-X16, C1-C11 and I1-I8 keep their build-round results on A and green on B and FIX; named in the compare.
+
+== 8. MUTANTS (each compiles, one counted site, restored by sha256, run in s-c52-mut on the FIX) ==
+Sites as under P1 (the same edits apply to P2's function).
+- MB1 bound removed ("return write;"): C12, I9.
+- MB2 boundMs 20000: C12 (fetch aborted at 4500), I9 (201 at about 8 s).
+- MB3 the timer path rejects ("(resolve) =>" becomes "(_resolve, resolve) =>", so the timer calls reject): C12 (500).
+- MB4 the timer path never answers (the timer's "resolve();" deleted): C12 (aborted). My reading of "answers other than 201".
+- MB5 boundMs 100: C13, I11.
+- MB6 the timer not cleared (".finally(...)" removed): C14.
+- MB7 the write's own catch removed: C15 (500).
+- M12 and M13 re-run (each await removed): C10, C11.
+Survivors, if any, named with why.
+
+== 9. TEXT, AS I READ IT AT MY HEAD ==
+Each OLD below is found exactly once at the line given in the live body (= C51/drafts/pr_body.md minus its final newline) or the fragment (read at b3d1a2c77). The NEW sha256 values are computed on the final texts in the dry body diff; I send them in the STATUS, because under P1 every documents.ts number moves by +14 and the helper lines depend on the ruling. Numbers below are gated-head numbers.
+- T1: new line 1 "Linear: https://linear.app/secuura/issue/KS-1688", then a blank line. The URL is built from the form on disk (C 49th's pr_body line 1, W 81st's line 9), unverified for this ticket by any read I am allowed. Said so in READY.
+- T2: the round header after line 5, as drafted.
+- T3: line 17 "| caller (past 2665) |" becomes "past 2670"; line 30 "Today every cell past 2665 answers 201." becomes "past 2670". Read: 401 at 2665-2668, the 403 at 2670-2675. Line 27's 2665-2668 kept.
+- T4: line 5's last sentence, as drafted, with "2 s" and the helper's lines. Line 34 gets the appended sentence; its "174-187" and "(its comment 165-173)" are updated to the new helper lines (the warn stays at 185 under both P1 and P2).
+- T5: line 51, sentence appended as drafted. Gate figures: verdict 200-201 (12,009 ms, 40,013 ms, 9 of 12 at 40.0 s; develop 4-249 ms). "<measured>" is filled from I9.
+- T6: line 53 replaced, with the shape R wording as drafted. The multi-tenant sentence cites services.bicep 818 (read) and tenant-guc.ts (read); it says "read from code, not run".
+- T7: line 64 replaced as drafted. Each number read at my head: 3346-3347, check 3363, loaded 3387, 404 at 3389; 3620-3621, 3637, 3663, 3665; owner: source.owner at 3523 and 3724; saved 3546 and 3746. No callerMay, wasCreatedByConnector, owner.id, recordOnBehalfOf, recordActionProvenance or recordConnectorProvenance anywhere from line 3340 to the end of the file (0; control: 42 matches in lines 1-3339). The only recordConnectorProvenance calls are 847, 2797 and 3240. The 403 at 3446 is the issuer-certs:sign one (comment 3445). KS-1693: carried, not read.
+- T8: new bullet after line 43, as drafted. Its last sentence stays: verdict 218 says "On Platform S, the ticket's comment lists the routes S calls with an id, and neither is among them."
+- T9: line 84, rewritten from my measured per-arm list, I5 named as reaching its refusal on develop after this round (G427-4).
+- T10: line 65 replaced as drafted: 2179-2180, 2193, 2172 (ALLOWED_TRANSFER_CUSTODY_ROLES = DOCUMENT_WRITE_ROLES), loaded 2440, 404 at 2442, owner set at 2542-2548 (UPDATE documents SET owner_user_id). Gate: verdict 211. Nothing said about a connector beyond the gate's words.
+- T11: Touched, Ran, Red first, Mutants (M1-M13 kept, labelled as the first head's run; MB1-MB7 and the G427-5 killers added), the hook verdict (the first labelled as the first push, head b3d1a2c77144; mine added verbatim), NOT run (adds the multi-tenant path for I9-I11), What a gate should attack (adds the bound, the late landing, the five cells). My figures only. Also body line 106 and 123.
+- F-T1: cheat line 7 "Another connector, and any person of another organisation, on any document." replaced as drafted.
+- F-T2: cheat line 9 replaced, with "2 s" and "may land later or never".
+- F-T3: flow line 2: ", for at most 2 s" after "before the 201".
+- F-T4: flow line 12 appended after "are not changed here.", as drafted.
+- F-T5: flow lines 7-8 figures from my runs.
+docs-fragments check must end OK; inside existing cells only.
+OVERCLAIM TABLE (new or changed sentence | verdict line | basis):
+- T2 round header | 1, 197-234 | the gate's findings, named.
+- T3 past 2670 | 133, 251 | code at 2670-2675.
+- T4 "for at most 2 s; past it the 201 goes out without it" | 207 | code (the helper) plus C12, I9 measured by me.
+- T5 gate figures | 200-201, 23 | the gate's measures; "<measured>" from my I9, both roles.
+- T5 "a write slowed by 250 ms is still waited for" | 84 | my I11 and C13.
+- T6 "a FAILED write never lands" | 86 | code (the catch; nothing retries) and C15.
+- T6 "a cut-off write keeps running" | 207 | code (the race leaves the write pending).
+- T6 "lands inside Prisma's 5 s window, lost after it" | 202-203 | my I10 (inside) and I9 (after), single-tenant only.
+- T6 "multi-tenant: nothing ends it" | 262 (not run) | code: tenant-guc.ts 187-193, services.bicep 818; says "read from code, not run".
+- T6 "the minter is refused until the row exists" | 86, 203 | I9's 404 (mine), the gate's 404.
+- T7 every number | 141-145, 216 | code at my head (above).
+- T7 "would admit the creating connector there too" | 145, 216 | the gate's finding plus code at 847.
+- T8 "refused on a child minted through sign-cert or sign-wallet" | 216-217 | the gate's measure (sign-wallet), code (sign-cert); 3523, 3724 by me.
+- T8 last sentence | 218 | the gate's words.
+- T9 per-arm list | 93, 151, 221-223 | my runs.
+- T10 "can name itself the holder, become owner, version, read" | 210-211 | the gate's measure (201, 201, 200, both arms, both roles); numbers read by me.
+- F-T1 | 160, 210, 253, 216 | as T7, T8, T10.
+- F-T2, F-T3 | 163, 207 | as T4, T6.
+- F-T4 | 168, 210, 216 | as T8, T10.
+- F-T5 | 166-167 | my runs.
+
+== 10. DATABASE (please license) ==
+C 51st's recipe, derived as tools/pg_c52.py: Postgres 15.19 (Homebrew), data folder in my session scratchpad (pg_c52), socket folder /tmp/c52pg (mode 700, short path), port 5452 naming the socket file only (not 5451, not 5427), listen_addresses empty, ONE database secuura_c52, dblink, secuura_app with 01-create-app-role.sh's grants first, the 11 docker/init/0[1-8]*.sql files in name order, run-migrations.sh with an empty-host URL plus PGHOST: expect applied 60, failed 0, 119 tables. No-TCP proof at start, stop proof at the wrap (by data folder; the socket folder moved, data kept). Integration runs with --runInBand (and --forceExit for the whole config).
+
+== 11. TREES AND INSTALLS ==
+- Done: s-c52-base, an own URL clone (objects borrowed from s-c51-base and dissociated; no alternates file), detached at b3d1a2c77144, porcelain 0; origin's branch ref and develop ref read equal. Config writes (licence (a)), by tools/cfg_base_c52.sh: core.sshCommand copied by git config --get from the project checkout (the one licensed read there), read back EQUAL (value sha16 8ba0d7367abf6913, never printed); core.hooksPath .githooks; no user.name, no user.email.
+- After the ANSWER: s-c52-fix (worktree; local branch feature/ks-1688-security-post-apidocumentsidversion-has-no tracking origin's, at b3d1a2c77144, proved equal); s-c52-a (develop + ONLY the round's two test files, untracked); s-c52-b (b3d1a2c77144 + ONLY those two files); s-c52-mut (the FIX's files); s-c52-t (the short TMPDIR).
+- Installs (S4): cp -c clone copies from s-c51-fix after my own lock-blob equality check (root package-lock.json blob at develop, at b3d1a2c77144 and in the donor) with a planted one-byte control; if it fails, root npm ci in s-c52-fix alone, then build packages/shared and generate. Tool: C 51st's mk_deps_c51.sh derived.
+
+== 12. TOOLS AND DERIVES (counted; LINEAGE line prepended; no tool edited in place) ==
+- Done by tools/derive_c52.py: ctx_usage_c52.py (session id, 1); am_send_c52.py (Seat C 51st to 52nd, 3); am_await_c52.py (2); pr_read_c52.py from C 50th's (folder 1, 2297 to 2298 x4, branch 1); mk_base_c52.sh (base name 1, reference s-c49-base to s-c51-base 1, PIN to b3d1a2c771447cb9f80559c7cf809c38ac2d2469 1, folder 1, log 1, comment 1); cfg_base_c52.sh (base name 2).
+- Push kit DERIVED, 17:23Z, by tools/derive_push_c52.py: sequential counts (each taken after the previous replacement), python equal to grep -o -F on every token, every count as expected on the first run. push_run_c52.sh (folder 1, s-c50-fix 2, branch 1, old origin head full 1 then short 1, develop sha 1, paths file 1, census tool 1, driver 1, 2297 x4, Seat C 50th 1, "the two" to "the five" x4); launch_driver_c52_existing.py (folder 1, s-c50-t x2, pushlock name x2, own name 1, 2297 x4, KS-1695 x2, Seat C 50th x2); existing/pushlock_c52_existing.sh (own name 1, Seat C 50th 1; "the two Projects Documents docs" kept: not the paths); develop_gate.sh, overlap_gate.sh, pr_census_c52.py: no token, copies plus the LINEAGE line; commit_c52.sh (folder 1, s-c50-fix 1, s-c50-base 2, branch 1, gated head full 1 then short 1, develop sha x3, paths file x2). Leftover "50th" only in comments: "W 50th's" in the driver's docstring and "C 50th named edit" labels in commit_c52.sh (2 each), kept as lineage. Paths file push/paths_ks1688_c52.txt (the five paths) written after the ANSWER. TMPDIR worktrees/s-c52-t.
+- Still unread, read WHOLE before the gatetest: pushlock_c50_existing.sh (241 lines), develop_gate.sh (98), overlap_gate.sh (117), launch_driver_c50_existing.py (62), pr_census_c50.py (38), .githooks/pre-push, edit_pr_body_c50.py; and UNIT and INTEG whole before I edit them. Diffs of every derived file go in the STATUS.
+- Body tool: edit_pr_body_c52.py, derived by hand from C 50th's (token read, call shape, step-zero sha assert, byte-strict read-back, expected-sha256 guard; my counted text edits; my hook verdict verbatim). dry first; real only on the second go.
+
+== 13. AUTHOR ==
+As the gated commit: author and committer from develop tip 90b085d96dd1's author in MY clone, passed through GIT_AUTHOR_* and GIT_COMMITTER_* for the one commit command only, never printed, never config. The commit tool compares the new commit's author and committer with the gated commit's: any difference is a STOP, nothing pushed.
+
+== 14. S6: THE AWAITED REGISTRY WRITE ON THE CREATE ROUTE ==
+Read from code, not run. registerCrossTenantAwaited (documents.ts 202-227; awaited at 852-855 on create and at 757 on the replay path) awaits registerInPlatformRegistry (verification.ts 766-795). Single-tenant: it returns at 776 (no tenant manager), no wait. Multi-tenant (the services.bicep setting): a queryWithTenantGuc SELECT (778-784) then an INSERT ... ON CONFLICT DO UPDATE into platform_document_registry on the platform pool (787-794), awaited, with no timer and no statement or lock timeout. The platform pool (tenant-pool-manager.ts 157-161: max 3, connectionTimeoutMillis 5000) bounds only the wait for a connection. So YES, the same unbounded shape, on the multi-tenant path only: a lock on platform_document_registry (or on a conflicting row) would hold every create's 201. Pre-existing since KS-1991. No change here.
+
+== 15. MODEL, LOAD, BUDGET ==
+Model: claude-opus-5-5 (transcript records). uptime 04:19 AEDT: load averages 2.44 2.51 3.04. Context: 22.9 percent before this mail (ctx_usage_c52.py, 1M window).
+WAITING for the ANSWER: no tree beyond s-c52-base, no edit and no commit before it. Meanwhile, read-only: the kit bodies, the hook and the two test files.
+
+NEW-ROWS: 1  ROWS-IN-DIGEST: 33  SEEN:      170  BATCH: /private/tmp/wed_newmail/batch_20261129T172327Z.txt
