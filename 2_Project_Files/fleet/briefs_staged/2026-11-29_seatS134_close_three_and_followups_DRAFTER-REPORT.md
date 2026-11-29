@@ -1,0 +1,53 @@
+# DRAFTER REPORT: Seat S 134th brief (drafted 2026-11-29, 16:11 to 16:21 AEDT from `date`)
+
+Brief: /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-11-29_seatS134_close_three_and_followups.md
+Name check: 'seat s 134th' count 0 in history.md (control 'seat s 133rd' 1; `ls` of 5_Project_History for "S-134": 0). "Seat S 134th" is free; no new ordinal proposed.
+Read-only: no Linear, GitHub, box, mail or git write; no network call. The only commands beyond reads were `git merge-base --is-ancestor` (GIT_OPTIONAL_LOCKS=0) in U 25th's kept clone and `decision_queue.sh show/list`.
+
+## (a) COMMISSION FACTS MEASURED AS WRONG, OVERSTATED OR UNVERIFIABLE
+C1. Gate 420 is not "under /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/qa-checks/". That folder holds only braindb-r4b, braindb-r5, gate422-ks2366-fix-round, gate423-ks2366-fix-round2, nasbackup-r3, nasbackup-r4b, wake-r4. The verdict is at /Volumes/DevMASTER/WEDNESDAY/0_Brain/reference/2026-11-26_gate420-tier1-ks2366-cert-anchored-confirmed/verdict.md (line 1: PR 2295, GO WITH NOTES, head dbceb300851b, tier 1, KS-2366). Lows: G420-1 (lines 18-22), G420-2 (24-28), G420-3 (30-45); Notes G420-4 to G420-9 (47-72).
+C2. Ancestry for KS-2058 is incomplete. The commission checks only 44ee04cba478. KS-2058 has TWO merged fix commits: PR 2051 44ee04cba478 and PR 2076 c0e6e744b7b2 (P132 PILES.tsv line 164; KS-2058 comment 3fc63bb3: PR 2076 "0 code lines in the two product files", tests and words). Measured by the drafter at 16:11:58 AEDT in s-u25-stack: c0e6e744b7b2 is an ancestor of 4e4347818772 (rc 0) and of 4764b2cfbc28 (rc 0). U 25th's "both fixes" means these two. U 25th's red arm (governance at 631ccfb8266a) is the parent of PR 2051 only, so the live check shows PR 2051's behaviour, not PR 2076's (the omitted-did race, which U 25th lists as not covered).
+C3. The Done-rule sentences are not both Kam's. "Where a live check IS possible it is made before the close" is the 16:49 seat's amendment of 2026-11-12 (learnings file, "How to apply" 1). "A ticket whose own scope names a live run as acceptance stays open" is the file's own text after the card quote. Kam's words are the 15:26:41 quote on 12 Oct and the card label of 13 Oct 09:57:49.
+C4. "Ruled cards that name this work": only two of the four name a key. `secuura-ks-residue-disposable-stack-1104` and `secuura-done-rule-unit-pinned-deployed-no-live-check` name none of KS-2275, 2058 or 2324 (the 1104 card is a class card of 32 tickets; whether the three are in its residue.tsv is unverified). The counts you gave re-run equal: "ks-2275" 2, "ks-2058" 0, "ks-2324" 0, control "ks-1171" 2. Card 1104 also says the stack was to be at Kintsugi's commit ee1e1b832115; U 25th built at 4764b2cfbc28 (a difference the brief tells the seat to state).
+C5. "Two seats ... ran an unlocked git status in the shared checkout" is not what the records say. S 133rd DECLARED.md line 29: "two lock-free reads at boot (HEAD, status)" (so lock-free, not unlocked). U 25th's record (HANDOVER.md "Faults", line 51) lists a cd and a memory-note read before the BRIEF, and no git status. The memory-note-first part is true for both (S 133rd DECLARED slip 1; U 25th HANDOVER line 51).
+C6. U 25th's history.md line pointers do not hold today: 745 is a Seat W 67th line and 726 a Seat K 79th heading (history.md has gained two entries at the top since). The words are at 735 ("11 dashboard pages"), 753 and 804 ("7 call sites on 6 pages"). The text says call sites, not "7 helpers on 6 pages". The brief tells the seat to cite text, not line numbers.
+C7. "Three Low gate notes" from S 133rd are S 133rd's reading, not the gates' words (P133/HANDOVER.md line 35: "I did not open either gate verdict"). I did not find or open the gate 262 or 317 verdicts either. Gate 420's Lows are first-hand.
+C8. The register line "KS-2275 waits on KS-2294's verify/reset pages" is in the DEPLOY row (EXPIRING-GRANTS.md line 24, 23 Nov), as an example deploy precondition, not in the close row. Card 1123 = b ("Ship originate without mail", ruled 23 Nov 16:18:54, after the grant's 10:14) delivered KS-2275 on Kintsugi at k40. So for CLOSING the wait is superseded on the record; a narrower open point remains (see d).
+C9. "Kintsugi's originate, governance and admin services RUN 4764b2cfbc28 / 4e4347818772 / 9c1ecde5abd6" is measured for two of three. originate: D 88th HANDOVER line 4 (swap, container 6962a608cf42, StartedAt 2026-11-27T00:59:44Z) and line 21 ("pred_d88.py proves base == running"). admin-frontend: D 87th HANDOVER line 4 (swap 07:30:49Z-07:31:22Z on 24 Nov) and D 88th line 59 (container cd305b6c9c2d unmoved). governance 4e4347818772: only a carried line, first in D 75th HANDOVER line 11 (round k36, 19-20 Nov), repeated by every D seat to D 88th; I found no seat that reads governance's running image and states that sha. Unverifiable from the record I read; the brief makes it a STOP-and-ask before any KS-2058 write.
+C10. Minor, no effect: register renewal times (15:40:16, 21:24:36) are the board-view times; the cards' own ruled_ts are 15:41:20 and 21:25:30. Both rows' quotes in the commission match the register.
+Found as stated: U 25th's verdicts as its READY and HANDOVER give them; ancestry for c673846dc3c2, 44ee04cba478, 8389ed294629 and the control (all four rc as you gave); the three tickets' names and PRs; the board grant and close-row renewals; the 193 count (S 133rd answer_wrap.md); the four cards' labels.
+
+## (b) POINTERS OPENED, AND WHETHER THEY ANSWER WHAT THE BRIEF USES THEM FOR
+- briefs_staged/2026-11-29_seatS133_close_pile1.md and its DRAFTER-REPORT: read whole; shape copied. Its seven faults avoided: stated scope words, named which comment shape, provenance with read dates, unread items listed, STAMP left open, one STOP question per open point, no typed clocks.
+- briefs_staged/2026-11-29_S133_*.txt and .md (q_plan, answer_plan, licence_close, licence_close2, mail2, ready, answer_wrap, wrap): read whole. Answer: the mail sequence, the approved comment form (the two bodies are inside q_plan) and the shared-checkout figures.
+- BCH/5_Project_History/2026-11-29_seatS-133rd/HANDOVER.md, DECLARED.md: read whole. Answer: the three gate notes with files and lines, tools and sha256, query shapes. Its drafts folder holds the two approved comments (named, bodies seen in the plan mail).
+- U25_ready.txt, 2026-11-29_seatU-25th/HANDOVER.md and DECLARED.md: read whole. Answer: verdicts, findings, observations, not-covered lists. None of the evidence files were opened.
+- Census files full_KS-2275, 2058, 2324: read whole. Answer: each ticket's own scope (see d). They are S 133rd's copies of this morning, not live.
+- decision_queue.sh show for the four named cards (plus 1129 and 1127): run. Answer: labels and delivered text, quoted in the brief.
+- EXPIRING-GRANTS.md lines 13, 24, 44: grep hits read with the whole row; answers the authority and the KS-2294 question. The file was not read whole.
+- Done-rule learnings file: read whole.
+- Gate 420 verdict: read whole. Answers Part B (see C1).
+- D 88th HANDOVER (lines 1-16, 21, 41-59 by grep and sed), D 87th lines 4, 14-15, D 75th line 11: partial reads. Answer the base question only in part (C9).
+- history.md: lines 726, 735, 745, 753, 804 and the S 133rd/U 25th headings. Answers C6.
+- file_ticket_s121.py: first 25 lines of 112 only; the brief tells the seat to read it whole.
+- S 132nd PILES.tsv lines 164, 193, 196, 201: read; supply the PR shas and the KS-2294 line.
+
+## (c) WHAT I COULD NOT ESTABLISH
+- Any ticket's live state, comments or subscribers (no Linear read); any PR's current state; develop's tip.
+- The running governance base by any seat's own measurement (C9).
+- Whether any D round after 27 Nov 01:30Z moved a base (no later D folder under 5_Project_History).
+- Gates 262 and 317 (not located, not read). Whether the three S 133rd notes are Low in the gates' own wording.
+- The board search for Part B (not run), and KS-1751's text; so every FILE or NOT FILE is the seat's to prove.
+- Whether the three tickets appear in card 1104's residue.tsv.
+- Whether S 121st's file_ticket tool needs its boot_lib re-keyed, and its default state (Backlog is enforced by a read-back STOP in the brief).
+- Whether KS-2058's comment 857aaa54 "both boxes" matters: Kam's option c (demo too) was not chosen on 13 Oct, so the brief treats it as not blocking, with a prompt to the seat to say.
+
+## (d) RATINGS (on the record I read; none on a live ticket)
+- **KS-2275: CLOSABLE WITH A NAMED QUESTION.** One fix commit, ancestry and base measured directly (D 88th). Live PASS with a red arm. The ticket's acceptance is not a live run. Question: the verify-then-admitted half has never run on Kintsugi (no mail transport, auth held; card 1123 = b accepted that) or on U 25th's stack (verified by SQL), and certify was not run live; the ticket's own comment b9ead05d lists the verify pages as sibling work. Wednesday decides whether that stops the close or goes into the comment as "not covered".
+- **KS-2058: CLOSABLE WITH A NAMED QUESTION.** Two fix commits (C2); the live check covers PR 2051's behaviour on a SQL-linked wallet, not the link route and not PR 2076. The question that comes first is C9: the running governance base is carried, not measured. Ticket scope items F3 to F7 are pinned by tests recorded in its comments (real PostgreSQL), not by a live run.
+- **KS-2324: CLOSABLE WITH A NAMED QUESTION.** PASS on 2 of 7 pages; the other five are unrouted, so a live run is impossible for them (Kam's 13 Oct form applies to that part, "no live check possible"), and the ticket's scope names no live run as acceptance (its "Not measured" list says any page in a browser). The comment must say 2 of 7 (R2). Question: whether Wednesday accepts a close where five pages are exercised only by the 70 unit cells. I rate it no worse than the other two because U 25th's red arm showed the old code failing on both reachable pages.
+None is NOT CLOSABLE on the record. The brief leaves each CLOSE or LEAVE to the seat's own re-read (R1), and gives no verdict as an instruction.
+
+## (e) THE BRIEF
+Byte count: 42197 at the time of writing this line (S 133rd brief: 47895). Last line, verbatim: "SELF-CHECK: drafter's re-read end to end, 2026-11-29 16:20:36 AEDT (from `date`); Wednesday's own SELF-CHECK follows at the stamp."
+Proposed Part B grouping in the brief: at most four tickets (Reports defect; five unrouted admin pages plus the size note; one gate-Lows ticket for N1, N2, 317 note 1, G420-1 to G420-3; observation (a) only if shown to be a defect); observation (b) leaning NOT FILE if KS-1751 covers it; (c) NOT FILE.
