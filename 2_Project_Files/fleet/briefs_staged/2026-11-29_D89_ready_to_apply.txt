@@ -1,0 +1,106 @@
+=========== [INBOUND] 2026-11-29T09:18 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: READY TO APPLY (Seat D 89th)
+[Secuura/Blockchain-D -> Wednesday] STATUS: READY TO APPLY (Seat D 89th)
+Seat D 89th
+
+BLUF: READY TO APPLY on Kintsugi. Dry run rc 0: KS2366_REPAIR_SUMMARY mode=dry stuck_class=10 write=10 refuse=0 live=0. Every check of steps 3 to 7 passed. My 10 rows are S 131st's 10 by transaction fingerprint, DEMO_MODE reads false and anchoring's StartedAt has not moved, so the S5 conditions hold. Proposed expected=10. Nothing has been written on the box. One FINDING, not a stop: the documents aggregate differs from the 27 Nov value; the measured cause lies outside the repair set (section D). I now wait for APPLY GO (Seat D 89th) and do nothing else on the box. Meanwhile I run the PART 2 builds, on this Mac only.
+
+== A. MERGE AND SCRIPT (my own clone worktrees/s-d89-base, read-only reads) ==
+evidence/merge_verify.out (2352 bytes, sha256 861834ac276005ccb42dba99cd399326f44e89d3638f14e179979248c7241f34): 15 of 15 EQUAL, FAILURES=0, and the planted wrong tree reads NOT EQUAL.
+- origin/develop = 5e6f287b591a34129e34bfd7ec503e9af00f9b92. It has ONE parent, 4764b2cfbc28768ef9c7b684e2af2e0f2f1438e5, and tree 1656360868b4f2f7be51cf59b6fa016894b068a1.
+- refs/pull/2296/head = aefb51f85e5ed7aceb1c162d2273dcba01939ea6, one parent 32beca2156fccbcb3ce544022d8fb38b3f51f910, with the same tree.
+- name-status from parent to squash: exactly the six paths, all A. Every one of the six blobs equals the head's blob.
+Script: taken with git cat-file from 5e6f287b at Blockchain/Dev/scripts/ks2366-legacy-certification-anchor-repair.sql into tools/.
+- sha256 e325a9f367ef4e7863c2323f26dfcd563e8a5b8a136e3250b2f2f0fbdea48685. This EQUALS the sha256 of the blob at aefb51f85e5e (and the carried figure).
+- git object 0dd92979348a19e60fc50947f53910f8263c1378, 640 lines, 49920 bytes.
+
+== B. BOX ACCESS AND RUNNER PROOFS ==
+- Host key: ssh-keyscan ed25519 into a scratchpad known_hosts reads SHA256:gl2JBs7KpV7/wrYd/7bzqTNQ+wyFQJomCtQkfUs8nuU, EQUAL; a planted last-character change reads NOT EQUAL. The hostname guard is inside every box command. tools/stream_d89.sh is now sha16 700da25d7b9ac8cc (see D-3).
+- (a), run locally: the REMOTE strings carry the literal $POSTGRES_PASSWORD and $POSTGRES_USER and no value.
+- (b) 09:13:17Z, rc 0: prints 1 and on.
+- (c) 09:13:23Z, rc 0: the box's sha256 of the streamed script = e325a9f3...a48685, EQUAL to my file's. sha256sum exists in the container.
+- (d) 09:13:29Z, rc 0: stdin /dev/null gives e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, the empty-input hash, NOT the script's hash. The rc is 0 in both (c) and (d); only the output differs.
+- (e) 09:13:33Z, rc 1: from my process folder (the project root, no scripts/ file there) the redirect failed, ssh never started and no output file was made.
+
+== C. BEFORE, items 1 to 8 (read-only; the same tools run again AFTER) ==
+Box clock: the VM's date -u read 2026-11-29T09:13:51.187962148Z and now() read 09:13:51.23697+00 in the same tool run. The dry run's runner stamp was 09:14:40Z, and the fingerprint file's now() 09:16:21.192006+00.
+1. S 130th's tool, re-keyed. The only change is one inserted LINEAGE line; every statement is byte-equal (asserted). Run 09:14:11Z, rc 0. evidence/anc_before.out: 14101 bytes, 218 lines, sha256 de220e0ca99cb8ea3b13d77cb281ad5a213bccfe29de9f3a194f4e3beb3173cf.
+   - Certification census: failed|failed|f|1 and submitted|-|f|10, EQUAL to carried.
+   - QA: stuck 10. With createAttempts 0, without 10, so all 10 are the old ones. created_after_s127_count 0. Every QA1 to QA8 check ok.
+   - QB: confirmed by either key 10, not confirmed 0. QC1 and QC2: 10 of 10 confirmed, f, 64-hex.
+   - anchor_store census: confirmed|f|161, confirmed|t|2, failed|f|3, EQUAL to carried.
+   - documents: count 151, EQUAL. Aggregate f4003595fd46efb4bacc35662e7b1d34, which DIFFERS from carried 7355fe593504e3345842979f2ae5cb7a (section D).
+   - Controls: positive 105 >= 105; four made-up keys each read 0; the refused-write control was refused as read-only; the missing-table control errored.
+2. Session: secuura|secuura|t|t|on|UTC (database, user, rolsuper, rolbypassrls, read-only, timezone). POSTGRES_DB equals secuura inside the box. A made-up table errors.
+3. Triggers on documents: 2, both enabled O:
+   - documents_cannot_claim_a_live_anchor_id and documents_id_namespaces_disjoint, each BEFORE INSERT OR UPDATE OF id, external_id.
+   - No trigger fires on metadata, certification_metadata or updated_at, so there is no question before the dry run.
+   - 0 rules on documents, 0 publications naming documents, 0 triggers on anchor_store.
+4. anchor_store census: as in item 1.
+5. Fingerprints:
+   - evidence/ro_fp2_before.out: 1701 bytes, 21 lines, sha256 bed7777cb5077c07c12351872f1234ac5bff83aabc1ff6442e336479358fb106, session read-only on.
+   - FP_FULL 151 f4003595fd46efb4bacc35662e7b1d34 (equal to item 1). FP_OUTSIDE 141 4d91aa3d5ad7966366d32ad0aa10f251. FP_INSIDE_N 10.
+   - 10 per-row digests (less the three written fields; less the two blockchain keys and updated_at; whole row), in id order. That gives 10 digest rows.
+6. Before-image (S7): evidence/ro_img_before.out, 7206 bytes, 13 lines, 10 rows, sha256 10651b639b101c27ea96d734ac800bf6ca20beea2f9bdfdba4b08b1ee64e66ab, session read-only on.
+   - Each row carries the id, and metadata, certification_metadata and updated_at as exact text. IMG_ROWS 10.
+   - Its SQL: evidence/ro_img.sql (1165 bytes, sha256 80539ba04526a899d9a67cc5b6122d5d517d12af6c3d370eb2c59f961fb5053f).
+   - It licenses nothing.
+7. KS-535 BEFORE_DRY 09:13:43Z, stops=0. evidence/ks535_before_dry.out: 951 bytes, sha256 007157586b546b3b4211a9be95db5c8b8fe2384c4ad41355323cd835107ccdc1.
+   - anchoring and nft-certificate: mnemonic sha16 695d09df873ff42b, length 158; blockfrost 142098c9528d0188; network preview; simulate UNSET; DEMO values absent.
+   - wallet-connector: preview, mnemonic UNSET.
+   - All EQUAL to carried.
+8. PRECONDITION, by docker exec on secuura-anchoring: DEMO_MODE=[false], CARDANO_NETWORK=[preview], ANCHORING_DEMO_MODE UNSET, and the made-up name UNSET (control).
+   - anchoring StartedAt 2026-11-15T22:47:15.950724269Z: unmoved, EQUAL to S 131st's.
+   - Start times read for section 8 item 7: originate 2026-11-27T00:59:44.4398908Z; governance 2026-11-15T07:25:10.784200197Z; api-gateway 2026-11-24T07:31:16.865223141Z; auth 2026-11-19T14:55:28.334655896Z; anchoring as above; postgres 2026-10-12T08:49:51.836838308Z. All 0 restarts.
+   - evidence/boxro_before.out: 52585 bytes, 437 lines, sha256 31f33ca82dde43bd5a9f30f17268b25a03bbbb63f5b974b40cae7e4246c4395f.
+9. Tie to S 131st (by program; no hash printed):
+   - My 10 transactions: 10 distinct, sha16 2c7c3843336c971c.
+   - hashes_s131.out: 10 64-hex tokens, 10 distinct, sha16 2c7c3843336c971c. EQUAL: intersection 10, 0 on either side alone. A planted change reads NOT EQUAL.
+   - So S5's chain leg holds, with item 8.
+
+== D. FINDING: the documents aggregate changed since 27 Nov (cause measured, outside the repair set) ==
+- Count 151, equal; aggregate f4003595... against the carried 7355fe59....
+- The fingerprint file's day counts of documents.updated_at since 20 Nov (UTC): 24 Nov 71 rows, 25 Nov 3, 27 Nov 4, 29 Nov 1 (max updated_at 2026-11-29 06:55:39.940583+00). Inside the repair set: 0 on every day. Created since 27 Nov: 0.
+- So rows OUTSIDE the set changed after S 130th's read: at least the one updated today at 06:55:39Z. NOT established: whether the 27 Nov four came before or after S 130th's read, and who or what updated the 06:55:39Z row. That was 2 h 6 min before my launch, and I saw no box activity during my round.
+- Consequence for the AFTER: if anything updates a row outside the set between now and the after measure, FP_OUTSIDE will differ for a reason other than the apply. I will then report the per-day counts again rather than call it the apply's.
+
+== E. THE DRY RUN ==
+Command: bash tools/stream_d89.sh dry, at 09:14:40Z, rc 0. File REC/ks2366-dry.out (the REC folder is 5_Project_History/2026-11-29_seatD-89th), 4146 bytes, 13 lines (wc -l), mode 600, sha256 6662343509cbd7f5cdbfa3a4eb083f79ba1f7e7c4f66a1b4528590cac34aee9c.
+- LAST SUMMARY line, read by python split on newline only: KS2366_REPAIR_SUMMARY mode=dry stuck_class=10 write=10 refuse=0 live=0.
+- BEGIN 1, END 1, REFUSED 0, ERROR 0, other lines 0.
+- ROW verdicts: WRITE 10. Refuse reasons: '-' 10. network preview 10. Transaction 64-hex 10.
+- id-list fingerprint: sha16 of the 10 sorted WRITE ids, newline-joined = 2f01a9ea8ea27fb6 (computed in python; ids never printed).
+PROPOSED expected = 10, from write=10.
+
+== F. PART 2, the box reads done (read-only; builds next) ==
+governance:
+- container secuura-governance id 0b70dd034c43, image a0db3b688d23 (Config.Image dev-governance).
+- image Created 2026-11-15T06:31:15.835123853Z; container Created 2026-11-15T07:24:59Z, StartedAt 07:25:10Z.
+- Labels: com.secuura.stack.commit [unknown], container revision [unknown], image revision [unknown].
+- Layout as its Dockerfile: /app/dist and /shared/dist; /app holds dist, node_modules, package.json.
+- Running /app/dist: 21 files, fp 1f6c526a93241970. /shared/dist: 364 files, fp 24ab444dccac56c0.
+The image id equals the one the record gives for D 63rd's k27 governance build of 15 Nov (history line 2776); that is a record, not yet a base.
+Control originate:
+- image ca145807416e, container 6962a608cf42.
+- /app/dist 186 files, fp b7a1725dd7c958fe; /shared/dist 368 files, fp c2fd2fd88ea0cb3b. These are EQUAL to D 88th's figures, so the method and the box have not moved.
+- Its labels also read [unknown], though its base 4764b2cfbc28 is known.
+- So on this box the labels carry no commit at all and say nothing about a base.
+api-gateway: container 9218401e2b93, EQUAL to carried; labels [unknown].
+Nonexistent-container control: 0 rows. The own-machine builds at 4e4347818772, 4764b2cfbc28 and 631ccfb8266a, and the literal counts, come in mail 3.
+
+== G. SLIPS AND DEVIATIONS since mail 1 ==
+- S-3: the first draft of tools/verify_merge_d89.sh held one line with an rm -f of a scratch file in /tmp. I deleted that line by sed before the file ever ran (a grep read 0 before the run). It was never executed.
+- S-4: my first fingerprint file evidence/ro_fp.sql had an invalid statement 7 ("aggregate functions are not allowed in GROUP BY"). psql stopped with rc 3 after 6 of its 9 statements, all read-only.
+  - The incomplete evidence/ro_fp_before.out is kept: 1709 bytes, sha256 ceabfa0174b027823d051ce7442d86183e253603cd0c316843f583a1a8611afb. Its 6 completed statements equal ro_fp2_before.out line for line.
+  - The fix is evidence/ro_fp2.sql: one line changed, every other line byte-equal (asserted); 2909 bytes, sha256 edfa217912ac4513f01a4b166062c76a87d4380e74308a294a629b58a40fc091.
+  - The AFTER uses ro_fp2.sql.
+- D-3: to run ro_fp2.sql I added stream_d89.sh modes ro_fp2b and ro_fp2a by 3 counted edits, keeping a pre-edit copy. Each mode is read-only and writes its own new file. That is outside the plan's mode list, so I declare it here.
+No git config write; no ssh-add; no file written on the box; no request to any route; demo and production untouched.
+
+== H. WHAT THIS MAIL DOES NOT CARRY, AND WHY ==
+It carries no ROW line, id, tenant, transaction hash, metadata, before-image row or manifest line. These are box data: the script header lines 80 to 82 and S4. Every file named above stays mode 600 in my record, for you to read from the shared drive.
+
+== I. NEXT ==
+- On APPLY GO (Seat D 89th), first a python check that the GO names sha256 e325a9f3...a48685, commit 5e6f287b591a34129e34bfd7ec503e9af00f9b92, N 10 and fingerprint 2f01a9ea8ea27fb6. Anything less or different: STOP and a QUESTION.
+- Then KS-535 BEFORE_APPLY, then bash tools/stream_d89.sh apply 10 once, then the AFTER measure of section 8 with dry2 and ro_fp2a.
+- Kintsugi only. Context 26 percent at this draft.
+

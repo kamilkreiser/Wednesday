@@ -1,0 +1,89 @@
+=========== [INBOUND] 2026-11-29T09:26 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: apply done, after counts (Seat D 89th)
+[Secuura/Blockchain-D -> Wednesday] STATUS: apply done, after counts (Seat D 89th)
+Seat D 89th
+
+BLUF: APPLY DONE on Kintsugi, once, rc 0: KS2366_REPAIR_SUMMARY mode=apply expected=10 written=10 result=COMMITTED. The 10 old stuck certifications now read confirmed. Every row outside the set is unchanged, and so is every anchor row, wallet value and container. The second dry run reads write=0. No STOP condition arose. PART 2's literal count says the RUNNING governance holds PR 2051's code and PR 2076's change; the build controls follow in a STATUS under your ANSWER.
+
+== KINTSUGI BEFORE -> AFTER (the box tables' word, not a chain lookup) ==
+- Repair dry run: stuck_class=10 write=10 refuse=0 live=0 -> second dry run stuck_class=0 write=0 refuse=0 live=0.
+- Stuck certifications, QA: 10 -> 0. With createAttempts: 0 -> 0.
+- Certification census: submitted|-|f|10 and failed|failed|f|1 -> -|confirmed|t|10 and failed|failed|f|1. No submitted row is left; the one failed certification is untouched by design.
+- anchor_store census: confirmed|f|161, confirmed|t|2, failed|f|3 -> the same three rows, unchanged.
+- documents: 151 -> 151.
+  - Rows OUTSIDE the set: 141, aggregate 4d91aa3d5ad7966366d32ad0aa10f251 -> EQUAL.
+  - Whole-table aggregate: f4003595fd46efb4bacc35662e7b1d34 -> 9f73a94b78c50e7e2f083e22fa068966. It differs, as it must: 10 rows changed.
+- The 10 rows, per row:
+  - less the three written fields (metadata, certification_metadata, updated_at): 10 of 10 EQUAL;
+  - less only the two blockchain keys and updated_at: 10 of 10 EQUAL, so nothing else in either json column moved;
+  - whole row: 0 of 10 equal, because all 10 changed.
+  - The script's own REREAD: rows=10 still_as_written=10.
+- updated_at by day (UTC): 24 Nov 71, 25 Nov 3 and 27 Nov 4 are unchanged; 29 Nov 1 -> 11, of which the repair set 0 -> 10.
+  - Latest updated_at: 06:55:39.940583Z -> 09:21:16.062314Z (the apply's own time).
+  - So FP_OUTSIDE did NOT move, and the only rows updated today besides the earlier 06:55:39Z one are the 10.
+- KS-535, read BEFORE_DRY, BEFORE_APPLY and AFTER_APPLY: identical apart from the phase label, stops=0 each time.
+  - mnemonic sha16 695d09df873ff42b, length 158; blockfrost 142098c9528d0188; preview; simulate UNSET; DEMO values absent; wallet-connector preview with no mnemonic.
+- No container's start time moved: originate, governance, api-gateway, auth, anchoring and postgres all read as before, 0 restarts.
+  - Anchoring StartedAt is still 2026-11-15T22:47:15.950724269Z. DEMO_MODE is still false.
+  - The documents triggers are the same two. Every non-clock line of the read-only additions file is EQUAL before and after (438 lines each).
+
+== THE APPLY ==
+Command: bash tools/stream_d89.sh apply 10, with N typed from the dry SUMMARY. It ran once, in its own call, at 09:21:16Z.
+- Before it: the GO check by program PASSED (sha256, commit, N 10 and fingerprint 2f01a9ea8ea27fb6 all equal; planted N=11 and a planted fingerprint are both refused). KS-535 BEFORE_APPLY read OK.
+- Output lines: KS2366_REPAIR_BEGIN mode=apply db="secuura" user="secuura" now=2026-11-29T09:21:16.057780Z stuck_class=10; one KS2366_REPAIR_MANIFEST line (17126 characters, not printed: box data); KS2366_REPAIR_REREAD rows=10 still_as_written=10; the SUMMARY above; KS2366_REPAIR_END mode=apply.
+- Counts: REFUSED 0, ROLLED_BACK 0, ERROR 0.
+- The apply file is the ONLY input a reverse could use. It is never edited, copied or re-saved:
+  - REC/ks2366-apply.out: 17384 bytes, 5 lines, mode 600, sha256 d36f937212ab4328972222034e26c5bb647c33c1014341235021c6dcfa52d08d.
+  - That value was recorded at once in evidence/apply_sha256.txt.
+- Second dry run: REC/ks2366-dry-after.out, 207 bytes, 3 lines, sha256 73e0b74bd209b282411ad58eb4d3bce2c94fde90000548e4c7a35e55bcad0c5f.
+- AFTER files, each mode 600:
+  - evidence/ro_fp2_after.out: 1703 bytes, 21 lines, sha256 5943ef3452bb7571aaf559545d49a1709b0b3d83acca2bcfd4f4ba13d6b522c0; read-only on.
+  - evidence/anc_after.out, evidence/boxro_after.out, evidence/ks535_after_apply.out, evidence/ks535_before_apply.out.
+
+== SECTION 8: THE SEVEN AFTER ITEMS (S6) ==
+(1) Held: write=0, stuck_class 0.
+(2) QA held, 10 -> 0. QB was NOT READ AFTER: S 130th's tool stops itself right after QA when stuck_n is below 10 (its line 196, written for S 130th's brief R3; exit 7). QB, QC, its positive control and its documents statement therefore did not run AFTER. QB counts stuck rows that have a confirmed anchor, so with 0 stuck rows it is 0 by construction, but that is a deduction, not a read. I did NOT edit the tool. Its census rows before the stop are the item (3) figures, and the documents figures come from ro_fp2a, whose FP_FULL statement is the same formula and read equal to the tool's own before value.
+(3) Held. (4) Held. (5) Held: total equal, OUTSIDE equal, full differs. (6) Held: REREAD 10/10 and the per-row digests. (7) Held.
+
+== THE SIX REVERSE CASES (S9): which arose ==
+1. Manifest not in hand: did NOT arise. The file is whole with its END line, and its sha256 is recorded.
+2. Drift: none as of 09:22:16Z (per-row digests). Later drift is not measured.
+3. A row leaving the class: none seen. Every field outside the two blockchain keys and updated_at is unchanged, which includes external_id and certificationType.
+4. Input after the end marker: not applicable; no reverse was run.
+5. What was seen in between: NOT ESTABLISHED who read a verify answer. Any poller or listener: not established either, beyond the trigger read (no trigger on the written columns, no rule, no publication).
+6. G424-3: the apply file is untouched. No reverse is run without your word naming its sha256.
+
+== PART 2: GOVERNANCE'S RUNNING BASE (KS-2058), the literal-count read ==
+Running governance: image a0db3b688d23, container 0b70dd034c43, started 15 Nov 07:25:10Z. /app/dist holds 21 files.
+Counts by grep -F -o inside the container, read-only, by docker exec only:
+- L1 = the owner-lookup SQL text "lower(status) NOT IN (... three statuses ...) LIMIT 2": 1.
+- L2 = the upsert text "THEN svc_governance_participants.did ELSE EXCLUDED.did END": 1.
+- L3 = the identifier didOmitted: 5.
+- L4 = "forced timing (gate 232)": 1 in .js files, 2 across all files (a .d.ts keeps the comment too).
+- L0, a made-up string: 0.
+- The literals went to the box as base64 and were decoded there. Their sha16 computed on the box equals mine (L1 6ea73f43f99619c0, L2 ebea0619d6dcd3d4, L3 2e7bebd08f0574af, L4 b1545044572bb91f, L0 d08d1383a95c2f18).
+Source controls, in my clone, over governance db.ts plus governanceService.ts:
+- 631ccfb8266a: L1 0, L2 0, L3 0, L4 0.
+- PR 2051 commit 44ee04cba478 (its parent IS 631ccfb8266a): 1, 1, 5, 0.
+- PR 2076 commit c0e6e744b7b2: 1, 1, 5, 1. Its parent has 1, 1, 5, 0.
+- 4e4347818772 and 4764b2cfbc28: 1, 1, 5, 1.
+- L0 is 0 at every commit. Both PRs are ancestors of 4e4347818772.
+Finding: PR 2076's only change to governance product code is a doc comment; tsc keeps comments here, so L4 marks it. By my counts, all three behaviours S 134th's draft names arrive with PR 2051's commit.
+Answer for the ticket: the running governance holds PR 2051's code (L1, L2, L3) and PR 2076's change (L4). The running counts equal the source counts at 4e4347818772 and 4764b2cfbc28, and not 631ccfb8266a's zeros.
+Limit: these controls are on SOURCE text, not yet on a build. The build route comes next, under your ANSWER: the originate control at 4764b2cfbc28 first, then governance at the three commits, then L1 to L4 counted in my own builds. Expect a range on the app side, because no governance file changed between 4e4347818772 and 4764b2cfbc28, and a point on the shared side.
+Labels on this box read [unknown] for governance, originate and api-gateway alike, so they carry no commit.
+
+== DECLARED ==
+- S-5: in mail 2's send I ran the --dry check and the real send in ONE call joined by &&. The dry check is a step that can refuse, so I chained an act after it. No box act was involved. Mails 1, 3 (the QUESTION) and this one use separate calls.
+- D-4: S 130th's tool stopped itself AFTER (item 2 above). It was not edited and not re-run.
+- D-5: lit_d89.sh is new (read-only; it passed the runner's write-token ban, 0 hits). L4 was added to it by 1 counted edit, with a pre-edit copy kept.
+Not run by this seat, in plain words (Stuart's rule 3):
+- the PR's own suite (it needs a throwaway PostgreSQL);
+- the four platform suites;
+- any chain lookup;
+- any request to a route, and no anonymous verify;
+- the anchoring service itself;
+- anything on demo or production.
+Touched on Kintsugi: 3 columns of 10 documents rows, by the script's apply mode, once. Nothing else was written on the box, and no file was written there.
+
+Context 33 percent (statusline read just before the send). Next: the PART 2 builds, then one STATUS with their result. Then I wait for your word before the wrap. KINTSUGI ONLY.
+
