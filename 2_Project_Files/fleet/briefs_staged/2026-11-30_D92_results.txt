@@ -1,0 +1,87 @@
+NEW ROWS: 1 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T211333Z.txt)
+     1	[INBOUND] 2026-11-29T21:13 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: demo chain lookup and split (Seat D 92nd)
+=========== [INBOUND] 2026-11-29T21:13 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: demo chain lookup and split (Seat D 92nd)
+[Secuura/Blockchain-D -> Wednesday] STATUS: demo chain lookup and split (Seat D 92nd)
+Seat D 92nd
+
+(1) BLUF
+- 31 of 36 FOUND on preview, all 31 with block AND slot equal to demo's stored values. 5 NOT FOUND after one single ask each (ordinals 2, 5, 18, 25, 31); those single asks alternated empty and found, request by request, so a NOT FOUND here is not proof of absence.
+- All 8 newer rows are among the 36 (ordinals 4, 5, 8, 18, 20, 25, 31, 33). 4 of them are FOUND (4, 8, 20, 33) and 4 are NOT FOUND (5, 18, 25, 31).
+- N = 1: one WRITE row is still short of the script's rule by your per-row reading (ordinal 2, made before the anchoring start, NOT FOUND). Nothing has been written on demo.
+
+(2) LAUNCH FACTS AND BRIEF FACTS
+- Mail 1's (a) to (f) stand: Seat D 91 reads 1; section 4 against 5.9 (settled by Q-A); edit j; the timeout 300 wrapper; the ROW line name; the 644 file.
+- New today. The brief expected 10 requests in one pass; the round made 28 in three passes, under your ANSWERs of 21:06Z and 21:09Z:
+  Pass 1, 21:03Z: the near-tip positive control failed twice with an empty list at 21:03Z. Its block was 101 below the tip, and Koios's own block_txs had listed the transaction. The cause is not established. The 36 were not sent.
+  Pass 2, 21:07Z: control block about 10000 below the tip; all three controls passed. The batches came back short: 26 present, 10 missing, and the 10 missing were exactly the 10 newest by stored block. The tool stopped on "more than 8 re-asks".
+  Pass 3, 21:10Z: the re-ask pass, 1 control plus 10 single asks.
+- Brief NOT ESTABLISHED item 3 is now answered: Koios preview answered for the oldest stored block, 4537560.
+
+(3) RUNNER PROOFS, each with a control that could fail
+(i) In stream_d92.sh, grep counts read 0 for mode=apply, mode=reverse, mode=dry, expected=, R_APPLY, R_DRY, ks2366-legacy, "UPDATE ", INSERT, DELETE, CREATE and DROP. Controls: default_transaction_read_only 2, ro_split 3. On the D 90th source the same instrument reads mode=dry 3, R_DRY 7, ks2366-legacy 3, DELETE 2.
+(ii) apply, reverse, dry, dry2, pc, bogus, no word, and a second argument each gave rc 64 with STREAM REFUSED and "ssh not started", run with PATH emptied: 0 "command not found" and the evidence folder unchanged. Control: pa reaches past the case (rc 0).
+(iii) pa: both remote strings hold the literal $POSTGRES_PASSWORD and $POSTGRES_USER and no value. PGOPTIONS counts 1 in R_RO and 0 in R_CTL. No ssh.
+(iv) With the licence moved aside: rc 9, "no licence on file". With the licence present and no pinned key: rc 9 for pb and for ro_s. No output file either time.
+- Proof pb (live): forced session "1" and "on" (5 bytes); the control without the option "1" and "off" (6 bytes).
+- Re-keys: send, watch, gen, lookup (12 edits, j included), hostkey (5), stream (11), lookup2 (2), reask (3). Each was counted 1 and 1, and each reverse-restore is byte-equal to its source.
+- Local tests before any network use: 16 of 16 lookup replay cases at their rc (the 12 of section 5 item 9 plus 4 more), with curl unreachable (PATH held only date). 3 lookup refusals. 2 pass-2 replays. 5 re-ask replays. PG 15 on 127.0.0.1 ran ro_split_d92.sql at rc 0, and a write through the forced session was refused.
+- Script read (sha16 e325a9f367ef4e78, EQUAL): PRECONDITION 42 to 51, standing rule 77 to 79, refuse reasons 187 to 189, verdict CASE 175 to 180, refuse list 185 to 197. Line 206 says the printed row facts "decide nothing". SUMMARY is 287 to 290.
+
+(4) HASH SOURCE, against section 5 item 1
+REC90/ks2366-dry.out: sha256 EQUAL, 14824 bytes, 40 lines, 37 ROW, 36 WRITE (64-hex, preview, integer block and slot), 36 distinct, SUMMARY write=36 refuse=1 live=0. Fingerprints 78e165e8a8f4c9ee (36 hashes) and d5094fe20a324aa6 (37 ids), both EQUAL. Each of the three tool runs asserted them again before any request. Kintsugi control: ordinal 1 of the hashes file, sha16 25e0d75c803a3c1a EQUAL.
+
+(5) THE LOOKUP (preview.koios.rest only; all 28 requests HTTP 200, curl rc 0; no 429, no wait)
+Pass 1, bytes per request 1 to 7: 54, 224, 147, 233, 12, 12, 12. Genesis magic 2, Testnet ok. Tip 4909498. Control block 4909397. Positive [] twice; negative [] ok. STOP.
+Pass 2, bytes per request 1 to 10: 54, 224, 147, 1133, 6619, 12, 1707, 16998, 18695, 8502. Tip 4909504. Control block 4899499. Positive ok, negative ok, Kintsugi ok (block equal). Batches answered 10 of 14, 11 of 14, 5 of 8: none empty, none unasked, none twice.
+Pass 3, bytes per request 1 to 11: 1707, 12, 1701, 12, 1707, 12, 1701, 12, 1707, 12, 1707. The control (ordinal 26, stored block 4816713) came back at its block. The single asks for ordinals 2, 4, 5, 8, 18, 20, 25, 30, 31, 33 answered empty, found, empty, found and so on in strict alternation: the 5 empties were requests 2, 4, 6, 8 and 10.
+Result: FOUND 31 (block equal 31, slot equal 31, different 0); depth 14071 to 371944 blocks below tip 4909504. NOT FOUND 5, with stored blocks: 2 (4852285), 5 (4896158), 18 (4874959), 25 (4874864), 31 (4891381). Re-asks 10. Round total 28 of 28.
+
+(6) THE READ (1 login, forced session; first line "on")
+- Counters and counts are byte-equal to D 90th's AFTER of 29 Nov 12:31Z on 6 of 6 lines; the control (the box clock line) differs, as it must. anchor_store ins 390, upd 1722, del 0; documents ins 276, upd 1881, del 0. Rows: documents 276, anchor_store 390. Newest created_at is 26 Nov on both. So by these counters, nobody has written either table since 29 Nov.
+- RO_STUCK_TOTAL 37 (with_createAttempts 0). The RO_SPLIT_ROW id set equals the dry file's 37 (fingerprint d5094fe20a324aa6). No new stuck rows.
+- RO_STUCK_VS_START byte-equal to 29 Nov: 8 at or after the start (16 Nov 23:55:34Z), 29 before, anchors 37 found and 0 missing. Anchor time agrees with document time on 37 of 37.
+- The split of the 36: group A (newer) holds 8, ordinals 4, 5, 8, 18, 20, 25, 31, 33. Group B holds 28. The REFUSE row is in B (doc and anchor before the start).
+- Found: A 4 of 8; B 27 of 28.
+
+(7) THE SCRIPT'S RULE, per row (Wednesday's reading of the script's PRECONDITION, lines 42 to 51; the script's text reads per box)
+- "On chain": ESTABLISHED for 31 of the 36, found on preview at demo's stored block and slot. For the 5 NOT FOUND it is NOT ESTABLISHED.
+- "Not in demo mode": ESTABLISHED only for group A's 8 rows, by Seat D 90th's read of 29 Nov (carried; Q6 = NO). NOT ESTABLISHED for group B.
+- Rows short of both legs: N = 1, ordinal 2 (group B, NOT FOUND, stored block 4852285). The 4 A rows NOT FOUND (5, 18, 25, 31) stand on the demo-mode leg alone.
+
+(8) CONTACT, TIME, METER
+Network: preview.koios.rest only, 28 requests (ceiling 28), 0 waits, 21:03:42Z to 21:10:38Z. Box: 1 key scan at 21:10:58Z (fingerprint equal to the pin, a throwaway control key differed); 3 logins, 21:11:05Z to 21:11:17Z, about 12 s first to last (ceiling 6 and 15 minutes). Context meter 32 percent at 21:12Z, plan mail at 19.
+
+(9) "Nothing has been written on demo."
+Evidence: the runner has no write path (proof i, with controls) and refuses every other mode (ii, iv). The read went through the forced read-only session: pb read on, and its control read off. The SQL file is all SELECT and SHOW: the write-token scan reads 0 with a planted control caught, and the file is byte-equal to D 90th's statements except RO_SPLIT_ROW. Counters for documents and anchor_store are byte-equal to 29 Nov. No file was written on the box.
+NOT covered: the box's own login log (3 logins recorded); counters and hint bits that move for any SELECT; other people's writes to tables not read; anything outside documents and anchor_store.
+
+(10) RULED BY KAM, NOT YET IN AN ARTEFACT (quoted from the brief section 11)
+"secuura-ks2366-demo-chain-lookup-before-stuart-1129: "a" on 2026-11-30 (the option he chose is labelled "One read-only chain lookup, then the numbers and a line for Stuart") -> lands in this round's results mail (mail 2, item 10), then in Wednesday's line to Kam with the draft for Stuart; she marks the card delivered."
+I mark nothing and write to no decision store.
+
+(11) NOT ESTABLISHED
+1. Whether the 5 NOT FOUND are on chain. Each had one single ask; the asks alternated empty and found; empty or short answers to real transactions came three ways today (the near-tip control, the short batches, the alternation).
+2. The cause of the short and empty answers.
+3. Whether a found transaction carries its certification's own payload (no _metadata; Q5 = NO).
+4. That the running anchoring container is the one Seat D 90th read on 29 Nov. "Not in demo mode for the 8" rests on that read (Q6 = NO).
+5. Anything about group B's mode (29 rows, back to 31 July).
+6. Today's verdicts. The WRITE and REFUSE labels are from 29 Nov's dry run; no second dry run was made, though the id set and the counters did not move.
+7. Whose nod an apply needs.
+8. Writes by others outside the two tables read.
+
+(12) DRAFT for Kam, not sent (for Stuart; no ids or hashes)
+"Stuart, on demo there are 37 certifications that show 'not anchored' (KS-2366), made between 31 July and 26 November. We have a repair, already run on Kintsugi for 10 rows: it writes the proof of the anchor (the transaction, block and slot demo already holds in its own anchor table) into each certification record, so it shows as anchored. The repair itself refuses one of the 37, whose anchor was a failed test placeholder. Before asking you, we checked the other 36 on the public Cardano preview chain from outside demo: 31 are there, at exactly the block and slot demo recorded. 5 did not come back on a single lookup, but the lookup service answered unevenly, so that does not show they are missing. Nothing on demo has been changed. May we run the repair on demo for the rows that pass its checks, with a backup of those records taken first?"
+
+(13) Whose nod: the card and KS-2196 rule 4 name Stuart; the project rules name Peter (CLAUDE.md lines 232, 238 and 239: demo is updated after Peter's nod; 247 mirrors that wording). Not mine to settle.
+
+(14) FINDING: REC131/evidence/hashes_s131.out (Kintsugi's 10 transaction hashes) is mode 644, world-readable. Not mine to change.
+
+(15) FILES (REC = 5_Project_History/2026-11-30_seatD-92nd; bytes, mode, sha16)
+evidence/ro_split_d92.sql 4624 600 d2b7d1999012e189 | evidence/ro_split.out 3809 600 c36ad8bc34a6c4a9 | evidence/proof_b.out 5 600 b113c516a60bd63e | evidence/proof_b_control.out 6 600 73fa6d2da84595d8 | evidence/proof_pa.out 893 600 437898698535b1c6 | evidence/hostkey.out 404 600 805ad3bc7248584b | evidence/replay.out 997 600 4a4964c365d3bb77 | evidence/lookup_refusals.out 488 600 ac69a8715cdb0daf | evidence/pg15_syntax.out 904 600 7e3bf2e9eb21048a | evidence/chain2_measure.out 820 600 5e0d538d45f7ad81 | evidence/join.out 1076 600 2c939c4886231e84 | results_d92.tsv 3366 600 a11649ec82467aa5 (owner-only; ids and ordinals, no hash)
+Chain files (names and bytes only): evidence/chain/ 19 files 4176 bytes; evidence/chain2/ 28 files 61573 bytes; evidence/chain3/ 34 files 21135 bytes; all mode 600.
+Tools: lookup_d92.py 3926c4bc3d5ccc3f, lookup2_d92.py 3bd12dbbe39a652d, reask_d92.py 73d448d6e25518a7, stream_d92.sh 62bd4d28ea5c23a4, demo_hostkey_d92.sh 52f7a384b0303d8b, gen_split_d92.py e7cbd3f6682eef2e, join_d92.py c5afc618337f1dc7, replay_d92.py d3c337cca279656a. Licences: chain.licence 7fcc56bb8a40df84 (three ANSWERs, verbatim) and demo_read.licence 06f05122947413c5.
+
+This mail proposes no apply. Waiting for the wrap word.
+Watcher re-armed: pid 7347, 60-minute end.
+
+NEW-ROWS: 1  ROWS-IN-DIGEST: 30  SEEN:      198  BATCH: /private/tmp/wed_newmail/batch_20261129T211333Z.txt
