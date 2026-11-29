@@ -1,0 +1,34 @@
+A new TeamsMessages in the Teams module posts ONE message to one
+channel carrying ONE reference attachment to a file the upload stored.
+Every argument is checked before any request: the team, channel,
+drive and folder ids and the file's id by their rules, the file's
+name by the file-name rule. The stored file is then read again with
+GET drives/{d}/items/{id}?$select=id,name,eTag,webUrl,file,parentReference
+and taken only as the file given (its id and name) in the drive and
+folder given, with a file facet; else MalformedFileItem and no post.
+
+The post is POST teams/{t}/channels/{c}/messages with one reference
+attachment as the source app builds it: its id the first run of 8, 4,
+4, 4 and 12 hexadecimal digits anywhere in the eTag, as written; its
+address the web address with the first &action=default and all after
+it cut off, an absolute https address of at most 8192 characters with
+no user info; its name the file's; the body one attachment
+placeholder, content type html (this module's own choice). An answer
+whose id is not 1 to 64 ASCII letters or digits ends MalformedMessage
+(the message may have been posted). Both calls go through the Graph
+layer; the post names the re-send rule by method, so after a 429 or a
+503 it is not sent again and the call ends as NotResent, and after a
+401 it is sent once more with a new token. Layer failures leave
+unwrapped. TeamsFailure gains MalformedFileItem and MalformedMessage;
+ChannelPost's ToString holds the id's length only.
+
+Two T04 rows pin the end of the team rule (a valid id plus a line
+feed, and plus one more digit). Cells M01 to M13 (65 cases) against a
+fake. How Microsoft Graph answers the read and the post, the eTag's
+and the web address's forms and the body's accepted form are
+UNMEASURED. The web address is sent as the text the read gave, cut,
+and a text holding white space or a line break that .NET still takes
+as an address is sent with it. Nothing ran against a tenant and no
+message was posted anywhere. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

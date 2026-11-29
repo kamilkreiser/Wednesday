@@ -1,0 +1,253 @@
+using System.Reflection;
+using System.Text;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Tests;
+
+// Gate probe (never committed): prints measured lines to OUT; asserts nothing but that each probe ran.
+public class ScanGateProbeTests
+{
+    private const string OUT = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2262/scratch/probe-out.txt";
+    private const string Setting = "SYNTHETIC_OXPD1_SETTING";
+    private const string Password = "synthetic-admin-0001";
+    private const string S = "http://www.w3.org/2003/05/soap-envelope";
+    private const string ScanNs = "http://www.hp.com/schemas/imaging/OXPd/service/scan/2010/04/14";
+    private const string UiId = "SYNTHETICuicontext00000000000001";
+    private const string Secret = "SYNTHETICscanreceiver0000000000000000000001";
+    private const string NameBase = "synthetic-scan";
+    private const string ScanPath = "/hp/device/webservices/OXPd/ScanService";
+    private static readonly Guid JobId = Guid.Parse("5ca70000-0000-4000-8000-00000000c010");
+    private static readonly Uri Destination = new("https://lab-host.example:8443/scan/receiver");
+    private static readonly object Gate = new();
+
+    private static readonly (string Name, string Value)[] BasicSet =
+    [
+        ("backgroundCleanup", "NotApplicable"), ("blankImageRemovalMode", "Off"), ("colorDropoutMode", "Off"), ("colorMode", "Color"),
+        ("contrastAdjustment", "NotApplicable"), ("cropMode", "Off"), ("customLength", "11"), ("customWidth", "8.5"),
+        ("darknessAdjustment", "NotApplicable"), ("duplexFormat", "NotApplicable"), ("fileType", "Pdf"), ("jobAssemblyMode", "Off"),
+        ("mediaOrientation", "Portrait"), ("mediaSize", "A4"), ("mediaSource", "Auto"), ("mediaWeightAdjustment", "NotApplicable"),
+        ("misfeedDetectionMode", "Off"), ("outputQuality", "NotApplicable"), ("plexMode", "Simplex"), ("previewMode", "Off"),
+        ("progressDialogMode", "On"), ("resolution", "Res300x300"), ("sharpnessAdjustment", "NotApplicable"), ("textPhotoOptimization", "NotApplicable"),
+    ];
+
+    private static readonly (string Name, string Value)[] FileSet =
+    [
+        ("ocrLanguage", "NotApplicable"), ("pdfCompressionMode", "Normal"), ("tiffCompressionMode", "NotApplicable"), ("xpsCompressionMode", "NotApplicable"),
+    ];
+
+    private static CancellationToken Guard => TestContext.Current.CancellationToken;
+
+    private static void W(string line)
+    {
+        lock (Gate)
+        {
+            System.IO.File.AppendAllText(OUT, line + "\n");
+        }
+    }
+
+    private static (Oxpd1Client Client, Func<int> Reads) Client(StubDevice stub, Func<string?>? setting = null)
+    {
+        int reads = 0;
+        Oxpd1ClientOptions options = new("127.0.0.1", [TestCertificates.Sha256(stub.Certificate)], Setting) { SoapPort = stub.Port, TreePort = stub.Port, Timeout = TimeSpan.FromSeconds(10) };
+        Oxpd1Client client = new(options, name =>
+        {
+            Interlocked.Increment(ref reads);
+            return name == Setting ? (setting is null ? Password : setting()) : null;
+        }, null);
+        return (client, () => Volatile.Read(ref reads));
+    }
+
+    private static string Envelope(string inner) => "<s:Envelope xmlns:s=\"" + S + "\"><s:Body>" + inner + "</s:Body></s:Envelope>";
+
+    private static string FaultBody(string code) =>
+        Envelope("<s:Fault><s:Code><s:Value>" + code + "</s:Value></s:Code><s:Reason><s:Text xml:lang=\"en\">synthetic fault </s:Text></s:Reason></s:Fault>");
+
+    private static string Elements(IEnumerable<(string Name, string Value)> values) => string.Concat(values.Select(v => "<" + v.Name + ">" + v.Value + "</" + v.Name + ">"));
+
+    private static string OptionsAnswer(string operation, string inside) =>
+        Envelope("<" + operation + "Response xmlns=\"" + ScanNs + "\"><" + operation + "Result>" + inside + "</" + operation + "Result></" + operation + "Response>");
+
+    private static string StartAnswerRaw(string resultOpen, string inside) =>
+        Envelope("<StartScanJobResponse xmlns=\"" + ScanNs + "\">" + resultOpen + inside + "</StartScanJobResult></StartScanJobResponse>");
+
+    private static Oxpd1ScanCall Start(Uri? dest = null, string secret = Secret, string name = NameBase, string? server = "synthetic-server-0001") =>
+        Oxpd1ScanCall.StartScanJob(UiId, new([.. BasicSet]), new([.. FileSet]), dest ?? Destination, secret, name, server);
+
+    private static async Task<(Oxpd1ScanResult? R, string? Error, int Seen, int Reads)> Run(StubBehaviour b, Oxpd1ScanCall call, CancellationToken? token = null, Func<string?>? setting = null)
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: b);
+        (Oxpd1Client client, Func<int> reads) = Client(stub, setting);
+        using (client)
+        {
+            try
+            {
+                Oxpd1ScanResult r = await new Oxpd1ScanCaller(client).CallAsync(call, token ?? Guard);
+                return (r, null, stub.Seen.Count, reads());
+            }
+            catch (Exception e)
+            {
+                return (null, e.GetType().Name, stub.Seen.Count, reads());
+            }
+        }
+    }
+
+    private static string Show(Oxpd1ScanResult? r) => r is null ? "no result" :
+        $"dry {r.DryRun} | outcome {r.Outcome} | applied {r.Applied} | job {(r.ScanJobId is null ? "null" : "set")} | undo {(r.Undo is null ? "null" : r.Undo.Kind.ToString())} | basic {(r.BasicOptions is null ? "null" : "set")} | file {(r.FileOptions is null ? "null" : "set")}";
+
+    private static string CancelText(Oxpd1ScanResult dry) =>
+        System.Xml.Linq.XDocument.Parse(dry.Request).Descendants(System.Xml.Linq.XName.Get("scanJobId", ScanNs)).Single().Value;
+
+    private static async Task<string> DryText(Oxpd1ScanCall call)
+    {
+        var d = await Run(new StubBehaviour(), call);
+        return d.R is null ? "error " + d.Error : CancelText(d.R);
+    }
+
+    [Fact]
+    public async Task Q1_answered_forms_and_the_cancel_text()
+    {
+        string d = JobId.ToString("D");
+        string up = d.ToUpperInvariant();
+        string mixed = string.Concat(d.Select((ch, i) => i % 2 == 0 ? char.ToUpperInvariant(ch) : ch));
+        string oddMixed = string.Concat(d.Select((ch, i) => i % 2 == 1 ? char.ToUpperInvariant(ch) : ch));
+        // a: the three forms of S06, then the opposite parity, then a first-letter-only upper form
+        string firstOnly = "5cA70000-0000-4000-8000-00000000c010";
+        foreach ((string name, string inside, string want) in new[]
+        {
+            ("lower", d, d), ("upper", up, up), ("mixed", mixed, mixed), ("odd-mixed", oddMixed, oddMixed), ("first-only", firstOnly, firstOnly),
+            // b: the same text written with character references, split by a comment, in CDATA
+            ("char-refs", "5C&#x41;70000-0000-4000-8000-00000000&#x43;010", "5CA70000-0000-4000-8000-00000000C010"),
+            ("comment-split", "5CA70000-0000<!--x-->-4000-8000-00000000C010", "5CA70000-0000-4000-8000-00000000C010"),
+            ("cdata", "<![CDATA[5CA70000-0000-4000-8000-00000000C010]]>", "5CA70000-0000-4000-8000-00000000C010"),
+        })
+        {
+            var r = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", inside) }, Start() with { Execute = true });
+            if (r.R?.Undo is null)
+            {
+                W($"Q1 {name} | {Show(r.R)} | error {r.Error ?? "none"}");
+                continue;
+            }
+
+            string sent = await DryText(r.R.Undo);
+            string sentExec = await DryText(r.R.Undo with { Execute = true } with { Execute = false });
+            W($"Q1 {name} | {Show(r.R)} | cancel text equals the answered value (ordinal) {string.Equals(sent, want, StringComparison.Ordinal)} | equals lower D {string.Equals(sent, d, StringComparison.Ordinal)} | after with-Execute round trip equal {string.Equals(sentExec, want, StringComparison.Ordinal)} | undo ScanJobId equals result ScanJobId {r.R.Undo.ScanJobId == r.R.ScanJobId} | text equals ScanJobId D ignoring case {string.Equals(sent, r.R.Undo.ScanJobId.ToString("D"), StringComparison.OrdinalIgnoreCase)} | undo ui equals start ui {r.R.Undo.UiContextId == UiId}");
+        }
+
+        // c: the undo executed against a stub (one request), and the cancel's dry Request equals the bytes sent (same envelope)
+        var s = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", up) }, Start() with { Execute = true });
+        var e = await Run(new StubBehaviour(), s.R!.Undo! with { Execute = true });
+        W($"Q1 executed-undo of upper | {Show(e.R)} | seen {e.Seen} | request text holds upper {e.R!.Request.Contains(">" + up + "<", StringComparison.Ordinal)} | holds lower {e.R.Request.Contains(">" + d + "<", StringComparison.Ordinal)}");
+    }
+
+    [Fact]
+    public async Task Q2_the_public_cancel()
+    {
+        string d = JobId.ToString("D");
+        Guid fromUpper = Guid.Parse(d.ToUpperInvariant());
+        W($"Q2 public cancel from Guid.Parse(upper) | text equals lower D {string.Equals(await DryText(Oxpd1ScanCall.CancelScanJob(UiId, fromUpper)), d, StringComparison.Ordinal)}");
+        W($"Q2 public cancel with Execute round trip | text equals lower D {string.Equals(await DryText(Oxpd1ScanCall.CancelScanJob(UiId, JobId) with { Execute = true } with { Execute = false }), d, StringComparison.Ordinal)}");
+        Guid other = Guid.Parse("5ca70000-0000-4000-8000-00000000c011");
+        W($"Q2 public cancel of another id | text equals its D {string.Equals(await DryText(Oxpd1ScanCall.CancelScanJob(UiId, other)), other.ToString("D"), StringComparison.Ordinal)}");
+        Type t = typeof(Oxpd1ScanCall);
+        string setters = string.Join(",", t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod is { IsPublic: true }).Select(p => p.Name));
+        string props = string.Join(",", t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name).OrderBy(x => x, StringComparer.Ordinal));
+        string statics = string.Join(",", t.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => !m.IsSpecialName).Select(m => m.Name).Distinct().OrderBy(x => x, StringComparer.Ordinal));
+        PropertyInfo text = t.GetProperty("ScanJobIdText", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        MethodInfo coa = t.GetMethod("CancelOfAnswer", BindingFlags.NonPublic | BindingFlags.Static)!;
+        W($"Q2 reflection | public ctors {t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).Length} | public setters [{setters}] | public props [{props}] | public statics [{statics}] | ScanJobIdText getter public {text.GetMethod!.IsPublic} assembly {text.GetMethod!.IsAssembly} setter private {text.SetMethod!.IsPrivate} | CancelOfAnswer assembly {coa.IsAssembly} public {coa.IsPublic}");
+        Type rt = typeof(Oxpd1ScanResult);
+        W($"Q2 result reflection | public props [{string.Join(",", rt.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name).OrderBy(x => x, StringComparer.Ordinal))}]");
+        W($"Q2 ToString of an upper undo holds no id | {Oxpd1ScanCall.CancelOfAnswer(UiId, d.ToUpperInvariant()).ToString()}");
+    }
+
+    [Fact]
+    public void Q3_the_text_and_the_guid()
+    {
+        string d = JobId.ToString("D");
+        foreach ((string name, string? text) in new (string, string?)[]
+        {
+            ("null", null), ("empty", ""), ("not-uuid", "not-a-uuid"), ("all-zero", "00000000-0000-0000-0000-000000000000"),
+            ("braces", "{" + d + "}"), ("padded", " " + d), ("no-dashes-32", d.Replace("-", "", StringComparison.Ordinal)),
+            ("fullwidth-digit", "５ca70000-0000-4000-8000-00000000c010"), ("plus-in-segment", "5ca70000-+000-4000-8000-00000000c010"),
+            ("0x-in-segment", "5ca70000-0x00-4000-8000-00000000c010"), ("space-in-segment", "5ca70000-0 00-4000-8000-00000000c010"),
+            ("upper", d.ToUpperInvariant()),
+        })
+        {
+            Guid? j = text is null ? null : Oxpd1ScanCatalogue.JobId(text);
+            string outcome;
+            try
+            {
+                Oxpd1ScanCall c = Oxpd1ScanCall.CancelOfAnswer(UiId, text!);
+                outcome = $"built, text kept {string.Equals(c.ScanJobIdText, text, StringComparison.Ordinal)}, guid equals parse {c.ScanJobId == j}";
+            }
+            catch (Exception ex)
+            {
+                outcome = ex.GetType().Name;
+            }
+
+            W($"Q3 CancelOfAnswer {name} | JobId {(j is null ? "null" : j == JobId ? "the id" : "another id")} | {outcome}");
+        }
+
+        try
+        {
+            Oxpd1ScanCall.CancelOfAnswer("bad-ui", d);
+            W("Q3 CancelOfAnswer bad ui | built");
+        }
+        catch (Exception ex)
+        {
+            W($"Q3 CancelOfAnswer bad ui | {ex.GetType().Name}");
+        }
+
+        Oxpd1ScanCall cancel = Oxpd1ScanCall.CancelScanJob(UiId, JobId);
+        W($"Q3 UndoOf(cancel, text) null {Oxpd1ScanCaller.UndoOf(cancel, d) is null} | UndoOf(start, null) null {Oxpd1ScanCaller.UndoOf(Start(), null) is null} | UndoOf(default options, text) null {Oxpd1ScanCaller.UndoOf(Oxpd1ScanCall.DefaultBasicOptions(), d) is null}");
+        Oxpd1ScanCall upUndo = Oxpd1ScanCall.CancelOfAnswer(UiId, d.ToUpperInvariant());
+        Oxpd1ScanCall loUndo = Oxpd1ScanCall.CancelOfAnswer(UiId, d);
+        W($"Q3 record equality | upper undo == public cancel {upUndo == cancel} | lower undo == public cancel {loUndo == cancel} | hash equal upper {upUndo.GetHashCode() == cancel.GetHashCode()}");
+        string code = "s:Sender job " + d.ToUpperInvariant() + " ui " + UiId;
+        W($"Q3 WithoutIds of the upper undo | upper id left {(Oxpd1ScanCaller.WithoutIds(code, upUndo) ?? "").Contains(d.ToUpperInvariant(), StringComparison.Ordinal)} | ui left {(Oxpd1ScanCaller.WithoutIds(code, upUndo) ?? "").Contains(UiId, StringComparison.Ordinal)}");
+    }
+
+    [Fact]
+    public async Task Q4_refused_and_unknown_ends_carry_no_undo_text()
+    {
+        string up = JobId.ToString("D").ToUpperInvariant();
+        foreach ((string name, StubBehaviour b) in new[]
+        {
+            ("500-good-body", new StubBehaviour { ForceStatus = 500, ForceBody = StartAnswerRaw("<StartScanJobResult>", up) }),
+            ("403-good-body", new StubBehaviour { ForceStatus = 403, ForceBody = StartAnswerRaw("<StartScanJobResult>", up) }),
+            ("fault", new StubBehaviour { ForceStatus = 500, ForceBody = FaultBody("s:Receiver") }),
+            ("attr-on-result", new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult a=\"1\">", up) }),
+        })
+        {
+            var r = await Run(b, Start() with { Execute = true });
+            W($"Q4 {name} | {Show(r.R)} | error {r.Error ?? "none"}");
+        }
+    }
+}
+// ---- probe 2 tail (head identical, OUT probe2-out.txt)
+
+    [Fact]
+    public async Task Q5_answers_dotnet_takes_that_hps_pattern_refuses()
+    {
+        string d = JobId.ToString("D");
+        foreach ((string name, string inside) in new[]
+        {
+            ("plus-in-segment", "5ca70000-+000-4000-8000-00000000c010"), ("0x-in-segment", "5ca70000-0x00-4000-8000-00000000c010"),
+            ("0X-in-segment", "5ca70000-0X00-4000-8000-00000000c010"), ("plus-first-segment", "+ca70000-0000-4000-8000-00000000c010"),
+            ("0x-last-segment", "5ca70000-0000-4000-8000-0x000000c010"), ("minus-in-segment", "5ca70000--000-4000-8000-00000000c010"),
+        })
+        {
+            var r = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", inside) }, Start() with { Execute = true });
+            if (r.R?.Undo is null)
+            {
+                W($"Q5 {name} | {Show(r.R)} | error {r.Error ?? "none"}");
+                continue;
+            }
+
+            var dry = await Run(new StubBehaviour(), r.R.Undo);
+            string sent = System.Xml.Linq.XDocument.Parse(dry.R!.Request).Descendants(System.Xml.Linq.XName.Get("scanJobId", ScanNs)).Single().Value;
+            bool hpPattern = System.Text.RegularExpressions.Regex.IsMatch(sent, "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+            W($"Q5 {name} | {Show(r.R)} | ScanJobId is the synthetic id {r.R.ScanJobId == JobId} | cancel text equals the answered text {string.Equals(sent, inside, StringComparison.Ordinal)} | cancel text matches HP's common:UUID pattern {hpPattern} | equals lower D {sent == d}");
+        }
+    }
+}

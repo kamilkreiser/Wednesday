@@ -1,0 +1,271 @@
+# gate B2267 evidence: runs (each block is a program's output, copied by program from /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/run/)
+
+== bootcheck-gate.txt
+WORK /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/lane/scratch/boot/run-20261129T225511
+BASH GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+SCRIPT sha256 6d54d480d8c0a51d10796e7fa82e9e140fca6b58222113ca835c8ad02b42de85  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/clone/packaging/linux/boot.sh
+SCRIPT sha256 d46ea0e70937300affc68e5a900ddd39cc0547b6d9f276be4fe8ff26b3dac136  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/clone/packaging/linux/backup.sh
+PASS B01 bash -n of both scripts rc 0
+  CONTROL B01 an unclosed if appended: FIRED
+PASS B02 a bad image digest (empty, 63 hex, 64 zeros, not hex, upper case): exit non-zero before any network call
+  CONTROL B02 a boot that checks only the length: FIRED
+PASS B03 a tarball whose digest differs: no docker load, the file under quarantine/, exit non-zero
+  CONTROL B03 the digest check removed: FIRED
+PASS B04 the CANARY secret values in no byte of stdout, stderr or fake.log; each exactly once, in its kv file
+  CONTROL B04 a copy that echoes one value: FIRED
+PASS B05 kv folder mode 0700, each secret file 0400
+  CONTROL B05 a copy that writes 0644: FIRED
+PASS B06 no file system: ONE mkfs.ext4 on SUITE_DATA_DEVICE; ext4 present: NO mkfs
+  CONTROL B06 a copy without the blkid guard: FIRED
+PASS B07 order: disk mounted, secrets staged, tarball verified, docker load, compose up
+  CONTROL B07 a copy that starts compose first: FIRED
+PASS B08 a second run on the same SUITE_ROOT: exit 0, no second mkfs, secrets re-staged, compose up again
+  CONTROL B08 a copy that refuses an existing folder: FIRED
+PASS B09 the vault answers 403 for postgres-password: exactly SUITE_RETRIES GETs, the sleeps recorded, exit non-zero naming it, no compose up
+  CONTROL B09 a copy with no bound (the fake stops it past 50): FIRED
+PASS B10 metadata calls: Metadata: true, the token path, vault or storage resource; tokens only as bearer arguments
+  CONTROL B10 a copy that logs the token: FIRED
+PASS B11 azbridge: no config secret: one line, no enable, exit 0; a .deb whose digest differs: no dpkg, exit non-zero; with config: enabled, 0600
+  CONTROL B11 a copy that enables anyway: FIRED
+  CONTROL B11 a copy that installs before the check: FIRED
+PASS B12 backup.sh: an empty dump: exit non-zero, no PUT; a dump: ONE PUT to backups/printsuite/<stamp>.sql.gz, BlockBlob, bearer, no sig, no key
+  CONTROL B12 a copy that sends an empty dump: FIRED
+  CONTROL B12 a copy that adds ?sig=x: FIRED
+PASS B13 the boot env missing each key in turn: exit non-zero naming it, before any network call
+  CONTROL B13 a copy that defaults a missing SUITE_KV_URI: FIRED
+PASS B14 nothing outside SUITE_ROOT is written (listing of <lane>/scratch/ minus SUITE_ROOT equal, boot then backup)
+  CONTROL B14 a copy that writes <SUITE_ROOT>/../leak: FIRED
+CONTROLS: 16 of 16 FIRED
+BOOT CELLS: 14 of 14 PASS
+
+== probes.txt
+PASS P1 blkid rc 0 with no TYPE (a partition table): no mkfs, boot stops | rc 1 mkfs 0 err datasec-suite-boot: env: ok every key present
+datasec-suite-boot: disk: failed file system unknown, not ext4
+PASS P2 blkid rc 4: no mkfs, boot stops | rc 1 mkfs 0
+PASS P3 blkid TYPE xfs: no mkfs, boot stops | rc 1 mkfs 0
+PASS P3b control: blkid rc 2 (nothing found) formats once | rc 0 mkfs 1
+PASS P4 an unknown key (PATH=) refused before any network call | rc 1
+PASS P5 a value holding $(...) and backticks is never evaluated | rc 0 marker False
+PASS P6 a secret name holding ../ is refused, never fetched | rc 1
+PASS P7 an http:// vault URI refused before any network call | rc 1
+PASS P8 vault 500 on one secret: one GET, stop, no compose up | rc 1 gets 1
+PASS P9 a multi-line value is staged byte-exact and printed nowhere | rc 0 same True
+PASS P10 the image blob missing: no docker load, boot stops | rc 1
+PASS P11 INFO the bearer is a curl argument (README limit): seen on argv | 6 curl calls carry it
+PROBES: 12 of 12 PASS
+
+== toolmut-gate.txt
+BASE whatif2260.py: SELFTEST 174 of 174 PASS
+pins-ignored | line 329 | SELFTEST 138 of 174 (rc 1) | LOWERED
+pin-absent-passes | line 327 | SELFTEST 146 of 174 (rc 1) | LOWERED
+any-create-accepted | line 414 | SELFTEST 172 of 174 (rc 1) | LOWERED
+mutant-pin-not-replaced | line 225 | SELFTEST 142 of 174 (rc 1) | LOWERED
+noise-every-delete | line 140 | SELFTEST 163 of 174 (rc 1) | LOWERED
+e1-regex-dropped | line 158 | SELFTEST 172 of 174 (rc 1) | LOWERED
+foundation-nsg-as-e1 | line 219 | SELFTEST 172 of 174 (rc 1) | LOWERED
+j6-equality-refusal-off | line 551 | SELFTEST 173 of 174 (rc 1) | LOWERED
+second-create-allowed | line 427 | SELFTEST 173 of 174 (rc 1) | LOWERED
+differs-ignored | line 318 | SELFTEST 172 of 174 (rc 1) | LOWERED
+modify-regex-skipped | line 380 | SELFTEST 172 of 174 (rc 1) | LOWERED
+limit-counted-as-pass | line 310 | SELFTEST 172 of 174 (rc 1) | LOWERED
+mask-read-as-content | line 477 | SELFTEST 171 of 174 (rc 1) | LOWERED
+TOOL MUTANTS: 13 of 13 lowered the count
+
+== checks-gate.txt
+SET green2; main.json sha256 1b038e5a9fe4445a8df1b61f9a6c97e2adfa848dd2cb98a69d756378a58eb3c4; staged blobs: README.md 8f45a0e58718, main.bicep faa221f79d3f, README.md db6eadd5bda9, backup.sh d46ea0e70937, boot.sh 6d54d480d8c0, cloud-init.yaml dfe3e7268830, compose.json bdb930cdf6fa
+PASS S1 paths: 7 rows (2 M, 5 A); landed main.bicep lines outside 1-5, 47-49, 55-95 byte-equal; Dockerfile equal (sha256 b062d7bea04326af)
+  CONTROL S1 one extra staged file: FIRED (name-status [('A', 'packaging/linux/README.md'), ('A', 'packaging/linux/backup.sh'), ('A', 'packaging/linux/boot.sh'), ('A', 'packaging/linux/cloud-init.yaml'),)
+  CONTROL S1 one changed landed line (line 100): FIRED (landed lines changed outside D1's ranges: [100])
+  CONTROL S1 a changed Dockerfile: FIRED (Dockerfile differs from BASE)
+PASS S2 build: 0 Warning/Error lines; last 'BUILD green2: OK (0 warnings)'
+  CONTROL S2 a planted Warning BCP line in a copy of the log: FIRED (1 Warning/Error lines; last 'BUILD green2: OK (0 warnings)')
+PASS S3 resources: 21 resources (13 landed + 8 new)
+  CONTROL S3 one planted extra resource: FIRED (22 resources (13 landed + 8 new): [('Microsoft.Network/publicIPAddresses', 'oxpd2-mock-pip-extra')])
+PASS S4 NSG (P4): outbound allow-out-pe-443 100, allow-out-pe-9400-9599 110, allow-out-entra-443 120, allow-out-keyvault-443 130, allow-out-storage-443 140, allow-out-internet-443 150, deny-all-outbound 4096; deny-all-outbound 4096 the highest; inbound only deny-all-inbound; no Allow on 80 or *; Internet only by allow-out-internet-443
+  CONTROL S4 an outbound allow at 4097: FIRED (outbound rules [('allow-out-pe-443', 100), ('allow-out-pe-9400-9599', 110), ('allow-out-entra-443', 120), ('allow-out-keyvault-443', 130), ('allow-out-storage-4)
+  CONTROL S4 an inbound allow: FIRED (inbound rules [('deny-all-inbound', 'Deny', 4096), ('allow-in-443', 'Allow', 200)])
+  CONTROL S4 a port-80 allow: FIRED (outbound rules [('allow-out-pe-443', 100), ('allow-out-pe-9400-9599', 110), ('allow-out-entra-443', 120), ('allow-out-keyvault-443', 130), ('allow-out-storage-4)
+PASS S5 storage and disk: storage allowSharedKeyAccess false, allowBlobPublicAccess false, minimumTlsVersion "TLS1_2", supportsHttpsTrafficOnly true; disk networkAccessPolicy DenyAll
+  CONTROL S5 allowSharedKeyAccess true: FIRED (differs: ['allowSharedKeyAccess'])
+  CONTROL S5 allowBlobPublicAccess true: FIRED (differs: ['allowBlobPublicAccess'])
+  CONTROL S5 minimumTlsVersion TLS1_0: FIRED (differs: ['minimumTlsVersion'])
+  CONTROL S5 supportsHttpsTrafficOnly false: FIRED (differs: ['supportsHttpsTrafficOnly'])
+  CONTROL S5 disk networkAccessPolicy AllowAll: FIRED (differs: ['disk networkAccessPolicy'])
+PASS S6 boot assembly: line 1 #cloud-config, JSON after it; 4 tokens once each; 7 write_files paths; 3 runcmd; boot env 14 keys; compiled assembly equal; custom data 30628 characters (limit 65,536), sha256 4031ddea455352838070d10116cc582dbfe8529ee28fb5c1ea59bedbc1444419
+  CONTROL S6 a token twice: FIRED (token counts {'@BOOT_SH_B64@': 1, '@BACKUP_SH_B64@': 1, '@COMPOSE_B64@': 2, '@BOOT_ENV_B64@': 1})
+  CONTROL S6 a missing #cloud-config: FIRED (line 1 is '{')
+  CONTROL S6 an eighth write_files path: FIRED (write_files ['/usr/local/sbin/datasec-suite-boot', '/usr/local/sbin/datasec-suite-backup', '/etc/datasec-suite/compose.json', '/etc/datasec-suite/boot.env', '/e)
+PASS S7 no secrets: 0 value-shaped secrets in the 7 files (10 lines name a password, none with a value)
+  CONTROL S7 one private key block: FIRED (hits ['packaging/linux/README.md:2 BEGIN [A-Z ]*PRIVATE KEY'])
+  CONTROL S7 one AccountKey=: FIRED (hits ['packaging/linux/README.md:2 AccountKey='])
+  CONTROL S7 one SharedAccessKey=: FIRED (hits ['packaging/linux/README.md:2 SharedAccessKey='])
+  CONTROL S7 one sig=: FIRED (hits ['packaging/linux/README.md:2 sig='])
+  CONTROL S7 one password value: FIRED (hits ['packaging/linux/README.md:2 password\\s*[:=]\\s*\\S'])
+  CONTROL S7 one ssh-rsa key: FIRED (hits ['packaging/linux/README.md:2 ssh-rsa AAAA'])
+PASS S8 compose: services server and db with D12's properties exactly; no privileged, network_mode, cap_add, pid, ipc or docker.sock; db no ports; server ports [127.0.0.1:443:8443]; both pull_policy never
+  CONTROL S8 privileged true: FIRED (a service sets privileged)
+  CONTROL S8 0.0.0.0:443:8443: FIRED (server ports ['0.0.0.0:443:8443'])
+  CONTROL S8 a ports on db: FIRED (db has ports)
+PASS S9 boot script hygiene: boot.sh and backup.sh: line 2 set -euo pipefail; no set -x, curl -v, --trace, --insecure, curl -k; http:// only to 169.254.169.254; every other curl has --proto =https and --fail; /bin/bash -n rc 0
+  CONTROL S9 set -x: FIRED (packaging/linux/boot.sh:256 a forbidden option)
+  CONTROL S9 curl -v: FIRED (packaging/linux/boot.sh:130 a forbidden option)
+  CONTROL S9 --trace: FIRED (packaging/linux/backup.sh:82 a forbidden option)
+  CONTROL S9 --insecure: FIRED (packaging/linux/boot.sh:135 a forbidden option)
+  CONTROL S9 curl -k: FIRED (packaging/linux/backup.sh:82 curl -k)
+  CONTROL S9 plain http: FIRED (packaging/linux/boot.sh:21 plain http)
+  CONTROL S9 a curl without --proto: FIRED (packaging/linux/boot.sh:130 a curl without --proto =https and --fail)
+  CONTROL S9 line 2 changed: FIRED (packaging/linux/backup.sh: lines 1 and 2)
+  CONTROL S9 bash -n failure: FIRED (packaging/linux/boot.sh: bash -n rc 2)
+PASS S10 words: WORDS: clean (2 files); B2xxx counts 0 and 0
+  CONTROL S10 a B-number and a banned word in the added lines: FIRED (WORDS: 1 hits; B2xxx counts 1 and 0)
+PASS S11 OS disk storage type (L3): VM osDisk.managedDisk.storageAccountType "StandardSSD_LRS"
+  CONTROL S11 osDisk storage type flipped to Premium_LRS: FIRED (VM osDisk.managedDisk.storageAccountType "Premium_LRS")
+  CONTROL S10 the B-number pattern over foundation.parameters.json counts 1 (want 1): FIRED
+CONTROLS: 37 of 37 FIRED
+CHECKS: 11 of 11 PASS
+
+== afterdiff.txt
+wi-mnsgoutdeny.out 1
+   microsoft.network/networksecuritygroups/oxpd2-mock-nsg-server | properties.securityRules[deny-all-outbound].properties.priority | 4096 -> 4000
+wi-mvmsize.out 1
+   microsoft.compute/virtualmachines/oxpd2-mock-vm-server | properties.hardwareProfile.vmSize | "Standard_B2ls_v2" -> "Standard_B2s_v2"
+wi-mnicforwarding.out 1
+   microsoft.network/networkinterfaces/oxpd2-mock-nic-server | properties.enableIPForwarding | false -> true
+wi-mpipidle.out 1
+   microsoft.network/publicipaddresses/oxpd2-mock-pip-server | properties.idleTimeoutInMinutes | 4 -> 5
+wi-mdatadisksize.out 1
+   microsoft.compute/disks/oxpd2-mock-disk-data | properties.diskSizeGB | 64 -> 65
+wi-mstoragesharedkey.out 1
+   microsoft.storage/storageaccounts/oxpd2mocksrvbkp | properties.allowSharedKeyAccess | false -> true
+wi-mblobsoftdelete.out 1
+   microsoft.storage/storageaccounts/oxpd2mocksrvbkp/blobservices/default | properties.deleteRetentionPolicy.days | 7 -> 8
+wi-mimagesdeny.out 1
+   microsoft.storage/storageaccounts/oxpd2mocksrvbkp/blobservices/default/containers/images | properties.denyEncryptionScopeOverride | false -> true
+wi-mbackupsdeny.out 1
+   microsoft.storage/storageaccounts/oxpd2mocksrvbkp/blobservices/default/containers/backups | properties.denyEncryptionScopeOverride | false -> true
+wi-green.out 0
+
+== hosted-gate.txt
+22:59:41 check runs 4: linux completed success | rules completed success | secret-scan completed success | windows completed success
+RUN linux | completed | success | app github-actions | started 2026-11-29T11:42:24Z | completed 2026-11-29T11:46:19Z | job 141332717532
+RUN rules | completed | success | app github-actions | started 2026-11-29T11:42:24Z | completed 2026-11-29T11:42:33Z | job 141332717543
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T11:42:24Z | completed 2026-11-29T11:42:47Z | job 141332717547
+RUN windows | completed | success | app github-actions | started 2026-11-29T11:42:24Z | completed 2026-11-29T11:48:07Z | job 141332717395
+check runs beside the four: 0 []
+JOB linux | run 46258556178 | attempt 1 | success | steps 12, every step success or skipped: True | log bytes 66097 | echo lines left out 85
+   OK   count 2 (required 2) | total: 3316
+   OK   count 1 (required 1) | succeeded: 3312
+   OK   count 1 (required 1) | skipped: 4
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (30 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 4']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB windows | run 46258556178 | attempt 1 | success | steps 11, every step success or skipped: True | log bytes 65712 | echo lines left out 76
+   OK   count 2 (required 2) | total: 3316
+   OK   count 1 (required 1) | succeeded: 3295
+   OK   count 1 (required 1) | skipped: 21
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (31 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 21']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB secret-scan | run 46258556178 | attempt 1 | success | steps 9, every step success or skipped: True | log bytes 38812 | echo lines left out 149
+   OK   count 1 (required 1) | PLANTED-CONTROL secret-scan: rc 1
+   OK   count 1 (required 1) | PLANTED-CONTROL neutral-scan: planted in 11 places, found by name 1, found under a neutral name 25 of 25, rc 1
+   OK   count 1 (required 1) | NEUTRAL-SCAN: stored objects
+   OK   count 1 (required 1) | objects of this commit not among them 0
+   OK   count 1 (required 1) | commits scanned.
+   OK   count 3 (required 3) | no leaks found
+   OK   count 2 (required 2) | NEUTRAL-EXPORT: listed
+   OK   count 2 (required 2) | , wrong 0
+   OK   count 1 (required 1) | NEUTRAL-SCAN-REACH:
+   OK   count 1 (required 1) | not among the stored objects 0
+   WHOLE | 11:42AM INF 202 commits scanned.
+   WHOLE | NEUTRAL-EXPORT: listed 18, copies of the right length 36, wrong 0
+   WHOLE | NEUTRAL-EXPORT: listed 2602, copies of the right length 5204, wrong 0
+   WHOLE | NEUTRAL-SCAN: stored objects 2602 (1355 blob, 209 commit, 1038 tree), copies written 5204, objects of this commit not among them 0
+   WHOLE | NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches 2602, not among the stored objects 0
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB rules | run 46258556178 | attempt 1 | success | steps 6, every step success or skipped: True | log bytes 37860 | echo lines left out 42
+   OK   count 1 (required 1) | Ran 117 tests in
+   OK   count 1 (required 1) | UNIT-TEST FLOOR: ran 117, floor 117
+   OK   count 1 (required 1) | RULES: clean (863 files)
+   OK   count 2 (required 2) | lines exactly OK
+   control NOT-A-LINE-OF-ANY-LOG count 0
+HOSTED 6363a3fda318c5713a991f05b9f276d37e19f5a0: PASS
+
+== cost-gate.txt
+READ 2026-11-29T22:59:00+11:00
+VM vm_b2ls_v2
+METER vm_b2ls_v2         rows 8
+METER disk_e4            rows 1
+METER disk_e6            rows 1
+METER pip_std            rows 1
+METER dns_public_zone    rows 2
+METER dns_private_zone   rows 2
+METER relay_listener     rows 1
+METER pe_hour            rows 1
+USED vm_b2ls_v2         | Virtual Machines | Virtual Machines Bsv2 Series | B2ls v2 | 1 Hour | 0.075 | australiaeast
+USED disk_e4            | Storage | Standard SSD Managed Disks | E4 LRS Disk | 1/Month | 4.6387 | australiaeast
+USED disk_e6            | Storage | Standard SSD Managed Disks | E6 LRS Disk | 1/Month | 9.2773 | australiaeast
+USED pip_std            | Virtual Network | IP Addresses | Standard IPv4 Static Public IP | 1 Hour | 0.0071 | australiaeast
+USED dns_public_zone    | Azure DNS | Azure DNS | Public Zone | 1 | 0.7106 | Zone 2
+USED dns_private_zone   | Azure DNS | Azure DNS | Private Zone | 1 | 0.7106 | Zone 2
+USED relay_listener     | Service Bus | Service Bus | Hybrid Connections Listener Unit | 1 Hour | 0.019 | australiaeast
+USED pe_hour            | Virtual Network | Virtual Network Private Link | Standard Private Endpoint | 1 Hour | 0.0142 | Global
+PLAN Server VM B2ls_v2 (730 h)                                      A$  54.75
+PLAN OS disk E4                                                     A$   4.64
+PLAN Data disk E6                                                   A$   9.28
+PLAN Server public IP, Standard static (730 h)                      A$   5.18
+PLAN Public DNS zone (the mock-client subdomain)                    A$   0.71
+PLAN Backups (ESTIMATE, not a meter)                                A$   2.88
+PLAN Relay listeners x2 (730 h each, when connected)                A$  27.74
+PLAN Private endpoint for Relay (730 h)                             A$  10.37
+PLAN Private DNS zone privatelink.servicebus.windows.net            A$   0.71
+PLAN Key Vault x2 (operations ESTIMATE)                             A$   0.02
+PLAN Log Analytics (daily cap 0.16 GB, under the 5 GB free tier)    A$   0.00
+PLAN TOTAL: A$116.28 of A$120 (always on)
+PLAN HEADROOM: A$3.72 (the on-demand admin listener costs A$0.0190 an hour while connected)
+WROTE /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/cost/costs.json
+PLAN: UNDER
+
+== squash-scan.txt
+SQUASH-SCAN: function neutral_export cut from the workflow (22 lines); scanner options: --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+SQUASH-SCAN: control (the message plus the planted value): rc 1, found 2, stored objects 2, copies written 4
+SQUASH-SCAN: message: rc 0, found 0, stored objects 2, copies written 4
+SQUASH-SCAN: clean
+
+== hosted-gate-ctl.txt (last line)
+HOSTED 6363a3fda318c5713a991f05b9f276d37e19f5a0: FAIL 4 (linux: 'total: 3317' count 0, required 2; linux: 'succeeded: 3313' count 0, required 1; windows: 'total: 3317' count 0, required 2; windows: 'succeeded: 3296' count 0, required 1)
+
+== judge re-runs (last lines)
+judge-wi-green.txt: WHATIF wi-green green: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-green2.txt: WHATIF wi-green2 green2: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mbackupsdeny.txt: WHATIF wi-mbackupsdeny mBackupsDeny: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mblobsoftdelete.txt: WHATIF wi-mblobsoftdelete mBlobSoftDelete: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mdatadisksize.txt: WHATIF wi-mdatadisksize mDataDiskSize: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mimagesdeny.txt: WHATIF wi-mimagesdeny mImagesDeny: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mnicforwarding.txt: WHATIF wi-mnicforwarding mNicForwarding: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mnsgoutdeny.txt: WHATIF wi-mnsgoutdeny mNsgOutDeny: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mpipidle.txt: WHATIF wi-mpipidle mPipIdle: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mstoragesharedkey.txt: WHATIF wi-mstoragesharedkey mStorageSharedKey: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+judge-wi-mvmsize.txt: WHATIF wi-mvmsize mVmSize: PASS (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 9, ignore listed 2)
+j8-foundation.txt: WHATIF wi-green foundation: PASS (declared NoChange 10, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 0, ignore listed 2)
+j8-green.txt: WHATIF wi-green green: FAIL 9 (declared NoChange 9, NoEffect-only 0, noise-only 3, noise leaves 6, expected rows 0, ignore listed 2 | expected row E1 microsoft.network/networksecuritygroups oxpd2-mock
+
+== cross: each mutant answer judged as green2 (FAIL lines)
+cross-wi-mbackupsdeny.txt: FAIL PIN C8 microsoft.storage/storageaccounts/blobservices/containers oxpd2mocksrvbkp/default/backups | properties.denyEncryptionScopeOverride | after true | want false
+cross-wi-mblobsoftdelete.txt: FAIL PIN C6 microsoft.storage/storageaccounts/blobservices oxpd2mocksrvbkp/default | properties.deleteRetentionPolicy.days | after 8 | want 7
+cross-wi-mdatadisksize.txt: FAIL PIN C4 microsoft.compute/disks oxpd2-mock-disk-data | properties.diskSizeGB | after 65 | want 64
+cross-wi-mimagesdeny.txt: FAIL PIN C7 microsoft.storage/storageaccounts/blobservices/containers oxpd2mocksrvbkp/default/images | properties.denyEncryptionScopeOverride | after true | want false
+cross-wi-mnicforwarding.txt: FAIL PIN C2 microsoft.network/networkinterfaces oxpd2-mock-nic-server | properties.enableIPForwarding | after true | want false
+cross-wi-mnsgoutdeny.txt: FAIL PIN E1 microsoft.network/networksecuritygroups oxpd2-mock-nsg-server | properties.securityRules[name=deny-all-outbound].properties.priority | after 4000 | want 4096
+cross-wi-mpipidle.txt: FAIL PIN C3 microsoft.network/publicipaddresses oxpd2-mock-pip-server | properties.idleTimeoutInMinutes | after 5 | want 4
+cross-wi-mstoragesharedkey.txt: FAIL PIN C5 microsoft.storage/storageaccounts oxpd2mocksrvbkp | properties.allowSharedKeyAccess | after true | want false
+cross-wi-mvmsize.txt: FAIL PIN C1 microsoft.compute/virtualmachines oxpd2-mock-vm-server | properties.hardwareProfile.vmSize | after "Standard_B2s_v2" | want "Standard_B2ls_v2"
+
+== judge selftest
+SELFTEST: 174 of 174 PASS

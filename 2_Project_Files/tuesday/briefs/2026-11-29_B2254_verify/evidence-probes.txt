@@ -1,0 +1,141 @@
+PF leading space | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 71 | sent  https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1
+PF trailing space | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 71 | sent https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1 
+PF tab in the path | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 36 | sent https://files.example.test/s/a\tb.pdf
+PF line feed in the path | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 36 | sent https://files.example.test/s/a\nb.pdf
+PF line feed after the action text | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 70 | sent https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1
+PF CR LF in the query | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 89 | sent https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1&x=1\r\nX-Injected: 1
+PF backslashes | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | sent equals the cut text as written False | sent length 0 | sent -
+PF quote and angle brackets | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 38 | sent https://files.example.test/s/a"<b>.pdf
+PF upper-case ACTION | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 89 | sent https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1&ACTION=DEFAULT&b=1
+PF two action texts | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 34 | sent https://files.example.test/s/x?a=1
+PF upper-case scheme | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 42 | sent HTTPS://files.example.test/s/scan-0001.pdf
+PF IDN host | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 42 | sent https://füles.example.test/s/scan-0001.pdf
+PF NBSP in the path | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 36 | sent https://files.example.test/s/a b.pdf
+PF bidi override in the path | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 36 | sent https://files.example.test/s/a‮b.pdf
+PF port 0 | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 44 | sent https://files.example.test:0/s/scan-0001.pdf
+PF the action text in the host | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 26 | sent https://files.example.test
+PF user info made by the cut | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | sent equals the cut text as written False | sent length 0 | sent -
+PF javascript scheme | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | sent equals the cut text as written False | sent length 0 | sent -
+PF exactly 8192 after the cut | posted id-equal-synthetic True | requests 2 | sent equals the cut text as written True | sent length 8192 | sent https://files.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...
+PF 8193 after the cut | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | sent equals the cut text as written False | sent length 0 | sent -
+PI canceled before the call | TaskCanceledException | requests 1
+PI canceled while the read is answered | TaskCanceledException | requests 1 | posts 0
+PI canceled while the post is answered (201) | TaskCanceledException | requests 2 | posts 1
+PI the read's transport throws | GraphCallException Transport status  attempts 1 | requests 1
+PI the post's transport throws | GraphCallException Transport status  attempts 1 | requests 2 | posts 1
+PI the post answered 500 | GraphCallException HttpStatus status 500 attempts 1 | requests 2 | posts 1
+PI the post answered 502 | GraphCallException HttpStatus status 502 attempts 1 | requests 2 | posts 1
+PI the post answered 409 | GraphCallException HttpStatus status 409 attempts 1 | requests 2 | posts 1
+PB 401 then 202 (refreshing source) | posted id-equal-synthetic True | requests 3 | posts 2 | tokens first,first,new | post bodies equal True
+PB 401 then 401 then 202 (refreshing) | GraphCallException Unauthorized status 401 attempts 2 | requests 3 | posts 2 | tokens first,first,new | post bodies equal True
+PB 401 then 429 then 202 (refreshing) | GraphCallException NotResent status 429 attempts 2 | requests 3 | posts 2 | tokens first,first,new | post bodies equal True
+PB 401 then 503 then 202 (refreshing) | GraphCallException NotResent status 503 attempts 2 | requests 3 | posts 2 | tokens first,first,new | post bodies equal True
+PB 429 then 401 then 202 (refreshing) | GraphCallException NotResent status 429 attempts 1 | requests 2 | posts 1 | tokens first,first | post bodies equal True
+PB 401 then 202 (source gives no new token) | GraphCallException Unauthorized status 401 attempts 1 | requests 2 | posts 1 | tokens first,first | post bodies equal True
+PB read 401 then 200, post 401 then 202 (refreshing) | posted id-equal-synthetic False | requests 4 | posts 2 | tokens first,new,first,new | post bodies equal True
+PH posted id-equal-synthetic True | method POST | content type application/json; charset=utf-8 | body bytes 338 | read has a content False
+PH body text {"body":{"contentType":"html","content":"\u003Cattachment id=\u00226D1C2A3B-0000-4000-8000-000000000001\u0022\u003E\u003C/attachment\u003E"},"attachments":[{"id":"6D1C2A3B-0000-4000-8000-000000000001","contentType":"reference","contentUrl":"https://files.example.test/sites/synthetic/General/scan-0001.pdf?web=1","name":"scan-0001.pdf"}]}
+PH top-level keys body,attachments | body keys contentType,content | attachments 1 | attachment keys id,contentType,contentUrl,name
+PH read address https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference | post address https://graph.example.test/v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages | fragments empty True | post query empty True
+PH tokens first,first
+PH name A-z_0.9 | posted id-equal-synthetic True | name sent A-z_0.9
+PG id twice, other then given | posted id-equal-synthetic True | requests 2
+PG id twice, given then other | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG name escaped as \u0073 | posted id-equal-synthetic True | requests 2
+PG id in other case | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG parentReference twice, other then given | posted id-equal-synthetic True | requests 2
+PG a comment in the JSON | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG a trailing comma | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG file facet empty object | posted id-equal-synthetic True | requests 2
+PG folder facet beside file | posted id-equal-synthetic True | requests 2
+PG eTag twice, GUID then none | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG lone surrogate in name | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1
+PG post 202 with an id | posted id-equal-synthetic False | requests 2 | posts 1
+PG post 200 with an id | posted id-equal-synthetic False | requests 2 | posts 1
+PG post 204 empty | TeamsBrowseException MalformedMessage page 0 item 0 | requests 2 | posts 1
+PG post id twice, good then bad | TeamsBrowseException MalformedMessage page 0 item 0 | requests 2 | posts 1
+PG post id twice, bad then good | posted id-equal-synthetic False | requests 2 | posts 1
+PG post id 64 digits | posted id-equal-synthetic False | requests 2 | posts 1
+PG post id with a line feed | TeamsBrowseException MalformedMessage page 0 item 0 | requests 2 | posts 1
+PG post id fullwidth digit | TeamsBrowseException MalformedMessage page 0 item 0 | requests 2 | posts 1
+PA 429 no Retry-After then 202 | GraphCallException NotResent status 429 attempts 1 | requests 2 | posts 1
+PA 503 no Retry-After then 202 | GraphCallException NotResent status 503 attempts 1 | requests 2 | posts 1
+PA 429 Retry-After 0 then 202 | GraphCallException NotResent status 429 attempts 1 | requests 2 | posts 1
+PA 503 Retry-After 1 then 202 | GraphCallException NotResent status 503 attempts 1 | requests 2 | posts 1
+PJ NotResent 429 | GraphCallException | inner none | message Graph call failed: NotResent, status 429, attempts 1, host graph.example.test. | values in Message 1 | values in ToString and inner messages 3 [exam...;teams/;messages]
+PJ Unauthorized 401 | GraphCallException | inner none | message Graph call failed: Unauthorized, status 401, attempts 1, host graph.example.test. | values in Message 1 | values in ToString and inner messages 3 [exam...;teams/;messages]
+PJ HttpStatus 403 | GraphCallException | inner none | message Graph call failed: HttpStatus, status 403, attempts 1, host graph.example.test. | values in Message 1 | values in ToString and inner messages 3 [exam...;teams/;messages]
+PJ MalformedFileItem | TeamsBrowseException | inner none | message Teams call failed: MalformedFileItem, page 0, item 0. | values in Message 0 | values in ToString and inner messages 2 [teams/;messages]
+PJ MalformedMessage | TeamsBrowseException | inner none | message Teams call failed: MalformedMessage, page 0, item 0. | values in Message 0 | values in ToString and inner messages 2 [teams/;messages]
+PJ Transport | GraphCallException | inner none | message Graph call failed: Transport, status none, attempts 1, host graph.example.test. | values in Message 1 | values in ToString and inner messages 3 [exam...;teams/;messages]
+PC team holding / | ArgumentException param teamId | requests 0
+PC channel holding / | ArgumentException param channelId | requests 0
+PC drive holding / | ArgumentException param driveId | requests 0
+PC folder holding / | ArgumentException param folderId | requests 0
+PC fileid holding / | ArgumentException param file | requests 0
+PC filename holding / | ArgumentException param file | requests 0
+PC team ending /x | ArgumentException param teamId | requests 0
+PC channel ending /x | ArgumentException param channelId | requests 0
+PC drive ending /x | ArgumentException param driveId | requests 0
+PC fileid ending /x | ArgumentException param file | requests 0
+PC team holding ? | ArgumentException param teamId | requests 0
+PC channel holding ? | ArgumentException param channelId | requests 0
+PC drive holding ? | ArgumentException param driveId | requests 0
+PC folder holding ? | ArgumentException param folderId | requests 0
+PC fileid holding ? | ArgumentException param file | requests 0
+PC filename holding ? | ArgumentException param file | requests 0
+PC team ending ?x | ArgumentException param teamId | requests 0
+PC channel ending ?x | ArgumentException param channelId | requests 0
+PC drive ending ?x | ArgumentException param driveId | requests 0
+PC fileid ending ?x | ArgumentException param file | requests 0
+PC team holding # | ArgumentException param teamId | requests 0
+PC channel holding # | ArgumentException param channelId | requests 0
+PC drive holding # | ArgumentException param driveId | requests 0
+PC folder holding # | ArgumentException param folderId | requests 0
+PC fileid holding # | ArgumentException param file | requests 0
+PC filename holding # | ArgumentException param file | requests 0
+PC team ending #x | ArgumentException param teamId | requests 0
+PC channel ending #x | ArgumentException param channelId | requests 0
+PC drive ending #x | ArgumentException param driveId | requests 0
+PC fileid ending #x | ArgumentException param file | requests 0
+PC team holding %2F | ArgumentException param teamId | requests 0
+PC channel holding %2F | ArgumentException param channelId | requests 0
+PC drive holding %2F | ArgumentException param driveId | requests 0
+PC folder holding %2F | ArgumentException param folderId | requests 0
+PC fileid holding %2F | ArgumentException param file | requests 0
+PC filename holding %2F | ArgumentException param file | requests 0
+PC team ending %2Fx | ArgumentException param teamId | requests 0
+PC channel ending %2Fx | ArgumentException param channelId | requests 0
+PC drive ending %2Fx | ArgumentException param driveId | requests 0
+PC fileid ending %2Fx | ArgumentException param file | requests 0
+PE fullwidth digits | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE arabic-indic digits | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE all fullwidth | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE line feed inside a group | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE line feed after the GUID | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE line feed before the GUID | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE quote inside | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE en-dash separators | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE soft hyphen | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE NUL inside | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | id - | id length 0 | ascii hex/hyphen only True | placeholder names the id False
+PE a GUID after a broken one | posted id-equal-synthetic True | requests 2 | id AAAAAAAA-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE 64 hex then the tail | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE the GUID then 20 hex | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE mixed case | posted id-equal-synthetic True | requests 2 | id 6d1C2a3B-0000-4000-8000-00000000000A | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE a GUID-shaped run inside a URL-like eTag | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE angle brackets around | posted id-equal-synthetic True | requests 2 | id 6D1C2A3B-0000-4000-8000-000000000001 | id length 36 | ascii hex/hyphen only True | placeholder names the id True
+PE eTag of 1000000 hex digits, no hyphen | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | ms 1
+PE eTag of 3000000 hex digits, no hyphen | TeamsBrowseException MalformedFileItem page 0 item 0 | requests 1 | ms 1
+PD drive ... | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/.../items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages
+PD file id ... | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/...?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages
+PD drive .a | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/.a/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages
+PD file id a. | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/a.?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages
+PD channel .: | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/.:/messages
+PD channel : | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/:/messages
+PD channel @ | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/@/messages
+PD channel 19:a@b:c | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:a@b:c/messages
+PD drive ! | posted id-equal-synthetic True | requests 2 | segments as written True | GET /v1.0/drives/!/items/SYNTHETICFILE0001?$select=id,name,eTag,webUrl,file,parentReference + POST /v1.0/teams/00000000-0000-4000-8000-000000000001/channels/19:synthetic0001@thread.tacv2/messages
+PD channel fullwidth letter | ArgumentException param channelId | requests 0 | segments as written True | 
+PD drive dotless i | ArgumentException param driveId | requests 0 | segments as written True | 
+PD channel line feed | ArgumentException param channelId | requests 0 | segments as written True | 
+PD drive NBSP | ArgumentException param driveId | requests 0 | segments as written True | 

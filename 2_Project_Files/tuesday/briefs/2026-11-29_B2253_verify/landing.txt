@@ -1,0 +1,141 @@
+LANDING FORM for OXPd_2 Mailflow slice 2 (kit B2239, seat X122; S4: Q1 "a", Q2 "a", Q11 "a" IN WORDS, Q3 to Q10 as
+stamped). Written by gate B2253 (Tuesday s342) at main e0419ca0 (main did not move while the gate worked: read at
+20:34:59 and 20:56:39 AEDT by gh api -X GET).
+
+HEAD TO LAND: 4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10 on b2239/x122-mailflow-slice2, ONE commit, one parent
+e0419ca0a8fbab3152d61b56710c32c948ab2896 (PR 81), 8 rows (5 A, 3 M), all under src/Datasec.Suite.Mailflow/ and
+tests/Datasec.Suite.Mailflow.Tests/. Its message is the kit's commit-message.txt byte for byte (333 bytes, sha256
+e292c962...). Land by ONE SQUASH, head-pinned (`--match-head-commit`), one parent on main (<project>/CLAUDE.md:82).
+Land only when VERDICT.md reads GO or GO WITH FINDINGS. The coordinator (Tuesday) decides whether and when to land.
+Landing deploys nothing and reaches no tenant, mailbox, printer, device, Microsoft host or HP.
+
+MAIN AT THE GATE'S LAST READ: e0419ca0a8fbab3152d61b56710c32c948ab2896 (PR 81; one parent b893a4cc; tree
+11d2d5cb588bcd5b9b73b672c58d12a0924fdae6). Its push run, read by the gate's hosted3.py: `HOSTED e0419ca0...: PASS` at
+--total 3186 --rules 849 --guard-linux 30 --guard-windows 31. Open pull requests 0; the newest pull request is 81. Open
+code-scanning alerts 0 repository-wide. The branch ref is one row = 4ecaf232.
+
+THE SQUASH TREE on e0419ca0: `git merge-tree --write-tree e0419ca0 4ecaf232` = 2b74e39b9553ac4ecc611eeb1831c1347330a00b,
+the head's own tree (854 files). On it (runner v3, sha256 df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28):
+- locked restore --force (CI=true) rc 0, with 56 of 56 lock files equal after it;
+- build `0 Warning(s)`, `0 Error(s)`;
+- the Mailflow executable `Total: 118, Errors: 0, Failed: 0`;
+- whole solution `total: 3248`, `failed: 0`, `succeeded: 3244`, `skipped: 4` (3186 + 62), with Server.Tests passing
+  in 1m 24s (no hang);
+- publish (ci.yml:48 and :78), then release_guard `GUARD: clean (30 files)` / `(31 files)`;
+- build/tests `Ran 117 tests` OK;
+- repo_rules.py (no --source-documents) `RULES: clean (854 files)` (849 + 5).
+The gate's re-run of the eighteen mutants printed `MUTANTS: 18 of 18 MATCH, 18 of 18 undone equal`.
+
+EXPECTED ON THE PR'S MERGE REF (main e0419ca0):
+- linux and windows each `total: 3248` (twice) and `failed: 0`;
+- linux `succeeded: 3244`, `skipped: 4`, `GUARD: clean (30 files)`;
+- windows `succeeded: 3227`, `skipped: 21`, `GUARD: clean (31 files)`;
+- rules `RULES: clean (854 files)`, `Ran 117 tests`, `UNIT-TEST FLOOR: ran 117, floor 117`.
+The branch's own push run (run 46247017969, tree on e0419ca0), re-read by the gate: `HOSTED 4ecaf232...: PASS` at
+3248 / 854 / 30 / 31 (control --total 3249: FAIL 4). While main stays e0419ca0, the merge ref's tree is the pushed
+tree 2b74e39b; step 2 proves it.
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET, except three: opening the pull request, the one re-trigger of step 2 if it is needed, and
+the one merge line of step 5.
+
+1. THE PULL REQUEST. Base main, head b2239/x122-mailflow-slice2. Title: pr-title.txt (one line). Body: pr-body.md. The
+   newest pull request is 81 (merged), so expect 82; use the number GitHub gives (PRNUM below).
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT (with main e0419ca0 the merge ref's tree is 2b74e39b):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> 4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10 <main sha40 at that moment>
+
+   rc 0 (MATCH): go on. rc 3 (STALE): run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 is NOT a match. The one re-trigger is for a STALE merge ref only, never for a red job.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM 4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10 60 40 --min-checks 8
+
+   8 is the number of distinct check names (Analyze (actions), Analyze (csharp), Analyze (python), CodeQL, linux, rules,
+   secret-scan, windows; RELAYED from gate B2243's landing form). ci.yml is unchanged by this lane (`git diff --quiet
+   e0419ca0 4ecaf232 -- .github` rc 0), and main's only workflow file is ci.yml (gh api GET of
+   contents/.github/workflows: `ci.yml` alone). Then read the pull_request run's jobs and logs:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|Mailflow.Tests.dll|Server.Tests.dll|NU1004'
+
+   Required:
+   - the numbers of EXPECTED ON THE PR'S MERGE REF;
+   - `Datasec.Suite.Mailflow.Tests.dll` `passed` on each leg;
+   - no `failed Datasec.` line and no `NU1004` line on either leg;
+   - in secret-scan: both PLANTED-CONTROL lines, `no leaks found`, `objects of this commit not among them 0`, both
+     NEUTRAL-EXPORT lines `wrong 0`, and NEUTRAL-SCAN-REACH `not among the stored objects 0`.
+   A red test means STOP: it is a new finding, never a re-run. A red on ONE leg alone is also a STOP for the
+   coordinator, never a skip or a retry. A Server.Tests run that reaches its bound with no red cell is owed item 137's
+   shape (this lane cannot reach Server.Tests: VERDICT I6): read it as the coordinator's call, never a retry by this
+   form.
+
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required:
+   - a `/language:csharp` row with results_count 0, and the actions and python rows 0 too;
+   - open alerts 0 on the PR ref and 0 repository-wide (the gate read 0 at 20:56);
+   - mergeable true.
+   No csharp row yet means not analysed: wait, and never read it as 0. Any open alert, or a csharp results_count above 0,
+   means STOP: it is fixed by a new commit and a new gate, never dismissed. What a reader of the csharp rows may see in
+   this diff: user text (subject, body, addresses) written into a JSON request body by Utf8JsonWriter; a GeneratedRegex
+   address pattern anchored with \z; and synthetic token, address and id literals in the tests.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals 4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10, and main equals the
+   main step 2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2239/x122 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; put the real number in place of PRNUM; the body is exactly the file). The gate
+   ran `python3 -I build/squash_scan.py <subject file with #82> squash-body.txt --scanner /opt/homebrew/bin/gitleaks`
+   from its clone (the squash tree): `SQUASH-SCAN: clean` (control rc 1, found 2; message rc 0, found 0). Re-run it with
+   the real number if that is not 82. words.py over squash-subject.txt, squash-body.txt and pr-title.txt printed
+   `WORDS: clean (3 files)`; the B2nnn / X1nn shapes count 0 in each and in pr-body.md (grep rc 1).
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit 4ecaf232b9be0a6ff52b050a0b0889c61b2e2f10 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the main step 2 proved). When that main is e0419ca0,
+   its tree equals 2b74e39b9553ac4ecc611eeb1831c1347330a00b (854 files). Its push run must read PASS:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2253/gate/hosted3.py <new main sha40> <a new log folder> --wait --total 3248 --rules 854 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 30 --guard-windows 31
+
+   (hosted3.py sha256 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, the gate's copy.) A red here is
+   a NEW finding, never a re-run. Then the records pass reads FOR-RECORDS.md.
+
+MAIN MOVES (from e0419ca0) before step 5, by any landing. The live lanes beside this one:
+- X123, Teams slice 3: branch b2240/x123-teams-slice3 at c4fa94b4 (read by the gate: ahead 1, behind 0, 7 files, all
+  under src/Datasec.Suite.Teams/ and tests/Datasec.Suite.Teams.Tests/);
+- X124, OXPd lane L6 round 2: b2245, no branch on the origin at the gate's read; its kit names
+  src/Datasec.Suite.Adapters.Oxpd1/** and its tests;
+- records seat R352: no branch (b2249 0 rows);
+- any other landing.
+In a SCRATCH folder confirm:
+(i) `compare e0419ca0...<new main>` names nothing under src/Datasec.Suite.Mailflow/, tests/Datasec.Suite.Mailflow.Tests/,
+    src/Datasec.Suite.Graph/, Directory.Packages.props, Directory.Build.props, global.json, NuGet.config,
+    Datasec.Suite.slnx or .github/;
+(ii) no file of the new main outside those two folders names MailComposer, MailDraft, MailDraftRef,
+    MailComposeException or MailComposeFailure (`git grep -l -F <each> <new main> -- src tests`, then read each listed
+    path: only the two Mailflow folders may appear; the module grants its internals only to its own test project,
+    Datasec.Suite.Mailflow.csproj:6);
+(iii) the new main's own push run PASSes (hosted3.py with its measured totals).
+If (i) to (iii) are clean, go on with that main's push-run total PLUS 62, rules PLUS 5, and the guards as that main's
+push run measured (this lane adds no assembly to the server: the server does not reference Mailflow). Then prove the
+merge ref (step 2); the squash tree is then `git merge-tree --write-tree <new main> 4ecaf232`, not 2b74e39b. Anything
+else means STOP: a new gate.
+
+A merge deploys nothing. Main's only workflow file is .github/workflows/ci.yml. Its two `dotnet publish` lines
+(ci.yml:48 and :78) write to the runner's out/linux and out/windows, which only the release guard reads. No line above
+reaches a tenant, a mailbox, a printer, a device, a Microsoft host or HP. No setting is changed and no Jira call is
+made.

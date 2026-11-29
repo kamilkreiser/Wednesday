@@ -1,0 +1,424 @@
+#pragma warning disable
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using Datasec.Suite.Graph;
+using Xunit;
+
+namespace Datasec.Suite.Teams.Tests;
+
+// Gate B2254 probe (never committed): prints measured lines to OUT; asserts nothing but that each probe ran.
+// Every value is SYNTHETIC (hosts under example.test); no token text is printed (only whether it equals a synthetic one).
+public class TeamsGateProbeTests
+{
+    private const string OUT = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2254/scratch/probe-out.txt";
+    private static readonly object Gate = new();
+
+    private static void W(string line)
+    {
+        lock (Gate)
+        {
+            File.AppendAllText(OUT, line.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t") + "\n");
+        }
+    }
+
+    private sealed record Seen(HttpMethod Method, Uri Address, string? Authorization, string? ContentType, byte[] Body);
+
+    private sealed class Rec : HttpMessageHandler
+    {
+        private readonly Func<int, HttpResponseMessage> _answer;
+        internal readonly List<Seen> All = [];
+        internal Rec(Func<int, HttpResponseMessage> answer) => _answer = answer;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            byte[] body = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+            int i;
+            lock (All)
+            {
+                i = All.Count;
+                All.Add(new Seen(request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), request.Content?.Headers.ContentType?.ToString(), body));
+            }
+
+            return _answer(i);
+        }
+    }
+
+    private static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) => TeamsSynthetic.Json(body, status);
+
+    private static (TeamsMessages M, Rec R, HttpClient H) Rig(Func<int, HttpResponseMessage> answer)
+    {
+        Rec r = new(answer);
+        HttpClient h = new(r);
+        return (new TeamsMessages(new GraphClient(h, new GraphOptions(TeamsSynthetic.Base))), r, h);
+    }
+
+    private static string Item() => MessageRig.Item().ToJsonString();
+
+    private static async Task<(string Outcome, Rec R)> Post(Func<int, HttpResponseMessage> answer, IGraphTokenSource? tokens = null, string? team = null, string? channel = null, string? drive = null, string? folder = null, ChannelFile? file = null, CancellationToken? ct = null)
+    {
+        (TeamsMessages m, Rec r, HttpClient h) = Rig(answer);
+        using (h)
+        {
+            try
+            {
+                ChannelPost p = await m.PostFileAsync(team ?? TeamsSynthetic.TeamA, channel ?? TeamsSynthetic.ChannelA, drive ?? TeamsSynthetic.DriveId, folder ?? TeamsSynthetic.FolderId, file ?? MessageRig.StoredFile(), tokens ?? new TeamsTokens(), ct ?? TestContext.Current.CancellationToken);
+                return ("posted id-equal-synthetic " + (p.MessageId == MessageRig.MessageId), r);
+            }
+            catch (GraphCallException e)
+            {
+                return ($"GraphCallException {e.Kind} status {(int?)e.StatusCode} attempts {e.Attempts}", r);
+            }
+            catch (TeamsBrowseException e)
+            {
+                return ($"TeamsBrowseException {e.Kind} page {e.Page} item {e.Item}", r);
+            }
+            catch (Exception e)
+            {
+                return (e.GetType().Name + (e is ArgumentException a ? " param " + a.ParamName : string.Empty), r);
+            }
+        }
+    }
+
+    private static int Posts(Rec r) => r.All.Count(s => s.Method == HttpMethod.Post);
+
+    private static string Auths(Rec r) => string.Join(",", r.All.Select(s => s.Authorization == "Bearer " + TeamsSynthetic.Access ? "first" : s.Authorization == "Bearer " + MessageRig.NewAccess ? "new" : "OTHER"));
+
+    [Fact]
+    public async Task PA_throttled_post_then_202()
+    {
+        foreach ((string name, Func<HttpResponseMessage> first) in new (string, Func<HttpResponseMessage>)[]
+        {
+            ("429 no Retry-After", () => MessageRig.Status((HttpStatusCode)429)),
+            ("503 no Retry-After", () => MessageRig.Status(HttpStatusCode.ServiceUnavailable)),
+            ("429 Retry-After 0", () => { HttpResponseMessage x = MessageRig.Status((HttpStatusCode)429); x.Headers.Add("Retry-After", "0"); return x; }),
+            ("503 Retry-After 1", () => { HttpResponseMessage x = MessageRig.Status(HttpStatusCode.ServiceUnavailable); x.Headers.Add("Retry-After", "1"); return x; }),
+        })
+        {
+            string item = Item();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(item) : i == 1 ? first() : Json("{\"id\":\"" + MessageRig.MessageId + "\"}", HttpStatusCode.Accepted), new RefreshingTokens());
+            W($"PA {name} then 202 | {o} | requests {r.All.Count} | posts {Posts(r)}");
+        }
+    }
+
+    [Fact]
+    public async Task PB_401_on_the_post()
+    {
+        string item = Item();
+        foreach ((string name, Func<int, HttpResponseMessage> answer, IGraphTokenSource tokens) in new (string, Func<int, HttpResponseMessage>, IGraphTokenSource)[]
+        {
+            ("401 then 202 (refreshing source)", i => i == 0 ? Json(item) : i == 1 ? MessageRig.Status(HttpStatusCode.Unauthorized) : Json("{\"id\":\"" + MessageRig.MessageId + "\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+            ("401 then 401 then 202 (refreshing)", i => i == 0 ? Json(item) : i <= 2 ? MessageRig.Status(HttpStatusCode.Unauthorized) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+            ("401 then 429 then 202 (refreshing)", i => i == 0 ? Json(item) : i == 1 ? MessageRig.Status(HttpStatusCode.Unauthorized) : i == 2 ? MessageRig.Status((HttpStatusCode)429) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+            ("401 then 503 then 202 (refreshing)", i => i == 0 ? Json(item) : i == 1 ? MessageRig.Status(HttpStatusCode.Unauthorized) : i == 2 ? MessageRig.Status(HttpStatusCode.ServiceUnavailable) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+            ("429 then 401 then 202 (refreshing)", i => i == 0 ? Json(item) : i == 1 ? MessageRig.Status((HttpStatusCode)429) : i == 2 ? MessageRig.Status(HttpStatusCode.Unauthorized) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+            ("401 then 202 (source gives no new token)", i => i == 0 ? Json(item) : i == 1 ? MessageRig.Status(HttpStatusCode.Unauthorized) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new TeamsTokens()),
+            ("read 401 then 200, post 401 then 202 (refreshing)", i => i == 0 ? MessageRig.Status(HttpStatusCode.Unauthorized) : i == 1 ? Json(item) : i == 2 ? MessageRig.Status(HttpStatusCode.Unauthorized) : Json("{\"id\":\"1\"}", HttpStatusCode.Accepted), new RefreshingTokens()),
+        })
+        {
+            (string o, Rec r) = await Post(answer, tokens);
+            List<Seen> posts = r.All.Where(s => s.Method == HttpMethod.Post).ToList();
+            bool same = posts.Count < 2 || posts.Skip(1).All(p => p.Body.AsSpan().SequenceEqual(posts[0].Body));
+            W($"PB {name} | {o} | requests {r.All.Count} | posts {posts.Count} | tokens {Auths(r)} | post bodies equal {same}");
+        }
+    }
+
+    [Fact]
+    public async Task PC_ids_with_a_path_query_fragment_or_escaped_slash()
+    {
+        string item = Item();
+        foreach (string bad in new[] { "/", "?", "#", "%2F" })
+        {
+            foreach (string which in new[] { "team", "channel", "drive", "folder", "fileid", "filename" })
+            {
+                string Mid(string good) => good[..4] + bad + good[4..];
+                (string o, Rec r) = which switch
+                {
+                    "team" => await Post(i => Json(item), team: Mid(TeamsSynthetic.TeamA)),
+                    "channel" => await Post(i => Json(item), channel: Mid(TeamsSynthetic.ChannelA)),
+                    "drive" => await Post(i => Json(item), drive: Mid(TeamsSynthetic.DriveId)),
+                    "folder" => await Post(i => Json(item), folder: Mid(TeamsSynthetic.FolderId)),
+                    "fileid" => await Post(i => Json(item), file: new ChannelFile(Mid(UploadRig.FileId), UploadRig.FileName, 100)),
+                    _ => await Post(i => Json(item), file: new ChannelFile(UploadRig.FileId, Mid(UploadRig.FileName), 100)),
+                };
+                W($"PC {which} holding {bad} | {o} | requests {r.All.Count}");
+            }
+
+            // the same text at the END of each id (a trailing segment, query or fragment)
+            foreach (string which in new[] { "team", "channel", "drive", "fileid" })
+            {
+                (string o, Rec r) = which switch
+                {
+                    "team" => await Post(i => Json(item), team: TeamsSynthetic.TeamA + bad + "x"),
+                    "channel" => await Post(i => Json(item), channel: TeamsSynthetic.ChannelA + bad + "x"),
+                    "drive" => await Post(i => Json(item), drive: TeamsSynthetic.DriveId + bad + "x"),
+                    _ => await Post(i => Json(item), file: new ChannelFile(UploadRig.FileId + bad + "x", UploadRig.FileName, 100)),
+                };
+                W($"PC {which} ending {bad}x | {o} | requests {r.All.Count}");
+            }
+        }
+    }
+
+    [Fact]
+    public async Task PD_id_shapes_in_the_rules()
+    {
+        foreach ((string name, string? channel, string? drive, string? fileId) in new (string, string?, string?, string?)[]
+        {
+            ("drive ...", null, "...", null),
+            ("file id ...", null, null, "..."),
+            ("drive .a", null, ".a", null),
+            ("file id a.", null, null, "a."),
+            ("channel .:", ".:", null, null),
+            ("channel :", ":", null, null),
+            ("channel @", "@", null, null),
+            ("channel 19:a@b:c", "19:a@b:c", null, null),
+            ("drive !", null, "!", null),
+            ("channel fullwidth letter", "19:\uFF41@thread.tacv2", null, null),
+            ("drive dotless i", null, "b!\u0131", null),
+            ("channel line feed", "19:a@thread.tacv2\n", null, null),
+            ("drive NBSP", null, "b!a\u00A0", null),
+        })
+        {
+            string item = MessageRig.Item(drive ?? TeamsSynthetic.DriveId, TeamsSynthetic.FolderId).ToJsonString();
+            JsonObject o2 = JsonNode.Parse(item)!.AsObject();
+            if (fileId is not null) o2["id"] = fileId;
+            string body = o2.ToJsonString();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(body) : MessageRig.Posted(), channel: channel, drive: drive, file: fileId is null ? null : new ChannelFile(fileId, UploadRig.FileName, 100));
+            string paths = string.Join(" + ", r.All.Select(s => s.Method + " " + s.Address.AbsolutePath + s.Address.Query));
+            bool asWritten = r.All.Count == 0 || (r.All[0].Address.AbsolutePath.Contains("/drives/" + (drive ?? TeamsSynthetic.DriveId) + "/items/" + (fileId ?? UploadRig.FileId), StringComparison.Ordinal)
+                && (r.All.Count < 2 || r.All[1].Address.AbsolutePath.EndsWith("/channels/" + (channel ?? TeamsSynthetic.ChannelA) + "/messages", StringComparison.Ordinal)));
+            W($"PD {name} | {o} | requests {r.All.Count} | segments as written {asWritten} | {paths}");
+        }
+    }
+
+    [Fact]
+    public async Task PE_etag_shapes()
+    {
+        string G = MessageRig.AttachmentId;
+        foreach ((string name, string eTag) in new (string, string)[]
+        {
+            ("fullwidth digits", "\"{\uFF16D1C2A3B-0000-4000-8000-000000000001},2\""),
+            ("arabic-indic digits", "\"{\u0666D1C2A3B-0000-4000-8000-00000000000\u0661},2\""),
+            ("all fullwidth", "\"{" + new string('\uFF10', 8) + "-" + new string('\uFF10', 4) + "-4000-8000-000000000001},2\""),
+            ("line feed inside a group", "\"{6D1C2A3B-0000-4000-8000-0000\n00000001},2\""),
+            ("line feed after the GUID", "\"{" + G + "\n},2\""),
+            ("line feed before the GUID", "\"\n{" + G + "},2\""),
+            ("quote inside", "\"{6D1C2A3B-00\"00-4000-8000-000000000001},2\""),
+            ("en-dash separators", "\"{6D1C2A3B\u20130000\u20134000\u20138000\u2013000000000001},2\""),
+            ("soft hyphen", "\"{6D1C2A3B\u00AD0000-4000-8000-000000000001},2\""),
+            ("NUL inside", "\"{6D1C2A3B-0000-4000-8000-00000000\u00000001},2\""),
+            ("a GUID after a broken one", "\"{6D1C2A3B-0000-4000-8000-00000000001},{AAAAAAAA-0000-4000-8000-000000000001}\""),
+            ("64 hex then the tail", "\"{" + new string('a', 56) + "6D1C2A3B-0000-4000-8000-000000000001},2\""),
+            ("the GUID then 20 hex", "\"{" + G + "0123456789abcdef0123},2\""),
+            ("mixed case", "\"{6d1C2a3B-0000-4000-8000-00000000000A},2\""),
+            ("a GUID-shaped run inside a URL-like eTag", "https://evil.example.test/" + G),
+            ("angle brackets around", "\"<" + G + ">\""),
+        })
+        {
+            JsonObject item = MessageRig.Item();
+            item["eTag"] = eTag;
+            string body = item.ToJsonString();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(body) : MessageRig.Posted());
+            string id = "-", content = "-";
+            if (r.All.Count > 1)
+            {
+                JsonNode p = JsonNode.Parse(r.All[1].Body)!;
+                id = p["attachments"]![0]!["id"]!.GetValue<string>();
+                content = p["body"]!["content"]!.GetValue<string>();
+            }
+
+            bool ascii = id.All(c => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F') or '-');
+            W($"PE {name} | {o} | requests {r.All.Count} | id {id} | id length {(id == "-" ? 0 : id.Length)} | ascii hex/hyphen only {ascii} | placeholder names the id {content == "<attachment id=\"" + id + "\"></attachment>"}");
+        }
+
+        // a large eTag of hexadecimal digits with no hyphen: time the reader (no request is a value)
+        foreach (int n in new[] { 1_000_000, 3_000_000 })
+        {
+            JsonObject item = MessageRig.Item();
+            item["eTag"] = new string('a', n);
+            string body = item.ToJsonString();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(body) : MessageRig.Posted());
+            W($"PE eTag of {n} hex digits, no hyphen | {o} | requests {r.All.Count} | ms {sw.ElapsedMilliseconds}");
+        }
+    }
+
+    [Fact]
+    public async Task PF_web_address_shapes()
+    {
+        string U = MessageRig.ContentUrl;
+        foreach ((string name, string web) in new (string, string)[]
+        {
+            ("leading space", " " + U),
+            ("trailing space", U + " "),
+            ("tab in the path", "https://files.example.test/s/a\tb.pdf"),
+            ("line feed in the path", "https://files.example.test/s/a\nb.pdf"),
+            ("line feed after the action text", U + "&action=default\nhttps://other.example.test/x"),
+            ("CR LF in the query", U + "&x=1\r\nX-Injected: 1"),
+            ("backslashes", "https:\\\\files.example.test\\s\\scan-0001.pdf"),
+            ("quote and angle brackets", "https://files.example.test/s/a\"<b>.pdf"),
+            ("upper-case ACTION", U + "&ACTION=DEFAULT&b=1"),
+            ("two action texts", "https://files.example.test/s/x?a=1&action=default&c=2&action=default&d=3"),
+            ("upper-case scheme", "HTTPS://files.example.test/s/scan-0001.pdf"),
+            ("IDN host", "https://f\u00FCles.example.test/s/scan-0001.pdf"),
+            ("NBSP in the path", "https://files.example.test/s/a\u00A0b.pdf"),
+            ("bidi override in the path", "https://files.example.test/s/a\u202Eb.pdf"),
+            ("port 0", "https://files.example.test:0/s/scan-0001.pdf"),
+            ("the action text in the host", "https://files.example.test&action=default@other.example.test/s"),
+            ("user info made by the cut", "https://u@files.example.test/s?q=1&action=default"),
+            ("javascript scheme", "javascript:alert(1)//https://files.example.test/"),
+            ("exactly 8192 after the cut", "https://files.example.test/" + new string('a', 8192 - 27) + "&action=default"),
+            ("8193 after the cut", "https://files.example.test/" + new string('a', 8193 - 27) + "&action=default"),
+        })
+        {
+            JsonObject item = MessageRig.Item();
+            item["webUrl"] = web;
+            string body = item.ToJsonString();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(body) : MessageRig.Posted());
+            string sent = "-";
+            if (r.All.Count > 1)
+            {
+                sent = JsonNode.Parse(r.All[1].Body)!["attachments"]![0]!["contentUrl"]!.GetValue<string>();
+            }
+
+            int cut = web.IndexOf("&action=default", StringComparison.Ordinal);
+            string expected = cut < 0 ? web : web[..cut];
+            W($"PF {name} | {o} | requests {r.All.Count} | sent equals the cut text as written {sent == expected} | sent length {(sent == "-" ? 0 : sent.Length)} | sent {(sent.Length > 120 ? sent[..60] + "..." : sent)}");
+        }
+    }
+
+    [Fact]
+    public async Task PG_answer_shapes()
+    {
+        string I = UploadRig.FileId, N = UploadRig.FileName, D = TeamsSynthetic.DriveId, F = TeamsSynthetic.FolderId;
+        string rest = ",\"eTag\":\"\\\"{" + MessageRig.AttachmentId + "},2\\\"\",\"webUrl\":\"" + MessageRig.WebUrl + "\",\"file\":{\"mimeType\":\"application/pdf\"},\"parentReference\":{\"driveId\":\"" + D + "\",\"id\":\"" + F + "\"}";
+        foreach ((string name, string text) in new (string, string)[]
+        {
+            ("id twice, other then given", "{\"id\":\"SYNTHETICFILE0002\",\"id\":\"" + I + "\",\"name\":\"" + N + "\"" + rest + "}"),
+            ("id twice, given then other", "{\"id\":\"" + I + "\",\"id\":\"SYNTHETICFILE0002\",\"name\":\"" + N + "\"" + rest + "}"),
+            ("name escaped as \\u0073", "{\"id\":\"" + I + "\",\"name\":\"\\u0073can-0001.pdf\"" + rest + "}"),
+            ("id in other case", "{\"id\":\"" + I.ToLowerInvariant() + "\",\"name\":\"" + N + "\"" + rest + "}"),
+            ("parentReference twice, other then given", "{\"id\":\"" + I + "\",\"name\":\"" + N + "\",\"parentReference\":{\"driveId\":\"OTHER\",\"id\":\"OTHER\"}" + rest + "}"),
+            ("a comment in the JSON", "{/*c*/\"id\":\"" + I + "\",\"name\":\"" + N + "\"" + rest + "}"),
+            ("a trailing comma", "{\"id\":\"" + I + "\",\"name\":\"" + N + "\"" + rest + ",}"),
+            ("file facet empty object", "{\"id\":\"" + I + "\",\"name\":\"" + N + "\"" + rest.Replace("{\"mimeType\":\"application/pdf\"}", "{}") + "}"),
+            ("folder facet beside file", "{\"id\":\"" + I + "\",\"name\":\"" + N + "\",\"folder\":{\"childCount\":0}" + rest + "}"),
+            ("eTag twice, GUID then none", "{\"id\":\"" + I + "\",\"name\":\"" + N + "\"" + rest + ",\"eTag\":\"none\"}"),
+            ("lone surrogate in name", "{\"id\":\"" + I + "\",\"name\":\"\\ud800\"" + rest + "}"),
+        })
+        {
+            (string o, Rec r) = await Post(i => i == 0 ? Json(text) : MessageRig.Posted());
+            W($"PG {name} | {o} | requests {r.All.Count}");
+        }
+
+        string item = Item();
+        foreach ((string name, Func<HttpResponseMessage> ans) in new (string, Func<HttpResponseMessage>)[]
+        {
+            ("post 202 with an id", () => Json("{\"id\":\"1\"}", HttpStatusCode.Accepted)),
+            ("post 200 with an id", () => Json("{\"id\":\"1\"}")),
+            ("post 204 empty", () => new HttpResponseMessage(HttpStatusCode.NoContent)),
+            ("post id twice, good then bad", () => Json("{\"id\":\"1\",\"id\":\"a/b\"}", HttpStatusCode.Created)),
+            ("post id twice, bad then good", () => Json("{\"id\":\"a/b\",\"id\":\"1\"}", HttpStatusCode.Created)),
+            ("post id 64 digits", () => Json("{\"id\":\"" + new string('1', 64) + "\"}", HttpStatusCode.Created)),
+            ("post id with a line feed", () => Json("{\"id\":\"1\\n\"}", HttpStatusCode.Created)),
+            ("post id fullwidth digit", () => Json("{\"id\":\"\uFF11\"}", HttpStatusCode.Created)),
+        })
+        {
+            (string o, Rec r) = await Post(i => i == 0 ? Json(item) : ans());
+            W($"PG {name} | {o} | requests {r.All.Count} | posts {Posts(r)}");
+        }
+    }
+
+    [Fact]
+    public async Task PH_the_post_bytes()
+    {
+        string item = Item();
+        (string o, Rec r) = await Post(i => i == 0 ? Json(item) : MessageRig.Posted());
+        Seen p = r.All[1];
+        W($"PH {o} | method {p.Method} | content type {p.ContentType} | body bytes {p.Body.Length} | read has a content {r.All[0].Body.Length > 0 || r.All[0].ContentType is not null}");
+        W("PH body text " + Encoding.UTF8.GetString(p.Body));
+        JsonNode n = JsonNode.Parse(p.Body)!;
+        W($"PH top-level keys {string.Join(",", n.AsObject().Select(k => k.Key))} | body keys {string.Join(",", n["body"]!.AsObject().Select(k => k.Key))} | attachments {n["attachments"]!.AsArray().Count} | attachment keys {string.Join(",", n["attachments"]![0]!.AsObject().Select(k => k.Key))}");
+        W($"PH read address {r.All[0].Address.AbsoluteUri} | post address {p.Address.AbsoluteUri} | fragments empty {r.All.All(s => s.Address.Fragment.Length == 0)} | post query empty {p.Address.Query.Length == 0}");
+        W($"PH tokens {Auths(r)}");
+
+        // a name the file-name rule takes, with every character it allows
+        ChannelFile f = new(UploadRig.FileId, "A-z_0.9", 100);
+        JsonObject it = MessageRig.Item();
+        it["name"] = "A-z_0.9";
+        string itText = it.ToJsonString();
+        (string o2, Rec r2) = await Post(i => i == 0 ? Json(itText) : MessageRig.Posted(), file: f);
+        W($"PH name A-z_0.9 | {o2} | name sent {(r2.All.Count > 1 ? JsonNode.Parse(r2.All[1].Body)!["attachments"]![0]!["name"]!.GetValue<string>() : "-")}");
+    }
+
+    [Fact]
+    public async Task PI_cancellation_and_layer_failures()
+    {
+        string item = Item();
+        using (CancellationTokenSource pre = new())
+        {
+            pre.Cancel();
+            (string o, Rec r) = await Post(i => i == 0 ? Json(item) : MessageRig.Posted(), ct: pre.Token);
+            W($"PI canceled before the call | {o} | requests {r.All.Count}");
+        }
+
+        using (CancellationTokenSource mid = new())
+        {
+            (string o, Rec r) = await Post(i => { if (i == 0) { mid.Cancel(); return Json(item); } return MessageRig.Posted(); }, ct: mid.Token);
+            W($"PI canceled while the read is answered | {o} | requests {r.All.Count} | posts {Posts(r)}");
+        }
+
+        using (CancellationTokenSource mid = new())
+        {
+            (string o, Rec r) = await Post(i => { if (i == 1) { mid.Cancel(); } return i == 0 ? Json(item) : MessageRig.Posted(); }, ct: mid.Token);
+            W($"PI canceled while the post is answered (201) | {o} | requests {r.All.Count} | posts {Posts(r)}");
+        }
+
+        (string t1, Rec q1) = await Post(i => i == 0 ? throw new HttpRequestException("synthetic transport") : MessageRig.Posted());
+        W($"PI the read's transport throws | {t1} | requests {q1.All.Count}");
+        (string t2, Rec q2) = await Post(i => i == 0 ? Json(item) : throw new HttpRequestException("synthetic transport"));
+        W($"PI the post's transport throws | {t2} | requests {q2.All.Count} | posts {Posts(q2)}");
+        (string t3, Rec q3) = await Post(i => i == 0 ? Json(item) : Json("{}", HttpStatusCode.InternalServerError));
+        W($"PI the post answered 500 | {t3} | requests {q3.All.Count} | posts {Posts(q3)}");
+        (string t4, Rec q4) = await Post(i => i == 0 ? Json(item) : Json("{}", HttpStatusCode.BadGateway));
+        W($"PI the post answered 502 | {t4} | requests {q4.All.Count} | posts {Posts(q4)}");
+        (string t5, Rec q5) = await Post(i => i == 0 ? Json(item) : Json("{}", HttpStatusCode.Conflict));
+        W($"PI the post answered 409 | {t5} | requests {q5.All.Count} | posts {Posts(q5)}");
+    }
+
+    [Fact]
+    public async Task PJ_texts_hold_no_value()
+    {
+        string item = Item();
+        string[] values = [UploadRig.FileName, UploadRig.FileId, TeamsSynthetic.DriveId, TeamsSynthetic.FolderId, TeamsSynthetic.TeamA, "synthetic0001", MessageRig.AttachmentId, MessageRig.MessageId, "example.test", "scan-0001", TeamsSynthetic.Access, "teams/", "channels", "messages", "drives/"];
+        List<(string Name, Exception E)> errors = [];
+        foreach ((string name, Func<int, HttpResponseMessage> ans) in new (string, Func<int, HttpResponseMessage>)[]
+        {
+            ("NotResent 429", i => i == 0 ? Json(item) : MessageRig.Status((HttpStatusCode)429)),
+            ("Unauthorized 401", i => i == 0 ? Json(item) : MessageRig.Status(HttpStatusCode.Unauthorized)),
+            ("HttpStatus 403", i => i == 0 ? Json(item) : Json("{}", HttpStatusCode.Forbidden)),
+            ("MalformedFileItem", i => Json("[]")),
+            ("MalformedMessage", i => i == 0 ? Json(item) : Json("{\"id\":\"a/b\"}", HttpStatusCode.Created)),
+            ("Transport", i => i == 0 ? Json(item) : throw new HttpRequestException("synthetic transport")),
+        })
+        {
+            (TeamsMessages m, Rec r, HttpClient h) = Rig(ans);
+            using (h)
+            {
+                try
+                {
+                    await m.PostFileAsync(TeamsSynthetic.TeamA, TeamsSynthetic.ChannelA, TeamsSynthetic.DriveId, TeamsSynthetic.FolderId, MessageRig.StoredFile(), new TeamsTokens(), TestContext.Current.CancellationToken);
+                    W($"PJ {name} | no exception");
+                }
+                catch (Exception e)
+                {
+                    string[] inMessage = values.Where(v => e.Message.Contains(v, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    string all = e.ToString();
+                    for (Exception? x = e.InnerException; x is not null; x = x.InnerException) all += x.Message;
+                    string[] inAll = values.Where(v => all.Contains(v, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    W($"PJ {name} | {e.GetType().Name} | inner {e.InnerException?.GetType().Name ?? "none"} | message {e.Message} | values in Message {inMessage.Length} | values in ToString and inner messages {inAll.Length} [{string.Join(";", inAll.Select(v => v.Length > 8 ? v[..4] + "..." : v))}]");
+                }
+            }
+        }
+    }
+}

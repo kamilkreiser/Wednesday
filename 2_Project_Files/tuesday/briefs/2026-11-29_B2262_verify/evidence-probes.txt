@@ -1,0 +1,51 @@
+Q1 lower | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D True | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 upper | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 mixed | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 odd-mixed | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 first-only | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 char-refs | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 comment-split | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 cdata | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | cancel text equals the answered value (ordinal) True | equals lower D False | after with-Execute round trip equal True | undo ScanJobId equals result ScanJobId True | text equals ScanJobId D ignoring case True | undo ui equals start ui True
+Q1 executed-undo of upper | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null | seen 1 | request text holds upper True | holds lower False
+Q2 public cancel from Guid.Parse(upper) | text equals lower D True
+Q2 public cancel with Execute round trip | text equals lower D True
+Q2 public cancel of another id | text equals its D True
+Q2 reflection | public ctors 0 | public setters [Execute] | public props [BasicOptions,ColorMode,Destination,Execute,FileOptions,FileType,Kind,ScanFileNameBase,ScanJobId,ServerContextId,UiContextId] | public statics [CancelScanJob,DefaultBasicOptions,DefaultFileOptions,StartScanJob] | ScanJobIdText getter public False assembly True setter private True | CancelOfAnswer assembly True public False
+Q2 result reflection | public props [Applied,BasicOptions,DryRun,FaultCode,FileOptions,Outcome,Request,ScanJobId,SoapAction,Status,Undo,Url]
+Q2 ToString of an upper undo holds no id | DryRun CancelScanJob
+Q3 CancelOfAnswer null | JobId null | ArgumentNullException
+Q3 CancelOfAnswer empty | JobId null | ArgumentException
+Q3 CancelOfAnswer not-uuid | JobId null | ArgumentException
+Q3 CancelOfAnswer all-zero | JobId null | ArgumentException
+Q3 CancelOfAnswer braces | JobId null | ArgumentException
+Q3 CancelOfAnswer padded | JobId null | ArgumentException
+Q3 CancelOfAnswer no-dashes-32 | JobId null | ArgumentException
+Q3 CancelOfAnswer fullwidth-digit | JobId null | ArgumentException
+Q3 CancelOfAnswer plus-in-segment | JobId the id | built, text kept True, guid equals parse True
+Q3 CancelOfAnswer 0x-in-segment | JobId the id | built, text kept True, guid equals parse True
+Q3 CancelOfAnswer space-in-segment | JobId null | ArgumentException
+Q3 CancelOfAnswer upper | JobId the id | built, text kept True, guid equals parse True
+Q3 CancelOfAnswer bad ui | ArgumentException
+Q3 UndoOf(cancel, text) null True | UndoOf(start, null) null True | UndoOf(default options, text) null True
+Q3 record equality | upper undo == public cancel False | lower undo == public cancel True | hash equal upper False
+Q3 WithoutIds of the upper undo | upper id left False | ui left False
+Q4 500-good-body | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null | error none
+Q4 403-good-body | dry False | outcome Forbidden | applied No | job null | undo null | basic null | file null | error none
+Q4 fault | dry False | outcome Fault | applied Unknown | job null | undo null | basic null | file null | error none
+Q4 attr-on-result | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null | error none
+
+## probe 2
+Q5 plus-in-segment | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | ScanJobId is the synthetic id True | cancel text equals the answered text True | cancel text matches HP's common:UUID pattern False | equals lower D False
+Q5 0x-in-segment | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | ScanJobId is the synthetic id True | cancel text equals the answered text True | cancel text matches HP's common:UUID pattern False | equals lower D False
+Q5 0X-in-segment | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | ScanJobId is the synthetic id True | cancel text equals the answered text True | cancel text matches HP's common:UUID pattern False | equals lower D False
+Q5 plus-first-segment | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | ScanJobId is the synthetic id False | cancel text equals the answered text True | cancel text matches HP's common:UUID pattern False | equals lower D False
+Q5 0x-last-segment | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | ScanJobId is the synthetic id True | cancel text equals the answered text True | cancel text matches HP's common:UUID pattern False | equals lower D False
+Q5 minus-in-segment | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null | error none
+
+## xmllint --schema scan.xsd over a cancel body (the drafter's cancel-upper.xml with the id replaced)
+scratch/xsd/cancel-plus.xml fails to validate
+scratch/xsd/cancel-hex0x.xml fails to validate
+scratch/xsd/cancel-upper.xml validates
+
+logs/p2-oxpd1.log:   Datasec.Suite.Adapters.Oxpd1.Tests  Total: 266, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 47.695s
+logs/p-oxpd1.log:   Datasec.Suite.Adapters.Oxpd1.Tests  Total: 269, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 51.974s

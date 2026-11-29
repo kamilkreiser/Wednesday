@@ -1,0 +1,134 @@
+B2255 gate run evidence (copied from scratch logs; full logs under /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/logs/)
+== chain
+chain start Sun 29 Nov 2026 20:40:09 AEDT
+whole set rc=0 Sun 29 Nov 2026 20:52:04 AEDT
+redfirst rc=0 Sun 29 Nov 2026 20:54:21 AEDT
+mutant N1 arm S11 rc=0 Sun 29 Nov 2026 20:54:33 AEDT
+mutant N2 arm S12 rc=0 Sun 29 Nov 2026 20:54:44 AEDT
+mutant N3 arm S12 rc=0 Sun 29 Nov 2026 20:54:55 AEDT
+mutant N4 arm S13 rc=0 Sun 29 Nov 2026 20:55:20 AEDT
+mutant N5 arm S14 rc=0 Sun 29 Nov 2026 20:55:25 AEDT
+mutant N6 arm S15 rc=0 Sun 29 Nov 2026 20:56:13 AEDT
+CHAIN DONE Sun 29 Nov 2026 20:56:13 AEDT
+== whole set (runarms-GCAND.out)
+start Sun 29 Nov 2026 20:40:12 AEDT
+script under test: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/h/cand.sh sha256 before: c219425e14cdc370349a98115d37930d3d5d1cf0ad15db928f4c804b19abc864
+fifo rc=0 Sun 29 Nov 2026 20:46:48 AEDT
+arms8 rc=0 Sun 29 Nov 2026 20:48:14 AEDT
+slots rc=0 Sun 29 Nov 2026 20:52:04 AEDT
+ARM 1  FIFO (3 waiters x 3 repeats)           PASS   r1=[W1 W2 W3] r2=[W1 W2 W3] r3=[W1 W2 W3]
+ARM 2  dead ticket skipped + moved aside      PASS   2a=acquired+dead-ticket-moved-aside 2b=recycled-pid-ticket-moved-aside 2c=live-ticket-blocked-3.5s-then-proceeded
+ARM 3  holder kill -9 -> stale takeover       PASS   takeover-after-kill9,stale-lock-moved-aside(stale-jest-75617-1795945293)
+ARM 4  waiter killed mid-wait                 PASS  TERM:ticket-present,ticket-moved-aside(left),order=[W1 W3] KILL:ticket-present,ticket-moved-aside(dead),order=[W1 W3]
+ARM 5  exit-code passthrough + TERM to pgroup PASS  rc7->7 rc0->0 term-wrapper-rc=143 tree(3 procs)-all-dead lock-released-to-released/
+ARM 6  old+new waiters: no deadlock, bounded  PASS  runs=14 timeouts=0 new-waiter-FIFO-violations=0 old-waiters=16 old-acquired!=1=0 jump-events=7 max-jumps-per-old-waiter=1 max-tickets-overtaken-in-one-jump=3 max-OLDER-tickets-overtaken=1
+ARM 7  ownerless lock -> takeover after grace PASS   7a-takeover(stale-ownerless-jest-1795945600-12033) 7b-held-off-at-3s 7b-taken-after-grace
+ARM 1  FIFO (3 waiters x 3 repeats)           PASS   r1=[W1 W2 W3] r2=[W1 W2 W3] r3=[W1 W2 W3]
+ARM 2  dead ticket skipped + moved aside      PASS   2a=acquired+dead-ticket-moved-aside 2b=recycled-pid-ticket-moved-aside 2c=live-ticket-blocked-3.5s-then-proceeded
+ARM 3  holder kill -9 -> stale takeover       PASS   takeover-after-kill9,stale-lock-moved-aside(stale-jest-75617-1795945293)
+ARM 4  waiter killed mid-wait                 PASS  TERM:ticket-present,ticket-moved-aside(left),order=[W1 W3] KILL:ticket-present,ticket-moved-aside(dead),order=[W1 W3]
+ARM 5  exit-code passthrough + TERM to pgroup PASS  rc7->7 rc0->0 term-wrapper-rc=143 tree(3 procs)-all-dead lock-released-to-released/
+ARM 6  old+new waiters: no deadlock, bounded  PASS  runs=14 timeouts=0 new-waiter-FIFO-violations=0 old-waiters=16 old-acquired!=1=0 jump-events=7 max-jumps-per-old-waiter=1 max-tickets-overtaken-in-one-jump=3 max-OLDER-tickets-overtaken=1
+ARM 7  ownerless lock -> takeover after grace PASS   7a-takeover(stale-ownerless-jest-1795945600-12033) 7b-held-off-at-3s 7b-taken-after-grace
+ARM 8    explicit base wins + rc 7 passes through       PASS  rc=7 records under scratch!base only; real base unchanged
+ARM 9    docker kind; invalid kind rc 2; no command rc 2 PASS  queue-docker/nexusai-docker.lock used, order=[dH dW], rc 2 x3
+ARM 10   --after at ns+1; unknown tag -> plain FIFO     PASS  Y.ns=G.ns+1 order=[H G Y L]; unknown tag notice, order=[H2 X1 Z]
+ARM 11   --replace refused if not own; honoured if own  PASS  anchor=Python; refused rc 2 (not own, fake ticket); honoured: same ns, old ticket-left, order=[H2 NW2]
+ARM 12   merge-first (behind gate, ahead of builders)   PASS  H qa-g1 x-merge-y bld-1 bld-2; x-plain and x-merged-y stay FIFO
+ARM 13   TERM -> ticket-left; dead holder taken over    PASS  W rc 143, ticket-left 1, lock still H's; stale-jest-<deadpid> record, S acquired
+ARM 14a  default string exact (line 79, once, no T9)    PASS  cand.sh
+ARM 14b  default path by mechanics                      FAIL  subst A: refused: new path must be under /private/tmp/
+ARM S    shapes: bash <abs>, direct exec, other cwd, /bin/bash 3.2 PASS  all 5 shapes acquire+release+rc; bash=GNU bash, version 3.2.57(1)-release (arm
+ARM I    interop old holder + new/old waiters (FIFO)    PASS  order=[H W1 W2 W3 W4] 0 timeouts, each acquired once
+REAL-BASE-AND-VOLUMES-UNCHANGED PASS
+SUMMARY: 9 PASS, 1 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/arms8-GCAND.ErNX/summary.txt)
+ARM S1   K=2,3: exactly K holders; K+1th after 1st release    PASS   K2:peak=2,order-ok K3:peak=3,order-ok
+ARM S2   one-slot copy racing new copies: never > K           PASS   peak=2 (K=2)
+ARM S3   kill -9 holder: its slot taken after pid test only   PASS   killed-9-pid=55683 stale-moved-aside(stale-jest-55683-1795945738)
+ARM S4   no slots-jest: one holder at a time                  PASS   no-slots-jest peak=1
+ARM S5   same wslot never together; strict FIFO; others share PASS   peak7=1 peak=2
+ARM S6   a caller with no slot runs only alone                PASS   u-owner-wslot=unknown peak=1
+ARM S7'  cwd p1/p2 (pre-RD-1051) -> unknown, alone; x/19      PASS   p1/p2-unknown,1-rd490-line-each,disjoint; x,19-unknown
+ARM S8   owner slot=/wslot=; release moves own slot only      PASS   owner-fields-ok release-own-slot
+ARM S9   invalid slots-jest -> one slot + one stderr line     PASS   []ok [abc]ok [0]ok [-1]ok [99]ok
+ARM S10  docker with slots-jest 3: one holder                 PASS   docker-peak=1
+ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) PASS   a:peak=1 b:peak=2,wslots=11,5 c,d:unknown
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            PASS   a:wslot=11,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S13  RD-1055: reused pid taken over; live/no-pstart not   PASS   a:acquired b:waited-8s,then-acquired c:waited-8s,then-acquired
+ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  PASS   pstart=ps-lstart tree= slot= wslot= ok
+ARM S15  RD-1056: waiting line names every slot               PASS   three-slot line names slots 1-3; one-slot line unchanged form
+ARM S16  one-slot waiting line equal to the live copy's       PASS  equal after digits->N
+SUMMARY: 16 PASS, 0 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GCAND.9nd9/summary.txt)
+TOTAL fifo: ARM lines 14, PASS 14, FAIL 0
+TOTAL arms8: ARM lines 10, PASS 9, FAIL 1
+TOTAL slots: ARM lines 16, PASS 16, FAIL 0
+script under test sha256 after: c219425e14cdc370349a98115d37930d3d5d1cf0ad15db928f4c804b19abc864
+end Sun 29 Nov 2026 20:52:04 AEDT
+== red-first
+ARM S7'  cwd p1/p2 (pre-RD-1051) -> unknown, alone; x/19      FAIL   p1-wslot=7 p1-rd490-lines=0 p2-wslot=7 p2-rd490-lines=0 p1/p2-unknown,1-rd490-line-each,disjoint; x,19-unknown
+ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) FAIL   a:oa-rd490-lines=0 a:ob-rd490-lines=0 a:peak=1 b:peak=1 b:wslots=unknown,unknown b:peak=1,wslots=unknown,unknown c:wslot=2 c:rd490-lines=0 d:wslot=16 d:rd490-lines=0 c,d:unknown
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   a:wslot=unknown a:tree= b:wslot=16 b:conflict-lines=0 c:not-folder-lines=0 d:first-wait-line=[[nexusai-lock] waiting for jest lock (queue position 1 of 1), held by: tag=s12-c1 pid=24976 cwd=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GREDFIRST.tcT9/S12d since=2026-11-29T09:52:39Z cmd=/bin/sh /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GREDFIRST.tcT9/hold.sh s12-c1 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GREDFIRST.tcT9/S12d 4 slot=1 wslot=unknown  (head waits: the holder of slot 1 has no known worktree slot)] a:wslot=11,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S13  RD-1055: reused pid taken over; live/no-pstart not   FAIL   a:not-acquired-in-5s a:no-stale-record a:reused-lines=0 b:waited-8s,then-acquired c:waited-8s,then-acquired
+ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  FAIL   two-holders-never-reached a:pstart=[]ps=[Sun Nov 29 20:53:10 2026] b:pstart=[]ps=[Sun Nov 29 20:53:10 2026] a:fields b:fields pstart=ps-lstart tree= slot= wslot= ok
+ARM S15  RD-1056: waiting line names every slot               FAIL   no-slot1-free no-slot2-tag-B no-slot3-free three-slot line names slots 1-3; one-slot line unchanged form
+SUMMARY: 0 PASS, 6 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GREDFIRST.tcT9/summary.txt)
+== mutants
+N1   ac1b2c44ccbd4ab4  target S11  the rd490 test removed
+N2   fa5a5da619f2f198  target S12  the tree taken from $PWD whatever NEXUSAI_TEST_TREE says
+N3   d888f6333e86ecbe  target S12  the conflict test removed
+N4   341a655cb5452232  target S13  the pstart comparison removed from the dead test
+N5   f19996b316e276b9  target S14  the pstart= field dropped from the owner printf
+N6   a5ae58ed0d5d039a  target S15  holders_text left as today for SLOTS above 1
+ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) FAIL   a:peak=2 a:oa-wslot=2 a:oa-rd490-lines=0 a:ob-wslot=6 a:ob-rd490-lines=0 a:peak=2 b:peak=2,wslots=11,5 c:wslot=2 c:rd490-lines=0 d:wslot=16 d:rd490-lines=0 c,d:unknown
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   a:wslot=unknown a:tree=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GMUT-N2.oE66/S12a b:conflict-lines=0 d:first-wait-line=[[nexusai-lock] waiting for jest lock (queue position 1 of 1), held by: slot 1: tag=s12-c1 pid=72195 cwd=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GMUT-N2.oE66/S12d since=2026-11-29T09:54:37Z cmd=/bin/sh /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GMUT-N2.oE66/hold.sh s12-c1 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GMUT-N2.oE66/S12d 4 slot=1 wslot=unknown tree=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/r47!base/slots-GMUT-N2.oE66/S12d pstart=Sun Nov 29 20:54:37 2026 | slot 2: free | slot 3: free (head waits: the holder of slot 1 has no known worktree slot)] a:wslot=11,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   b:wslot=16 b:conflict-lines=0 a:wslot=11,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S13  RD-1055: reused pid taken over; live/no-pstart not   FAIL   a:not-acquired-in-5s a:no-stale-record a:reused-lines=0 b:waited-8s,then-acquired c:waited-8s,then-acquired
+ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  FAIL   a:pstart=[]ps=[Sun Nov 29 20:55:20 2026] b:pstart=[]ps=[Sun Nov 29 20:55:20 2026] pstart=ps-lstart tree= slot= wslot= ok
+ARM S15  RD-1056: waiting line names every slot               FAIL   no-slot1-free no-slot3-free three-slot line names slots 1-3; one-slot line unchanged form
+== gate arms
+garms run dir: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/gruns/run.LTlX
+cand: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/h/cand.sh c219425e14cd
+live copy: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/h/live-52713e55.sh 52713e553457
+slots: new-a=11 new-b=5 old-a=2
+GARM G1    relative NEXUSAI_TEST_TREE: never unsafe (old tree alone)  PASS   r1[new-a]:wslot=unknown,tree=new-a,lines=0 r2[./new-a]:wslot=11,tree=./new-a,lines=0 r3[../trees/new-a]:wslot=11,tree=../trees/new-a,lines=0 r4[old-a]:wslot=unknown,tree=old-a,lines=0 r5[./old-a]:wslot=unknown,tree=./old-a,lines=1 r6[new-a+WS=11]:wslot=unknown,conflict-lines=1 pair(./new-a,./new-b):overlap=yes pair(new-a,new-b):overlap=no
+GARM G2    reused pid: moved aside, never signalled (control: live waits) PASS   cand1:acq8s=yes,stale=1,sleeper-alive=yes,state=S,signals-logged=0,reused-lines=1 live1:acq8s=no,stale=0,sleeper-alive=yes,state=S,signals-logged=0,reused-lines=0 cand2:acq8s=yes,stale=1,sleeper-alive=yes,state=S,signals-logged=0,reused-lines=1,slot1-sig=0,slot1-intact=1,took-slot=2
+GARM G3    TZ differs between holder and head: exclusion kept?        FAIL   [cand H.TZ=UTC W.TZ=-]:two-holders=yes,reused-lines=1,H-pstart=[Sun Nov 29 09:47:06 2026] [cand H.TZ=UTC W.TZ=UTC]:two-holders=no,reused-lines=0,H-pstart=[Sun Nov 29 09:47:14 2026] [live H.TZ=UTC W.TZ=-]:two-holders=no,reused-lines=0,H-pstart=[] [cand H.TZ=- W.TZ=UTC]:two-holders=yes,reused-lines=1,H-pstart=[Sun Nov 29 20:47:34 2026]
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/h/garms-frozen.sh: line 137: 24386 Killed: 9               env -u NEXUSAI_WORKTREE_SLOT -u NEXUSAI_TEST_TREE -u TZ NEXUSAI_LOCK_BASE="$SB" NEXUSAI_LOCK_POLL=1 "$@" python3 -I -c 'import os,sys; os.chdir(sys.argv[1]); os.environ["PWD"]=sys.argv[1]; os.execvp(sys.argv[2], sys.argv[2:])' "$cwd" /bin/bash "$scr" jest "$tag" /bin/sh "$RUN/hold.sh" "$tag" "$A" "$dur" > "$A/out-$tag" 2> "$A/err-$tag"
+GARM G4    install moment: old holder/waiter then new callers         PASS  order=[g4-Hold g4-Wold g4-Wn1 g4-Wn2 ] Wold-owner-has-pstart=0 Wold-owner-has-tree=0 Wn1-pstart=1 | kill-9 old holder: new acquired=yes stale-record=1 | slots3 old-copy holder in old-a: its wslot=2, new beside it=yes
+GARM G5    RD-1053 pattern shapes (fmt fires, cmt fires, ren misses)  INFO   fmt:wslot=unknown,rd490-lines=1 cmt:wslot=unknown,rd490-lines=1 ren:wslot=16,rd490-lines=0
+GARM G6    Q-4 gap: bare declared slot trusted (by design)            INFO  b-wslot=14 tree=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/gruns/run.LTlX/G6 beside-a=yes
+G7 three-slot line: [nexusai-lock] waiting for jest lock (queue position 1 of 1), held by: slot 1: tag=g7-h1 pid=27150 wslot=unknown | slot 2:  | slot 3: free | slot 5: tag=g7-h5 pid=27150 wslot=9 (head waits: the holder of slot 1 has no known worktree slot)
+G7 one-slot line (slots-jest lowered to 1, slots 2 and 5 held): [nexusai-lock] waiting for jest lock (queue position 2 of 2), held by: tag=g7-h1 pid=27150 wslot=unknown | slot 2: | slot 5: tag=g7-h5 pid=27150 wslot=9 
+GARM G7    RD-1056 shapes: ownerless slot 2, held slot 5 > SLOTS; lowered to 1 INFO  see the two lines above
+GSUMMARY: 3 PASS, 1 FAIL, 3 INFO (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/gruns/run.LTlX/summary.txt)
+leftover: 0 processes under /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2255/a/gruns/run.LTlX
+rc=0
+== live base before
+Sun 29 Nov 2026 20:39:57 AEDT
+52713e55345726abc769c4601cc52daf5b5496eab96b346ebacaada300356260  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh
+-rwxr-xr-x 501 20 40452808 24050
+total 0
+drwxr-xr-x     5 kamilkreiser  staff     160 28 Nov 03:12 .
+drwxr-xr-x@  396 kamilkreiser  staff   12672 28 Nov 03:11 ..
+drwxr-xr-x     2 kamilkreiser  staff      64  2 Nov 20:38 queue-docker
+drwxr-xr-x     2 kamilkreiser  staff      64 28 Nov 03:12 queue-jest
+drwxr-xr-x  5593 kamilkreiser  staff  178976 28 Nov 03:12 released
+released:     5591
+qj:        0 qd:        0
+slots-jest absent
+0
+== live base after
+Sun 29 Nov 2026 20:56:23 AEDT
+52713e55345726abc769c4601cc52daf5b5496eab96b346ebacaada300356260  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh
+c219425e14cdc370349a98115d37930d3d5d1cf0ad15db928f4c804b19abc864  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2251/lock/nexusai-lock.sh.candidate
+b4ece7a1b7e8b1e3fa2e6b2c68e18d156503598f52476249c431339e69060c13  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2251/install-b2251.sh
+-rwxr-xr-x 501 20 40452808 24050
+queue-docker
+queue-jest
+released
+released:     5591
+qj:        0 qd:        0
+slots-jest absent
+b2251 names in session-tools: 0
+gate procs left: 0 (control zsh: 9)
+0

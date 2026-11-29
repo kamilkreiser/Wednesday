@@ -1,0 +1,426 @@
+using System.Collections;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using Datasec.Suite.Graph;
+using Xunit;
+
+namespace Datasec.Suite.Mailflow.Tests;
+
+/// <summary>Gate probes (never committed): every probe records what it saw and never fails.</summary>
+public class GateProbes
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2253/scratch/probe-out.txt";
+    private static readonly object Gate = new();
+
+    private static void Note(string probe, string text)
+    {
+        lock (Gate)
+        {
+            File.AppendAllText(Out, probe + " | " + text + "\n");
+        }
+    }
+
+    private static string Methods(List<ComposeRecorded> seen) =>
+        string.Join(" ", seen.Select(r => r.Method.Method + " " + r.Address.AbsolutePath.Replace("/v1.0/", string.Empty, StringComparison.Ordinal).Replace(ComposeSynthetic.DraftId, "{id}", StringComparison.Ordinal)));
+
+    private static string Outcome(Exception? error)
+    {
+        if (error is null)
+        {
+            return "no exception";
+        }
+
+        string text = error.GetType().Name;
+        if (error is MailComposeException compose)
+        {
+            text += " " + compose.Kind;
+            if (compose.InnerException is GraphCallException inner)
+            {
+                text += string.Create(CultureInfo.InvariantCulture, $" inner ({inner.Kind}, {(int?)inner.StatusCode}, attempts {inner.Attempts}, wait {inner.ThrottleWait?.TotalSeconds})");
+            }
+        }
+        else if (error is GraphCallException layer)
+        {
+            text += string.Create(CultureInfo.InvariantCulture, $" ({layer.Kind}, {(int?)layer.StatusCode}, attempts {layer.Attempts})");
+        }
+
+        return text;
+    }
+
+    /// <summary>A token source with a new token after a 401.</summary>
+    private sealed class RefreshingTokens : IGraphTokenSource
+    {
+        internal int NewCalls;
+
+        public ValueTask<GraphToken> GetTokenAsync(CancellationToken cancellationToken) => ValueTask.FromResult(new GraphToken(MailSynthetic.Access));
+
+        public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref NewCalls);
+            return ValueTask.FromResult<GraphToken?>(new GraphToken("synthetic-access-0002"));
+        }
+    }
+
+    /// <summary>A token source that throws on its n-th GetTokenAsync call (1-based).</summary>
+    private sealed class ThrowingOnCall : IGraphTokenSource
+    {
+        private readonly int _throwOn;
+        private int _calls;
+
+        internal ThrowingOnCall(int throwOn) => _throwOn = throwOn;
+
+        public ValueTask<GraphToken> GetTokenAsync(CancellationToken cancellationToken) =>
+            Interlocked.Increment(ref _calls) == _throwOn ? throw new InvalidOperationException("synthetic") : ValueTask.FromResult(new GraphToken(MailSynthetic.Access));
+
+        public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken cancellationToken) => ValueTask.FromResult<GraphToken?>(null);
+    }
+
+    /// <summary>A list whose first enumeration yields its first items and every later one its second items.</summary>
+    private sealed class FlipList : IReadOnlyList<string>
+    {
+        private readonly string[] _first;
+        private readonly string[] _later;
+        private int _enumerations;
+
+        internal FlipList(string[] first, string[] later)
+        {
+            _first = first;
+            _later = later;
+        }
+
+        public int Count => _first.Length;
+
+        public string this[int index] => (_enumerations == 0 ? _first : _later)[index];
+
+        public IEnumerator<string> GetEnumerator()
+        {
+            string[] items = _enumerations++ == 0 ? _first : _later;
+            return ((IEnumerable<string>)items).GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    private static HttpResponseMessage WithRetryAfter(int status, RetryConditionHeaderValue value)
+    {
+        HttpResponseMessage response = MailSynthetic.Json("{}", (HttpStatusCode)status);
+        response.Headers.RetryAfter = value;
+        return response;
+    }
+
+    [Fact]
+    public async Task PA_401_then_202_with_a_new_token()
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using ComposeRig rig = new((index, _) => index switch
+        {
+            0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+            1 => MailSynthetic.Json("{}", HttpStatusCode.Unauthorized),
+            _ => ComposeSynthetic.Empty(HttpStatusCode.Accepted),
+        });
+        RefreshingTokens tokens = new();
+        Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), tokens, guard.Token));
+        List<ComposeRecorded> seen = rig.Graph.Seen;
+        int posts = seen.Count(r => r.Method == HttpMethod.Post);
+        int sends = seen.Count(r => r.Method == HttpMethod.Post && r.Address.AbsolutePath.EndsWith("/send", StringComparison.Ordinal));
+        bool newBearer = seen.Count == 3 && seen[2].Authorization == "Bearer synthetic-access-0002" && seen[1].Authorization == "Bearer " + MailSynthetic.Access;
+        Note("PA 401-then-202 new token", string.Create(CultureInfo.InvariantCulture, $"outcome {Outcome(error)}; requests {seen.Count}: {Methods(seen)}; POSTs {posts} (send POSTs {sends}); DELETEs {seen.Count(r => r.Method == HttpMethod.Delete)}; new-token calls {tokens.NewCalls}; second send under the new token: {newBearer}"));
+    }
+
+    [Theory]
+    [InlineData("429-delta5")]
+    [InlineData("429-date")]
+    [InlineData("503-delta7")]
+    [InlineData("429-delta0")]
+    [InlineData("429-delta999")]
+    public async Task PB_throttled_send_with_retry_after(string shape)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        RetryConditionHeaderValue value = shape switch
+        {
+            "429-delta5" => new(TimeSpan.FromSeconds(5)),
+            "429-date" => new(DateTimeOffset.UtcNow.AddSeconds(20)),
+            "503-delta7" => new(TimeSpan.FromSeconds(7)),
+            "429-delta0" => new(TimeSpan.Zero),
+            _ => new(TimeSpan.FromSeconds(999)),
+        };
+        int status = shape.StartsWith("503", StringComparison.Ordinal) ? 503 : 429;
+        using ComposeRig rig = new((index, _) => index switch
+        {
+            0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+            1 => WithRetryAfter(status, value),
+            _ => ComposeSynthetic.Empty(HttpStatusCode.NoContent),
+        });
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+        clock.Stop();
+        List<ComposeRecorded> seen = rig.Graph.Seen;
+        int sends = seen.Count(r => r.Method == HttpMethod.Post && r.Address.AbsolutePath.EndsWith("/send", StringComparison.Ordinal));
+        bool kept = !seen.Any(r => r.Method == HttpMethod.Delete);
+        Note("PB " + shape, string.Create(CultureInfo.InvariantCulture, $"outcome {Outcome(error)}; requests {seen.Count}: {Methods(seen)}; send POSTs {sends}; draft kept (no DELETE): {kept}; elapsed under 2 s: {clock.Elapsed < TimeSpan.FromSeconds(2)}"));
+    }
+
+    [Fact]
+    public async Task PC_401_then_429_with_a_new_token()
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using ComposeRig rig = new((index, _) => index switch
+        {
+            0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+            1 => MailSynthetic.Json("{}", HttpStatusCode.Unauthorized),
+            2 => MailSynthetic.Json("{}", (HttpStatusCode)429),
+            _ => ComposeSynthetic.Empty(HttpStatusCode.NoContent),
+        });
+        Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), new RefreshingTokens(), guard.Token));
+        List<ComposeRecorded> seen = rig.Graph.Seen;
+        Note("PC 401-then-429 new token", string.Create(CultureInfo.InvariantCulture, $"outcome {Outcome(error)}; requests {seen.Count}: {Methods(seen)}; DELETEs {seen.Count(r => r.Method == HttpMethod.Delete)}"));
+    }
+
+    [Theory]
+    [InlineData(500)]
+    [InlineData(502)]
+    [InlineData(504)]
+    [InlineData(408)]
+    [InlineData(409)]
+    [InlineData(412)]
+    [InlineData(307)]
+    [InlineData(200)]
+    [InlineData(204)]
+    public async Task PD_send_status(int status)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using ComposeRig rig = new((index, _) => index switch
+        {
+            0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+            1 => MailSynthetic.Json("{}", (HttpStatusCode)status),
+            _ => ComposeSynthetic.Empty(HttpStatusCode.NoContent),
+        });
+        Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+        List<ComposeRecorded> seen = rig.Graph.Seen;
+        Note("PD send " + status.ToString(CultureInfo.InvariantCulture), string.Create(CultureInfo.InvariantCulture, $"outcome {Outcome(error)}; requests {seen.Count}: {Methods(seen)}"));
+    }
+
+    [Theory]
+    [InlineData("to-lf")]
+    [InlineData("to-name")]
+    [InlineData("count")]
+    public async Task PF_a_list_that_changes_after_its_check(string shape)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        IReadOnlyList<string> to = shape switch
+        {
+            "to-lf" => new FlipList([ComposeSynthetic.ToWord], [ComposeSynthetic.ToWord + "\n"]),
+            "to-name" => new FlipList([ComposeSynthetic.ToWord], ["Synthetic Name <" + ComposeSynthetic.ToWord + ">"]),
+            _ => new FlipList([ComposeSynthetic.ToWord], [.. Enumerable.Range(1, 60).Select(ComposeSynthetic.Numbered)]),
+        };
+        using ComposeRig rig = new((_, _) => ComposeSynthetic.Created(ComposeSynthetic.DraftId));
+        MailDraft? draft = null;
+        Exception? made = Record.Exception(() => draft = new MailDraft(to, [], [], ComposeSynthetic.SubjectWord, ComposeSynthetic.BodyWord));
+        string text = "draft made: " + (draft is not null) + (made is null ? string.Empty : " (" + made.GetType().Name + ")");
+        if (draft is not null)
+        {
+            bool allTaken = draft.To.All(MailDraft.IsMailAddress);
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.CreateDraftAsync(draft, rig.Tokens, guard.Token));
+            List<ComposeRecorded> seen = rig.Graph.Seen;
+            string body = seen.Count > 0 ? Encoding.UTF8.GetString(seen[0].Body) : string.Empty;
+            text += string.Create(CultureInfo.InvariantCulture, $"; To count {draft.To.Count}; every To address by IsMailAddress: {allTaken}; create outcome {Outcome(error)}; requests {seen.Count}; body holds a refused address: {body.Contains("\\n", StringComparison.Ordinal) || body.Contains("Synthetic Name", StringComparison.Ordinal) || draft.To.Count > MailDraft.MaxRecipients}");
+        }
+
+        Note("PF " + shape, text);
+    }
+
+    [Theory]
+    [InlineData("subject-lone-high")]
+    [InlineData("body-lone-low")]
+    [InlineData("subject-u2028")]
+    [InlineData("subject-u0085")]
+    [InlineData("subject-rlo")]
+    public async Task PG_text_shapes(string shape)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        (string subject, string text) = shape switch
+        {
+            "subject-lone-high" => ("a\uD800b", "body"),
+            "body-lone-low" => ("subject", "a\uDC00b"),
+            "subject-u2028" => ("a\u2028b", "body"),
+            "subject-u0085" => ("a\u0085b", "body"),
+            _ => ("a\u202Eb", "body"),
+        };
+        using ComposeRig rig = new((_, _) => ComposeSynthetic.Created(ComposeSynthetic.DraftId));
+        MailDraft? draft = null;
+        Exception? made = Record.Exception(() => draft = new MailDraft([ComposeSynthetic.ToWord], [], [], subject, text));
+        string note = "draft made: " + (draft is not null) + (made is null ? string.Empty : " (" + made.GetType().Name + ")");
+        if (draft is not null)
+        {
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.CreateDraftAsync(draft, rig.Tokens, guard.Token));
+            List<ComposeRecorded> seen = rig.Graph.Seen;
+            string body = seen.Count > 0 ? Encoding.UTF8.GetString(seen[0].Body) : string.Empty;
+            string escapes = string.Join(",", new[] { "\\uD800", "\\uDC00", "\\uFFFD", "\uFFFD", "\\u2028", "\\u0085", "\\u202E" }.Where(e => body.Contains(e, StringComparison.OrdinalIgnoreCase)).Select(e => e.Replace("\uFFFD", "U+FFFD raw", StringComparison.Ordinal)));
+            note += string.Create(CultureInfo.InvariantCulture, $"; create outcome {Outcome(error)}; requests {seen.Count}; body escapes present [{escapes}]");
+        }
+
+        Note("PG " + shape, note);
+    }
+
+    [Theory]
+    [InlineData("2026-01-02T03:04:05Z")]
+    [InlineData("2026-01-02T03:04:05.1234567Z")]
+    [InlineData("2026-01-02T03:04:05.1Z")]
+    [InlineData("2026-01-02T03:04:05.Z")]
+    [InlineData("2026-01-02t03:04:05z")]
+    [InlineData("2026-01-02T03:04:05z")]
+    [InlineData("2026-01-02T23:59:60Z")]
+    [InlineData("2026-01-02T03:04:05.12345678Z")]
+    [InlineData(" 2026-01-02T03:04:05Z")]
+    [InlineData("2026-01-02T03:04:05Z ")]
+    [InlineData("2026-1-2T3:4:5Z")]
+    [InlineData("2026-02-30T03:04:05Z")]
+    [InlineData("2026-01-02T03:04:05,123Z")]
+    [InlineData("\uFF12\uFF10\uFF12\uFF16-01-02T03:04:05Z")]
+    [InlineData("\u0662\u0660\u0662\u0666-01-02T03:04:05Z")]
+    [InlineData("2026-01-02T24:00:00Z")]
+    [InlineData("0001-01-01T00:00:00Z")]
+    [InlineData("9999-12-31T23:59:59.9999999Z")]
+    [InlineData("2026-01-02T03:04:05+00:00")]
+    [InlineData("2026-01-02T03:04:05.0000000Z")]
+    public void PH_received_time_forms(string text)
+    {
+        bool taken = MailReader.IsReceivedTime(text, out DateTimeOffset when);
+        string shown = string.Concat(text.Select(c => c is >= ' ' and <= '~' ? c.ToString() : "\\u" + ((int)c).ToString("X4", CultureInfo.InvariantCulture)));
+        Note("PH received [" + shown + "]", taken ? "TAKEN as " + when.ToString("o", CultureInfo.InvariantCulture) : "refused");
+    }
+
+    [Theory]
+    [InlineData("dup-bad-then-good", "{\"id\":\"a/b\",\"id\":\"SYNTHETICDRAFT0001\"}")]
+    [InlineData("dup-good-then-bad", "{\"id\":\"SYNTHETICDRAFT0001\",\"id\":\"a/b\"}")]
+    [InlineData("escaped-slash", "{\"id\":\"a\\u002Fb\"}")]
+    [InlineData("escaped-lf", "{\"id\":\"abc\\n\"}")]
+    [InlineData("escaped-letters", "{\"id\":\"\\u0053YNTHETICDRAFT0001\"}")]
+    [InlineData("empty-id", "{\"id\":\"\"}")]
+    [InlineData("null-id", "{\"id\":null}")]
+    [InlineData("lone-surrogate", "{\"id\":\"\\uD800\"}")]
+    [InlineData("trailing-garbage", "{\"id\":\"SYNTHETICDRAFT0001\"} x")]
+    [InlineData("empty-body", "")]
+    public async Task PJ_create_answers(string shape, string answer)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using ComposeRig rig = new((index, _) => index == 0 ? MailSynthetic.Json(answer, HttpStatusCode.Created) : ComposeSynthetic.Empty(HttpStatusCode.Accepted));
+        MailDraftRef? made = null;
+        Exception? error = await Record.ExceptionAsync(async () => made = await rig.Composer.CreateDraftAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+        string text = "create outcome " + Outcome(error) + "; reference made: " + (made is not null);
+        if (made is not null)
+        {
+            await rig.Composer.SendDraftAsync(made, rig.Tokens, guard.Token);
+            List<ComposeRecorded> seen = rig.Graph.Seen;
+            text += "; then the send went to " + seen[^1].Address.AbsolutePath.Replace("/v1.0/", string.Empty, StringComparison.Ordinal);
+        }
+
+        Note("PJ " + shape, text);
+    }
+
+    [Fact]
+    public async Task PK_texts_with_an_inner_failure()
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using ComposeRig rig = new((index, _) => index switch
+        {
+            0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+            1 => MailSynthetic.Json("{}", HttpStatusCode.BadRequest),
+            _ => ComposeSynthetic.Empty(HttpStatusCode.NoContent),
+        });
+        Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+        string all = error?.ToString() ?? string.Empty;
+        string[] words = [ComposeSynthetic.ToWord, ComposeSynthetic.CcWord, ComposeSynthetic.BccWord, ComposeSynthetic.SubjectWord, ComposeSynthetic.BodyWord, ComposeSynthetic.DraftId, "mail.example.test", "me/messages", "graph.example.test"];
+        Note("PK ToString of a refused SendAsync failure", "outcome " + Outcome(error) + "; words held (case-blind): [" + string.Join(",", words.Where(w => all.Contains(w, StringComparison.OrdinalIgnoreCase)).Select(w => w == ComposeSynthetic.DraftId ? "DRAFT-ID" : w.Contains('@', StringComparison.Ordinal) ? "AN-ADDRESS" : w)) + "]");
+    }
+
+    [Theory]
+    [InlineData("send-source-throws")]
+    [InlineData("cancel-during-delete")]
+    [InlineData("two-threads")]
+    [InlineData("other-composer")]
+    [InlineData("create-429")]
+    [InlineData("create-503")]
+    [InlineData("delete-503-then-404")]
+    public async Task PL_paths(string shape)
+    {
+        using CancellationTokenSource guard = MailGuard.TenSeconds();
+        using CancellationTokenSource caller = CancellationTokenSource.CreateLinkedTokenSource(guard.Token);
+        string text;
+        if (shape == "send-source-throws")
+        {
+            using ComposeRig rig = new((index, _) => index == 0 ? ComposeSynthetic.Created(ComposeSynthetic.DraftId) : ComposeSynthetic.Empty(HttpStatusCode.NoContent));
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), new ThrowingOnCall(2), guard.Token));
+            text = "outcome " + Outcome(error) + "; requests " + rig.Graph.Seen.Count + ": " + Methods(rig.Graph.Seen);
+        }
+        else if (shape == "cancel-during-delete")
+        {
+            using ComposeRig rig = new((index, _) =>
+            {
+                if (index == 0)
+                {
+                    return ComposeSynthetic.Created(ComposeSynthetic.DraftId);
+                }
+
+                if (index == 1)
+                {
+                    return MailSynthetic.Json("{}", HttpStatusCode.BadRequest);
+                }
+
+                caller.Cancel();
+                throw new OperationCanceledException(caller.Token);
+            });
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, caller.Token));
+            text = "outcome " + Outcome(error) + "; requests " + rig.Graph.Seen.Count + ": " + Methods(rig.Graph.Seen);
+        }
+        else if (shape == "two-threads")
+        {
+            using ComposeRig rig = new((_, seen) => seen.Method == HttpMethod.Post && seen.Address.AbsolutePath.EndsWith("/messages", StringComparison.Ordinal) ? ComposeSynthetic.Created(ComposeSynthetic.DraftId) : ComposeSynthetic.Empty(HttpStatusCode.Accepted));
+            MailDraftRef draft = await rig.Composer.CreateDraftAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token);
+            int spent = 0;
+            for (int round = 0; round < 200; round++)
+            {
+                MailDraftRef shared = await rig.Composer.CreateDraftAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token);
+                using Barrier barrier = new(2);
+                Task<Exception?> a = Task.Run(async () => { barrier.SignalAndWait(guard.Token); return await Record.ExceptionAsync(() => rig.Composer.SendDraftAsync(shared, rig.Tokens, guard.Token)); }, guard.Token);
+                Task<Exception?> b = Task.Run(async () => { barrier.SignalAndWait(guard.Token); return await Record.ExceptionAsync(() => rig.Composer.DiscardDraftAsync(shared, rig.Tokens, guard.Token)); }, guard.Token);
+                Exception?[] both = await Task.WhenAll(a, b);
+                spent += both.Count(e => e is MailComposeException { Kind: MailComposeFailure.DraftSpent });
+            }
+
+            int asks = rig.Graph.Seen.Count(r => r.Address.AbsolutePath.EndsWith("/send", StringComparison.Ordinal) || r.Method == HttpMethod.Delete);
+            text = string.Create(CultureInfo.InvariantCulture, $"200 rounds of a send and a delete racing on one reference: DraftSpent {spent}, send-or-delete requests {asks}; first reference unused: {!draft.IsSpent}");
+        }
+        else if (shape == "other-composer")
+        {
+            using ComposeRig one = new((_, _) => ComposeSynthetic.Created(ComposeSynthetic.DraftId));
+            using ComposeRig two = new((_, _) => ComposeSynthetic.Empty(HttpStatusCode.Accepted));
+            MailDraftRef draft = await one.Composer.CreateDraftAsync(ComposeSynthetic.Whole(), one.Tokens, guard.Token);
+            Exception? error = await Record.ExceptionAsync(() => two.Composer.SendDraftAsync(draft, new RefreshingTokens(), guard.Token));
+            text = "a reference of composer one sent by composer two: outcome " + Outcome(error) + "; requests at two " + two.Graph.Seen.Count + ": " + Methods(two.Graph.Seen);
+        }
+        else if (shape.StartsWith("create-", StringComparison.Ordinal))
+        {
+            int status = shape == "create-429" ? 429 : 503;
+            using ComposeRig rig = new((_, _) => MailSynthetic.Json("{}", (HttpStatusCode)status));
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+            text = "outcome " + Outcome(error) + "; requests " + rig.Graph.Seen.Count + ": " + Methods(rig.Graph.Seen);
+        }
+        else
+        {
+            using ComposeRig rig = new((index, _) => index switch
+            {
+                0 => ComposeSynthetic.Created(ComposeSynthetic.DraftId),
+                1 => MailSynthetic.Json("{}", HttpStatusCode.BadRequest),
+                2 => WithRetryAfter(503, new RetryConditionHeaderValue(TimeSpan.Zero)),
+                _ => MailSynthetic.Json("{}", HttpStatusCode.NotFound),
+            });
+            Exception? error = await Record.ExceptionAsync(() => rig.Composer.SendAsync(ComposeSynthetic.Whole(), rig.Tokens, guard.Token));
+            text = "outcome " + Outcome(error) + "; requests " + rig.Graph.Seen.Count + ": " + Methods(rig.Graph.Seen);
+        }
+
+        Note("PL " + shape, text);
+    }
+}

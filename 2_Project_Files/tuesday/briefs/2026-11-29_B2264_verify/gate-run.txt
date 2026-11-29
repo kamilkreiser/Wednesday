@@ -1,0 +1,149 @@
+B2264 gate run evidence (copied from scratch logs under /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/logs/)
+== chain
+chain start Sun 29 Nov 2026 22:07:30 AEDT
+S17 on c219425e rc=0 Sun 29 Nov 2026 22:07:52 AEDT
+S17 on live rc=0 Sun 29 Nov 2026 22:08:29 AEDT
+whole set rc=0 Sun 29 Nov 2026 22:20:42 AEDT
+redfirst rc=0 Sun 29 Nov 2026 22:22:58 AEDT
+mutant N1 arm S11 rc=0 Sun 29 Nov 2026 22:23:10 AEDT
+mutant N2 arm S12 rc=0 Sun 29 Nov 2026 22:23:21 AEDT
+mutant N3 arm S12 rc=0 Sun 29 Nov 2026 22:23:32 AEDT
+mutant N4 arm S13 rc=0 Sun 29 Nov 2026 22:23:56 AEDT
+mutant N5 arm S14 rc=0 Sun 29 Nov 2026 22:24:01 AEDT
+mutant N6 arm S15 rc=0 Sun 29 Nov 2026 22:24:49 AEDT
+mutant N7 arm S17 rc=0 Sun 29 Nov 2026 22:25:10 AEDT
+ARM I mixed old=52713e55 run 1 rc=0 Sun 29 Nov 2026 22:25:22 AEDT
+ARM I all-new run 1 rc=0 Sun 29 Nov 2026 22:25:32 AEDT
+ARM I mixed old=52713e55 run 2 rc=0 Sun 29 Nov 2026 22:25:42 AEDT
+ARM I all-new run 2 rc=0 Sun 29 Nov 2026 22:25:54 AEDT
+ARM I mixed old=52713e55 run 3 rc=0 Sun 29 Nov 2026 22:26:05 AEDT
+ARM I all-new run 3 rc=0 Sun 29 Nov 2026 22:26:16 AEDT
+CHAIN DONE Sun 29 Nov 2026 22:26:16 AEDT
+== S17 red-first on c219425e / control on live
+ARM S17  TZ differs holder/head: live holder kept (both ways) FAIL   UTC0:W-took-over-live-holder UTC0:stale-record UTC0:H-lock-moved UTC0:reused-lines=1 UTC0:W-not-after-H H.TZ=UTC0,W.TZ=America/New_York:waited America/New_York:W-took-over-live-holder America/New_York:stale-record America/New_York:H-lock-moved America/New_York:reused-lines=1 America/New_York:W-not-after-H H.TZ=America/New_York,W.TZ=UTC0:waited control-America/New_York:reused-taken control-UTC0:reused-taken
+SUMMARY: 0 PASS, 1 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GRED-S17-c219.bKix/summary.txt)
+ARM S17  TZ differs holder/head: live holder kept (both ways) FAIL   H.TZ=UTC0,W.TZ=America/New_York:waited H.TZ=America/New_York,W.TZ=UTC0:waited c-America/New_York:not-acquired-in-5s c-America/New_York:no-stale-record control-America/New_York:reused-taken c-UTC0:not-acquired-in-5s c-UTC0:no-stale-record control-UTC0:reused-taken
+SUMMARY: 0 PASS, 1 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GCTRL-S17-live.e2Jo/summary.txt)
+== whole set on r2
+start Sun 29 Nov 2026 22:08:29 AEDT
+script under test: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/h/cand-r2.sh sha256 before: 46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3
+fifo rc=0 Sun 29 Nov 2026 22:15:01 AEDT
+arms8 rc=0 Sun 29 Nov 2026 22:16:29 AEDT
+slots rc=0 Sun 29 Nov 2026 22:20:42 AEDT
+ARM 1  FIFO (3 waiters x 3 repeats)           PASS   r1=[W1 W2 W3] r2=[W1 W2 W3] r3=[W1 W2 W3]
+ARM 2  dead ticket skipped + moved aside      PASS   2a=acquired+dead-ticket-moved-aside 2b=recycled-pid-ticket-moved-aside 2c=live-ticket-blocked-3.5s-then-proceeded
+ARM 3  holder kill -9 -> stale takeover       PASS   takeover-after-kill9,stale-lock-moved-aside(stale-jest-11366-1795950590)
+ARM 4  waiter killed mid-wait                 PASS  TERM:ticket-present,ticket-moved-aside(left),order=[W1 W3] KILL:ticket-present,ticket-moved-aside(dead),order=[W1 W3]
+ARM 5  exit-code passthrough + TERM to pgroup PASS  rc7->7 rc0->0 term-wrapper-rc=143 tree(3 procs)-all-dead lock-released-to-released/
+ARM 6  old+new waiters: no deadlock, bounded  PASS  runs=14 timeouts=0 new-waiter-FIFO-violations=0 old-waiters=16 old-acquired!=1=0 jump-events=8 max-jumps-per-old-waiter=1 max-tickets-overtaken-in-one-jump=3 max-OLDER-tickets-overtaken=1
+ARM 7  ownerless lock -> takeover after grace PASS   7a-takeover(stale-ownerless-jest-1795950893-66046) 7b-held-off-at-3s 7b-taken-after-grace
+ARM 1  FIFO (3 waiters x 3 repeats)           PASS   r1=[W1 W2 W3] r2=[W1 W2 W3] r3=[W1 W2 W3]
+ARM 2  dead ticket skipped + moved aside      PASS   2a=acquired+dead-ticket-moved-aside 2b=recycled-pid-ticket-moved-aside 2c=live-ticket-blocked-3.5s-then-proceeded
+ARM 3  holder kill -9 -> stale takeover       PASS   takeover-after-kill9,stale-lock-moved-aside(stale-jest-11366-1795950590)
+ARM 4  waiter killed mid-wait                 PASS  TERM:ticket-present,ticket-moved-aside(left),order=[W1 W3] KILL:ticket-present,ticket-moved-aside(dead),order=[W1 W3]
+ARM 5  exit-code passthrough + TERM to pgroup PASS  rc7->7 rc0->0 term-wrapper-rc=143 tree(3 procs)-all-dead lock-released-to-released/
+ARM 6  old+new waiters: no deadlock, bounded  PASS  runs=14 timeouts=0 new-waiter-FIFO-violations=0 old-waiters=16 old-acquired!=1=0 jump-events=8 max-jumps-per-old-waiter=1 max-tickets-overtaken-in-one-jump=3 max-OLDER-tickets-overtaken=1
+ARM 7  ownerless lock -> takeover after grace PASS   7a-takeover(stale-ownerless-jest-1795950893-66046) 7b-held-off-at-3s 7b-taken-after-grace
+ARM 8    explicit base wins + rc 7 passes through       PASS  rc=7 records under scratch!base only; real base unchanged
+ARM 9    docker kind; invalid kind rc 2; no command rc 2 PASS  queue-docker/nexusai-docker.lock used, order=[dH dW], rc 2 x3
+ARM 10   --after at ns+1; unknown tag -> plain FIFO     PASS  Y.ns=G.ns+1 order=[H G Y L]; unknown tag notice, order=[H2 X1 Z]
+ARM 11   --replace refused if not own; honoured if own  PASS  anchor=Python; refused rc 2 (not own, fake ticket); honoured: same ns, old ticket-left, order=[H2 NW2]
+ARM 12   merge-first (behind gate, ahead of builders)   PASS  H qa-g1 x-merge-y bld-1 bld-2; x-plain and x-merged-y stay FIFO
+ARM 13   TERM -> ticket-left; dead holder taken over    PASS  W rc 143, ticket-left 1, lock still H's; stale-jest-<deadpid> record, S acquired
+ARM 14a  default string exact (line 79, once, no T9)    PASS  cand-r2.sh
+ARM 14b  default path by mechanics                      FAIL  subst A: refused: new path must be under /private/tmp/
+ARM S    shapes: bash <abs>, direct exec, other cwd, /bin/bash 3.2 PASS  all 5 shapes acquire+release+rc; bash=GNU bash, version 3.2.57(1)-release (arm
+ARM I    interop old holder + new/old waiters (FIFO)    FAIL   order=[H W3 W1 W2 W4]
+REAL-BASE-AND-VOLUMES-UNCHANGED PASS
+SUMMARY: 8 PASS, 2 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/arms8-GCANDR2.SXkX/summary.txt)
+ARM S1   K=2,3: exactly K holders; K+1th after 1st release    PASS   K2:peak=2,order-ok K3:peak=3,order-ok
+ARM S2   one-slot copy racing new copies: never > K           PASS   peak=2 (K=2)
+ARM S3   kill -9 holder: its slot taken after pid test only   PASS   killed-9-pid=92358 stale-moved-aside(stale-jest-92358-1795951032)
+ARM S4   no slots-jest: one holder at a time                  PASS   no-slots-jest peak=1
+ARM S5   same wslot never together; strict FIFO; others share PASS   peak7=1 peak=2
+ARM S6   a caller with no slot runs only alone                PASS   u-owner-wslot=unknown peak=1
+ARM S7'  cwd p1/p2 (pre-RD-1051) -> unknown, alone; x/19      PASS   p1/p2-unknown,1-rd490-line-each,disjoint; x,19-unknown
+ARM S8   owner slot=/wslot=; release moves own slot only      PASS   owner-fields-ok release-own-slot
+ARM S9   invalid slots-jest -> one slot + one stderr line     PASS   []ok [abc]ok [0]ok [-1]ok [99]ok
+ARM S10  docker with slots-jest 3: one holder                 PASS   docker-peak=1
+ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) PASS   a:peak=1 b:peak=2,wslots=1,8 c,d:unknown
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            PASS   a:wslot=1,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S13  RD-1055: reused pid taken over; live/no-pstart not   PASS   a:acquired b:waited-8s,then-acquired c:waited-8s,then-acquired
+ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  PASS   pstart=ps-lstart tree= slot= wslot= ok
+ARM S15  RD-1056: waiting line names every slot               PASS   three-slot line names slots 1-3; one-slot line unchanged form
+ARM S16  one-slot waiting line equal to the live copy's       PASS  equal after digits->N
+ARM S17  TZ differs holder/head: live holder kept (both ways) PASS   H.TZ=UTC0,W.TZ=America/New_York:waited H.TZ=America/New_York,W.TZ=UTC0:waited control-America/New_York:reused-taken control-UTC0:reused-taken
+SUMMARY: 17 PASS, 0 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GCANDR2.rU3L/summary.txt)
+TOTAL fifo: ARM lines 14, PASS 14, FAIL 0
+TOTAL arms8: ARM lines 10, PASS 8, FAIL 2
+TOTAL slots: ARM lines 17, PASS 17, FAIL 0
+script under test sha256 after: 46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3
+end Sun 29 Nov 2026 22:20:42 AEDT
+== red-first on live
+ARM S7'  cwd p1/p2 (pre-RD-1051) -> unknown, alone; x/19      FAIL   p1-wslot=7 p1-rd490-lines=0 p2-wslot=7 p2-rd490-lines=0 p1/p2-unknown,1-rd490-line-each,disjoint; x,19-unknown
+ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) FAIL   a:oa-rd490-lines=0 a:ob-rd490-lines=0 a:peak=1 b:peak=1 b:wslots=unknown,unknown b:peak=1,wslots=unknown,unknown c:wslot=18 c:rd490-lines=0 d:wslot=6 d:rd490-lines=0 c,d:unknown
+ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   a:wslot=unknown a:tree= b:wslot=6 b:conflict-lines=0 c:not-folder-lines=0 d:first-wait-line=[[nexusai-lock] waiting for jest lock (queue position 1 of 1), held by: tag=s12-c1 pid=26574 cwd=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GREDFIRST.b53p/S12d since=2026-11-29T11:21:17Z cmd=/bin/sh /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GREDFIRST.b53p/hold.sh s12-c1 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GREDFIRST.b53p/S12d 4 slot=1 wslot=unknown  (head waits: the holder of slot 1 has no known worktree slot)] a:wslot=1,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+ARM S13  RD-1055: reused pid taken over; live/no-pstart not   FAIL   a:not-acquired-in-5s a:no-stale-record a:reused-lines=0 b:waited-8s,then-acquired c:waited-8s,then-acquired
+ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  FAIL   two-holders-never-reached a:pstart=[]ps=[Sun Nov 29 11:21:48 2026] b:pstart=[]ps=[Sun Nov 29 11:21:48 2026] a:fields b:fields pstart=ps-lstart tree= slot= wslot= ok
+ARM S15  RD-1056: waiting line names every slot               FAIL   no-slot1-free no-slot2-tag-B no-slot3-free three-slot line names slots 1-3; one-slot line unchanged form
+SUMMARY: 0 PASS, 6 FAIL  (/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GREDFIRST.b53p/summary.txt)
+== mutants
+N1 | ARM S11  RD-1053: pre-RD-1051 tree runs alone (tree/cwd/decl) FAIL   a:peak=2 a:oa-wslot=18 a:oa-rd490-lines=0 a:ob-wslot=17 a:ob-rd490-lines=0 a:peak=2 b:peak=2,wslots=1,8 c:wslot=18 c:rd490-lines=0 d:wslot=6 d:rd490-lines=0 c,d:unknown
+N2 | ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   a:wslot=unknown a:tree=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GMUT-N2.9Of6/S12a b:conflict-lines=0 d:first-wait-line=[[nexusai-lock] waiting for jest lock (queue position 1 of 1), held by: slot 1: tag=s12-c1 pid=13373 cwd=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GMUT-N2.9Of6/S12d since=2026-11-29T11:23:14Z cmd=/bin/sh /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GMUT-N2.9Of6/hold.sh s12-c1 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GMUT-N2.9Of6/S12d 4 slot=1 wslot=unknown tree=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2264/a/g4!base/slots-GMUT-N2.9Of6/S12d pstart=Sun Nov 29 11:23:14 2026 | slot 2: free | slot 3: free (head waits: the holder of slot 1 has no known worktree slot)] a:wslot=1,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+N3 | ARM S12  RD-1054: NEXUSAI_TEST_TREE names the tree            FAIL   b:wslot=6 b:conflict-lines=0 a:wslot=1,tree-ok b:unknown c:unknown d:same-slot-serial peak=1
+N4 | ARM S13  RD-1055: reused pid taken over; live/no-pstart not   FAIL   a:not-acquired-in-5s a:no-stale-record a:reused-lines=0 b:waited-8s,then-acquired c:waited-8s,then-acquired
+N5 | ARM S14  owner pstart= (= ps lstart) and tree=; slot=/wslot=  FAIL   a:pstart=[]ps=[Sun Nov 29 11:23:56 2026] b:pstart=[]ps=[Sun Nov 29 11:23:57 2026] pstart=ps-lstart tree= slot= wslot= ok
+N6 | ARM S15  RD-1056: waiting line names every slot               FAIL   no-slot1-free no-slot3-free three-slot line names slots 1-3; one-slot line unchanged form
+N7 | ARM S17  TZ differs holder/head: live holder kept (both ways) FAIL   UTC0:W-took-over-live-holder UTC0:stale-record UTC0:H-lock-moved UTC0:reused-lines=1 UTC0:W-not-after-H H.TZ=UTC0,W.TZ=America/New_York:waited America/New_York:W-took-over-live-holder America/New_York:stale-record America/New_York:H-lock-moved America/New_York:reused-lines=1 America/New_York:W-not-after-H H.TZ=America/New_York,W.TZ=UTC0:waited control-America/New_York:reused-taken control-UTC0:reused-taken
+== ARM I mixed (old=52713e55) and all-new
+arms8-GMIX52-I-1.log: ARM I    interop old holder + new/old waiters (FIFO)    FAIL   order=[H W3 W2 W1 W4]
+arms8-GMIX52-I-2.log: ARM I    interop old holder + new/old waiters (FIFO)    FAIL   order=[H W3 W4 W1 W2]
+arms8-GMIX52-I-3.log: ARM I    interop old holder + new/old waiters (FIFO)    FAIL   order=[H W3 W2 W1 W4]
+arms8-GALLNEW-I-1.log: ARM I    interop old holder + new/old waiters (FIFO)    PASS  order=[H W1 W2 W3 W4] 0 timeouts, each acquired once
+arms8-GALLNEW-I-2.log: ARM I    interop old holder + new/old waiters (FIFO)    PASS  order=[H W1 W2 W3 W4] 0 timeouts, each acquired once
+arms8-GALLNEW-I-3.log: ARM I    interop old holder + new/old waiters (FIFO)    PASS  order=[H W1 W2 W3 W4] 0 timeouts, each acquired once
+== GT
+GT r2 order=[gt-H gt-W1 gt-W2 gt-W3 ] is-dead-lines=0 vanished-lines=0 ticket-dead-records=0 owner-pstarts=Sun Nov 29 11:26:42 2026|Sun Nov 29 11:26:43 2026|Sun Nov 29 11:26:45 2026|Sun Nov 29 11:26:46 2026|
+GT c219 order=[gt-H gt-W1 gt-W2 gt-W3 ] is-dead-lines=0 vanished-lines=0 ticket-dead-records=0 owner-pstarts=Sun Nov 29 20:26:58 2026|Sun Nov 29 11:26:59 2026|
+GT live order=[gt-H gt-W2 gt-W3 gt-W1 ] is-dead-lines=21 vanished-lines=20 ticket-dead-records=21 owner-pstarts=
+== install window
+T_IDLE2_DONE 1795950283783566000
+T_MV_BEFORE 1795950283892899000
+T_MV_AFTER 1795950283896849000
+== census (gate)
+Sun 29 Nov 2026 22:02:32 AEDT
+processes with open fds: 34 regular files read: 20
+PID 51741 file /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh sha12 52713e553457 defines_ticket_alive True | cmd bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh jest b2256-linux-update bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/frozen/v2133.sh linux-update /Vol
+PID 51741 file /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/logs/b2256-linux-update.out sha12 320343f2f9f4 defines_ticket_alive False | cmd bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh jest b2256-linux-update bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/frozen/v2133.sh linux-update /Vol
+PID 57737 file /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/logs/b2256-linux-update.out sha12 320343f2f9f4 defines_ticket_alive False | cmd bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/frozen/v2133.sh linux-update /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/b2256-nodot/verify
+PID 57737 file /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/frozen/v2133.sh sha12 722798e8bb42 defines_ticket_alive False | cmd bash /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2256/frozen/v2133.sh linux-update /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/b2256-nodot/verify
+lock-copy holders by open fd: 2
+ps lines 1047
+processes with NEXUSAI_LOCK_BASE in env: 4
+  base /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/locks-laptop-1017 count 3
+processes with TZ= in env: 0
+== live base
+Sun 29 Nov 2026 22:04:09 AEDT
+nexusai-jest.lock
+queue-docker
+queue-jest
+released
+released=5600 qj=0 qd=0 slots-jest=absent
+tag=b2256-linux-update
+pid=51741
+Sun 29 Nov 2026 22:27:32 AEDT
+nexusai-jest.lock
+queue-docker
+queue-jest
+released
+released=5604 qj=1 qd=0 slots-jest=absent
+tag=g2265-extra
+pid=19246
+46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2251/lock/nexusai-lock.sh.candidate
+52713e55345726abc769c4601cc52daf5b5496eab96b346ebacaada300356260  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/nexusai-lock.sh
+b4ece7a1b7e8b1e3fa2e6b2c68e18d156503598f52476249c431339e69060c13  /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2251/install-b2251.sh
+0
+0
+STOPPED: NEEDS TUESDAY candidate ready for the gate: CANDSHA 46ee88418749597e339
+WORKING: B2256 step 1
+READY B2257: 741b24b42bd26b7b020f866d22fbd27238a933e0

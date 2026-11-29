@@ -1,0 +1,116 @@
+LANDING FORM for OXPd lane N2 round 1, the server VM template and its boot (kit B2260, seat X126; S4: Q1 "a" the
+public IP for outbound and Q2 "a" the secrets staged in memory, IN WORDS; Q3 to Q15 as stamped; answers ANSWER-1 to
+ANSWER-5 as published). Written by gate B2267 (Tuesday s342) at main db0892d4, read by gh api -X GET at 23:02:25 AEDT.
+
+HEAD TO LAND: 6363a3fda318c5713a991f05b9f276d37e19f5a0 on b2260/x126-server-vm-template (matching-refs/heads/b2260:
+ONE row), ONE commit, one parent db0892d44895a05621b2ab4c097d2f54c512f79e (PR 84), tree
+beb62d77568fe8f4068a5cce099702afc07fe10c (863 files), 7 rows: M deploy/azure/README.md, M deploy/azure/main.bicep,
+A packaging/linux/README.md, A packaging/linux/backup.sh, A packaging/linux/boot.sh, A packaging/linux/cloud-init.yaml,
+A packaging/linux/compose.json (1049 insertions, 26 deletions). Its message is the kit's commit-message.txt byte for
+byte (264 bytes, sha256 cdb22931...; `git cat-file commit` body cmp rc 0). compare/main...6363a3fd: ahead 1, behind 0,
+7 files. Land by ONE SQUASH, head-pinned (`--match-head-commit`), one parent on main (<project>/CLAUDE.md:82). Land
+only when VERDICT.md reads GO or GO WITH FINDINGS. Who decides to land, and when: the coordinator (Tuesday).
+
+A MERGE DEPLOYS NOTHING. Main's only workflow file is .github/workflows/ci.yml (gh api GET of
+contents/.github/workflows?ref=db0892d4 lists `ci.yml` alone, 10431 bytes; contents/.github lists `workflows` alone).
+It runs on push and pull_request; its jobs build, test and scan (linux, windows, rules, secret-scan); its only
+packaging step is `docker build -f packaging/linux/Dockerfile -t datasec-suite-server:ci .` (ci.yml:52, the Dockerfile
+unchanged by this head); a case-blind grep of ci.yml for `az `, `azure/login`, `deploy`, `bicep`, `environment:` and
+`secrets.` finds none of them. No line of this form, and no job of the pipeline, runs `az`, reads `deploy/`, creates
+an Azure resource, assigns a role, writes a secret or reaches the VM's boot. `.github` and `build` are unchanged by the
+head (`git diff --quiet db0892d4 6363a3fd -- .github build` rc 0).
+
+MAIN AT THE GATE'S LAST READ: db0892d44895a05621b2ab4c097d2f54c512f79e (PR 84, the OXPd 1.x scan cancel; one parent
+fb0c1b00, PR 83; tree 9cde3f04). The head's parent IS this main, so the squash tree equals the head's tree
+beb62d77568fe8f4068a5cce099702afc07fe10c. Main's push run: `HOSTED db0892d4...: PASS` at --total 3316 --rules 858
+--guard-linux 30 --guard-windows 31 (Tuesday's fleet/state/s342/maindb08/hosted.out, RELAYED; its check runs
+re-read by the gate: Analyze (actions), Analyze (csharp), Analyze (python), linux, rules, secret-scan, windows, all
+success). Open pull requests 0. Open code-scanning alerts 0 repository-wide (gh api GET, 23:00).
+
+EXPECTED ON THE PR'S MERGE REF (main db0892d4; this lane adds no test and no assembly): linux and windows each
+`total: 3316` (twice), `failed: 0`; linux `succeeded: 3312`, `skipped: 4`, `GUARD: clean (30 files)`; windows
+`succeeded: 3295`, `skipped: 21`, `GUARD: clean (31 files)`; rules `RULES: clean (863 files)`, `Ran 117 tests`,
+`UNIT-TEST FLOOR: ran 117, floor 117`. The branch's own push run (run 46258556178), re-read by the gate's hosted3.py
+(sha256 969fe376...): `HOSTED 6363a3fd...: PASS` at 3316 / 863 / 30 / 31, four jobs attempt 1 (control --total 3317:
+FAIL 4).
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if it is needed, and the one
+merge line of step 5.
+
+1. THE PULL REQUEST. Base main, head b2260/x126-server-vm-template. Title: pr-title.txt (one line). Body: pr-body.md.
+   The newest pull request is 84 (merged): use the number GitHub gives (PRNUM below; 85 expected).
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT (with main db0892d4 the merge ref's tree is beb62d77):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=6363a3fda318c5713a991f05b9f276d37e19f5a0&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> 6363a3fda318c5713a991f05b9f276d37e19f5a0 <main sha40 at that moment>
+
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 is NOT a match. The one re-trigger is for a STALE merge ref only, never for a red job.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM 6363a3fda318c5713a991f05b9f276d37e19f5a0 60 40 --min-checks 8
+
+   8 = the distinct check names of a pull request on this repository (Analyze (actions), Analyze (csharp), Analyze
+   (python), CodeQL, linux, rules, secret-scan, windows; RELAYED from gate B2243's form; ci.yml unchanged since). Then
+   read the pull_request run's jobs and logs:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|NU1004|container image|datasec-suite-server:ci'
+
+   Required: the numbers of EXPECTED ON THE PR'S MERGE REF; no `failed Datasec.` and no `NU1004` line on either leg;
+   the linux `container image` step success (it reads packaging/linux/, where this head adds five files beside the
+   unchanged Dockerfile); secret-scan both PLANTED-CONTROL lines, `no leaks found`, `objects of this commit not among
+   them 0`, both NEUTRAL-EXPORT lines `wrong 0`, NEUTRAL-SCAN-REACH `not among the stored objects 0`. A red job = STOP:
+   a new finding, never a re-run. A red on ONE leg alone is a STOP for the coordinator, never a skip or a retry.
+
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required: `/language:csharp`, actions and python rows with results_count 0; open alerts on the PR ref 0 and
+   repository-wide 0 (read by the gate at 23:00: 0); mergeable true. No csharp row yet = not analysed: wait, never read
+   it as 0. Any open alert = STOP: fixed by a new commit and a new gate, never dismissed. This head adds no C#, Python
+   or workflow file (Bicep, shell, JSON, Markdown only), so no CodeQL language gains a file.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals 6363a3fda318c5713a991f05b9f276d37e19f5a0; main equals the main
+   step 2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2260/x126 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file). The gate ran
+   `python3 -I build/squash_scan.py <subject file with #85> squash-body.txt --scanner /opt/homebrew/bin/gitleaks` from
+   its clone of the head (build/ equal to db0892d4's): `SQUASH-SCAN: clean` (control rc 1, found 2; message rc 0,
+   found 0). Re-run it with the real number if it is not 85. words.py over squash-subject.txt, squash-body.txt and
+   pr-title.txt: `WORDS: clean (3 files)`; the B2nnn / X1nn shapes 0 in each.
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit 6363a3fda318c5713a991f05b9f276d37e19f5a0 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the main step 2 proved) and, when that main is
+   db0892d4, its tree equals beb62d77568fe8f4068a5cce099702afc07fe10c (863 files); its push run reads PASS:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s342/g2267/lane/gate/hosted3.py <new main sha40> <a new log folder> --wait --total 3316 --rules 863 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 30 --guard-windows 31
+
+   (hosted3.py sha256 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, the gate's copy.) A red here is
+   a NEW finding, never a re-run. Then the records pass reads FOR-RECORDS.md. The template stays undeployed: the
+   deploy is its own Azure seat under its own brief (role assignments under the product owner's sign-in, real digests,
+   the tarball upload); the lane's parameters file holds 64-zero digests that the boot refuses, so nothing could boot
+   from it.
+
+MAIN MOVES (from db0892d4) before step 5, by any landing: in a SCRATCH folder confirm (i) `compare db0892d4...<new
+main>` names nothing under deploy/, packaging/, .github/ or build/; (ii) the new main's own push run PASSes (hosted3.py
+with its measured totals). (i) and (ii) clean = go on with the new main's push-run totals UNCHANGED for total,
+succeeded, skipped and the guards (this lane adds no test and no assembly), rules PLUS 5, and prove the merge ref
+(step 2: its tree is then the new main's tree plus the 7 rows, not beb62d77). Anything else (a path under deploy/ or
+packaging/, a workflow or build change, a red push run) = STOP: a new gate. The what-if evidence binds only these 7
+files' bytes; a main move outside them leaves it standing (the gate's rebuild of the head reproduced green2's
+main.json byte for byte, sha256 1b038e5a...).

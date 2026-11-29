@@ -1,0 +1,29 @@
+The undo of an answered scan start now cancels the job by the id text
+the device answered, its case kept. HP's committed common.xsd UUID
+type admits upper and lower case hex digits and says devices handle
+UUIDs as case-sensitive strings; before this change the cancel wrote
+the id parsed into a Guid back in its lower D form, so a start
+answered in upper or mixed case carried a cancel naming, by that
+rule, a different id.
+
+Oxpd1ScanCall gains an internal ScanJobIdText with a private init
+setter. The public CancelScanJob(string, Guid) sets it to the D form
+of the Guid, so a cancel a caller builds sends what it sent before.
+A new internal factory, CancelOfAnswer, takes the answered text,
+checks it with the same common:UUID test the start's answer passes,
+and keeps the text; the start's undo is built by it from the
+answer's own value, and the cancel body writes the call's text.
+ScanJobId stays a Guid on the call and the result. No public member,
+constructor or setter is added.
+
+Cell S06 gains a row mixed; its answered rows (lower, upper, mixed)
+dry-run the undo and assert, ordinal, that the cancel body's
+scanJobId text equals the text the stub answered. No landed
+assertion is removed. Five mutants put the lower form back or send
+another id, each turning its cells red.
+
+Whether a printer answers a job id in upper or mixed case is
+UNMEASURED; every answer in the cells is the cell's literal. Nothing
+ran against a printer, a device or a tenant. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

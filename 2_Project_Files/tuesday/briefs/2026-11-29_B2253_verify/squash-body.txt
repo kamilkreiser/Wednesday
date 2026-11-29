@@ -1,0 +1,34 @@
+The Mailflow module's second slice. MailDraft holds a new message as
+the user wrote it, checked when it is made: one To address at least,
+at most 50 addresses in all, none listed twice in any case, each by a
+narrow ASCII address rule anchored at its end, a subject of at most
+255 characters and a plain-text body of at most 32768, without control
+characters (the body may hold tab, line feed and carriage return).
+
+MailComposer sends every request through the shared Graph layer under
+its default re-send rule and passes no rule, header or client of its
+own. CreateDraftAsync is ONE POST me/messages with five JSON members
+(subject, body as Text, the To, Cc and Bcc lists) and returns a
+MailDraftRef only when the answer names an id by the reader's id
+rule; else MalformedDraft. SendDraftAsync and DiscardDraftAsync spend
+the reference first (a second ask is DraftSpent, before any request)
+and send ONE POST me/messages/{id}/send or ONE DELETE me/messages/{id}.
+SendAsync makes the draft and sends it; when the send is refused (a
+final status that is not a success and is not retried, or no token)
+it deletes the draft (SendRefusedDraftDeleted, or SendRefusedDraftKept
+when the delete fails). Any other end may mean the mail was sent, so
+the draft is kept (SendOutcomeUnknown): a 429 or 503 the layer does
+not send again (NotResent), a time-out, a failure below HTTP, an
+answer over the body bound. A caller's cancellation leaves as itself.
+
+The reader takes a received time only as yyyy-MM-ddTHH:mm:ssZ or the
+same with a fraction; three more read-rule rows and the README's next
+link query line and lenient forms are added. Cells C01 to C17 (54
+cases), M16 and seven rows, against a fake that answers every request
+itself. How Microsoft Graph answers these calls is UNMEASURED; no mail
+was sent and nothing ran against a tenant. A list that reads
+differently on a second enumeration is not copied before its check,
+a lone surrogate in a subject or body is sent as U+FFFD, and a send
+answered 500, 502 or 504 deletes its draft. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,63 @@
+PA 401-then-202 new token | outcome no exception; requests 3: POST me/messages POST me/messages/{id}/send POST me/messages/{id}/send; POSTs 3 (send POSTs 2); DELETEs 0; new-token calls 1; second send under the new token: True
+PB 429-date | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 429, attempts 1, wait 19.047491); requests 2: POST me/messages POST me/messages/{id}/send; send POSTs 1; draft kept (no DELETE): True; elapsed under 2 s: True
+PB 429-delta0 | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 429, attempts 1, wait 0); requests 2: POST me/messages POST me/messages/{id}/send; send POSTs 1; draft kept (no DELETE): True; elapsed under 2 s: True
+PB 429-delta5 | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 429, attempts 1, wait 5); requests 2: POST me/messages POST me/messages/{id}/send; send POSTs 1; draft kept (no DELETE): True; elapsed under 2 s: True
+PB 429-delta999 | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 429, attempts 1, wait 999); requests 2: POST me/messages POST me/messages/{id}/send; send POSTs 1; draft kept (no DELETE): True; elapsed under 2 s: True
+PB 503-delta7 | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 503, attempts 1, wait 7); requests 2: POST me/messages POST me/messages/{id}/send; send POSTs 1; draft kept (no DELETE): True; elapsed under 2 s: True
+PC 401-then-429 new token | outcome MailComposeException SendOutcomeUnknown inner (NotResent, 429, attempts 2, wait ); requests 3: POST me/messages POST me/messages/{id}/send POST me/messages/{id}/send; DELETEs 0
+PD send 200 | outcome no exception; requests 2: POST me/messages POST me/messages/{id}/send
+PD send 204 | outcome no exception; requests 2: POST me/messages POST me/messages/{id}/send
+PD send 307 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 307, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 408 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 408, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 409 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 409, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 412 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 412, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 500 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 500, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 502 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 502, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PD send 504 | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 504, attempts 1, wait ); requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PF count | draft made: True; To count 60; every To address by IsMailAddress: True; create outcome no exception; requests 1; body holds a refused address: True
+PF to-lf | draft made: True; To count 1; every To address by IsMailAddress: False; create outcome no exception; requests 1; body holds a refused address: True
+PF to-name | draft made: True; To count 1; every To address by IsMailAddress: False; create outcome no exception; requests 1; body holds a refused address: True
+PG body-lone-low | draft made: True; create outcome no exception; requests 1; body escapes present [\uFFFD]
+PG subject-lone-high | draft made: True; create outcome no exception; requests 1; body escapes present [\uFFFD]
+PG subject-rlo | draft made: True; create outcome no exception; requests 1; body escapes present [\u202E]
+PG subject-u0085 | draft made: True; create outcome no exception; requests 1; body escapes present [\u0085]
+PG subject-u2028 | draft made: True; create outcome no exception; requests 1; body escapes present [\u2028]
+PH received [ 2026-01-02T03:04:05Z] | refused
+PH received [\u0662\u0660\u0662\u0666-01-02T03:04:05Z] | refused
+PH received [\uFF12\uFF10\uFF12\uFF16-01-02T03:04:05Z] | refused
+PH received [0001-01-01T00:00:00Z] | TAKEN as 0001-01-01T00:00:00.0000000+00:00
+PH received [2026-01-02T03:04:05,123Z] | refused
+PH received [2026-01-02T03:04:05.0000000Z] | TAKEN as 2026-01-02T03:04:05.0000000+00:00
+PH received [2026-01-02T03:04:05.12345678Z] | refused
+PH received [2026-01-02T03:04:05.1234567Z] | TAKEN as 2026-01-02T03:04:05.1234567+00:00
+PH received [2026-01-02T03:04:05.1Z] | TAKEN as 2026-01-02T03:04:05.1000000+00:00
+PH received [2026-01-02T03:04:05.Z] | TAKEN as 2026-01-02T03:04:05.0000000+00:00
+PH received [2026-01-02T03:04:05+00:00] | refused
+PH received [2026-01-02T03:04:05Z ] | refused
+PH received [2026-01-02t03:04:05z] | refused
+PH received [2026-01-02T03:04:05z] | refused
+PH received [2026-01-02T03:04:05Z] | TAKEN as 2026-01-02T03:04:05.0000000+00:00
+PH received [2026-01-02T23:59:60Z] | refused
+PH received [2026-01-02T24:00:00Z] | refused
+PH received [2026-02-30T03:04:05Z] | refused
+PH received [2026-1-2T3:4:5Z] | refused
+PH received [9999-12-31T23:59:59.9999999Z] | TAKEN as 9999-12-31T23:59:59.9999999+00:00
+PJ dup-bad-then-good | create outcome no exception; reference made: True; then the send went to me/messages/SYNTHETICDRAFT0001/send
+PJ dup-good-then-bad | create outcome MailComposeException MalformedDraft; reference made: False
+PJ empty-body | create outcome MailComposeException MalformedDraft; reference made: False
+PJ empty-id | create outcome MailComposeException MalformedDraft; reference made: False
+PJ escaped-letters | create outcome no exception; reference made: True; then the send went to me/messages/SYNTHETICDRAFT0001/send
+PJ escaped-lf | create outcome MailComposeException MalformedDraft; reference made: False
+PJ escaped-slash | create outcome MailComposeException MalformedDraft; reference made: False
+PJ lone-surrogate | create outcome MailComposeException MalformedDraft; reference made: False
+PJ null-id | create outcome MailComposeException MalformedDraft; reference made: False
+PJ trailing-garbage | create outcome MailComposeException MalformedDraft; reference made: False
+PK ToString of a refused SendAsync failure | outcome MailComposeException SendRefusedDraftDeleted inner (HttpStatus, 400, attempts 1, wait ); words held (case-blind): [graph.example.test]
+PL cancel-during-delete | outcome TaskCanceledException; requests 3: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id}
+PL create-429 | outcome GraphCallException (NotResent, 429, attempts 1); requests 1: POST me/messages
+PL create-503 | outcome GraphCallException (NotResent, 503, attempts 1); requests 1: POST me/messages
+PL delete-503-then-404 | outcome MailComposeException SendRefusedDraftKept inner (HttpStatus, 400, attempts 1, wait ); requests 4: POST me/messages POST me/messages/{id}/send DELETE me/messages/{id} DELETE me/messages/{id}
+PL other-composer | a reference of composer one sent by composer two: outcome no exception; requests at two 1: POST me/messages/{id}/send
+PL send-source-throws | outcome MailComposeException SendRefusedDraftDeleted inner (Unauthorized, , attempts 0, wait ); requests 2: POST me/messages DELETE me/messages/{id}
+PL two-threads | 200 rounds of a send and a delete racing on one reference: DraftSpent 200, send-or-delete requests 200; first reference unused: True
+probe run:  Datasec.Suite.Mailflow.Tests Total: 180, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.092s

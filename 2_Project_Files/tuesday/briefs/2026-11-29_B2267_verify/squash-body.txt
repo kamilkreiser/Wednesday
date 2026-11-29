@@ -1,0 +1,40 @@
+deploy/azure/main.bicep gains the server of the mock client
+environment beside its foundation: an Ubuntu 24.04 LTS VM (size
+parameter, default Standard_B2ls_v2) with a system-assigned identity,
+Trusted Launch, a 32 GiB StandardSSD OS disk and sign-in by one SSH
+public key only; its NIC with a static private address and no IP
+forwarding; a Standard static public IP used for outbound only; a
+64 GiB StandardSSD data disk with network access denied; and a storage
+account with no shared key, no anonymous access, TLS 1.2 and HTTPS
+only, blob and container soft delete of 7 days and two private
+containers, images and backups. The server subnet's security group
+keeps its three rules and gains four outbound allows on 443 (Entra ID,
+Key Vault and Storage in the region, and the Internet, because no
+service tag names Microsoft Graph and packages come from the Ubuntu
+archive) and a last rule that denies all other outbound traffic. No
+rule allows an inbound flow or port 80.
+
+packaging/linux gains the VM's boot as custom data: a cloud-init file
+(one JSON object after #cloud-config) that installs Docker from the
+Ubuntu archive over HTTPS and writes the boot and backup scripts, the
+compose file, the boot env and three systemd units. The boot reads the
+boot env as KEY=value lines of a closed list, formats the data disk
+only when blkid finds nothing on it, stages three named vault secrets
+into a root-only memory folder through the VM identity, loads the
+image tarball only after its sha256 matches, installs azbridge only
+after its digest matches and enables it only when its config secret
+exists, then starts the server and PostgreSQL containers (no registry,
+no pull, the server on 127.0.0.1 only). The backup sends one gzip dump
+a night with the identity's bearer token, never a key.
+
+Checked by Bicep with no warning, by boot cells against local fakes,
+and by what-if against the existing group: the foundation unchanged
+but for six values Azure sets itself, the security group changed on
+its rules only, eight new resources each a Create with its values, a
+planted change per new resource seen as exactly that change. The OS
+disk's storage type and the custom data are not in what-if's answer
+and are checked over the compiled template. Role assignments, secret
+values, the DNS record, data collection and the copy into the server's
+encrypted store are not in this change. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
