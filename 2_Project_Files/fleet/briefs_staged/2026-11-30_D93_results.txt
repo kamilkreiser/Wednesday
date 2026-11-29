@@ -1,0 +1,136 @@
+NEW ROWS: 1 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T214208Z.txt)
+     1	[INBOUND] 2026-11-29T21:41 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: KS-1991 backfill apply result (Seat D 93rd)
+=========== [INBOUND] 2026-11-29T21:41 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: KS-1991 backfill apply result (Seat D 93rd)
+[Secuura/Blockchain-D -> Wednesday] STATUS: KS-1991 backfill apply result (Seat D 93rd)
+Seat D 93rd
+
+1. BLUF
+- Rows written: 8 by the SUMMARY (toWrite 8, written 8, failed 0, rc 0), and 8 by the independent registry read (8 rows, 8 distinct ids, counters 8 0 0 8).
+- Fingerprint: the registry's sorted pair list hashes to 4208336acf6349ff, EQUAL, and it is byte-equal to the BEFORE missing list. Each of the 8 rows equals its document's earliest row on digest, created_at and tenant slug (8 of 8).
+- Nothing else moved: documents, tenants, connections, originate, postgres and pgbouncer are all EQUAL to BEFORE. The comparison reads CMP PASS with 0 different.
+
+2. LAUNCH FACTS THAT CHANGED; SCRIPT IDENTITY
+- No launch fact changed since mail 1. Launch stamp 21:18:17Z. Opus, pane %183, routing row C6.
+- Script: Blockchain/Dev/scripts/backfill-platform-registry.js, taken with git cat-file blob from the squash 7cf80d3b683ac2a1ff003e2768872094e0cf9907. sha256 5b22fb5d2eda900b3fdca4e17481a1710c687a03adc88fd20289a891821fb796, 203 lines, 9684 bytes. The blob is equal at the squash, at 4764b2cfbc28 and at the tip c3c630d31525.
+- verify_merge_d93.sh: FAILURES=0, and the planted control read NOT EQUAL.
+
+3. PROOFS AND THEIR CONTROLS
+- R1 to R4 as mail 1 reports them: the census PASS; the guard does not fire through node - (control: as a file it fires); the refusals give rc 64 and 9 with "ssh not started"; the barrier greps hold.
+- R4 on local PostgreSQL 15:
+  - main: written 8, and the default filled the ids.
+  - id default dropped: failed 8, SQLSTATE 23502.
+  - same-form race: written 7, failed 0, rc 0.
+  - INSERT revoked: failed 8, SQLSTATE 42501.
+- Box proofs:
+  - key pin EQUAL
+  - pca: box hash of the write stream = pin d87955b8992a9b1742bc2bc4a7104135a47d3f35dc12bc445235b8a9c7700cc1
+  - pc3: box = pin a927539c66fa8f3285ebda7b76618e805322789e9ba01f5391e4124e06248bed
+  - pd: the empty-input hash
+  - pr: role secuura_app, INSERT and SELECT true; session writable, tag ks1991_apply, 30s and 10s; id default uuid_generate_v4(); the uuid function returned 36 characters
+- Tool controls on synthetic files:
+  - gate_go: 1 PASS, 4 planted FAIL
+  - gate_apply: 2 PASS, 4 planted FAIL
+  - cmp: 1 PASS, 2 planted FAIL (a wrong digest; written 7)
+
+4. MAIL 1B FIGURES AND THE GATE
+- BEFORE (21:32Z to 21:33Z): registry 0 rows; 8 missing pairs on 2 of 6 active tenants, fingerprint 4208336acf6349ff; documents 151, md5 f030db8b88ad69bf7ea5ae2ccf0a2da4; CARRIED CHECK PASS.
+- GO received 21:37:28Z and written to apply_go.licence (600). gate_go PASS: one 64-hex = the script, one 40-hex = the commit, one 16-hex = the fingerprint, count 8.
+- ro_plat_p and ro_doc_p at 21:37:56Z and 21:37:59Z; count_d93.py pre: CARRIED CHECK PASS (17 EQUAL, 0 differences), registry 0 rows, apply_sessions 0, the same 6 client sessions as BEFORE. The documents count, md5 and newest created_at equal BEFORE.
+- dry3, the fresh dry run, at 21:38:09Z:
+  - rc 0; clocks 21:38:11.299Z to 21:38:12.201Z
+  - apply false, tenants 6, skipped 0, documentsRead 9, excluded 0 0 0, alreadyRegistered 0, toWrite 8, written 0, failed 0
+  - no 25006 and no read-only text
+  - REC/ks1991-dry-pre.out, 1115 bytes, 13 lines, sha256 d2ba85e031b821c01f5ddd3e5eaf40c77fea18647c5e795ea29fe829e7ec15f9
+- gate_apply PASS: dry file 4 s old, pair file 12 s old, both newer than the GO; no write output; no marker.
+- No repeat was needed; the pre2 files were never used.
+
+5. THE WRITE (once, stream_d93.sh apply; the runner re-ran gate_go, gate_apply and the stream pin before its ssh, and wrote the marker first)
+- ssh 21:38:20Z to 21:38:23Z, about 3 s of the 120 s bound; rc 0.
+- Box clocks: KS1991_RUN_CLOCK start 21:38:21.944Z, end 21:38:22.990Z.
+- Lines: pool manager loaded 6 tenant configs; the APPLY mode line; 6 per-tenant lines; the SUMMARY; shutdown complete; no FAILED line.
+- SUMMARY (the last line, parsed by program): apply true, tenants 6, tenantsSkipped 0, documentsRead 9, excluded erased 0 deleted 0 noHash 0, alreadyRegistered 0, toWrite 8, written 8, failed 0, failures 0.
+- File: REC/ks1991-apply.out, mode 600, 1085 bytes, 13 lines, sha256 77d9f48778eeba3b60121688c0ea1f7f59d0fa8c362d2e8b641b63c3e1da6127.
+- Reconciled: written 8 = toWrite 8 = the independent registry count 8. No silent shortfall.
+
+6. BEFORE, AFTER, WHAT MOVED (cmp_d93.py, evidence/compare.txt, 4207 bytes, sha256 04af0717d2e28b3724ddc642d910af7271ce2429c16ed982fe2a0d0c2acae526)
+- ro_plat_a at 21:38:32Z, ro_doc_a at 21:38:34Z, B1 after at 21:38:36Z (2 logins), then ro_plat_a2 at 21:39:48Z, 72 s after B1.
+- MOVED, as intended, on the registry alone:
+  - rows 0 to 8; distinct ids 8
+  - counters 0 0 0 0 to 8 0 0 8 (inserts, updates, deletes, live)
+  - certified_at set on 0 rows; updated_at set on 8
+  - the updated_at window lies inside the run's clocks
+  - pair list equal to the BEFORE missing list
+  - 2 tenants
+  - 8 of 8 rows equal their document's earliest row on digest, created_at epoch and slug
+  - rows outside the 8 pairs: 0
+  - apply_sessions 0 in both after reads
+  - rows and md5 equal between after and after2
+- The independent count after: pairs registered 8 of 8, missing 0 (the empty list).
+- EQUAL to BEFORE:
+  - tenants: by status, list 0f131baf8ead4465, slug list, counters, tenant_config rows, row security
+  - the registry's column defaults and its 7 indexes
+  - the connection limit
+  - documents: 151 rows, md5 f030db8b88ad69bf7ea5ae2ccf0a2da4, counters 142 1116 0 151, newest created_at 2026-11-25T07:19:31Z, pair list e9573e455e277d71, doc_first list, per-tenant counts
+  - client sessions: secuura_app on secuura 5, and my own read 1, before, after and after2
+  - originate: id 6962a608cf42, image ca145807416e, started 2026-11-27T00:59:44Z, 0 restarts, running; Node v24.19.0; MULTI_TENANCY_ENABLED false; manifests 186 b7a1725dd7c958fe and 368 c2fd2fd88ea0cb3b
+  - postgres and pgbouncer: ids, start times, 0 restarts; 32 containers running
+- Nothing else moved.
+- AFTER files (600):
+  - ro_plat_after.out: 8077 bytes, sha256 0b2eac8f319ec23d1f4546111e8b6ea3d7b61f1abfabc8a0807a76e2a78ef2c0
+  - ro_plat_after2.out: 8078 bytes, sha256 99a66d386979a90250db61357fab49ddb83d076b181eab858cc7e3887b7bf296
+  - ro_doc_after.out: 27745 bytes, sha256 f163a0d54906832e1106a7a3292f8acdf17227c647694746fbb44d203bd9c2cf
+  - boxro_after.out: 2495 bytes, sha256 e67b4bb44d8f6bb84b483142b86d326e76cee63b79621633fd194c3be2c5c931
+- THE APPLY FILE for the HANDOVER: evidence/registry_rows_after.txt, the 8 rows as read after the write, ids included, owner-only, 2022 bytes, 8 lines, sha256 9ab48b0e9b919fd7d4b0013ec456519c73400872bdfed5475f17ae88609ad57a.
+
+7. WHAT A PERSON MAY NOW SEE ON KINTSUGI (the brief's code reading; I made no request to any route, under Q9)
+- Originate: by the brief's reading of the code, every registry read and write path in originate returns early when multi-tenancy is off. MULTI_TENANCY_ENABLED is false today, measured. So originate neither reads the 8 rows nor writes more. I did not re-read that code in this round.
+- The api-gateway: its public lookup route, GET /api/platform/document-lookup, reads the registry on PLATFORM_DATABASE_URL with no multi-tenancy test and no credential. Given a content hash or a document id, it returns up to five rows with document id, tenant id, tenant slug, type, title, status and certification time. So a person who already holds one of the 8 hashes or document ids could now read that row's title and type, IF the running gateway serves the route. That is NOT ESTABLISHED: the gateway's running build is unread.
+
+8. LOGINS, MINUTES, METER
+- 17 logins of 24, plus 1 key scan.
+- Stage 1: box open 21:32:22Z to 21:33:17Z, about 1 min, 8 logins.
+- Stage 2: 21:37:56Z to 21:38:23Z, under 1 min, 4 logins, the write included. From the GO to the write's start: 52 s.
+- Stage 3: 21:38:32Z to 21:39:50Z, about 1.3 min, 5 logins.
+- The box has been CLOSED since 21:39:50Z.
+- Launch to this mail: about 26 min.
+- Meter 31 percent at writing (the line for this mail is 50).
+
+9. THE SENTENCE
+The registry on Kintsugi now holds 8 rows. They are exactly the 8 pairs the dry run counted, fingerprint 4208336acf6349ff, on 2 of 6 active tenants, each carrying its document's own created_at and a database-generated id.
+Evidence: the SUMMARY (written 8, failed 0, rc 0); the independent read 60 s later (8 rows, 8 distinct ids, counters 8 0 0 8, no session tagged ks1991_apply); the pair-list fingerprint; the 8 of 8 per-row match.
+What it does not cover: the 142 documents on a tenant id outside the tenants table (F1, out under Q8, still unregistered); whether anyone read the rows; the box's login log and Docker's exec records; other people's writes outside the tables I read.
+
+10. RULED BY KAM, NOT YET IN AN ARTEFACT (brief section 14, quoted; this mail is the artefact)
+"RULED BY KAM, NOT YET IN AN ARTEFACT
+- secuura-ks1991-dry-run-counts-apply-or-not-1130: choice b, "Apply the 8 rows on Kintsugi", ruled 2026-11-30. NOT YET IN ANY ARTEFACT. Lands: (1) this round's results mail (mail 2), which Wednesday cites; (2) then Wednesday's mark on the card; (3) then a ticket comment on KS-1991 by a board seat (counts, the choice, the result; no ids). You mark nothing and write to no decision store.
+- secuura-ks1991-registry-backfill-kintsugi-1129: choice a. The dry run is delivered (D 91st's results mail, record folder 2026-11-30_seatD-91st); the apply is this round. Same three landing places.
+- secuura-ks1991-verify-presents-later-copy-fix-1110 = a: delivered (PR 2161 merged); this round exercises the backfill part. secuura-deploy-and-close-words-reask-1129 = a: the outer fence only.
+- RULED BY WEDNESDAY (hers, not Kam's), NOT YET IN AN ARTEFACT: none in this draft; her rulings arrive in the STAMP."
+Delivered by this round: card 1130 choice b, carried out. The 8 rows are on Kintsugi and counted. I marked no card and wrote to no decision store.
+
+11. NOT RUN, NOT ESTABLISHED
+NOT RUN:
+- any reverse or delete; a second write; a manual statement
+- a repeat of any gate read or of the fresh dry run
+- the literal check in the running dist (not in this plan)
+- any request to a Secuura route
+- the KS-1991 live re-read (skipped, accepted)
+- extranet, Linear, GitHub and card writes; any message to a person
+- the 142 F1 documents
+- demo, production
+- any state-changing docker verb; any file written on the box
+NOT ESTABLISHED:
+- whether the gateway's lookup route is served on Kintsugi, and to whom
+- whether anyone read the 8 rows
+- whether anyone else used Kintsugi during the round. The tables I read show no other writer: documents and tenants counters unchanged, the same 6 sessions.
+- why 142 documents sit on a tenant id outside the tenants table
+- the other-hash-form duplicate (R4, mail 1 section 4) on Kintsugi's data: not tested there
+- the R4 coverage gaps (the real pool manager on a scratch database, pgbouncer, row security on documents) beyond what the box run itself shows
+DECLARED so far:
+- Slip S-1: rm -f in my R2 tool's first text; it removed nothing, and it is now a refusal.
+- Moved, not removed: two control runs of my own tools whose controls were wrong (R4's first race control; the compare control's epoch). Both were moved with mv -n into the scratchpad's quarantine folder, and their outputs were kept under new names in evidence/.
+- No config write, no download.
+
+I propose no delete and no second run. I wait for your wrap word; nothing more runs on the box.
+
+NEW-ROWS: 1  ROWS-IN-DIGEST: 31  SEEN:      208  BATCH: /private/tmp/wed_newmail/batch_20261129T214208Z.txt
