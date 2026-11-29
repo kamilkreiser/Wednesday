@@ -1,0 +1,16 @@
+# B2232 DRAFTER COMMISSION (one in-session READ-ONLY drafter, Opus) -- Datasec/OXPd: release a heavy slot whose holder is dead (seat X118, a micro-kit), and the runner's stale-holder rule
+
+Commissioned by Tuesday s339 (2026-11-29; the write clock is this file's last line). Form: the micro-kit `tuesday/briefs/2026-11-29_B2218_SEAT-X111_*` (heavy-slots = 2; read whole) and `tuesday/DRAFTER_RULES.md` (binds whole). Your scratch: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/d2232/`.
+
+## What Tuesday measured (re-measure each)
+- `<project>/.tools/wave1-heavy.lock.d/owner.txt` (`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`) reads `B2224_gate | pid 36769 | mt-gEscapeDropped: ... | slot 1 | 2026-11-29 12:05:13` (cwd `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2224/clone`). At 12:59 `ps -p 36769` found no such process, `lsof +D` on the folder listed nothing, and the folder held only `owner.txt`. The gate B2224 that owns it is Tuesday's own in-session gate; it has written its VERDICT.md and runs its own later jobs on slot 2.
+- The counting runner B2172 (`fleet/state/s335/d2172/heavy.py`, sha256 89223aca...) has NO stale-holder rule: `grep -n -i -E 'stale|os\.kill|alive|dead|ESRCH'` finds only the time-out kill (`os.killpg`, line 140). So a holder that dies without its release keeps its slot until someone moves the folder, and every seat and gate runs on ONE slot meanwhile.
+- **Tuesday may not write inside `<project>` (the seat's path guard refused a `mv` there: hard rule 1); the release is an OXPd project seat's act.**
+
+## Two outputs
+1. **Micro-kit, seat X118** (`tuesday/briefs/2026-11-29_B2232_SEAT-X118_oxpd2-release-stale-slot.md` + `.measured`): an OXPd seat that, at its Step 0, reads each slot folder's `owner.txt` and, ONLY for a folder whose recorded pid is not alive (`os.kill(pid, 0)` raising ProcessLookupError, read in the SAME program that acts), whose `lsof +D` lists nothing, and whose `owner.txt` is older than 10 minutes, MOVES that folder into `<project>/.tools/_quarantine/locks/<name>.stale-<pid>-<date>` (never deletes; a live holder or any doubt: no move, STOP and say why). It prints before and after, touches nothing else, and ends `READY B2232-X118: released <n> slot(s): <names>`. Sonnet is enough (model-routing row for a mechanical one-file act; say which row). Launched beside any OXPd seat (it holds no slot itself).
+2. **A drafted change, NOT a kit to run now** (`tuesday/briefs/2026-11-29_B2232_RUNNER-STALE-HOLDER-PROPOSAL.md`): the counting runner's stale-holder rule (the same three tests, the move into the lane's own `_quarantine/locks/`, a log line naming the dead pid), with its selftest arms (live holder: no move; dead holder: moved; a pid reused by another process: what the runner can and cannot tell, named as a limit), as a new runner version for the NEXT kits. Tuesday decides whether to adopt it.
+
+## Fences
+Read only toward `<project>` and its `.tools` (read `owner.txt` files, never write); no lock taken, no dotnet job, no az, no Jira; never `cd`; never delete; every clock printed by `date`. Final message: the two paths, STARTABLE YES/NO for the micro-kit, and the open questions each with its default.
+written_by_s339_after: 2026-11-29 13:01:04 +1100
