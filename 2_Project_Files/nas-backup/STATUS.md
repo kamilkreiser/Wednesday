@@ -1,5 +1,64 @@
 READY FOR QA
 
+# ROUND 4b (ANSWER-7): a link at the name of a file the tool writes in its destination
+
+Same seat, 2026-11-28 00:02 to 00:21 and, after a stoppage of the account, 2026-11-29 13:06 to 13:30 AEDT. ANSWER-7 was read whole. Round 4's files are kept in `round4/`; ROUND 4's section follows unchanged. Holds kept: nothing written to any NAS mount, nothing armed, HOLD files in place, no commit, push, mail or post, no second real dry run.
+
+## What changed (`nb_core.py`, marked ROUND 4b)
+
+1. **`README.txt`:** `os.path.lexists`, and a symlink at that name is refused before anything is written for the set: exit 2, the link named.
+2. **Every file the tool itself opens for writing at the destination** is in one list (`dest_file_names`): `README.txt`, `runs/RUN_<stamp>_STARTED.txt`, `runs/RUN_<stamp>_COMPLETE.txt`, `manifests/<stamp>_manifest.json`, `manifests/<stamp>_run_<set>_symlinks.tsv`. A symlink at any of them is refused before each set, and again before the manifest, the lists and the marker are written (then the night fails and none of them is written).
+3. **One step past the letter of ANSWER-7, said plainly:** the run's own `versions/<stamp>` folders (and `_pass2`, `_pass3`) are now part of the containment check, before each set, before a type-changed entry is moved, and before each chunk. The tool moves entries into that folder (`os.rename`) and hands it to the engine as `--backup-dir`; its name is the run stamp (the second and the pid), so it can be planted for. I read that as "anything else the tool writes there by a predictable name". It overlaps the first half of sibling 3, which was to stay unedited: if it is wider than meant, it is one `if` in `dest_escape` and one call to take out (cell and mutant G08 go with it).
+
+## Every place the tool creates or opens something at the destination, from the code
+
+| Write | Can a planted link carry it outside? | State |
+|---|---|---|
+| `README.txt` (`open w`) | yes, fixed name | **fixed** (G02, G07) |
+| `RUN_<stamp>_STARTED.txt` (`open w`) | yes, if the stamp is guessed | **fixed** (G01) |
+| `RUN_<stamp>_COMPLETE.txt` (`open w`) | yes | **fixed** (G03, G04) |
+| `<stamp>_manifest.json` (`open w`) | yes | **fixed** (G05) |
+| `<stamp>_run_<set>_symlinks.tsv` copy (`open wb`) | yes | **fixed** (G06) |
+| `versions/<stamp>/<set>/...` (`os.makedirs`, `os.rename` of a type-changed entry; the engine's `--backup-dir`) | yes, a link at `versions/<stamp>` | **fixed by containment** (G08) |
+| the folders `current`, `versions`, `manifests`, `runs`, `_tmp_incoming`, `current/<set>` (`os.mkdir`) | no: a level that exists as a link is refused (round 4), and `mkdir` on an existing name fails | round 4 |
+| files inside `current/<set>` | not the tool's write: the engine writes a temp file and renames it over the name, which replaces a link, never follows it | cell: a linked file inside a set, outside file untouched |
+| temp files in `_tmp_incoming` | the engine's, random names; the folder itself is checked | round 4 |
+| logs, state, index, lock, the drive manifests, the names lists | on the drive, not at the destination | not in this class |
+
+No `os.replace` writes at the destination (the three in the code are the state file and the lock's owner file, on the drive).
+
+## Red first, green, mutants
+
+- **Red on round 4's engine** (`round4/nb_core.py.round4`, same suite file): 697 passed, **16 failed, all in T35**, 0 elsewhere. Among them: `T35 a dangling link at README.txt: nothing is written outside ... (expected '0', got '1')`; the manifest, COMPLETE, symlink-list and STARTED cells each `got 'rc0/1'` or `'0/1'` (GOOD, one file written outside); the `versions/<stamp>` cell. Three T35 cells are green on round 4 as well: the plain-README neighbour and the two cells on a linked file inside a set.
+- **Green:** suite whole, **713 passed, 0 failed** (19 new cells). The round 4 probe is now the first two cells of T35.
+- **Mutants: the F and G subset with its control, 25 of 25 caught by their named cells** (F01 to F17, G01 to G08; control 713 and 0). **Not the whole set:** ANSWER-7 says the checker runs it whole. The 126 older mutants were last run on round 4's engine (143 of 143). What I did check for them, without running any suite: all 151 mutations (126 older, 17 F, 8 G) still apply to the 4b engine, 0 BROKEN (`evidence/round4b/mutants_all_151_mutations_apply_to_the_4b_engine_no_suite_run.txt`; its SURVIVED lines mean only "applied", no suite ran). Whether each of the 126 is still caught by its named cell on the 4b engine is the checker's whole run.
+- `tests/claims_check.py`: 241 claims, 0 not supported, exit 0. Its mutant input is round 4's full run with the F and G lines replaced by tonight's, so the `143` total in it is round 4's (`evidence/round4b/claims_check.out` says so in its first line).
+- All from a snapshot outside the repo; the ten files hashed before and after the pass: identical, and identical to the lane now.
+
+## Slips
+
+1. **The mutant run's output file was cut to its first line.** I had pointed it straight into `evidence/round4b/`. The coordinator's commit of 13:12:56 took the file as it stood (one line), and the pull that goes with a push replaced it on disk while the run was still writing to the old one. The run itself was whole: its 25 per-mutant result files and its control are in the scratchpad. `mutants_round4b_F_and_G_25_of_25.txt` is ASSEMBLED by me from those files and says so in its first line; the cut file is kept beside it. **So a snapshot protects the code a run executes, not an output written into the lane: outputs go to the scratchpad and are copied in afterwards.** The suite outputs written the same way were complete when I read them (each has its summary line).
+2. **My first 4b pass (00:08 to 00:20 on the 28th) ended with one mutant BROKEN** (G04: its target text occurred twice). Corrected; that pass is kept in `evidence/round4b/first_pass_G04_broken/`.
+3. The pass of the 28th finished at 00:20 and the session then stood still until the 29th; nothing ran in between.
+
+## Not made sound, not tested
+
+- **Look, then write.** Each check is a look followed by a write; a link planted in the instant between is followed. `O_NOFOLLOW` on the five opens would close that for the files; I did not add it (not asked, and untested on the share).
+- A link planted at `versions/<stamp>` while a chunk is in flight receives that chunk's replaced copies (cell: 2 of 6), as with the other folders.
+- All links are local ones on a fake NAS; how the share presents a link made by another client is still unknown (round 4, point 5).
+- Siblings 2 and 4 of round 4 stay listed and unedited. Of sibling 3, the manifest and marker names are fixed here and `versions/<stamp>` is covered by containment; deeper levels below it are not looked at.
+- No real dry run in 4b, as ordered: the last one ran on round 4's engine as it was at 22:11 on the 27th.
+
+## Files (bytes)
+
+`nb_core.py` 165,801 (round 4: 162,476) · `tests/run.sh` 144,966 · `tests/mutants.sh` 35,903 · `tests/claims.tsv` 22,696 · `README.md` 30,900 (one paragraph replaced: the README sibling is now described as fixed) · `round4/` (round 4's engine, suite, mutants, claims, README) · `evidence/round4b/` (16 files).
+
+---
+
+(ROUND 4's status follows as written; its first line was `READY FOR QA`.)
+
+READY FOR QA
+
 **Both tasks of ANSWER-6 are done. `RESULT-quarantine-erase.md` was written first (first line DONE).** TASK 1 in two lines: the quarantine folder is erased from the Backup share, and so is the copy of it the NAS had put in its recycle bin (16,807 files, 1,010,204,025 bytes, each of the 39 folders counted equal to its record first); nothing else at the share's top level changed. One of the seven originals on the drive changed while I worked, because a live Secuura session is writing to it; my program has no write path on the drive.
 
 **One thing for the coordinator before a checker is commissioned:** I found a sibling of finding 2 that is NOT on the closed list, measured it, and did not edit it, as the brief orders: a link planted at the fixed file name `README.txt` in the destination folder makes the tool create a file outside the seat's folder and say GOOD. One word fixes it. It is the first entry under "Siblings" below.
