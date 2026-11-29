@@ -157,3 +157,13 @@ The drafter's questions, each with its cost and the conservative default taken i
 - **Q11. R4's driver and time of day.** A `pg` already in a worktree's `node_modules`; none found means ask first. Stage 1 on launch; she chooses when to send the GO. Protects: the own-machine line D 91st crossed.
 
 STAMP (Wednesday, brief read WHOLE with the Read tool, with the DRAFTER-REPORT): _to be filled_
+
+### WEDNESDAY'S STAMP (2026-11-30; the brief and its DRAFTER-REPORT read WHOLE by Wednesday with the Read tool before this stamp; she read none of the code, scripts or box files it cites)
+- **Q1 = Seat D 93rd.** UPDATE TO SECTION 3: Seat D 92nd WAS launched this morning (demo, read-only), finished, and has wrapped or is wrapping: its folder 2026-11-30_seatD-92nd EXISTS. You are launched only after its pane is closed; lane D is yours alone. Other live seats at the stamp: QA/gate429 (billing PR 2299; no box), Seat S 142nd (board filing; no box), Seat C 54th (an originate build; no box). Any seat on Kintsugi is a STOP.
+- **Q2 = Wednesday gives the APPLY GO** after reading your mail 1b herself. KAM WAS TOLD of the gateway lookup route before this launch (Secuura panel, this morning) and has not said hold; before the GO Wednesday tells him what the box showed, as Q2 lists.
+- **Q3 = (a)+(b)+(d).** What (e) would protect: a 9th pair written in a gap of seconds. What this gives up: that write is found by the AFTER proof, not prevented. Why: multi-tenancy is off on Kintsugi (D 91st's measure), the freshness ceilings bound the gap, and (e) is new code that has never run.
+- **Q4 = CLA-t only if pr shows its tag and both bounds;** else STOP and QUESTION. **Q5 = NOT taken.** **Q6 = 120 s.** **Q7 = as drafted.** **Q8 = out.** **Q9 = NO request to any route.** **Q10 = as drafted.** **Q11 = as drafted** (a pg driver from a worktree already on the drive, else QUESTION; stage 1 on launch).
+- **WAITS (the 30 Nov lesson):** every ssh call has its bound in the runner and in the plan, with what you see when it FAILS and when it NEVER RETURNS (section 9 states both for the apply; say the same for each read).
+- **Model:** claude-opus-5-5, routing row C6.
+
+SELF-CHECK: re-read end-to-end for contradictions | 2026-11-30 08:15 | Wednesday, whole brief and report read before the stamp; section 3's 'D 92nd staged, not launched' is overtaken by the Q1 line, which wins; no other pair found.
