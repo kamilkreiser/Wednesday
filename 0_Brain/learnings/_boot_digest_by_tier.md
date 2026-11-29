@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-11-30 04:11 from 295 lesson files (1,242,560 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 6 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-11-30 05:13 from 296 lesson files (1,245,600 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 7 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (6) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md
+**UNTAGGED (7) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8274,4 +8274,16 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - Exceptions, kept narrow and said when used: a WED fix that a Secuura lane is BLOCKED on (a broken fleet tool, a dead wake path); the wrap duties and same-session lesson capture; WED-177's measured boots, which cost nothing beyond reading the statusline.
 - Report the count by state on the Secuura panel when it moves, with the tool's own stamp.
 - Do not read this as lifting any limit, and do not read its silence on an end date as permanent: when he next names structure work, that word decides.
+
+
+## A ruling against a stated default names what the default protected
+`2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md` · correction · 2026-11-30 · status: live · tier: UNTAGGED
+
+**The lesson:** when I overrule a default that a seat or a drafter put in front of me, I write down what that default was protecting and what my ruling costs before I send it. A ruling that makes a request path wait names the bound of the wait and what the caller gets when the bound passes.
+
+**How to apply:**
+- Before sending a ruling that differs from the default in front of me, one line in the ruling itself: "the default protected X; this ruling gives that up, or covers it by Y".
+- "What if it fails" and "what if it never returns" are two questions. Any ruling that adds an await, a retry, a lock or a poll to a request path states the bound, and what the caller receives when it passes, in the same sentence.
+- A method borrowed from another seat ("the gate did the same") is checked against what THIS seat will run that the other did not (a hook, a push, a deploy step).
+- These questions go to the builder in the plan answer. The gate is the check on the answer, not the first place the question is asked.
 

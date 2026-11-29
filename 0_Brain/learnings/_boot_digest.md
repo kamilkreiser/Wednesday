@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-11-30 04:11 from 295 lesson files (1,242,350 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-11-30 05:13 from 296 lesson files (1,245,390 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8362,4 +8362,16 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - Exceptions, kept narrow and said when used: a WED fix that a Secuura lane is BLOCKED on (a broken fleet tool, a dead wake path); the wrap duties and same-session lesson capture; WED-177's measured boots, which cost nothing beyond reading the statusline.
 - Report the count by state on the Secuura panel when it moves, with the tool's own stamp.
 - Do not read this as lifting any limit, and do not read its silence on an end date as permanent: when he next names structure work, that word decides.
+
+
+## A ruling against a stated default names what the default protected
+`2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md` · correction · 2026-11-30 · status: live
+
+**The lesson:** when I overrule a default that a seat or a drafter put in front of me, I write down what that default was protecting and what my ruling costs before I send it. A ruling that makes a request path wait names the bound of the wait and what the caller gets when the bound passes.
+
+**How to apply:**
+- Before sending a ruling that differs from the default in front of me, one line in the ruling itself: "the default protected X; this ruling gives that up, or covers it by Y".
+- "What if it fails" and "what if it never returns" are two questions. Any ruling that adds an await, a retry, a lock or a poll to a request path states the bound, and what the caller receives when it passes, in the same sentence.
+- A method borrowed from another seat ("the gate did the same") is checked against what THIS seat will run that the other did not (a hook, a push, a deploy step).
+- These questions go to the builder in the plan answer. The gate is the check on the answer, not the first place the question is asked.
 
