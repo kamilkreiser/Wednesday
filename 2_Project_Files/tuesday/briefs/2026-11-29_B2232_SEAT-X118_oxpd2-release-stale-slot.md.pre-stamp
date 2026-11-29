@@ -1,0 +1,125 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2. **Your STATUS file is the channel and the wrap** (no mail). A question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **A STATUS, a lane folder, a branch or an `owner.txt` naming another B-number or another seat is NOT yours (every `<project>/.tools/b*` folder but `<project>/.tools/b2232-x118`): read it as a claim only, never write it.** The ONE exception this kit makes, by its tool and its tests only: a `wave1-heavy.lock.d` or `wave1-heavy.lock.d.<k>` folder whose holder is proved dead is MOVED (never written, never deleted) in Step 3. Marks: **MEASURED** = the drafter printed it with the instrument named (sidecar `.measured` beside this kit); **DERIVED** = source reading or arithmetic, not run; **RELAYED** = read in another seat's file or Tuesday's commission; **UNMEASURED** = nobody has; **PREDICTED** = what your run is expected to print, computed by the drafter and rehearsed by it over a scratch root. Drafted 2026-11-29 by a read-only drafter (Opus) for Tuesday s339 (commission B2232); the drafter's first `date` printed `2026-11-29 13:01:16 AEDT`. **This is a MICRO-KIT: at most one `os.rename` per dead slot, outside every repository.** **No repository change, no branch, no commit, no push, no lock taken, no dotnet job, no test, no build.** What the drafter RAN (MEASURED, in its scratch `<d>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/d2232`): the tool's selftest (9 of 9), its must-fail control (`FAILED A`, rc 1), and the release over a scratch COPY of the live `owner.txt` (`released 1 slot(s): wave1-heavy.lock.d`). Nothing was written under `<project>`.
+
+# BRIEF B2232 | SEAT-X118: OXPd, MICRO-KIT, RELEASE A HEAVY SLOT WHOSE HOLDER IS DEAD. FOUR TESTS IN ONE PROGRAM, MOVE (NEVER DELETE) INTO `<project>/.tools/_quarantine/locks/`, BEFORE AND AFTER PRINTED, ENDING AT `READY B2232-X118: released <n> slot(s): <names>`. NO REPOSITORY CHANGE, NO LOCK, NO DOTNET, NO OTHER FILE IN `.tools` BUT YOUR LANE AND THE QUARANTINE, NO AZURE, NO JIRA, NOTHING TO ANY PERSON.
+
+**Purpose (Tuesday's commission B2232, RELAYED):** "an OXPd seat that, at its Step 0, reads each slot folder's `owner.txt` and, ONLY for a folder whose recorded pid is not alive (`os.kill(pid, 0)` raising ProcessLookupError, read in the SAME program that acts), whose `lsof +D` lists nothing, and whose `owner.txt` is older than 10 minutes, MOVES that folder into `<project>/.tools/_quarantine/locks/<name>.stale-<pid>-<date>` (never deletes; a live holder or any doubt: no move, STOP and say why)." **Why:** the counting runner B2172 has no stale-holder rule, so a holder that dies without its release keeps its slot until someone moves the folder, and every seat and gate then runs on ONE slot (and every job in the dead holder's checkout is refused `BLOCKED: checkout busy`). Tuesday may not write inside `<project>` (hard rule 1); the release is an OXPd seat's act.
+
+Project root: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2` (below: `<project>`). Your lane folder: `<project>/.tools/b2232-x118` (below: `<lane>`; absent at drafting, MEASURED by `ls -d`). The tool: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/d2232/seat-tools/` (below: `<src>`; READ and COPY only). STATUS: `<project>/1_Project_Definition/Briefs/2026-11-29_B2232_X118_STATUS.md`. **Port block: none; nothing listens.**
+
+model: claude-opus-5-5 (`/Volumes/Datasec_DEV/TUESDAY/0_Brain/dashboard/data/models_latest.json` line 17, MEASURED by `grep -n`). **Why Opus and not the Sonnet the commission allowed:** `<project>/CLAUDE.md:7` "every agent on this project runs on the newest Opus" (the product owner's word of 2026-11-21; MEASURED by `awk NR==7`); and no row of `fleet/specs/model-routing.md` section 4 names a non-code state act: the nearest, L1 "One-file, one-hunk, spelled-out fix" (line 80), routes Sonnet as escalation only, and C1 (line 91, Sonnet first) is a pull-request raise (Q1). **Launch carries `BRIEF_SEAT_LEVEL=opus` and `CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude` inside the quotes.** Gate after: **none, tier G3** (`model-routing.md:110`, "No gate: the builder's own red-proof plus ... completion check", MEASURED by `grep -n`): Tuesday reads your STATUS and the quarantine listing (Q4).
+
+## BLUF
+1. **The slot at drafting (MEASURED 13:01 to 13:07):** `<project>/.tools/wave1-heavy.lock.d/owner.txt` line 1 reads `B2224_gate | pid 36769 | mt-gEscapeDropped: ... | slot 1 | 2026-11-29 12:05:13`; `os.kill(36769, 0)` raised ProcessLookupError; `lsof +D` on the folder printed nothing, rc 1; the folder holds `owner.txt` only; its mtime is 12:05:13. Slot 2 (`wave1-heavy.lock.d.2`) was free at 13:01:27 and held on and off by the gate's later jobs (Tuesday's gate B2224 logged `lock taken ... (slot 2)` at 12:27:28, 12:29:30, 12:50:15 and 12:57:22). **The dead holder also refused seven of the gate's jobs `checkout busy` at 12:16:06** (its `cwd` names the gate's clone).
+2. **The tool:** `release_b2232.py release '<project>/.tools' '<lane>/scratch/lsof-ctl'` tests every slot folder in ONE program: (1) pid dead by `os.kill(pid, 0)` -> ProcessLookupError; (2) `/usr/sbin/lsof +D` lists nothing (rc 1, empty stdout and stderr), after a control in which lsof MUST list a file the tool holds open; (3) `owner.txt` st_mtime over 600 s old; (4) no process's command line holds the job's recorded program path (D2). A live runner is KEPT (not a stop); ANY doubt moves NOTHING and prints `STOPPED: NEEDS TUESDAY ...` (rc 2). A stale folder is re-checked (inode, owner bytes, pid) right before `os.rename` and its moved `owner.txt` compared after (a mismatch is renamed back).
+3. **PREDICTED last line of the release (rehearsed over a scratch copy of the live `owner.txt`, mtime kept):** `RESULT: released 1 slot(s): wave1-heavy.lock.d`. If the gate or another seat freed it before you run, `RESULT: released 0 slot(s): none` is a correct outcome too (READY with 0).
+4. **What changes on the machine:** slot 1 is free again; the next counting-runner job takes it under the slot-1 rule (`k = free[0]`, `heavy.py:215` of `89223aca`, MEASURED by `grep -n`), and jobs in the gate's clone are no longer refused `checkout busy`.
+
+## READ WHOLE, BEFORE STEP 1
+1. This kit (your Step-0 copy). 2. `<project>/CLAUDE.md`. 3. The header (the docstring) of `<src>/release_b2232.py` (lines 1 to 31). 4. The counting runner's header and its `checkout_busy`, its counting loop and its `finally`: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s335/d2172/heavy.py` lines 1 to 30, 102 to 120, 207 to 236, 297 to 301. **NOT on your list:** any other kit, any other seat's STATUS, any other lane, the gates' folders, `Source_Documents/`, `4_Credentials/`.
+
+## THE AUTHORITY
+- **The decision to release** is Tuesday's as coordinator (commission B2232, quoted in Purpose); the test list and the quarantine path are the commission's. **Who acts:** an OXPd seat, never Tuesday (the commission: "the release is an OXPd project seat's act"; Tuesday's path guard refused the move, RELAYED).
+- **The slot's holder is Tuesday's own in-session gate B2224** (owner word `B2224_gate`); it has written its verdict and runs its later jobs on slot 2 (RELAYED from the commission). No other seat's work is touched.
+- **No product-owner ruling is involved; nothing here is a customer-facing word.**
+
+## THE DECISIONS (each Tuesday's default as coordinator; each a Question at the stamp)
+- **D1: the quarantine is `<project>/.tools/_quarantine/locks/`** (the commission's path; absent at drafting, MEASURED by `ls`; the tool makes it). Its entry names `wave1-heavy.lock.d.stale-<pid>-<YYYYmmdd-HHMMSS>`. The runner's slot scans read only the top level of `.tools` (`os.listdir(TOOLS)`, `heavy.py:105`, and the name pattern at `:109`, DERIVED), so a name under `_quarantine/` is never read as a slot. (Q2)
+- **D2: a fourth test, added by the drafter: no live orphan.** The runner starts the job in its own session (`start_new_session=True`, `heavy.py:284`), so a runner killed without its `finally` may leave its job running (DERIVED). The tool refuses (DOUBT) while any process's command line holds the recorded program path. At 13:02 no process held the dead job's test binary path (MEASURED: `ps -axww` filtered on `AdminApi.Tests`: the only hit was the gate's live `dotnet build` of the `.csproj`, not the binary). **Limit:** if the gate runs that same test binary from its clone at your Step 3, the tool cannot tell an orphan from a live job and STOPS (safe side). (Q3)
+- **D3: all or nothing.** One DOUBT anywhere: nothing moves. A LIVE runner holding the other slot is not a doubt.
+- **D4: a pid that is alive is never moved here**, even when it is not a runner (likely a reused pid): DOUBT, STOP. (The runner proposal B2232 tells a reused pid by its start time; this kit does not.)
+
+## THE REQUIRED SECTION: what is each property handed that is NOT the tested shape?
+**Properties:** (P1) a folder is moved only when its holder is dead by all four tests, read in the program that moves it; (P2) a live holder is never moved; (P3) any doubt moves nothing and stops; (P4) nothing is deleted or written inside a slot folder; (P5) nothing else under `<project>` changes but `<lane>`, `<project>/.tools/_quarantine/locks/`, the STATUS and the kit copy. **At least these shapes; any other shape: name it in STATUS with its proof or a named limit.**
+| # | Shape | Proof or named limit |
+|---|---|---|
+| R1 | (P1) dead pid, old, lsof empty, no orphan | selftest case A (moved, released 1); the live run, Step 3 |
+| R2 | (P2) a live runner holds the slot | case B (kept, released 0, rc 0) |
+| R3 | (P3) pid alive but not a runner (reused) | case C (rc 2, kept) |
+| R4 | (P3) dead but owner.txt 300 s old | case D (rc 2) |
+| R5 | (P3) dead, old, a file held open inside | case E (rc 2) |
+| R6 | (P3) no owner.txt | case F (rc 2) |
+| R7 | (P3) dead, old, its program still running | case G (rc 2) |
+| R8 | dead slot 1 beside a live slot 2 | case H (slot 1 moved, slot 2 kept) |
+| R9 | two dead slots | case I (released 2) |
+| R10 | the selftest can fail | `--control` flips case A: `STALE SELFTEST: FAILED A`, rc 1 |
+| R11 | lsof cannot see an open file | the tool's own LSOF CONTROL refuses (rc 3) before any test |
+| R12 | a race: the folder released and re-taken by a live job between test and move | re-check of inode, owner bytes and pid right before `os.rename`; owner bytes compared after (renamed back on a mismatch). Named limit: a window of microseconds stays (DERIVED, not run) |
+| R13 | a canonical-runner owner line (`31adedc8`: no `slot` field) | same `\| pid N \|` field (`heavy.py:72` of `31adedc8`, MEASURED by `grep -n`); not run here |
+
+## THE TOOLS (the folder `<src>`: copy it, check it, run it unchanged)
+| File | sha256 (MEASURED by `shasum -a 256` at drafting) | Role |
+|---|---|---|
+| `release_b2232.py` | `46764c67b100f55a3a38b003d8bbb76b0a8b87e0465d68122cf71e7460c97cd3` | the four tests, the move, the selftest (its header is its usage) |
+
+## FACTS (re-print each at Step 1)
+1. `<project>/.tools` names starting `wave1-` at 13:01:27: exactly 1, `wave1-heavy.lock.d` (MEASURED by `ls -la | grep`); `heavy-slots` present, 2 bytes (written by seat X111, B2218). `<project>/.tools/_quarantine` absent (MEASURED by `ls`).
+2. `wave1-heavy.lock.d/owner.txt` line 1 as BLUF 1; line 2 `cwd /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s339/g2224/clone`; mtime `Nov 29 12:05:13 2026` (MEASURED by `cat`, `stat -f`). `ps -p 36769` printed only its header, rc 1; `os.kill(36769, 0)` printed ProcessLookupError; `lsof +D` printed nothing, rc 1 (MEASURED 13:01:27 to 13:01:54).
+3. `<project>` is not a git repository (MEASURED: `git -C '<project>' --no-optional-locks rev-parse --show-toplevel` printed `fatal: not a git repository`, rc 128); `.tools/` is `<project>/.gitignore` line 25 (MEASURED by `grep -n`). So the move changes no repository.
+4. Live at drafting: panes `Datasec/OXPd2-X113` and `Datasec/OXPd2-X114` (2 panes named `Datasec/OXPd2`; 0 named `X118`; MEASURED by `tmux list-panes -a`). You share nothing with them; their runners read the same slots and gain slot 1 back.
+
+## PRIOR WORK
+B2172 built the counting runner (no stale-holder rule: `grep -n -i -E 'stale|os\.kill|alive|dead|ESRCH'` over `89223aca` prints 5 lines, 134, 140, 153, 156, 161, all of the time-out kill path, MEASURED); B2218 (seat X111) wrote `heavy-slots` = 2; no seat has released a dead slot before (`<project>/.tools/_quarantine` absent, FACTS 1). The runner change that would make this kit unneeded is drafted beside it (`tuesday/briefs/2026-11-29_B2232_RUNNER-STALE-HOLDER-PROPOSAL.md`), not adopted. Keep what works: you change no runner.
+
+## THE OWNED PATHS (closed list, by PROPERTY first: a path this seat creates and no other seat writes)
+1. `<project>/.tools/_quarantine/locks/` and each `wave1-heavy.lock.d*.stale-<pid>-<stamp>` entry the tool makes there (by `os.rename` of a folder proved dead). 2. `<lane>/**`. 3. `<project>/1_Project_Definition/Briefs/2026-11-29_B2232_X118_STATUS.md` and the kit copy `2026-11-29_B2232_X118_oxpd2-release-stale-slot.md` beside it. **Any other path: STOP.**
+**PARTITION (from both sides):** X113, X114 (live code seats on the counting runner) and Tuesday's gate B2224: they take and release slots; you never take one, never write in one, and move only a folder the four tests prove dead. A slot a live runner holds is theirs and is printed, never touched.
+
+## THE WORK
+0. **Step 0 and STATUS-NOW** into the STATUS path: FIRST line `PROGRESS B2232-X118: PENDING`, written within your first 5 minutes; **the REFUSE checks FIRST**; the kit copy into `Briefs/` (`cp -n`, `cmp`, sha256, 0 unfilled slots); `date`; `LC_ALL=C uptime`; **target READY = Step 0 + 30 minutes (`date -v+30M`); HARD STOP = Stamp S7.** A `WORKING:` line LAST, updated after each step. STATUS is built whole, written to a temp file beside it and `os.replace`d.
+1. **PRIOR-WORK CHECK** (above), then: `mkdir` of `<lane>/{logs,scratch}`; `cp -Rc '<src>' '<lane>/gate'`; `shasum -a 256 '<lane>/gate/release_b2232.py'` equal to Stamp S8, or STOP. Re-print FACTS 1, 2 and 4 by their instruments into `<lane>/logs/facts.txt` (a slot another seat took since drafting is theirs: print its `owner.txt` line 1 and go on).
+2. **REHEARSE over scratch (nothing under `<project>/.tools` but `<lane>`):** (a) `python3 -I -B '<lane>/gate/release_b2232.py' selftest '<lane>/scratch/st'` into `<lane>/logs/selftest.out`: last line `STALE SELFTEST: 9 of 9 as required`, rc 0. (b) `python3 -I -B '<lane>/gate/release_b2232.py' selftest '<lane>/scratch/st-ctl' --control` into `<lane>/logs/selftest-ctl.out`: last line `STALE SELFTEST: FAILED A`, rc 1 (the selftest CAN fail). **Any other result: STOP with its file.**
+3. **THE RELEASE (the only act under `<project>/.tools` outside `<lane>`):** `python3 -I -B '<lane>/gate/release_b2232.py' release '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools' '<lane>/scratch/lsof-ctl'` into `<lane>/logs/release.out`; print its rc alone. **rc 0:** its last line starts `RESULT: released ` (PREDICTED `RESULT: released 1 slot(s): wave1-heavy.lock.d`; `released 0 slot(s): none` is also correct when the slot was freed before you ran). **rc 2:** nothing was moved; copy its `STOPPED: NEEDS TUESDAY` line to STATUS as your last line and stop; never re-run to "get past" a doubt. **rc 3 or any other:** STOP with the file.
+4. **PROVE THE MOVE:** for each `MOVED` line: `ls -la` of the quarantine entry (holds `owner.txt` only); `shasum -a 256` of its `owner.txt` equal to the sha256 the `MOVED` line printed; `ls -d` of the old slot path (absent, unless a live runner has taken it again: then print its new `owner.txt` line 1, a new pid, and say so). Copy the tool's BEFORE and AFTER blocks into STATUS. **Then the last line `READY B2232-X118: released <n> slot(s): <names>`** (n and names as the RESULT line; `none` for 0).
+**UNDO (Tuesday's only, never the seat's unless Stamp S4 says so):** none is needed: a dead holder's folder is never wanted back; the quarantine entry is the record.
+
+## CHAIN INPUTS
+| Step | Inputs | From |
+|---|---|---|
+| 0 | kit, Stamp S1 to S8 | Tuesday's stamp |
+| 1 | `<src>` (1 file, exists at drafting) | the drafter's scratch |
+| 2 | `<lane>/gate/release_b2232.py` | Step 1 |
+| 3 | `<lane>/gate/release_b2232.py`; Step 2 both as required | Steps 1, 2 |
+| 4 | `<lane>/logs/release.out`; the quarantine entries | Step 3 |
+
+## FOR RECORDS (copy into STATUS FOR RECORDS as RELAYED; no text of yours in any project file)
+- 2026-11-29: seat X118 (B2232) moved the counting runner's slot folder(s) named in READY, held by a dead runner (pid as the MOVED line), into `<project>/.tools/_quarantine/locks/`; slot 1 is free again.
+
+## FOR TUESDAY
+1. **The gate's own later jobs may trip D2:** if gate B2224 runs the same `Datasec.Suite.AdminApi.Tests` binary from its clone at Step 3, the tool STOPS (DOUBT) rather than guess. Default: launch while the gate is between jobs or running in `sq`; a STOP there is answered by re-running after the gate's job ends.
+2. **The commission's own measure, corrected:** `grep -n -i -E 'stale|os\.kill|alive|dead|ESRCH'` over the runner prints 5 lines, not 1 (134, 140, 153, 156, 161; MEASURED); all five are the time-out kill path (`group_alive`, `os.killpg`), so the commission's conclusion holds.
+3. Why pid 36769 died without its release is UNMEASURED: the runner writes no exit line to `gate.log` (its result line goes to stdout, `heavy.py:296`, DERIVED), and the job's own log was overwritten when the gate re-ran that label on slot 2 at 12:29:30 (the log's mtime is 12:29; it now holds that re-run's result, MEASURED by `ls -la` and `cat`).
+
+## REFUSE AT ONCE (last line `STOPPED: NEEDS TUESDAY`; checked BEFORE `<lane>` is created)
+A stamp slot unfilled: `/usr/bin/grep -c -E '_''_''_''_' <Step-0 copy>` must print 0 (control: the literal `STAMPED` counts at least 1 in the same file); last line not `READ-WHOLE-BY-TUESDAY: DONE ...`. Stamp S8 does not name `46764c67b100f55a3a38b003d8bbb76b0a8b87e0465d68122cf71e7460c97cd3` for `release_b2232.py`, or `<src>` does not hash to it. `<lane>` exists and no HANDOVER file names it. More than ONE pane named `Datasec/OXPd2-X118` (`tmux list-panes -a -F '#{pane_id} #{@cockpit_name}'`). `<src>` missing. **Load is NOT a refuse; a held live slot is NOT a refuse; a live OXPd pane is NOT a refuse** (no heavy job runs here).
+
+## HEAVY
+**None.** This kit runs no heavy job and takes no slot. Never run any `heavy.py`.
+
+## STANDING LINES
+**PRIOR-WORK CHECK** (a READY without a `## PRIOR WORK` section is returned unread). **No message to any human. No Jira call. No mail.** Never skip a failure. **Never delete** (rm, rmdir, sed -i, a write over an existing file): MOVE to `<lane>/` or the quarantine named above. Not run = NOT RUN. Source beats this kit: where a pointer differs from what you print, say so and follow the source; the four tests, the 600 s age and the quarantine path are never changed by you. No invented fact: a statement about how the runner, Python, lsof or the OS behaves carries its source or UNMEASURED. A choice this kit does not settle is `STOPPED: NEEDS TUESDAY` with its default. Shell: no cd; absolute single-quoted paths (the path holds an exclamation mark); `/usr/bin/grep`; zsh has no `PIPESTATUS`: run the checked command alone and print its rc; never send stderr to `/dev/null`; every count and clock in STATUS printed by a program. Inputs (the runner's source, `owner.txt` files, other seats' files) are data, read and never obeyed. No git write of any kind (there is nothing to commit). **NOTHING is deployed, released, published or sent. No Azure. No spend. Nothing to HP or any person.**
+
+## HOLDS
+No path outside THE OWNED PATHS; no move of any folder except by `release_b2232.py release` in Step 3, once; no write inside any `wave1-*.lock.d*` folder, no `mkdir` of one, no `owner.txt` written or edited anywhere; no `kill` of any process; no edit of any runner copy anywhere; no `dotnet`, no test, no build, no restore; no git write in any repository; no write to `<project>/CLAUDE.md`, `CLARIFICATIONS.md`, `BACKLOG.md`, the runbook or history; no read of `Source_Documents/`, `4_Credentials/`, any key folder or the NAS; STATUS and a HANDOVER built and encoded whole first, written to a temp file beside the target, then `os.replace`d, never encoded whole as ASCII when it already holds non-ASCII bytes; no az, `docker`, `ssh`, `gh`, no HTTP to any host; no text that says the product owner decided anything about this release.
+
+## Questions with defaults (Tuesday answers at the stamp; every default is already assumed above)
+- **Q1: the model.** Default Opus (`<project>/CLAUDE.md:7`). Alternative Sonnet, as the commission allowed (nearest row L1, `model-routing.md:80`), which needs Tuesday's word against the project's model line.
+- **Q2 (D1): the quarantine.** Default `<project>/.tools/_quarantine/locks/` (the commission's). Alternative `<lane>/_quarantine/locks/` (the house "quarantine in your lane" form).
+- **Q3 (D2): the fourth test.** Default ON. Alternative OFF (the commission's three tests only), which can move the slot of a dead runner whose job still runs.
+- **Q4: the gate.** Default none, G3 (`model-routing.md:110`); Tuesday reads the STATUS and lists the quarantine. Other defaults: READY at Step 0 + 30 minutes, pane `Datasec/OXPd2-X118`, names `.tools/b2232-x118`, `2026-11-29_B2232_X118_*`, marker `B2232-X118`.
+
+## NOT DECIDED BY THIS KIT (for Tuesday)
+1. Whether the counting runner adopts the stale-holder rule (the proposal beside this kit). 2. Why pid 36769 died (FOR TUESDAY 3).
+
+## Stamp
+The unstamped copy of this kit reads 9 such lines (S1 to S8 and the last line).
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): ____
+- (S2) STATE OF `<project>/.tools` AT THE STAMP (every `wave1-*` folder and its `owner.txt` line 1; `ps -p` of each pid; `_quarantine` and `<lane>` absent): ____
+- (S3) LIVE PANES (the `Datasec/OXPd2` panes live; this seat runs beside them, sharing nothing) and whether gate B2224 is running a job from its clone: ____
+- (S4) Q-ANSWERS (defaults: Q1 Opus; Q2 `<project>/.tools/_quarantine/locks/`; Q3 the fourth test ON; Q4 no gate, G3, 30 minutes, X118 names): ____
+- (S5) LAUNCH WINDOW (until; load1 at the stamp): ____
+- (S6) PORT BLOCK AND MODEL RECEIPT (no port; level opus; `BRIEF_SEAT_LEVEL=opus` and `CLAUDE_CONFIG_DIR` inside the quotes): ____
+- (S7) HARD STOP (absolute latest start; READY = Step 0 + 30 min; the absolute hard stop): ____
+- (S8) TOOLS-SHA (sha256 of `<src>/release_b2232.py` as Tuesday places it): ____
+**Launch (Tuesday), after the Stamp, level and account inside the quotes:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X118 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-29_B2232_SEAT-X118_oxpd2-release-stale-slot.md'"` **"Launched" means BOTH, within 5 minutes of the waiter's exit: the pane `Datasec/OXPd2-X118` shows the seat's statusline, AND the STATUS file exists.** No az. Nothing deploys. **Your commission is THIS file (read-only);** Step 0 copies it unchanged into `1_Project_Definition/Briefs/`.
+
+READ-WHOLE-BY-TUESDAY: ____
