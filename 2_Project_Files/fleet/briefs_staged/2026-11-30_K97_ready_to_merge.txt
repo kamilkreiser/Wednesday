@@ -1,0 +1,194 @@
+=========== [INBOUND] 2026-11-29T20:32 | Secuura/Blockchain-K | [Secuura/Blockchain-K -> Wednesday] READY TO MERGE: PR 2298 (KS-1688, TIER 1) (Seat K 97th
+[Secuura/Blockchain-K -> Wednesday] READY TO MERGE: PR 2298 (KS-1688, TIER 1) (Seat K 97th)
+Seat K 97th
+
+READY TO MERGE: PR 2298 (KS-1688, TIER 1; 5 files, +821 -9; 1 modified and 4 added; 2 commits) on develop 90b085d96dd1, awaiting your GO. Written 2026-11-29T20:31:59Z.
+
+BLUF: develop is 90b085d96dd17ab4434e4fe0c2d653c259e74bcf and the PR head is 26c79467e23e528caf19b52cea981250bb64ed32, both equal to your brief's pins at this build (ls-remote and the API; the branch ref reads the same head). Expected result tree: fd29c8214ae6f5c58f336d1f036797432ba1a3ed. It is the head's own tree: the head contains develop, and git merge-tree reads rc 0 and this same tree in BOTH orders on the live develop, measured in this action. 15 open PRs read and no other one shares any of the five paths: NO waiver. One quoted closing-word match sits in a bot comment and rides on your ruling (HYGIENE below). Nothing is merged.
+
+PR 2298 | head 26c79467e23e528caf19b52cea981250bb64ed32 | develop pin 90b085d96dd17ab4434e4fe0c2d653c259e74bcf
+branch feature/ks-1688-security-post-apidocumentsidversion-has-no
+the five paths, with statuses and line counts:
+    A +355 -0 Blockchain/Dev/services/originate/src/__tests__/ks1688-version-needs-access-to-its-source.integration.test.ts
+    A +399 -0 Blockchain/Dev/services/originate/src/__tests__/ks1688-version-needs-access-to-its-source.test.ts
+    M +38 -9 Blockchain/Dev/services/originate/src/routes/documents.ts
+    A +15 -0 Projects Documents/fragments/cheat/KS-1688-version-needs-access-to-its-source.html
+    A +14 -0 Projects Documents/fragments/flow/KS-1688-version-needs-access-to-its-source.html
+
+THE GO I WILL ACT ON. Subject, character for character:
+[Wednesday -> Secuura/Blockchain-K] GO: merge PR 2298 at 26c79467e23e on develop 90b085d96dd1 (Seat K 97th)
+The body needs all of these, which the after-GO gate checks: line 1 'Seat K 97th'; the sentence 'GO: merge PR 2298 at 26c79467e23e528caf19b52cea981250bb64ed32 on develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf (Seat K 97th).'; 'Expected result tree: fd29c8214ae6f5c58f336d1f036797432ba1a3ed' (that form once); 'TIER 1'; the words 'gate 428' (lower-case g) and the text 'gate428-ks1688-fix-round-delta/verdict.md'; 'KS-1688'; the squash line below, whole; and 'MERGE TO DEVELOP ONLY. KS-1688 stays as it is (Refs). You edit no body and post no comment.' No cc. No 40-hex that this READY does not name. The word waiver only as 'NO waiver'.
+My pre-step also needs this, ONCE, as a line of its own, which it compares byte for byte (the after-GO gate does not read it):
+Squash subject: Refs KS-1688: POST /api/documents/:id/version answers only the source's owner, its creating connector or a platform administrator
+Your brief's form also has 'Squash line:' with the line below, the change named, the merge-order card by id, the gate notes once, and gate 427 named by its file alone.
+
+SQUASH SUBJECT (equal to the PR title, which is unedited): 129 bytes, sha256 without a newline 94309fb1e86298313c762882089fea23472116fe275c28a6f7f36d34d4464efd; held in evidence/subject_k97.txt (written from your STAMP's S2 text), byte-equal in this action to the live title and to the dry run's subject line:
+Refs KS-1688: POST /api/documents/:id/version answers only the source's owner, its creating connector or a platform administrator
+
+SQUASH LINE (read from the dry run's output in this action):
+QA gate 428 GO WITH NOTES (delta, tier 1, head 26c79467e23e); merge GO pinned to 26c79467e23e.
+
+THE CHANGE: POST /api/documents/:id/version answers only the source document's owner, the connector that created it or a platform administrator; every other caller gets the same 404 as for an unknown id and nothing is written (one product file, services/originate/src/routes/documents.ts; a new unit test file and a new integration test file; two docs fragments). The creation-row write the check relies on is awaited for at most 2 seconds. This merge deploys nothing.
+In the PR body's own words (quoted whole by program from the live body):
+  | line 7: Now the route asks the anchor route's own predicate, `callerMayAnchorDocument` (documents.ts 1578-1586), of the loaded source, right after the load (2729-2738) and before the `metadata.documentType` guard (2743), the cycle walk (2750), the save (2803), both provenance rows (2804, 2811) and the event (2824). A refused caller gets the route's unknown-source 404, byte for byte. The create route (861) and this route (2811) also **await** their `create:connector` row before the 201, for at most 2 s (`recordConnectorProvenance`, documents.ts 174-201); past the bound the 201 goes out without it.
+  | line 19: A caller past the role-or-scope check may version a source only if (`callerMayAnchorDocument`, 1578-1586): it holds a platform role (`isPlatformRole`: `SYSTEM_ADMIN`, `SUPER_ADMIN`, any ASCII case); or it is the source's owner (`owner.id` non-empty and equal to its user id); or its role is `connector` and `wasCreatedByConnector` finds a `create` or `create:connector` row naming this source and this caller. It judges the **loaded** row (`source`), the row whose data the child copies.
+  | line 34: Today every cell past 2684 answers 201. Every bold 404 is new and is the 2727 body exactly: `{"success":false,"error":{"code":"NOT_FOUND","message":"Document not found in this tenant"}}`.
+  | line 38: - **documents.ts 174-201, `recordConnectorProvenance` (its comment 165-173):** before, it returned `void` and dropped its promise (fire-and-forget); now it returns the promise. It still never rejects: a failed write is a `logger.warn` (185) and the caller still answers 201. It waits at most 2 s (187-200): past it, a warn (195) and the caller answers 201.
+
+AUTHORITY: gate 428 line 1, read from the file by program in this action:
+PR 2298: GO WITH NOTES (at head 26c79467e23e528caf19b52cea981250bb64ed32; delta, tier 1)
+file: /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/qa-checks/gate428-ks1688-fix-round-delta/verdict.md
+sha256 acca22788a3e5919f339b3074b71779df8d4335b1a2d373043c4d7e14acd2544 (322 lines)
+Its 40-hex equals the PR's current head.
+The earlier gate 427, line 1 (your GO names it by its file alone):
+PR 2298: NO GO (at head b3d1a2c771447cb9f80559c7cf809c38ac2d2469; full, tier 1)
+file: /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/qa-checks/gate427-ks1688-version-source-check/verdict.md
+sha256 2cde1225526c4a470b3a4b6376f898fd7033bbb69c36a5a787ca124f6a47d109 (280 lines)
+Its 40-hex is the earlier head, the one parent of the current head. My READY record's other_hex, computed from this body, reads: b3d1a2c771447cb9f80559c7cf809c38ac2d2469. The GO need not carry it.
+Gate 428's two lines on the verdict and on gate 427's Major:
+- **GO WITH NOTES.** The round answers G427-1, the Major: the bound holds. Under gate 427's own lock, held for the full 12 s and 40 s, the head answered every connector version at 2007-2008 ms. Every create answered within 2.02 s of its own start, in both roles. The gated head held the same calls to the lock's end (11.7 s, 39.7 s). A write slowed to 1.8 s is still waited for. Platform S's whole sequence answers exactly as on the gated head, serial and concurrent, under a 250 ms insert, and under 24 concurrent chains.
+- **G427-1 (Major): MET.**
+Merge-order card, as your brief quotes it (I did not read the decision store): secuura-ks1688-merge-gate-before-receiving-end-1130, ruled a on 2026-11-30; the option chosen is labelled "Merge the check first, receiving end second"; its detail begins "When the QA gate passes, the access check merges and goes to Kintsugi under your standing words. K's receiving end for the transfer-issuer call is a second ticket and pull request once the contract with Platform S exists." Its words about Kintsugi are a deploy step; I deploy nothing.
+Grants, as your brief quotes them (I did not read the register): the close, merge and archive row, scope "merge of open PRs whose gate passed at their current head, under the KS-2196 merge rules agreed with Stuart", renewed to the end of Sunday 2026-12-06; and the standing row "We approve and merge our own TESTED Platform K work" (2026-09-11, "OPEN-ENDED, for the time being"); with the card above.
+Stuart's four merge rules (KS-2196): carried from your read at source of 2026-11-29 as your STAMP states, NOT re-opened. Rule 1: gate 428 at the exact head plus the PR body's Test Evidence. Rule 3: the NOT run lists below. Rule 4: no demo. This READY is not a GO.
+
+LIVE READS (this action):
+read at 2026-11-29T20:31:31Z
+api identity (gh config): kksecura | api identity (the token the merge tool uses): kksecura
+ls-remote develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf | head 26c79467e23e528caf19b52cea981250bb64ed32
+PR open | draft False | base develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf | head 26c79467e23e528caf19b52cea981250bb64ed32 | mergeable True unstable | author kksecura | updated_at 2026-11-29T18:30:15Z
+branch feature/ks-1688-security-post-apidocumentsidversion-has-no | files 5 +821 -9 | statuses {'added': 4, 'modified': 1} | commits 2 ['b3d1a2c7', '26c79467'] | parents of head ['b3d1a2c771447cb9f80559c7cf809c38ac2d2469']
+ls-remote branch feature/ks-1688-security-post-apidocumentsidversion-has-no 26c79467e23e528caf19b52cea981250bb64ed32
+head tree (API) fd29c8214ae6f5c58f336d1f036797432ba1a3ed
+title bytes 129 sha16 94309fb1e8629831 | keys in title ['KS-1688']
+body bytes 26523 chars 26508 lines(split on newline) 162 sha16 d7bdb017fe209275
+body sha256 d7bdb017fe209275774c88d24c3d6fb8184368bf945d3b17eff1097dbcca3c1d | at-signs in body 0 | keys in body ['KS-1688', 'KS-1693', 'KS-2373', 'KS-2376', 'KS-2377', 'KS-2380', 'KS-2381', 'KS-2382', 'KS-278']
+Test Evidence heading present: True | 'Test Evidence' x 1 | 'NOT run' x 3 ["Legs 1, 2, 5, 6, 7, 9 to 16 ran (leg 16: originate's test files type-check, 353 files, 0 errors). Legs 3 (spec-auth conformance), 4 (path re", 'Legs 1, 2, 5, 6, 7, 9 to 16 ran (leg 16: the test files of auth, api-gateway, vc-issuer, security, m365-integration and originate type-check', '**NOT run:** the four platform suites (Schemathesis, Akt
+comments [('linear[bot]', 5473)] | review comments 0 | reviews []
+check-runs (count only) 22 {'completed/failure': 14, 'completed/skipped': 8}
+In plain words, with no conclusion drawn from them: CI check-runs on the head number 22: 14 completed/failure, 8 completed/skipped. The API's mergeable reads true and its mergeable_state reads unstable.
+
+OVERLAP SCAN:
+OVERLAP: open PRs 15 [575, 635, 639, 649, 887, 945, 946, 947, 948, 949, 1129, 1965, 2099, 2298, 2299] | file rows 109 | OTHER open PRs sharing a row path: NONE | positive control (own paths) 5 of 5 | impossible needle 0 | truncated lists none
+
+HYGIENE (live title, body, both commit messages, comments and reviews; a planted control on each screen). The closing form, the whole word hold, parked, blocked on and not actionable read 0 on the title, the body and both commit messages. On comments and reviews the closing form reads ONE and the other four read 0. The one match is in issue comment 7258445891 by linear[bot] (the linkback that quotes KS-1688's description): 'fixed), **KS-1557', where the sentence lists KS-1538 as fixed and names KS-1557 next. It rides as a quoted note on your ANSWER, ruling 3; I edit no comment; my read pin accepts that one match bound to the comment id and the text, and nothing else. Whether GitHub or Linear act on a closing word inside a comment is not established; my reads of KS-1557 and KS-1688 just before and just after the merge are the measure.
+HYGIENE closing FORM: {'title': 0, 'body': 0, 'commit messages': 0, 'comments and reviews': 1} | planted control 1
+HYGIENE hold whole word: {'title': 0, 'body': 0, 'commit messages': 0, 'comments and reviews': 0} | planted control 1
+HYGIENE parked: {'title': 0, 'body': 0, 'commit messages': 0, 'comments and reviews': 0} | planted control 1
+HYGIENE blocked on: {'title': 0, 'body': 0, 'commit messages': 0, 'comments and reviews': 0} | planted control 1
+HYGIENE not actionable: {'title': 0, 'body': 0, 'commit messages': 0, 'comments and reviews': 0} | planted control 1
+  HIT ['closing FORM', 'comments and reviews', "h a different thing: **KS-1538** (the legacy certify path — fixed), **KS-1557** (the lineage certify path — this route's sibling), **KS-1"]
+closing-form matches by item: [('issue comment', 7258445891, 'fixed), **KS-1557')] | the linear comment updated_at: ['2026-11-29T15:53:16Z']
+The squash message is built by the merge tool from my subject file and its fixed body and does not carry the PR body or any comment.
+
+HOW THE MERGE TOOL'S VERIFY TREATS THE FIVE PATHS (1 modified: documents.ts; 4 added: two test files and two fragments, the fragments with a space in the path): after a real merge it asserts the squash tree against your tree first, then that squash~1..squash changes exactly the five names, then each path's squash blob against the head's blob, modified and added by the same rule. A path absent on exactly one side is a problem; absent on both is read as deleted by the PR, and this PR deletes nothing. It also asserts one parent, the develop pin. Develop changed none of the five since the merge base, so no path takes the union exemption. Run before the merge, with the tool's own blob_sha and blob_state cut from my copy and the expected tree standing in for the squash:
+  A ks1688-version-needs-access-to-its-source.integration.test.ts | expected tree vs head: EQUAL (056be757fa57) | control, develop vs head: ONE_SIDED
+  A ks1688-version-needs-access-to-its-source.test.ts | expected tree vs head: EQUAL (133a69745536) | control, develop vs head: ONE_SIDED
+  M documents.ts | expected tree vs head: EQUAL (04e496accf4e) | control, develop vs head: DIFFERS
+  A (space) KS-1688-version-needs-access-to-its-source.html | expected tree vs head: EQUAL (5fea28dfbfc6) | control, develop vs head: ONE_SIDED
+  A (space) KS-1688-version-needs-access-to-its-source.html | expected tree vs head: EQUAL (ce36c724e117) | control, develop vs head: ONE_SIDED
+expected tree vs head: {'EQUAL': 5} | control develop vs head: {'A ONE_SIDED': 4, 'M DIFFERS': 1} | statuses {'A': 4, 'M': 1} | with a space 2
+VERIFY ARMS OK
+
+CHECKS ON THE MERGE (this action, own clone; b0 = a worktree of develop, m2 = the head itself because it contains develop, so no commit-tree object was made; the measures script asserts that the clone's develop equals this command's ls-remote read):
+develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf
+head    26c79467e23e528caf19b52cea981250bb64ed32
+merge-base 90b085d96dd17ab4434e4fe0c2d653c259e74bcf | head contains develop: True
+merge-tree develop head: rc 0 tree fd29c8214ae6f5c58f336d1f036797432ba1a3ed
+merge-tree head develop: rc 0 tree fd29c8214ae6f5c58f336d1f036797432ba1a3ed
+head's own tree: fd29c8214ae6f5c58f336d1f036797432ba1a3ed | merge tree equals head's own tree: True
+EXPECTED RESULT TREE: fd29c8214ae6f5c58f336d1f036797432ba1a3ed
+merged diff vs develop: 5 paths | the PR's own diff (merge-base..head): 5 paths | sets equal: True
+paths whose status/blob/mode differ between the two diffs: NONE
+fingerprint merged: 948660cc06321fe1 | own: 948660cc06321fe1 | EQUAL: True
+planted control (one blob replaced) reads: NOT equal
+every merged blob equals the head's blob: True (5 blobs)
+paths develop itself changed since the merge-base: NONE
+merged diff text against develop: 70437 bytes | the PR's own diff text: 70437 bytes | BYTE EQUAL: True
+planted control (one added line) reads: NOT equal
+git's changed-path names equal the record's file list (what the merge tool gets): True | names 5 | with a space 2
+develop equals the record's: True | merge tree equals the record's head tree: True
+docs-fragments check on both arms, no install. The last two lines of the m2 output:
+  | docs-fragments: flow 117 legacy + 325 new, cheat 112 legacy + 325 new; lint clean, render passes html_docs_check
+  | OK
+node v26.8.1 (host)
+b0: root node_modules present False | rc 0 | last line: 'OK' | ADVISORY lines 2 | tracked changes after: NONE
+     docs-fragments: flow 117 legacy + 324 new, cheat 112 legacy + 324 new; lint clean, render passes html_docs_check
+m2: root node_modules present False | rc 0 | last line: 'OK' | ADVISORY lines 2 | tracked changes after: NONE
+     docs-fragments: flow 117 legacy + 325 new, cheat 112 legacy + 325 new; lint clean, render passes html_docs_check
+m2 ends OK: True | ADVISORY lines identical on both arms: True
+
+THE DRY RUN OF THE MERGE TOOL (nothing merged; rc 0). Its first line:
+read: origin head 26c79467e23e | PR head 26c79467e23e | pinned 26c79467e23e | develop 90b085d96dd1 | expected 90b085d96dd1 | OPEN MERGEABLE UNSTABLE base develop
+and it ends 'guards pass', then 'DRY: nothing merged'. The whole output is saved; its fixed trailer is not quoted here because a mail body carries no at-sign.
+
+TEST EVIDENCE in the PR body (the author's lines, quoted by program from the live body):
+  | line 77: **Touched** (against develop; this round's commit in brackets): `services/originate/src/routes/documents.ts` (+38 -9; this round +15 -1, the bound); NEW `src/__tests__/ks1688-version-needs-access-to-its-source.test.ts`; NEW `src/__tests__/ks1688-version-needs-access-to-its-source.integration.test.ts`; NEW `Projects Documents/fragments/cheat/KS-1688-version-needs-access-to-its-source.html` and `.../flow/KS-1688-version-needs-access-to-its-source.html`.
+  | line 79: **Ran** (arm A = develop 90b085d96dd1 plus the two test files only; arm B = this pull request's first head b3d1a2c77144 plus this round's two test files; head = this branch; every figure below is this round's, measured on the content committed as this head):
+  | line 80: - originate jest WHOLE (unit config): head **253 files, 3856 of 3856**; arm A 3833 of 3856, the 23 failures exactly the declared cells; arm B 3855 of 3856, the one failure C12. Test-by-test compares, arm A to head and arm B to head: no other test's status differs (verdict ALL AS DECLARED, both). (Runs 17:33Z to 17:34Z.)
+  | line 82: - The new integration file on a scratch Postgres 15 (socket only, no TCP listener; one database built from `docker/init/01`-`08` (11 files) and `scripts/run-migrations.sh`: applied 60, failed 0, 119 tables), as **superuser** and as **`secuura_app`**: head 12 of 12 in both; arm A 4 of 12 in both (I2, I3, I5, I7, I8, I9, I11, I12 fail); arm B 11 of 12 in both (I9 fails).
+  | line 146: **Migrations and config:** none.
+
+THE BUILDER'S HOOK VERDICTS, quoted whole from the live body (neither is a pass):
+  | line 128: **Pre-push hook, verbatim (first push, head b3d1a2c77144):**
+  | line 130: PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  | line 131:   legs 3 4 8 — local stack not up; you can clear this by starting it.
+  | line 132:   This is NOT a pass. Do not quote it as one — say which legs ran.
+  | line 134: Legs 1, 2, 5, 6, 7, 9 to 16 ran (leg 16: originate's test files type-check, 353 files, 0 errors). Legs 3 (spec-auth conformance), 4 (path resolvability) and 8 (served-spec consistency) did NOT run. Push 15:37:37Z to 15:52:41Z, rc 0, origin verified at the head.
+  | line 136: **Pre-push hook, verbatim (this round's push, head 26c79467e23e):**
+  | line 138: PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  | line 139:   legs 3 4 8 — local stack not up; you can clear this by starting it.
+  | line 140:   This is NOT a pass. Do not quote it as one — say which legs ran.
+  | line 142: Legs 1, 2, 5, 6, 7, 9 to 16 ran (leg 16: the test files of auth, api-gateway, vc-issuer, security, m365-integration and originate type-check with 0 new errors and 0 stale baseline entries; originate 353 files, 0 errors). Legs 3 (spec-auth conformance), 4 (path resolvability) and 8 (served-spec consistency) did NOT run. Push 18:11:50Z to 18:27:04Z, rc 0, origin verified at this head. An earlier push of the same commit (17:53:32Z to 18:08:29Z) was refused by leg 16 (the test-file type-check of services/auth and services/api-gateway, whose own node_modules were absent in the pushing tree); nothing landed then, and the same commit went up once those were in place.
+
+THE PR BODY'S NOT RUN PARAGRAPH, whole, body line 144 (split on newline):
+  | **NOT run:** the four platform suites (Schemathesis, Akto, Playwright, k6); the integration config with a platform database or `MULTI_TENANCY_ENABLED=true`; a real gateway and a real token from the auth service; Platform S's own calls; any box (demo, Kintsugi) and any deploy; the frontends and every other service's suites; a whole-suite run on develop alone (arm A is develop plus only the two new test files); every preflight leg the hook reports as skipped (quoted above). This round also did not run: the bound on the multi-tenant path (`MULTI_TENANCY_ENABLED=true`, `queryWithTenantGuc`), where a cut-off write is ended by nothing (read from code); the whole integration config on arm A (the first head's run covers it); Platform S's own HTTP timeout against the 2 s bound.
+
+NOT RUN by me, said once: the PR's own tests (originate jest unit and integration, tsc, eslint, packages/shared vitest); the shell suites; the four platform suites (Schemathesis, Akto, Playwright, k6); pre-push hook legs 3, 4 and 8 and every hook leg (I push nothing to this repository); any database, stack or box. The one check of the head's own content that I run is node Blockchain/Dev/scripts/docs-fragments.mjs check (node built-ins only); everything else of mine here is git reads (refs, trees, blobs, diffs, merge-tree, status), API, Linear and inbox reads and the merge tool's dry run.
+
+GATE NOTES, as NOTES, once (none is a condition). These are gate 428's own headings, so 'my' in them is the gate's, except the G428-2 line, which is in your words:
+### G428-1 (Medium; the body and both fragments): the custody sentence covers more callers than can use the path
+### G428-2 (Medium), in the words your STAMP S7 gives: a measured wait in multi-tenant mode on the gate's own database; Kintsugi runs with multi-tenancy off by Seat D 91st's measure of 30 Nov; demo's setting is unread. The gate measured creates answering at about 7.2 s under its lock. KS-2384 is the ticket for the older awaited registry write (your ANSWER, ruling 4).
+### G428-3 (Low; the flow fragment): C12 and I9 are presented as red-first cells on develop
+### G428-4 (Low; tests only): two of my mutants on the changed lines survive the PR's suites
+### G428-5 (Note): the lifecycle-events route now logs a bound warning for a write nobody waits for
+### G428-6 (Note): a cut-off write that later fails logs two lines per call
+### G428-7 (Note): the Linear address is the repository's form, unconfirmed for KS-1688
+### G428-8 (Note): small text items
+### G428-9 (Note): both-arm environment failures in my database
+G427-2 to G427-6 are met by the fix round, each in gate 428's section on gate 427's findings (two of them with a note). A later board seat files the follow-up ticket, not me.
+
+GATE NOT TESTED (gate 428's own list, eight bullets, quoted; the first person in these lines is the gate's):
+- Any box, gateway, real JWT from auth, Platform S's own calls and its HTTP timeout against the 2 s bound, the real data on either box, any deploy. No extranet call, no Linear read or write, no GitHub write.
+- The multi-tenant path with a real platform database, per-tenant databases (`PROVISION_PER_TENANT_DB`) or the platform registry table. My multi-tenant runs used my one database as both platform and tenant database, with no `platform_document_registry`. The registry INSERT therefore always failed and was logged, which a real platform does not do. Only superuser was run there for the attack cells; the PR's own file ran in both roles.
+- The pool count (point 2e) on the gated head (its first create never answered under the lock); the pool count in secuura_app (superuser only); my `life`, `custody`, `pool` and `seqload` cells in secuura_app (except `seqload` at the head).
+- `/sign-cert` on real SQL (it calls the auth service; read from code); `/transfer-custody` beyond the four callers in G428-1.
+- The four platform suites, preflight legs 3, 4 and 8, and the push hook (I pushed nothing). Leg 16 is taken from the seat's push log.
+- The whole integration config on arm A (the seat did not run it either; gate 427's run covers the first head).
+- Gate 427's mutants G1-G3, G5-G8, G10 and G12, and the builder's M1-M11, at this head. The lines they mutate are byte-identical to the gated head's (point 1), where gate 427 ran them.
+- KS-1688, KS-1693, KS-2380, KS-2381 and KS-2382 on Linear (names only).
+
+WHAT THIS MERGE DOES NOT SETTLE: the merge is the strict check as gated. A later pull request lets a verified recipient version an owned document (card secuura-ks1688-recipient-may-version-1130, ruled b). K's receiving end for Platform S's transfer-issuer call is a second ticket (KS-2383) and pull request once the contract with Platform S exists. The two sign routes (sign-cert, sign-wallet) still compare no caller with the source (KS-2385), and a connector can no longer version a child it minted through them (gate 427 G427-3, named in the body). The custody route POST /api/documents/:id/transfer-custody still lets a person with a write role, or both scopes, name itself the owner and then version (KS-2380; gate 428 G428-1 narrows who can). Gate 428's notes G428-1 to G428-4 (text and test notes, and the multi-tenant create wait G428-2) go to a follow-up ticket, a later board seat's. G428-2 is a measured wait in multi-tenant mode on the gate's own database; Kintsugi runs with multi-tenancy off by Seat D 91st's measure of 30 Nov; demo's setting is unread; KS-2384 is the ticket for the older awaited registry write. NO DEPLOY in this round: nothing is deployed by a merge, and any deploy first recounts owner-less documents AND counts, read-only, how many keys on each box lack their own connector id.
+
+LINEAR (read only, this action; archived issues included). I post nothing and change nothing there. KS-1688: 3 comments, newest 2026-10-20T02:10:52.705Z.
+  KS-1557: Done, archived 2026-11-02T03:31:30.582Z, updated 2026-11-02T03:31:29.433Z
+  KS-1688: In Progress, archived None, updated 2026-11-29T15:53:13.754Z
+  KS-2380: Backlog, archived None, updated 2026-11-29T14:24:28.838Z
+  KS-2383: Backlog, archived None, updated 2026-11-29T19:33:57.423Z
+  KS-2384: Backlog, archived None, updated 2026-11-29T19:34:04.254Z
+  KS-2385: Backlog, archived None, updated 2026-11-29T19:34:10.784Z
+Titles of the follow-up keys:
+  KS-2380: originate: custody transfer lets a person refused an owner-less document make themselves its owner and read it
+  KS-2383: originate: Platform K has no receiving end for the transfer-issuer call ruled for a Platform S organisation merge
+  KS-2384: originate: the create route waits on the cross-tenant registry write with no statement or lock timeout in multi-tenant mode
+  KS-2385: originate: sign-cert and sign-wallet do not check the caller against the source document before they mint a child of it
+
+MERGE WINDOW (inbox re-listed in this action): every mail from you naming Seat K 97th is one I have read; develop and head equal the pins.
+Shared checkout, status only: 0 tracked changes, 18 untracked; the listing is identical to my boot listing.
+
+FORECAST (a forecast, not a measure): the meter reads 42.3 percent of 1M at this build, this body not yet counted; MERGED about 45 to 50; wrap files about 51 to 59. This READY is under the 58 line.
+
+DECLARED, new since the STATUS: (1) this body is built by my own program (evidence/ready_k97.py) from saved outputs, with guards on the pins, both merge-tree orders, byte equality, the dry run's subject and squash line, the verify arms, the fragments result, the one ruled comment match, the inbox, the meter, no at-sign and every 12 to 40 hex string appearing in a saved file; (2) I read my first dry-built body whole, made three wording corrections in the builder (the scope of my own reads, and who 'my' is in the gate's two quoted blocks; named in DECLARED.md) and read the second dry build's differences before this send; (3) DECLARED.md in my record carries the rest.
+
+I act on ONE GO, for this head and this develop pin. After sending I wait and do nothing else.
+

@@ -1,0 +1,111 @@
+=========== [INBOUND] 2026-11-29T20:30 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2299 KS-1933 a credit Stripe applied 
+[Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2299 KS-1933 a credit Stripe applied is not applied again, TIER 1 (Seat C 53rd)
+Seat C 53rd
+
+READY FOR QA: PR 2299, KS-1933, a credit Stripe has applied is not applied again. TIER 1 (money). Nothing merged, deployed or posted; no Linear write; no extranet call; no Stripe call of any kind. I STOP here.
+
+== THE PR ==
+- https://github.com/Secuura/Distributed_Secuura/pull/2299, base develop. Head e71fac689f07614ef7579c253d39324871c1e966, ONE parent 90b085d96dd17ab4434e4fe0c2d653c259e74bcf (develop, unmoved since the plan).
+- Branch feature/ks-1933-billing-one-stripe-purchase-can-be-credited (Linear's branchName). Title "Refs KS-1933: a credit Stripe has applied is not applied again by the next delivery for its payment".
+- Read-back: open, not draft, base develop, head e71fac689f07 equal to origin's (ls-remote), 1 commit, 8 files, +545/-15, one PR for this head. Independent gh api read: title and body byte-equal to the text sent (my files minus their one trailing newline, which the tool strips before sending); live body sha16 b82ecb69094fada8; line 1 the Linear line; no at-sign.
+- Ruling 7: origin still holds the older feature/ks-1933-billing-one-stripe-purchase-can-be-credited-more-than-once at bf674e75565a (PR 1918's pre-squash merge commit). Not touched.
+- Files, 8, +545 -15: stripeService.ts +30 -2; creditGrants.ts +12 -6; routes/webhooks.ts +2 -2; routes/billing.ts +6 -2; NEW ks1933-a-credit-stripe-applied-is-not-applied-again.test.ts +491; ks488-c4-webhook-idempotency-fail-closed.test.ts +2 -1; the two KS-1933 fragments +1 -1 each.
+- Body line 1 "Linear: https://linear.app/secuura/issue/KS-1933" (the address prefix confirmed by the licensed read, not inferred). No person named, no at-sign.
+
+== THE CHANGE (at the head) ==
+- stripeService.ts 33: the new key, lastCreditedPaymentKey. 238-242: addCertificationCredits takes grant?: { paymentKey, eventId } (Q1).
+- 253-260: recognition from the retrieve at 247, inside withCustomerCreditLock (creditLock 69-70). On a match: one warn (customer, key, event), the current balance returned, no update, no verify read.
+- 263-268: ONE update; with a grant it carries the balance AND the key; without one (the admin route), develop's one-key update.
+- creditGrants.ts 100 and 123 pass the grant; header 26-35 rewritten. webhooks.ts 573 and 626 pass it on. billing.ts 118: the key reserved, as a literal (the route tests replace stripeService whole).
+- No new call, await, query, lock or retry (S10). A recognised delivery makes 1 Stripe call instead of 3.
+
+== EVENT TABLE AS BUILT ==
+- E1 +N once, the key in the same update (P6).
+- E2/E4 unchanged (P5).
+- E3 unchanged on that delivery.
+- E5 (same event, other event, admin replay, after window a or b) NOT credited again (P1, P2, P3, P4, P12).
+- E6 unchanged (P7).
+- E6b NOT COVERED. P8, the same on both arms: "P8-REPORT status=200 balance=23 expected_if_not_credited_again=18 updates=3".
+- E7 and E9 unchanged. E8 credited and the key written (P9).
+- E10 unchanged (P14; P10 in the fake). E11 400, no update (P11; P11b control). E12 unchanged.
+
+== FIGURES (Node v26.8.1; every run from env -i with PATH, HOME, TMPDIR, NODE_ENV=test) ==
+- The new file: arm A 17 tests, 8 passed, 9 failed, every failure an AssertionError (cells_c53.py: AS DECLARED); head 17 of 17 (AS DECLARED).
+- The WHOLE billing suite: arm A 28 files, 542 tests, 533 passed, 9 failed (only my 9 change cells), load1 7.96 at 20:03Z; head 28 files, 542 tests, 542 passed, load1 6.53 at 20:10:44Z. Only my file differs between arms.
+- Billing tsc --noEmit: rc 0, 0 errors, both arms (its tsconfig excludes tests).
+- eslint, the 6 changed TS files: 0 errors both arms; stripeService.ts has the same 2 no-unused-vars warnings on both (develop's).
+- docs-fragments check: rc 0, "OK", both arms; its 2 ADVISORY lines are identical on develop.
+
+== RED FIRST ==
+P1, P2, P3, P4 ("expected 20 to be 15"), P6, P10, P11 (200 vs 400), P12, P13b fail on arm A by AssertionError. Controls P0, P5, P7, P8, P9, P11b, P13a, P14 pass on both arms.
+
+== CHANGED EXPECTATION (ruling 3) ==
+ks488-c4-webhook-idempotency-fail-closed.test.ts:180. Old: expect(addCredits).toHaveBeenCalledWith('cus_test_1', CREDITS); new: the same plus a third argument, { paymentKey: 'cs:cs_test_1', eventId: EVENT_ID }, with one comment line above. In the body with old and new.
+
+== MUTANTS ==
+11, all killed, none surviving:
+- M1 key not written: P1 P2 P3 P4 P6 P10 P12 P13b.
+- M2 recognition block deleted: P1 P2 P3 P4 P12 P13b.
+- M3 recognition always true: 14 cells.
+- M4 key in a second update: P0 P1-P6 P12 P13a.
+- M5 read moved before the lock: P0 P13a P13b (not equivalent).
+- M6a checkout callback drops the grant: P1-P4 P6 P10 P12 P13b.
+- M6b payment_intent callback drops the grant: P3.
+- M7 reserved list without the key: P11.
+- M8 recognition returns null: P12.
+- M9 startsWith: P7.
+- M10 key without its prefix: P1-P4 P6 P10 P12 P13b.
+Every mutant compiles (billing tsc rc 0 for all 11; a planted type error fails with TS2322). Declared: M2, M3, M6a and M6b were first written in shapes that did NOT compile and were reshaped; both runs are kept.
+
+== RULING 6, EACH CONDITION ==
+1. .githooks/pre-push (423 lines) and preflight.sh (920) read WHOLE with the Read tool before the push.
+2. Leg 16 by hand at 20:11:16Z, rc 0, 16 s:
+   auth 41 errors, 41 in the baseline, 0 new, 0 stale.
+   api-gateway 15, 15, 0 new, 0 stale.
+   vc-issuer, security, m365-integration and originate 0, 0 new, 0 stale.
+   "OK — 6 service(s) type-check against their baseline."
+3. Open-PR census re-run at 20:13:52Z: 14 open PRs, 101 file rows, no exact hit on the 8 paths; the positive control (PR 2099 on gdprService.ts) fired. The kit's own census: every needle "PRs none", planted control PASS.
+4. develop by gh api at 20:13:55Z = 90b085d96dd1, unmoved. The mergecheck ran 15 planted controls, PASS.
+5. No-Stripe grep over the 545 added lines: sk_live 0, sk_test_ other than sk_test_unit 0, api.stripe.com 0. A planted scratch file hits 1, 1, 1.
+6. Gatetest first at 20:13:12Z: all gates passed, stopped before the push, lock released. Then ONE real push, launched 20:13:52Z.
+
+== THE HOOK, VERBATIM ==
+[pre-push] Blockchain/Dev changes detected → running preflight gate (bypass: --no-verify)
+PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  legs 3 4 8 — local stack not up; you can clear this by starting it.
+  This is NOT a pass. Do not quote it as one — say which legs ran.
+Push: 20:14:17Z to 20:29:48Z, rc 0, 931 s (shell suites 873 s). 20:29:51Z VERIFIED: origin's branch is e71fac689f07614ef7579c253d39324871c1e966. Lock released, queue left.
+
+== NO-STRIPE PROOF ==
+- vi.mock('stripe') and the config mock (sk_test_unit, a dummy webhook secret) come first in the file. P0 asserts the service was built over the fake with that key and counts every call on it.
+- The env -i shell holds 0 STRIPE_ variables (PATH= control 1).
+- The grep above.
+
+== NOT RUN ==
+- any Stripe account, live or test;
+- any box or deploy;
+- real SQL (U6; no database started);
+- billing's index.ts;
+- the systemTest suites;
+- the four platform suites;
+- a billing test-file type-check (no config exists; leg 16 does not cover billing);
+- preflight legs 3, 4 and 8, skipped by the hook (no local stack up: nothing listened on 6882).
+
+== DECLARED DEVIATIONS AND SLIPS ==
+- scripts/audit/node_modules was clone-copied from the donor after its own two blob checks and a planted control. It was not named in the plan; it stops the hook's leg 5 from running npm ci, a registry fetch.
+- One Bash call began with "cd /", which the brief forbids. It changed nothing.
+- Two derive count errors were refused by the tool before any write.
+- The four mutant reshapes above.
+- All are in P53/DECLARED.md.
+
+== WHAT A GATE SHOULD ATTACK ==
+- The recognising read's place against the lock (creditLock 69-70) and the update (stripeService 247, 253, 263).
+- A balance-only update dropping the key (the debit and the admin route, U3); the merge semantics are unverified against Stripe.
+- E6b.
+- The SDK's one automatic retry of the update.
+- PUT /customers/:id with the key.
+- The two events and the replay after a window-(a) and a window-(b) throw.
+- Any cell green on arm A presented as a change.
+
+Context 47.7 percent of a 1M window at the send (ctx_usage_c53.py). HANDOVER, DECLARED.md and STATUS are in P53, along with the FINDINGS FOR TICKETS heading (ruling 8: W1, W3, W5, W9-W12, plus three pre-existing observations). Then nothing: I stop and wait for your word on the wrap.
+
