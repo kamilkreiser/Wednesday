@@ -13459,5 +13459,61 @@
   "project": "Datasec",
   "ts": "2026-11-29T13:10:45.117526+11:00",
   "text": "Datasec/OXPd: pick A Record. You don't need NS.\n\n1. Record type: A Record\n\n2. Host or name:\nprintsuite.mock\n\n3. Points to:\n192.168.20.220\n\n4. TTL: the lowest offered, then Add.\n\nWhy: the server's name has to point at this Mac, the connector. I measured its address just now as 192.168.20.220, and the design's default is a single public record like this one. The four NS records in the earlier steps would have handed mock.datasec-rd.com to an Azure zone, but the plan's content for that zone is this same printsuite record, so we skip the hand-off. That change is my call, and deleting the one record undoes it. Once it's saved I'll check it resolves. One risk the design names: some home routers block public names that point at private addresses. If yours does, the fallback is a local DNS on this Mac, which you've already approved."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:13:35.270398+11:00",
+  "text": "Datasec/OXPd: got your screenshot. Your message came through cut off at 'I understand the', so if there was more, send it again. In the empty third row of that A Record list:\n\nSub Domain:\nprintsuite.mock\n\nTTL: leave 300.\n\nIP Address:\n192.168.20.220\n\nThen click UPDATE. Leave the two rows above it untouched. 192.168.20.220 is this Mac's address, which I re-measured just now. Once it saves I'll check the name from Crazy Domains' own nameserver and tell you here when it answers."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:15:45.622249+11:00",
+  "text": "Datasec/OXPd: that's exactly right. printsuite.mock points at 192.168.20.220 and is showing Pending. No more action needed from you. I'm checking Crazy Domains' nameserver every 15 seconds and will tell you here the moment it answers."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:17:54.980418+11:00",
+  "text": "Datasec/OXPd: printsuite.mock.datasec-rd.com now resolves to 192.168.20.220. That's at Crazy Domains' own nameserver and at Cloudflare's public resolver, checked 15:17. No action needed from you.\n\nOne thing I'm watching: your router (192.168.20.1) answered NXDOMAIN for the name at 15:18, while www.datasec-rd.com resolved through it normally. That's probably a cached answer from before you added the record, held for up to an hour. I'll re-check about 16:20. If the router still answers NXDOMAIN then, it's blocking a public name that points at a private address. The fallback is a small DNS on this Mac for the lab, which your printer grant already covers. I'd tell you before switching."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:18:30.546499+11:00",
+  "text": "Datasec/OXPd, correction to my 15:17 message: the name does not resolve reliably yet. At 15:18 I queried both Crazy Domains nameservers three times each, and only 2 of the 6 queries returned 192.168.20.220; the other 4 said NXDOMAIN. Cloudflare and Google both answered NXDOMAIN at 15:18:11. So their servers are still syncing the record, which matches the 'Pending' you saw. The router's NXDOMAIN is most likely the same thing, not the router blocking it. Still no action needed from you. Resolvers may hold the NXDOMAIN for up to an hour, so I'll re-check through the router until about 16:30 and tell you the outcome either way."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:48:34.023657+11:00",
+  "text": "Datasec/OXPd: thanks, licence bought and DNS done. Both cards are ruled. One click is left for you: assigning the licence to the test user. The steps and the direct link are on the new card on Fleet Activity. The record is on Crazy Domains' second server now, and I'm still watching the first one and your router."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T15:56:45.084868+11:00",
+  "text": "Datasec/OXPd: PR 77 landed at 15:56. It's the server route for the printer's sign-in agent, slice 1. GitHub checks: 2991 tests passed on Linux and Windows, code scanning 0. It still answers any caller, so no build may leave the lab until the next slice puts the per-device credential check in front of it. Also live: the Graph fix (no duplicate sends) is in its review gate, and the scan-job and card-reader lanes are building. No action needed from you beyond the licence card."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T16:18:12.937199+11:00",
+  "text": "Datasec/OXPd: printsuite.mock.datasec-rd.com now resolves everywhere. At 16:18 I sent 3 queries each to both Crazy Domains nameservers, your router, Cloudflare and Google: 15 of 15 returned 192.168.20.220. Your router passes it through, so the local DNS fallback isn't needed. No action needed from you."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-11-29T16:38:47.900768+11:00",
+  "text": "Datasec/OXPd: PR 78 landed at 16:37. It's the 'no duplicates' rule you ruled on this afternoon. A mail send, Teams post or registration that hits a Microsoft throttle is no longer sent twice. It stops and reports that it may have gone, so the app can offer a retry. Reads and uploads still retry as before. Checks: 3019 tests passed on Linux and Windows, code scanning 0. The Mailflow and Teams send lanes are being redrafted on top of it now. No action needed from you."
  }
 ]
