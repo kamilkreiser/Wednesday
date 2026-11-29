@@ -12,7 +12,7 @@ status: live
 - Open the family file in families/ or the lesson itself the moment a rule fires or a diagnosis needs its cases.
 - Lessons that say the same thing are merged into one line; the count carries their combined reinforcement.
 
-Counts: 296 lessons, 383 rule lines, 319 on this card, 1 enforced, 12 dead, 25 superseded, 26 other-seat-only
+Counts: 297 lessons, 384 rule lines, 320 on this card, 1 enforced, 12 dead, 25 superseded, 26 other-seat-only
 
 ## Most reinforced (read these first)
 - [×806] Before stating any fact in a brief, score, report or ack: take it from a read made in the same action, never a widget, board column, error string, capped query or my earlier prose; name the instrument inline. Never state a mechanism I have not read. — `2026-08-14_i-read-representations-they-read-sources.md`
@@ -155,6 +155,7 @@ Counts: 296 lessons, 383 rule lines, 319 on this card, 1 enforced, 12 dead, 25 s
 - [×1] When a turn expects a spoken (voice) reply from Kam: ask at most ONE question and queue the rest privately. Dense multi-part statements are fine; parallel questions are not. — `2026-07-31_one-question-at-a-time.md`
 - [×1] When sending a brief, answer or ruling to an agent: no cc to Kam, and never write 'Kam is CC'd' or point at any closing mechanism not verified to exist. Anything Kam must see goes to him directly (chat, dashboard, or mail addressed to him). — `2026-08-12_no-cc-kam-on-agent-mail.md`
 - [new] When a long-term Secuura development question comes up (roadmap date, design direction, contract change): add it to the monthly Kam-Stuart meeting agenda (BLUF, options, measurements), not an ad-hoc ask. Near-term fixes and merges never wait for it. — `2026-10-30_kam-and-stuart-meet-monthly-on-long-term-development.md`
+- [new] When a card to Kam offers 'leave the gap open, named' against 'close it with one more round': recommend closing it unless a MEASURED cost says otherwise; put the extra round's cost on the card as a number. — `2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md`
 
 ## enforcement-in-the-path
 - [×273] Build safeguards in the path (hook, gate, refusal), not beside the work. A beside-the-work one needs an arming step AND a doctor check that it is armed. If I can finish the action without it, it is only a rule. Agent silence is a question, not an answer. — `2026-08-09_an-enforcement-you-must-arm-is-not-one.md`

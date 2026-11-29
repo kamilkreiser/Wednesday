@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-11-30 07:34 from 296 lesson files (1,245,390 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-11-30 07:40 from 297 lesson files (1,248,604 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8374,4 +8374,16 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - "What if it fails" and "what if it never returns" are two questions. Any ruling that adds an await, a retry, a lock or a poll to a request path states the bound, and what the caller receives when it passes, in the same sentence.
 - A method borrowed from another seat ("the gate did the same") is checked against what THIS seat will run that the other did not (a hook, a push, a deploy step).
 - These questions go to the builder in the plan answer. The gate is the check on the answer, not the first place the question is asked.
+
+
+## When a card offers 'leave the gap, named' or 'close it with one more round', recommend closing it
+`2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md` · preference · 2026-11-30 · status: live
+
+**The lesson:** when a card to Kam sets "leave the gap open and write it down" against "close it with one more round of work", my recommendation is to close it, unless a cost I have measured says otherwise. The card gives the extra round's cost as a number (seats, rounds, hours, money, risk), so he weighs a real cost and not my caution.
+
+**How to apply:**
+- When drafting a card, notice when one option is "leave X open, named/ticketed" and another is "one more round closes X". Recommend closing it by default.
+- Recommend leaving it open only on a MEASURED cost: a figure, a risk class (production, money, irreversible, a client person's call), or a conflict with an earlier ruling of his. Never on an unmeasured "rare" or "may not matter". If the reason is unmeasured, say so on the card.
+- Put the extra round's cost on the card as a number: how many seats or rounds, rough time, and any box or money it touches.
+- This governs my recommendation only. Signature classes still pause for him, and the default (what happens if he does not answer) can stay the conservative one.
 
