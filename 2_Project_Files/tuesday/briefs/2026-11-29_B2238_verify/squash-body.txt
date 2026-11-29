@@ -1,0 +1,35 @@
+Every GraphRequest now carries a re-send rule, GraphResend: ByMethod
+(the default, so no caller changes a line), Allowed or Never; any other
+value is refused with ArgumentOutOfRangeException naming resend.
+
+After a 429 or 503 a request goes again within the landed throttle
+bounds only when its rule is Allowed, or its rule is ByMethod and its
+method's name is ordinally GET, HEAD, PUT or DELETE (the methods RFC
+9110 section 9.2.2 names idempotent; a method name is case-sensitive,
+section 9.1). Every other request (a POST or a PATCH under ByMethod,
+any request under Never) ends at once as the new failure kind
+GraphFailure.NotResent, appended last, carrying the status, the one
+send in Attempts and the server's readable wait in ThrottleWait: it
+was sent once, and whether the service acted on it is not known.
+
+After a 401 every request but a Never one keeps the landed one refresh
+and one more send with the new token (a 401 says the request was not
+applied, RFC 9110 section 15.5.2); under Never the 401 stands with no
+refresh. A time-out or a failure below HTTP is still never sent again.
+The paging walk's pages are GETs under ByMethod, as before; the piece
+upload keeps its own rule.
+
+What changes for the landed callers: the three createUploadSession
+POSTs (SharePoint, OneDrive, Teams), the SharePoint column-value PATCH,
+the CSA store's PATCH and the Universal Print registration submit now
+end as NotResent on a 429 or 503 instead of going again; every GET and
+walk is unchanged. The layer gains a README with the rule and its
+limits; how Microsoft Graph really answers a 401, 429 or 503 is
+UNMEASURED.
+
+Cells S01 to S08 (28 cases) against the landed fake handler; the
+landed cell that sent a POST twice on a 503 is renamed and given
+Allowed, its assertions kept. Nothing ran against a tenant or a
+Microsoft host. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

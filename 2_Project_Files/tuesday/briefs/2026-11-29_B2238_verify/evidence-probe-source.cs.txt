@@ -1,0 +1,213 @@
+using System.Net;
+using System.Reflection;
+
+namespace Datasec.Suite.Graph.Tests;
+
+/// <summary>Gate probes (never committed). Each prints its rows to the probe log and asserts only the safety property.</summary>
+public sealed class GateProbeTests
+{
+    private static readonly string LogPath = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2238/logs/probe-out.txt";
+    private static readonly object Gate = new();
+
+    private static void Print(string line)
+    {
+        lock (Gate)
+        {
+            File.AppendAllText(LogPath, line + "\n");
+        }
+    }
+
+    private static string Kind(Exception? e) => e is GraphCallException g ? "GraphCallException " + g.Kind + " status " + (g.StatusCode is null ? "null" : ((int)g.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture)) + " attempts " + g.Attempts : e is null ? "none" : e.GetType().Name;
+
+    private static async Task<(string Outcome, int Sends, int Refreshes, int Waits)> RunAsync(Func<SeenRequest, HttpResponseMessage> answer, GraphRequest request, GraphOptions? options = null)
+    {
+        using CancellationTokenSource guard = Guard.TenSeconds();
+        using Rig rig = new(answer, options);
+        string outcome;
+        try
+        {
+            GraphResponse response = await rig.Client.SendAsync(request, rig.Tokens, guard.Token);
+            outcome = "OK " + (int)response.StatusCode;
+        }
+        catch (Exception e)
+        {
+            outcome = Kind(e);
+        }
+
+        return (outcome, rig.Graph.Sends, rig.Tokens.Refreshes, rig.Delay.Waits.Count);
+    }
+
+    [Fact]
+    public async Task G01_ThrottleThen201UnderEachRule()
+    {
+        foreach (int status in new[] { 429, 503 })
+        {
+            foreach (string method in new[] { "POST", "PATCH", "GET", "PUT", "DELETE", "HEAD" })
+            {
+                foreach (GraphResend rule in new[] { GraphResend.ByMethod, GraphResend.Allowed, GraphResend.Never })
+                {
+                    var r = await RunAsync(seen => seen.Index == 0 ? Answers.RetryAfter(status, "0") : Answers.Json(201, "{}"), new GraphRequest(new HttpMethod(method), "me/messages", () => new StringContent("{}"), resend: rule));
+                    Print($"G01 {status}-then-201 {method} {rule}: sends {r.Sends}, outcome {r.Outcome}, waits {r.Waits}");
+                    bool forbidden = rule == GraphResend.Never || (rule == GraphResend.ByMethod && method is "POST" or "PATCH");
+                    if (forbidden)
+                    {
+                        Assert.Equal(1, r.Sends);
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task G02_The401PathNeverLoops()
+    {
+        (string Name, int[] Script, string Method, GraphResend Rule)[] rows =
+        [
+            ("401,401", [401, 401, 201], "POST", GraphResend.ByMethod),
+            ("401,401", [401, 401, 201], "GET", GraphResend.Allowed),
+            ("401,503,401", [401, 503, 401, 201], "GET", GraphResend.ByMethod),
+            ("503,401,401", [503, 401, 401, 201], "GET", GraphResend.ByMethod),
+            ("401,429,401", [401, 429, 401, 201], "POST", GraphResend.Allowed),
+            ("401x6", [401, 401, 401, 401, 401, 401], "PUT", GraphResend.Allowed),
+            ("401,201", [401, 201], "GET", GraphResend.Never),
+            ("401,429", [401, 429, 201], "PATCH", GraphResend.ByMethod),
+            ("429,401", [429, 401, 201], "POST", GraphResend.Allowed),
+        ];
+        foreach (var row in rows)
+        {
+            int[] script = row.Script;
+            var r = await RunAsync(seen => seen.Index < script.Length ? (script[seen.Index] is 429 or 503 ? Answers.RetryAfter(script[seen.Index], "0") : (script[seen.Index] == 201 ? Answers.Json(201, "{}") : Answers.Status(script[seen.Index]))) : Answers.Status(401), new GraphRequest(new HttpMethod(row.Method), "me/x", resend: row.Rule));
+            Print($"G02 {row.Name} {row.Method} {row.Rule}: sends {r.Sends}, refreshes {r.Refreshes}, outcome {r.Outcome}");
+            Assert.True(r.Refreshes <= 1);
+        }
+    }
+
+    [Fact]
+    public async Task G03_NotResentOnlyFor429Or503()
+    {
+        int[] statuses = [400, 401, 403, 404, 405, 408, 409, 410, 412, 413, 425, 428, 431, 500, 501, 502, 504, 507, 509, 529, 599, 302, 304, 100];
+        foreach (GraphResend rule in new[] { GraphResend.ByMethod, GraphResend.Never })
+        {
+            foreach (int status in statuses)
+            {
+                var r = await RunAsync(seen => seen.Index == 0 ? Answers.RetryAfter(status, "0") : Answers.Json(201, "{}"), new GraphRequest(HttpMethod.Post, "me/x", resend: rule));
+                Print($"G03 POST {rule} first {status}: sends {r.Sends}, outcome {r.Outcome}");
+                Assert.DoesNotContain("NotResent", r.Outcome, StringComparison.Ordinal);
+            }
+        }
+
+        var t = await RunAsync(_ => throw new HttpRequestException("synthetic"), new GraphRequest(HttpMethod.Post, "me/x"));
+        Print($"G03 POST ByMethod transport failure: sends {t.Sends}, outcome {t.Outcome}");
+        Assert.DoesNotContain("NotResent", t.Outcome, StringComparison.Ordinal);
+        var t2 = await RunAsync(seen => seen.Index == 0 ? throw new HttpRequestException("synthetic") : Answers.Json(201, "{}"), new GraphRequest(HttpMethod.Get, "me/x", resend: GraphResend.Allowed));
+        Print($"G03 GET Allowed transport failure then 201: sends {t2.Sends}, outcome {t2.Outcome}");
+    }
+
+    [Fact]
+    public async Task G04_TheMethodNameCompare()
+    {
+        string[] names = ["GET", "get", "Get", "gET", "HEAD", "head", "PUT", "put", "DELETE", "delete", "POST", "post", "PATCH", "patch", "OPTIONS", "TRACE", "CONNECT", "MERGE", "QUERY", "GET ", " GET", "GET\t", "GЕT", "GET​", "ＧＥＴ", "G-E-T", "GETX", "GE"];
+        MethodInfo? normalize = typeof(HttpMethod).GetMethod("Normalize", BindingFlags.NonPublic | BindingFlags.Static);
+        Print($"G04 HttpMethod sealed {typeof(HttpMethod).IsSealed}; internal Normalize found {normalize is not null}; Parse public {typeof(HttpMethod).GetMethod("Parse", BindingFlags.Public | BindingFlags.Static) is not null}");
+        foreach (string name in names)
+        {
+            HttpMethod method;
+            try
+            {
+                method = new HttpMethod(name);
+            }
+            catch (Exception e)
+            {
+                Print($"G04 [{Escape(name)}] constructor refused: {e.GetType().Name}");
+                continue;
+            }
+
+            bool rule = GraphClient.MayResendAfterThrottle(method, GraphResend.ByMethod);
+            HttpMethod upper = new(name.ToUpperInvariant());
+            bool equalsUpper = method.Equals(upper);
+            bool opEqualsGet = method == HttpMethod.Get;
+            string wire = normalize is null ? "n/a" : ((HttpMethod)normalize.Invoke(null, [method])!).Method;
+            var r = await RunAsync(seen => seen.Index == 0 ? Answers.RetryAfter(503, "0") : Answers.Json(201, "{}"), new GraphRequest(method, "me/x"));
+            Print($"G04 [{Escape(name)}] .Method [{Escape(method.Method)}] MayResend(ByMethod) {rule} | Equals(upper) {equalsUpper} | ==Get {opEqualsGet} | Normalize -> [{Escape(wire)}] | 503-then-201 sends {r.Sends} {r.Outcome}");
+            bool safe = method.Method is "GET" or "HEAD" or "PUT" or "DELETE";
+            Assert.Equal(safe ? 2 : 1, r.Sends);
+        }
+    }
+
+    [Fact]
+    public async Task G05_AroundTheRule()
+    {
+        var a = await RunAsync(_ => Answers.RetryAfter(429, "0"), new GraphRequest(HttpMethod.Post, "me/x", resend: GraphResend.Allowed), new GraphOptions(Synthetic.Base) { MaxThrottleRetries = 0 });
+        Print($"G05 Allowed POST 429 always, MaxThrottleRetries 0: sends {a.Sends}, outcome {a.Outcome}");
+        var b = await RunAsync(_ => Answers.RetryAfter(429, "0"), new GraphRequest(HttpMethod.Post, "me/x", resend: GraphResend.Allowed));
+        Print($"G05 Allowed POST 429 always, default bounds: sends {b.Sends}, outcome {b.Outcome}");
+        var c = await RunAsync(_ => Answers.RetryAfter(429, "0"), new GraphRequest(HttpMethod.Get, "me/x"));
+        Print($"G05 ByMethod GET 429 always, default bounds: sends {c.Sends}, outcome {c.Outcome}");
+        var d = await RunAsync(_ => Answers.RetryAfter(503, "Wed, 21 Oct 2015 07:28:00 GMT"), new GraphRequest(HttpMethod.Post, "me/x"));
+        Print($"G05 ByMethod POST 503 with a past HTTP-date: sends {d.Sends}, outcome {d.Outcome}");
+        var e = await RunAsync(_ => Answers.RetryAfter(429, "nonsense"), new GraphRequest(HttpMethod.Patch, "me/x"));
+        Print($"G05 ByMethod PATCH 429 with an unreadable wait: sends {e.Sends}, outcome {e.Outcome}");
+
+        // One stream held by the factory, sent twice under Allowed: the second body.
+        using CancellationTokenSource guard = Guard.TenSeconds();
+        using MemoryStream held = new([1, 2, 3, 4]);
+        using Rig rig = new(seen => seen.Index == 0 ? Answers.RetryAfter(503, "0") : Answers.Json(201, "{}"));
+        string outcome;
+        try
+        {
+            await rig.Client.SendAsync(new GraphRequest(HttpMethod.Post, "me/x", () => new StreamContent(held), resend: GraphResend.Allowed), rig.Tokens, guard.Token);
+            outcome = "OK";
+        }
+        catch (Exception ex)
+        {
+            outcome = Kind(ex);
+        }
+
+        List<SeenRequest> seenAll = rig.Graph.Seen;
+        Print($"G05 Allowed POST over ONE held stream, 503 then 201: sends {seenAll.Count}, outcome {outcome}, first body length {seenAll[0].ContentLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"} first byte {seenAll[0].FirstByte?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"}, second body length {(seenAll.Count > 1 ? seenAll[1].ContentLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null" : "-")} second first byte {(seenAll.Count > 1 ? seenAll[1].FirstByte?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null" : "-")}");
+    }
+
+    [Fact]
+    public async Task G06_TheWalkAndConcurrency()
+    {
+        using CancellationTokenSource guard = Guard.TenSeconds();
+        using (Rig rig = new(seen => seen.Index switch
+        {
+            0 => Answers.Status(401),
+            1 => Answers.RetryAfter(429, "0"),
+            _ => Answers.Json(200, Synthetic.Page(["a"])),
+        }))
+        {
+            (List<GraphPage> pages, Exception? error) = await rig.WalkAsync("items", 10, guard.Token);
+            Print($"G06 walk 401,429,200: pages {pages.Count}, error {Kind(error)}, sends {rig.Graph.Sends}, refreshes {rig.Tokens.Refreshes}, waits {rig.Delay.Waits.Count}");
+        }
+
+        using (Rig rig = new(_ => Answers.RetryAfter(503, "0")))
+        {
+            GraphRequest post = new(HttpMethod.Post, "me/x");
+            Task<GraphResponse>[] calls = [.. Enumerable.Range(0, 8).Select(_ => rig.Client.SendAsync(post, rig.Tokens, guard.Token))];
+            int notResent = 0;
+            foreach (Task<GraphResponse> call in calls)
+            {
+                try
+                {
+                    await call;
+                }
+                catch (GraphCallException g) when (g.Kind == GraphFailure.NotResent)
+                {
+                    notResent++;
+                }
+            }
+
+            Print($"G06 eight concurrent POSTs on one client, 503 always: sends {rig.Graph.Sends}, NotResent {notResent}");
+            Assert.Equal(8, rig.Graph.Sends);
+        }
+
+        GraphRequest r1 = new(HttpMethod.Post, "me/x");
+        var o1 = await RunAsync(_ => Answers.RetryAfter(503, "0"), r1);
+        var o2 = await RunAsync(_ => Answers.RetryAfter(503, "0"), r1);
+        Print($"G06 the same GraphRequest object sent twice (two calls): sends {o1.Sends} then {o2.Sends}, outcomes {o1.Outcome} / {o2.Outcome}");
+    }
+
+    private static string Escape(string s) => string.Concat(s.Select(ch => ch is >= ' ' and <= '~' ? ch.ToString() : "\\u" + ((int)ch).ToString("X4", System.Globalization.CultureInfo.InvariantCulture)));
+}
