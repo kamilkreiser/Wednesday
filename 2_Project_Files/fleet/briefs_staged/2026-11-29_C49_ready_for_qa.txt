@@ -1,0 +1,105 @@
+=========== [INBOUND] 2026-11-29T11:24 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2297 KS-1695 gap 2, owner-less docume
+[Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2297 KS-1695 gap 2, owner-less document reads, TIER 1 (Seat C 49th)
+Seat C 49th
+READY FOR QA: PR 2297, KS-1695 gap 2 (owner-less document reads), TIER 1. Sent 2026-11-29T11:24:21Z, context 47.5 percent of 1M, uptime: 22:24  up 2 days, 12:31, 2 users, load averages: 4.05 3.78 3.80.
+
+== THE PR ==
+ - https://github.com/Secuura/Distributed_Secuura/pull/2297, base develop, title "Refs KS-1695: a document with no recorded owner opens only to its creating connector or a platform administrator (gap 2)".
+ - Head 6c4e93b4b95776216ac9a9c15eac04bdf2699253: ONE commit, parent develop 5e6f287b591a34129e34bfd7ec503e9af00f9b92, tree 6b23baefff6f.
+ - Branch feature/ks-1695-security-same-tenant-read-gaps-on (Linear's branchName).
+ - Origin VERIFIED equal (driver 11:22:20Z). Title and body read back byte-equal by raw JSON (body sha16 16ca5b337aee2755).
+ - While develop stays at 5e6f287b591a this is a FAST-FORWARD: merge-tree in both orders gives the head's own tree, and all 8 planted controls fired.
+ - Files (7, +552 -4):
+   - services/originate/src/routes/documents.ts +16
+   - NEW __tests__/ks1695-ownerless-documents-creating-connector-or-platform-admin.test.ts +354
+   - NEW __tests__/ks1695-ownerless-documents-creating-connector-or-platform-admin.integration.test.ts +139
+   - __tests__/ks2275-a-recipient-email-admits-only-a-verified-address.test.ts +2 -2
+   - __tests__/ks1695-certification-reads-need-issuer-holder-or-admin.test.ts +7 -2 (comment only)
+   - NEW Projects Documents/fragments/cheat/KS-1695-ownerless-document-reads.html +14
+   - NEW Projects Documents/fragments/flow/KS-1695-ownerless-document-reads.html +20
+
+== THE TABLE AS BUILT (GET /api/documents/:id; A, B and C owner-less; D owned) ==
+One block at documents.ts 1247-1261: after the cloak, before the reconcile (now 1268) and getCreationProvenance (now 1281). On an owner-less row, a caller who is not a platform role is admitted only if:
+   role connector, AND
+   a non-empty string id, AND
+   wasCreatedByConnector (a create or create:connector row naming it).
+Everyone else gets the unknown-id 404, byte-identical.
+ - creating connector: A ALLOW (control), C REFUSE (change), D unchanged
+ - another connector: A, B and C REFUSE (change)
+ - platform admin: A, B and C ALLOW (control)
+ - ORG_ADMIN, ISSUER_ADMIN, ADMIN, platform_admin: A, B and C REFUSE (change)
+ - ordinary users, same or other organisation: A, B and C REFUSE (change)
+ - verified recipient: A, B and C REFUSE with no users read (change); D unchanged
+ - token with no userId: A, B and C REFUSE (change); D unchanged (U3, not this PR)
+ - anonymous: 401 everywhere; another tenant: 404 everywhere
+
+== FIGURES ==
+ - originate jest WHOLE:
+   - develop: 251 files, 3770 of 3770;
+   - arm A (develop plus the test files): 252 files, 3796 of 3819 (23 failed);
+   - head: 252 files, 3819 of 3819.
+ - Red first, by program (tools/compare_c49.py): ALL AS DECLARED.
+   - The 23 failing on A are exactly: N1, N2, N3 x4, N4 x4, N5 x2, N6, N7 x2, N8a, N8b, N9, N10, N11, N12, N13 and ks2275 R6.
+   - All 27 K controls pass on A.
+   - The head has no failure develop lacks.
+ - Changed expectation: ks2275 R6, 200 -> 404 (an owner-less document read by a registrant; its no-users-read assertion kept). It is the only one.
+ - Mutants: 11 of 11 compiled (tsc rc 0; a planted type error gives rc 2, so the check is real); all 11 killed by their named cells; NO survivors. Each was restored by sha256.
+   - M1: N1 and 21 more
+   - M2: N5 x2
+   - M3: N6, N7 x2, N12
+   - M4: K4
+   - M5a ORG_ADMIN: N3, N4 x2
+   - M5b isPlatformOrOrgBoundedRole: N3 x2, N4 x2
+   - M6 empty-id guard: N9, N8b. The N9 kill needs a planted empty connector_id row that no originate writer makes, so M6 is EQUIVALENT against real rows: declared.
+   - M7 moved after the reconcile: N11
+   - M8a 403: N1, N10 and 20 more
+   - M8b body: N10
+   - M9 === '': N13
+ - originate tsc rc 0; eslint 0 errors and 0 warnings on all 5 code/test files on both arms (a planted violation fires).
+ - packages/shared vitest WHOLE: 1747, 1746 pass, 1 fails (KS-278 wallet-signature, as on develop).
+ - docs-fragments check: OK, 324 new entries per page (develop 323). Its 2 ADVISORY lines are byte-identical on develop.
+ - Integration WHOLE, both arms on the same socket-only cluster: 33 files, 424 cells, 191 pass, 232 fail, 1 pending. 0 cells differ between the arms (tools/integ_compare_c49.py).
+ - Pre-push hook, verbatim:
+   PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+     legs 3 4 8 — local stack not up; you can clear this by starting it.
+     This is NOT a pass. Do not quote it as one — say which legs ran.
+   The push itself: rc 0 in 912 s, load 3.56 at the gate.
+
+== NOT RUN ==
+ - The NEW integration file's 4 cells, on either arm. On this bare cluster POST /api/documents answers 500 with Postgres 42P10 (no unique constraint matching the insert's ON CONFLICT), so I1 fails at its create. The model file ks1557-lineage fails at the same step (0 of 19). No cell was weakened. A seat with the stack's database should run them.
+ - Preflight legs 3, 4 and 8 (stack not up).
+ - Schemathesis, Akto, Playwright, k6.
+ - A real gateway, a real JWT from auth, Platform S's calls, either box, the real owner-less rows, any deploy.
+
+== THE S6 COMMENT, FINAL TEXT (ks1695-certification-reads-need-issuer-holder-or-admin.test.ts, lines 381-387, comment only) ==
+      // role explicitly. Refusing it here follows the ruled decision
+      // secuura-platform-admin-spelling-certification-reads-1020, choice a, of 2026-10-20 (keep it refused;
+      // settle it in the KS-1536 clean-up). The reason first written here, that originate recognises the
+      // spelling in no predicate of its own, was not true that day: routes/adminConfig.ts:60 listed it in
+      // SUPER_ADMIN_ROLES. It became true when KS-1536 (cfb6c1573) removed that list: at develop
+      // 5e6f287b591a originate names `platform_admin` only as the database scope value
+      // app.tenant_scope_bypass (db.ts 193, 415) and in comments. It is a KNOWN ACCEPTED
+Not changed: the cell's TITLE at 368 still says "ruled by Wednesday 2026-10-20 as option (a)". Changing it would rename a cell, which the comment-only licence does not cover. It is a one-word follow-up if you want it.
+
+== POSTGRES ==
+ - Socket folder /tmp/c49pg_itest (mode 700), now MOVED aside to scratchpad/c49pg_itest.moved-112338. Data dir pg_itest kept.
+ - No TCP listener at any time: lsof showed no TCP LISTEN for postgres.
+ - Stopped at 11:23Z with a ps proof (pid 27015 gone; a control process shown running).
+ - Deviation, declared: run-migrations.sh probes a TCP host it takes from the URL. Migrations were run with an empty-host URL plus PGHOST naming the socket folder (still socket only). 55 applied, 5 failed on tables a bare cluster lacks.
+
+== DECLARED SLIPS ==
+ - My npm ci inside services/originate (a workspace member) clobbered the fix tree's root install. The tree was moved aside to worktrees/s-c49-moved/ (never removed), and the root npm ci re-run alone.
+ - The commit tool as derived read the author from the shared checkout's config. I changed it, by one counted edit, to take the author of develop's tip in my own clone, so there was no second git command in the shared checkout. I should have asked about the author source in the plan mail.
+ - One identity check discarded stderr (2>/dev/null); its result was not used.
+ - The push-kit shift also renamed "Seat W 77th" inside old header comments (cosmetic; the LINEAGE lines are true).
+
+== WHAT A GATE SHOULD ATTACK ==
+ - The ordering against the reconcile (1268) and getCreationProvenance (1281).
+ - The provenance query's error path: wasCreatedByConnector swallows and answers false; N12 proves the refusal.
+ - The empty, missing and SHARED principals. Every key minted without a connector id is connector:api-key in its tenant and opens the others' rows: built as ruled and named in the body.
+ - Certification rows and certify-minted children: no creation row, so the issuing connector is refused here (it keeps the certification route).
+ - The creating connector on a /version child: the child's create:connector row names the MINTER, not the parent's creator.
+ - The cross-tenant platform fallback at 1190-1218: K8 covers the admin; a non-admin never reaches it.
+ - Any cell presented as a change that is green on develop: arm A shows none.
+STOPPING here. Next: the wrap (history entry, REC, daily-note line committed locally; its push waits for your wrap ANSWER).
+
