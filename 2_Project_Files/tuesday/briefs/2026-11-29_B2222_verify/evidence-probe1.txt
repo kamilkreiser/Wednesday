@@ -1,0 +1,553 @@
+PROBE B2222 Unix 27.2.1 .NET 10.0.15
+== controls
+POSITIVE good upload: RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NEGATIVE slash name: ArgumentException ; NOT SENT (0 requests)
+== (a) file names: rule, outcome, request
+NAME 'a:b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a/b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a\b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a%2Fb' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a%2fb' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a%3Ab' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '..' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '.' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a..b' rule=True -> RETURNED ChannelFile[name 4 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/a..b:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'trail.' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'trail ' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME ' lead' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '~lead' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '~$lead.docx' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a.pdf\u000A' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a.pdf\u000D' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a\u0009b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a?b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a#b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a;b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a@b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a&b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a+b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a=b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '%' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a.pdf.' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '-' rule=True -> RETURNED ChannelFile[name 1 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/-:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME '_' rule=True -> RETURNED ChannelFile[name 1 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/_:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'a.pdf..' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '\uFF0F' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a\uFF0Fb' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a\u2215b' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'a\uFF0Eb' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME '\u00E9.pdf' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'e\u0301.pdf' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'A\u0130.pdf' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'CON' rule=True -> RETURNED ChannelFile[name 3 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/CON:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'con.pdf' rule=True -> RETURNED ChannelFile[name 7 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/con.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'aux' rule=True -> RETURNED ChannelFile[name 3 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/aux:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'desktop.ini' rule=True -> RETURNED ChannelFile[name 11 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/desktop.ini:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME '_vti_x.pdf' rule=True -> RETURNED ChannelFile[name 10 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/_vti_x.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME '.lock' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'x.lock' rule=True -> RETURNED ChannelFile[name 6 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/x.lock:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'Scan-0001.PDF' rule=True -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Scan-0001.PDF:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'scan-0001.pdf' rule=True -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'AAAAAAAAAAAAAAAAAAAAAAAA...(128 chars)' rule=True -> RETURNED ChannelFile[name 128 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+NAME 'AAAAAAAAAAAAAAAAAAAAAAAA...(129 chars)' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'AAAAAAAAAAAAAAAAAAAAAAAA...(255 chars)' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'AAAAAAAAAAAAAAAAAAAAAAAA...(256 chars)' rule=False -> ArgumentException ; NOT SENT (0 requests)
+NAME 'AAAAAAAAAAAAAAAAAAAAAAAA...(300 chars)' rule=False -> ArgumentException ; NOT SENT (0 requests)
+== (a2) ids on the upload path: drive and folder
+ID '...' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/.../items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '...' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/...:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '....' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/..../items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '....' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/....:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'a.' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/a./items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'a.' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/a.:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'b!x.' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!x./items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'b!x.' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/b!x.:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '.a' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/.a/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '.a' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/.a:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'a:b' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a:b' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a%3Ab' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a%3Ab' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a%2Fb' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a%2Fb' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a/b' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a/b' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\b' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\b' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a?b' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a?b' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a#b' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a#b' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID '!' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/!/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '!' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/!:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '!!' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/!!/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '!!' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/!!:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '-' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/-/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '-' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/-:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '_' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/_/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID '_' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/_:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'a\u000A' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\u000A' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\u000D' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\u000D' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a ' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a ' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID '\uFF1A' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID '\uFF1A' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\uFF0Fb' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'a\uFF0Fb' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+ID 'AAAAAAAAAAAAAAAAAAAAAAAA...(256 chars)' rule=True drive-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'AAAAAAAAAAAAAAAAAAAAAAAA...(256 chars)' rule=True folder-> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+ID 'AAAAAAAAAAAAAAAAAAAAAAAA...(257 chars)' rule=False drive-> ArgumentException ; NOT SENT (0 requests)
+ID 'AAAAAAAAAAAAAAAAAAAAAAAA...(257 chars)' rule=False folder-> ArgumentException ; NOT SENT (0 requests)
+== (a3) fuzz: every UTF-16 code unit at the start, middle and end
+FUZZ name accepted 193 (outside the class 0); id accepted 198 (outside the class 0); 
+SHAPE https://graph.example.test/v1.0/drives/Aabc/items/Aabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Aabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abAc/items/abAc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abAc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcA/items/abcA:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcA:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Babc/items/Babc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Babc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abBc/items/abBc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abBc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcB/items/abcB:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcB:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Cabc/items/Cabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Cabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abCc/items/abCc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abCc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcC/items/abcC:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcC:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Dabc/items/Dabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Dabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abDc/items/abDc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abDc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcD/items/abcD:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcD:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Eabc/items/Eabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Eabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abEc/items/abEc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abEc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcE/items/abcE:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcE:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Fabc/items/Fabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Fabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abFc/items/abFc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abFc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcF/items/abcF:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcF:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Gabc/items/Gabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Gabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abGc/items/abGc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abGc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcG/items/abcG:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcG:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Habc/items/Habc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Habc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abHc/items/abHc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abHc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcH/items/abcH:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcH:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Iabc/items/Iabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Iabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abIc/items/abIc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abIc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcI/items/abcI:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcI:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Jabc/items/Jabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Jabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abJc/items/abJc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abJc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcJ/items/abcJ:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcJ:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Kabc/items/Kabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Kabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abKc/items/abKc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abKc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcK/items/abcK:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcK:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Labc/items/Labc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Labc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abLc/items/abLc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abLc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcL/items/abcL:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcL:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Mabc/items/Mabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Mabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abMc/items/abMc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abMc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcM/items/abcM:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcM:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Nabc/items/Nabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Nabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abNc/items/abNc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abNc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcN/items/abcN:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcN:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Oabc/items/Oabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Oabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abOc/items/abOc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abOc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcO/items/abcO:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcO:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Pabc/items/Pabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Pabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abPc/items/abPc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abPc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcP/items/abcP:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcP:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Qabc/items/Qabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Qabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abQc/items/abQc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abQc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcQ/items/abcQ:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcQ:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Rabc/items/Rabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Rabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abRc/items/abRc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abRc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcR/items/abcR:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcR:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Sabc/items/Sabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Sabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abSc/items/abSc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abSc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcS/items/abcS:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcS:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Tabc/items/Tabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Tabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abTc/items/abTc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abTc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcT/items/abcT:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcT:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Uabc/items/Uabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Uabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abUc/items/abUc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abUc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcU/items/abcU:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcU:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Vabc/items/Vabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Vabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abVc/items/abVc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abVc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcV/items/abcV:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcV:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Wabc/items/Wabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Wabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abWc/items/abWc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abWc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcW/items/abcW:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcW:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Xabc/items/Xabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Xabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abXc/items/abXc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abXc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcX/items/abcX:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcX:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Yabc/items/Yabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Yabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abYc/items/abYc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abYc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcY/items/abcY:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcY:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/Zabc/items/Zabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/Zabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abZc/items/abZc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abZc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcZ/items/abcZ:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcZ:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/aabc/items/aabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/aabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abac/items/abac:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abac:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abca/items/abca:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abca:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/babc/items/babc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/babc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abbc/items/abbc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abbc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcb/items/abcb:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcb:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/cabc/items/cabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/cabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcc/items/abcc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcc/items/abcc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/dabc/items/dabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/dabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abdc/items/abdc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abdc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcd/items/abcd:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcd:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/eabc/items/eabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/eabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abec/items/abec:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abec:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abce/items/abce:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abce:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/fabc/items/fabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/fabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abfc/items/abfc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abfc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcf/items/abcf:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/gabc/items/gabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/gabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abgc/items/abgc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abgc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcg/items/abcg:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcg:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/habc/items/habc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/habc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abhc/items/abhc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abhc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abch/items/abch:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abch:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/iabc/items/iabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/iabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abic/items/abic:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abic:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abci/items/abci:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abci:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/jabc/items/jabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/jabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abjc/items/abjc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abjc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcj/items/abcj:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcj:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/kabc/items/kabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/kabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abkc/items/abkc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abkc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abck/items/abck:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abck:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/labc/items/labc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/labc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ablc/items/ablc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ablc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcl/items/abcl:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcl:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/mabc/items/mabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/mabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abmc/items/abmc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abmc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcm/items/abcm:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcm:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/nabc/items/nabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/nabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abnc/items/abnc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abnc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcn/items/abcn:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcn:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/oabc/items/oabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/oabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/aboc/items/aboc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/aboc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abco/items/abco:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abco:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/pabc/items/pabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/pabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abpc/items/abpc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abpc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcp/items/abcp:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcp:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/qabc/items/qabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/qabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abqc/items/abqc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abqc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcq/items/abcq:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcq:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/rabc/items/rabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/rabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abrc/items/abrc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abrc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcr/items/abcr:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcr:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/sabc/items/sabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/sabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/absc/items/absc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/absc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcs/items/abcs:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcs:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/tabc/items/tabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/tabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abtc/items/abtc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abtc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abct/items/abct:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abct:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/uabc/items/uabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/uabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abuc/items/abuc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abuc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcu/items/abcu:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcu:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/vabc/items/vabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/vabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abvc/items/abvc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abvc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcv/items/abcv:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcv:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/wabc/items/wabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/wabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abwc/items/abwc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abwc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcw/items/abcw:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcw:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/xabc/items/xabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/xabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abxc/items/abxc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abxc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcx/items/abcx:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcx:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/yabc/items/yabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/yabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abyc/items/abyc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abyc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcy/items/abcy:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcy:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/zabc/items/zabc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/zabc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abzc/items/abzc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abzc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abcz/items/abcz:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abcz:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/0abc/items/0abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/0abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab0c/items/ab0c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab0c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc0/items/abc0:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc0:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/1abc/items/1abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/1abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab1c/items/ab1c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab1c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc1/items/abc1:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc1:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/2abc/items/2abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/2abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab2c/items/ab2c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab2c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc2/items/abc2:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc2:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/3abc/items/3abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/3abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab3c/items/ab3c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab3c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc3/items/abc3:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc3:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/4abc/items/4abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/4abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab4c/items/ab4c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab4c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc4/items/abc4:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc4:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/5abc/items/5abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/5abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab5c/items/ab5c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab5c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc5/items/abc5:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc5:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/6abc/items/6abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/6abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab6c/items/ab6c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab6c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc6/items/abc6:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc6:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/7abc/items/7abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/7abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab7c/items/ab7c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab7c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc7/items/abc7:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc7:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/8abc/items/8abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/8abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab8c/items/ab8c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab8c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc8/items/abc8:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc8:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/9abc/items/9abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/9abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab9c/items/ab9c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab9c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc9/items/abc9:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc9:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/!abc/items/!abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab!c/items/ab!c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc!/items/abc!:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/.abc/items/.abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab.c/items/ab.c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab.c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc./items/abc.:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/_abc/items/_abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/_abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab_c/items/ab_c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab_c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc_/items/abc_:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc_:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/-abc/items/-abc:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/-abc:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/ab-c/items/ab-c:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/ab-c:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/abc-/items/abc-:/scan-0001.pdf:/createUploadSession
+SHAPE https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/abc-:/createUploadSession
+BUILDER accepted shapes sent 391, off the 7-segment / no query / no fragment / two-colon shape 391
+== (b) session addresses handed back by the fake
+SESSION 'https://upload.example.test/session/0001' (len 40) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://other.example.test/s' (len 28) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://other.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'http://upload.example.test/s' (len 28) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://user@upload.example.test/s' (len 34) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://user:pw@upload.example.test/s' (len 37) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://graph.example.test/v1.0/' (len 32) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://graph.example.test/v1.0/ segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://graph.example.test/v1.0/me/drive' (len 40) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://graph.example.test/v1.0/me/drive segs=4 q='' f='' colons-in-path=0 auth=null
+SESSION 'HTTPS://UPLOAD.EXAMPLE.TEST/s' (len 29) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://upload.example.test:8443/s' (len 34) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test:8443/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://127.0.0.1/s' (len 19) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://127.0.0.1/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://[::1]/s' (len 15) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://[::1]/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://localhost/s' (len 19) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://localhost/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'file:///tmp/x' (len 13) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'ftp://upload.example.test/s' (len 27) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://upload.example.test/s#frag' (len 34) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/s#frag segs=2 q='' f='#frag' colons-in-path=0 auth=null
+SESSION 'https:\\upload.example.test\s' (len 29) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION ' https://upload.example.test/s ' (len 31) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://upload.example.test/s\u000A' (len 30) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://upload.example.test/%2e%2e/s' (len 36) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION '//upload.example.test/s' (len 23) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https:upload.example.test/s' (len 27) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://upload.example.test.\u3002/s' (len 31) -> TeamsBrowseException MalformedSession ; 1 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted>
+SESSION 'https://xn--nxasmq6b.example.test/s' (len 35) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://xn--nxasmq6b.example.test/s segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://upload.example.t...(8191 chars)' (len 8191) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa segs=2 q='' f='' colons-in-path=0 auth=null
+SESSION 'https://upload.example.t...(8192 chars)' (len 8192) -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa segs=2 q='' f='' colons-in-path=0 auth=null
+DEFAULT-AUTH on the caller's HttpClient: RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=Bearer <redacted>
+PIECE answered 401: GraphCallException HttpStatus ; 2 requests | POST https://graph.example.test/v1.0/drives/b!synthetic-drive_0001/items/SYNTHETICFOLDER0001:/scan-0001.pdf:/createUploadSession segs=8 q='' f='' colons-in-path=2 auth=Bearer <redacted> | PUT https://upload.example.test/session/0001 segs=3 q='' f='' colons-in-path=0 auth=null
+== (c) stored answers
+STORED #1 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED #2 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #3 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #4 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #5 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #6 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #7 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED #8 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #9 -> RETURNED ChannelFile[name 13 characters, id 3 characters, 100 bytes] ; 2 requests
+STORED #10 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED #11 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #12 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #13 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED #14 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED #15 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #16 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #17 -> GraphCallException MalformedResponse ; 2 requests
+STORED #18 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED #19 -> TeamsBrowseException MalformedUpload ; 2 requests
+STORED status 200 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED status 201 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+STORED status 202 -> GraphCallException MalformedResponse ; 2 requests
+== (d) a session answer the server gives with a status other than 200
+SESSION status 201 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+SESSION status 204 -> RETURNED ChannelFile[name 13 characters, id 17 characters, 100 bytes] ; 2 requests
+SESSION status 409 -> GraphCallException HttpStatus ; 1 requests
+SESSION status 302 -> GraphCallException HttpStatus ; 1 requests
+PROBE END

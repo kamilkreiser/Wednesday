@@ -1,0 +1,227 @@
+// Gate B2222 probe (read-only gate, scratch only): the head's built Release assemblies, every request answered in-process.
+// Every host is under example.test; every id, name and token is synthetic; no value but synthetic request paths is printed.
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json.Nodes;
+using Datasec.Suite.Graph;
+using Datasec.Suite.Teams;
+
+static class P
+{
+    const string BaseText = "https://graph.example.test/v1.0/";
+    const string Access = "synthetic-access-0001";
+    const string Drive = "b!synthetic-drive_0001";
+    const string Folder = "SYNTHETICFOLDER0001";
+    const string Name = "scan-0001.pdf";
+
+    sealed class Tokens : IGraphTokenSource
+    {
+        public ValueTask<GraphToken> GetTokenAsync(CancellationToken c) => ValueTask.FromResult(new GraphToken(Access));
+        public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken c) => ValueTask.FromResult<GraphToken?>(null);
+    }
+
+    sealed record Seen(string Method, Uri Address, string? Auth, string Body);
+
+    sealed class Fake(Func<int, Seen, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        public readonly List<Seen> All = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken c)
+        {
+            string body = r.Content is null ? "" : Encoding.UTF8.GetString(await r.Content.ReadAsByteArrayAsync(c));
+            Seen s = new(r.Method.Method, r.RequestUri!, r.Headers.Authorization is null ? null : (r.Headers.Authorization.Scheme + " <redacted>"), body);
+            int i; lock (All) { i = All.Count; All.Add(s); }
+            return answer(i, s);
+        }
+    }
+
+    static HttpResponseMessage Json(string text, HttpStatusCode code = HttpStatusCode.OK) =>
+        new(code) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
+
+    static string Stored(long size, string id = "SYNTHETICFILE0001", string name = Name) =>
+        new JsonObject { ["id"] = id, ["name"] = name, ["size"] = size, ["file"] = new JsonObject() }.ToJsonString();
+
+    static string Show(string s)
+    {
+        StringBuilder b = new();
+        foreach (char c in s) b.Append(c is >= ' ' and <= '~' ? c.ToString() : $"\\u{(int)c:X4}");
+        return s.Length > 60 ? b.ToString(0, Math.Min(b.Length, 24)) + $"...({s.Length} chars)" : b.ToString();
+    }
+
+    static (string outcome, List<Seen> seen) Run(string drive, string folder, string name, Func<int, Seen, HttpResponseMessage>? answer = null, Action<HttpClient>? setup = null, int len = 100)
+    {
+        Fake fake = new(answer ?? ((i, _) => i == 0 ? Json("{\"uploadUrl\":\"https://upload.example.test/session/0001\"}") : Json(Stored(len, name: name), HttpStatusCode.Created)));
+        using HttpClient http = new(fake);
+        setup?.Invoke(http);
+        TeamsFiles files = new(new GraphClient(http, new GraphOptions(new Uri(BaseText))));
+        using MemoryStream content = new(new byte[len]);
+        using CancellationTokenSource guard = new(TimeSpan.FromSeconds(10));
+        string outcome;
+        try
+        {
+            ChannelFile f = files.UploadAsync(drive, folder, name, content, len, new Tokens(), guard.Token).GetAwaiter().GetResult();
+            outcome = "RETURNED " + f.ToString();
+        }
+        catch (TeamsBrowseException e) { outcome = "TeamsBrowseException " + e.Kind; }
+        catch (GraphCallException e) { outcome = "GraphCallException " + e.Kind; }
+        catch (Exception e) { outcome = e.GetType().Name; }
+        return (outcome, fake.All);
+    }
+
+    static string Describe(List<Seen> seen)
+    {
+        if (seen.Count == 0) return "NOT SENT (0 requests)";
+        StringBuilder b = new();
+        foreach (Seen s in seen)
+        {
+            Uri u = s.Address;
+            b.Append($" | {s.Method} {u.AbsoluteUri} segs={u.Segments.Length} q='{u.Query}' f='{u.Fragment}' colons-in-path={u.AbsolutePath.Count(ch => ch == ':')} auth={(s.Auth ?? "null")}");
+        }
+        return seen.Count + " requests" + b;
+    }
+
+    static void Main()
+    {
+        Console.WriteLine("PROBE B2222 " + Environment.OSVersion + " .NET " + Environment.Version);
+
+        Console.WriteLine("== controls");
+        var good = Run(Drive, Folder, Name);
+        Console.WriteLine("POSITIVE good upload: " + good.outcome + " ; " + Describe(good.seen));
+        var bad = Run(Drive, Folder, "a/b");
+        Console.WriteLine("NEGATIVE slash name: " + bad.outcome + " ; " + Describe(bad.seen));
+
+        Console.WriteLine("== (a) file names: rule, outcome, request");
+        string[] names = [
+            "a:b", "a/b", "a\\b", "a%2Fb", "a%2fb", "a%3Ab", "..", ".", "a..b", "trail.", "trail ", " lead", "~lead", "~$lead.docx",
+            "a.pdf\n", "a.pdf\r", "a\tb", "a?b", "a#b", "a;b", "a@b", "a&b", "a+b", "a=b", "%", "a.pdf.", "-", "_", "a.pdf..",
+            "\uFF0F", "a\uFF0Fb", "a\u2215b", "a\uFF0Eb", "\u00E9.pdf", "e\u0301.pdf", "A\u0130.pdf",
+            "CON", "con.pdf", "aux", "desktop.ini", "_vti_x.pdf", ".lock", "x.lock", "Scan-0001.PDF", "scan-0001.pdf",
+            new string('A', 128), new string('A', 129), new string('A', 255), new string('A', 256), new string('A', 300),
+        ];
+        foreach (string n in names)
+        {
+            bool rule = TeamsFiles.IsFileName(n);
+            var r = Run(Drive, Folder, n);
+            Console.WriteLine($"NAME '{Show(n)}' rule={rule} -> {r.outcome} ; {Describe(r.seen)}");
+        }
+
+        Console.WriteLine("== (a2) ids on the upload path: drive and folder");
+        string[] ids = ["...", "....", "a.", "b!x.", ".a", "a:b", "a%3Ab", "a%2Fb", "a/b", "a\\b", "a?b", "a#b", "!", "!!", "-", "_", "a\n", "a\r", "a ", "\uFF1A", "a\uFF0Fb", new string('A', 256), new string('A', 257)];
+        foreach (string id in ids)
+        {
+            bool rule = TeamsBrowser.IsDriveSegment(id);
+            var d = Run(id, Folder, Name);
+            var f = Run(Drive, id, Name);
+            Console.WriteLine($"ID '{Show(id)}' rule={rule} drive-> {d.outcome} ; {Describe(d.seen)}");
+            Console.WriteLine($"ID '{Show(id)}' rule={rule} folder-> {f.outcome} ; {Describe(f.seen)}");
+        }
+
+        Console.WriteLine("== (a3) fuzz: every UTF-16 code unit at the start, middle and end");
+        int accName = 0, accNameOutside = 0, accId = 0, accIdOutside = 0;
+        HashSet<char> nameClass = [.. "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-"];
+        HashSet<char> idClass = [.. "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!._-"];
+        List<string> outside = [];
+        for (int u = 0; u <= 0xFFFF; u++)
+        {
+            char c = (char)u;
+            foreach (string s in new[] { c + "abc", "ab" + c + "c", "abc" + c })
+            {
+                if (TeamsFiles.IsFileName(s)) { accName++; if (!nameClass.Contains(c)) { accNameOutside++; outside.Add("name " + Show(s)); } }
+                if (TeamsBrowser.IsDriveSegment(s)) { accId++; if (!idClass.Contains(c)) { accIdOutside++; outside.Add("id " + Show(s)); } }
+            }
+        }
+        Console.WriteLine($"FUZZ name accepted {accName} (outside the class {accNameOutside}); id accepted {accId} (outside the class {accIdOutside}); {string.Join(", ", outside.Take(10))}");
+        // every accepted id/name sent through the builder: segment count and colon count constant
+        int sent = 0, shapeBad = 0;
+        foreach (char c in idClass)
+        {
+            foreach (string s in new[] { c + "abc", "ab" + c + "c", "abc" + c })
+            {
+                if (TeamsBrowser.IsDriveSegment(s))
+                {
+                    var r1 = Run(s, s, Name);
+                    sent++;
+                    Uri u = r1.seen[0].Address;
+                    if (u.Segments.Length != 7 || u.Query.Length != 0 || u.Fragment.Length != 0 || u.AbsolutePath.Count(ch => ch == ':') != 2 || r1.seen[0].Auth is null)
+                    { shapeBad++; Console.WriteLine("SHAPE " + u.AbsoluteUri); }
+                }
+                if (TeamsFiles.IsFileName(s) && nameClass.Contains(c))
+                {
+                    var r2 = Run(Drive, Folder, s);
+                    sent++;
+                    Uri u = r2.seen[0].Address;
+                    if (u.Segments.Length != 7 || u.Query.Length != 0 || u.Fragment.Length != 0 || u.AbsolutePath.Count(ch => ch == ':') != 2)
+                    { shapeBad++; Console.WriteLine("SHAPE " + u.AbsoluteUri); }
+                }
+            }
+        }
+        Console.WriteLine($"BUILDER accepted shapes sent {sent}, off the 7-segment / no query / no fragment / two-colon shape {shapeBad}");
+
+        Console.WriteLine("== (b) session addresses handed back by the fake");
+        string[] sessions = [
+            "https://upload.example.test/session/0001", "https://other.example.test/s", "http://upload.example.test/s",
+            "https://user@upload.example.test/s", "https://user:pw@upload.example.test/s", "https://graph.example.test/v1.0/",
+            "https://graph.example.test/v1.0/me/drive", "HTTPS://UPLOAD.EXAMPLE.TEST/s", "https://upload.example.test:8443/s",
+            "https://127.0.0.1/s", "https://[::1]/s", "https://localhost/s", "file:///tmp/x", "ftp://upload.example.test/s",
+            "https://upload.example.test/s#frag", "https:\\\\upload.example.test\\s", " https://upload.example.test/s ",
+            "https://upload.example.test/s\n", "https://upload.example.test/%2e%2e/s", "//upload.example.test/s", "https:upload.example.test/s",
+            "https://upload.example.test.\u3002/s", "https://xn--nxasmq6b.example.test/s", "https://upload.example.test/" + new string('a', 8192 - 29),
+            "https://upload.example.test/" + new string('a', 8192 - 28),
+        ];
+        foreach (string s in sessions)
+        {
+            string text = new JsonObject { ["uploadUrl"] = s }.ToJsonString();
+            var r = Run(Drive, Folder, Name, (i, _) => i == 0 ? Json(text) : Json(Stored(100), HttpStatusCode.Created));
+            Console.WriteLine($"SESSION '{Show(s)}' (len {s.Length}) -> {r.outcome} ; {Describe(r.seen)}");
+        }
+        // a default Authorization header on the caller's client (R17's named limit)
+        var dflt = Run(Drive, Folder, Name, null, h => h.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "synthetic-default-0002"));
+        Console.WriteLine("DEFAULT-AUTH on the caller's HttpClient: " + dflt.outcome + " ; " + Describe(dflt.seen));
+        // a piece that the session host answers 401 (no token sent)
+        var p401 = Run(Drive, Folder, Name, (i, _) => i == 0 ? Json("{\"uploadUrl\":\"https://upload.example.test/session/0001\"}") : Json("{}", HttpStatusCode.Unauthorized));
+        Console.WriteLine("PIECE answered 401: " + p401.outcome + " ; " + Describe(p401.seen));
+
+        Console.WriteLine("== (c) stored answers");
+        string[] stored = [
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0002.pdf\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"name\":\"scan-0002.pdf\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"SCAN-0001.PDF\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100.0,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":1e2,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"size\":99,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":99,\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\\n\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"...\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{},\"folder\":null}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":null}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":[]}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{},\"deleted\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{},\"package\":{}}",
+            "{\"Id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":99999999999999999999,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":100,\"file\":{}} trailing",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\\u0000\",\"size\":100,\"file\":{}}",
+            "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"\\uD800\",\"size\":100,\"file\":{}}",
+        ];
+        int k = 0;
+        foreach (string s in stored)
+        {
+            k++;
+            var r = Run(Drive, Folder, Name, (i, _) => i == 0 ? Json("{\"uploadUrl\":\"https://upload.example.test/session/0001\"}") : Json(s, HttpStatusCode.Created));
+            Console.WriteLine($"STORED #{k} -> {r.outcome} ; {r.seen.Count} requests");
+        }
+        foreach (HttpStatusCode code in new[] { HttpStatusCode.OK, HttpStatusCode.Created, HttpStatusCode.Accepted })
+        {
+            var r = Run(Drive, Folder, Name, (i, _) => i == 0 ? Json("{\"uploadUrl\":\"https://upload.example.test/session/0001\"}") : Json(Stored(100), code));
+            Console.WriteLine($"STORED status {(int)code} -> {r.outcome} ; {r.seen.Count} requests");
+        }
+
+        Console.WriteLine("== (d) a session answer the server gives with a status other than 200");
+        foreach (HttpStatusCode code in new[] { HttpStatusCode.Created, HttpStatusCode.NoContent, HttpStatusCode.Conflict, HttpStatusCode.Redirect })
+        {
+            var r = Run(Drive, Folder, Name, (i, _) => i == 0 ? Json("{\"uploadUrl\":\"https://upload.example.test/session/0001\"}", code) : Json(Stored(100), HttpStatusCode.Created));
+            Console.WriteLine($"SESSION status {(int)code} -> {r.outcome} ; {r.seen.Count} requests");
+        }
+        Console.WriteLine("PROBE END");
+    }
+}

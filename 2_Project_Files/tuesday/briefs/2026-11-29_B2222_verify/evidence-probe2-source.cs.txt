@@ -1,0 +1,31 @@
+// Gate B2222 probe 2: the team and channel rules at the head (no request; rule decisions only), synthetic ids.
+using Datasec.Suite.Teams;
+static class P2
+{
+    static string Show(string s) { var b = new System.Text.StringBuilder(); foreach (char c in s) b.Append(c is >= ' ' and <= '~' ? c.ToString() : $"\\u{(int)c:X4}"); return b.ToString(); }
+    static void Main()
+    {
+        const string T = "00000000-0000-4000-8000-000000000001";
+        string[] teams = [T, T.ToUpperInvariant(), "ABCDEF01-abcd-4000-8000-00000000000A", T + "\n", T + "\r\n", T + "0", T + "x", T + " ", "\n" + T, T + "\u0000", "+0000000-0000-4000-8000-000000000001", "0x000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-+00000000001", "{" + T + "}", "０" + T.Substring(1), "٠" + T.Substring(1)];
+        foreach (string t in teams) System.Console.WriteLine($"TEAM '{Show(t)}' len {t.Length} rule={TeamsBrowser.IsTeamId(t)}");
+        string C = "19:synthetic0001@thread.tacv2";
+        string[] chans = [C, C + "\n", C + ".", ".", "..", "...", "19:a@thread.", C + "\r", "a", "a.b", new string('A', 256), new string('A', 256) + "\n"];
+        foreach (string c in chans) System.Console.WriteLine($"CHANNEL '{(c.Length > 60 ? c.Length + " chars" : Show(c))}' rule={TeamsBrowser.IsChannelId(c)}");
+        HashSet<char> cls = [.. "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:@._-"];
+        int acc = 0, outside = 0, accT = 0, outT = 0; var notes = new List<string>();
+        HashSet<char> hex = [.. "0123456789abcdefABCDEF-"];
+        for (int u = 0; u <= 0xFFFF; u++)
+        {
+            char ch = (char)u;
+            foreach (string s in new[] { ch + "abc", "ab" + ch + "c", "abc" + ch })
+                if (TeamsBrowser.IsChannelId(s)) { acc++; if (!cls.Contains(ch)) { outside++; notes.Add(Show(s)); } }
+            for (int i = 0; i < 36; i++)
+            {
+                string s = T.Substring(0, i) + ch + T.Substring(i + 1);
+                if (TeamsBrowser.IsTeamId(s)) { accT++; if (!hex.Contains(ch)) { outT++; notes.Add("team " + Show(s)); } }
+            }
+            if (TeamsBrowser.IsTeamId(T + ch) || TeamsBrowser.IsTeamId(ch + T)) { outT++; notes.Add("team+1 " + Show(ch.ToString())); }
+        }
+        System.Console.WriteLine($"FUZZ channel accepted {acc} (outside the class {outside}); team single-substitutions accepted {accT} (outside hex/hyphen or one more unit {outT}); {string.Join(", ", notes.Take(10))}");
+    }
+}

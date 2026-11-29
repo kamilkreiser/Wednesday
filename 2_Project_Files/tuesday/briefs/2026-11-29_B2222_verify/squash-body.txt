@@ -1,0 +1,38 @@
+The Teams module gains its second slice, the upload into a channel's
+files folder, and the first slice's id rules are made exactly their
+text.
+
+The id rules: a team id is five groups of 8, 4, 4, 4 and 12 hexadecimal
+digits separated by hyphens and nothing else (the GUID reader is gone,
+so a sign or 0x at the start of a group no longer passes); the channel
+and drive id patterns end at the end of the text, so an id ending in a
+line feed is refused; a channel id whose last character is a dot is
+refused, so dots-only ids are too. Six rows in the landed cells T04, T06
+and T09; no landed row changes.
+
+TeamsFiles.UploadAsync checks every argument before any request: the
+drive id and the folder id by the drive rule, the file name by the
+module's own name rule (1 to 128 ASCII letters, digits and . _ -, not
+starting or ending with a dot), the stream readable, seekable and of the
+length. It sends ONE POST drives/{d}/items/{folder}:/{name}:/
+createUploadSession with the body
+{"item":{"@microsoft.graph.conflictBehavior":"fail"}} through the shared
+Graph client under the user's token, reads uploadUrl as an absolute
+https address with no user info of at most 8192 characters (else
+MalformedSession, no piece), and sends the pieces through the Graph
+layer's upload, which sets no Authorization header. The answer that ends
+the upload is taken only as a file with an id in the drive rule, the
+name sent, no folder facet and a size equal to the bytes sent (a missing
+size is refused, MalformedUpload). A Graph-layer failure leaves
+unwrapped. Messages and ToString hold kinds, numbers and lengths only.
+
+Cells U01 to U11 (48 cases) run against a fake handler; every fake
+answer is an assumption of its cell. How Microsoft Graph answers the
+upload is not measured; the README names the limits (the session host is
+not bound; the caller's HTTP client must carry no default Authorization
+header; a stored answer without the name or size sent fails closed after
+the file is stored). Not built: the single small-file upload, the
+channel message, several destinations, the folder listing. Nothing ran
+against a device, a tenant or a Microsoft host. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
