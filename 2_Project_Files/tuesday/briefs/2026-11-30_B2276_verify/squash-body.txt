@@ -1,0 +1,30 @@
+src/Datasec.Suite.Server wires the Microsoft sign-in of the OXPd 1.x
+route. GET /oxpd1/signin reads the authentication context id from
+exactly one OXPd.AuthenticationContextId header line of HP's nonce
+rule (else 400, nothing started), limits each caller to 6 starts in
+60 seconds (429), and answers 302 to the Entra sign-in page with
+PKCE, state and nonce, no-store and no body (503 at the bound). The
+flow holds at most 64 contexts for at most 10 minutes each, in memory
+under one lock. GET /oxpd1/signin/callback takes one state this host
+started (else 400), so a code is redeemed at most once; it reads the
+user by one Graph GET of me under the new access token and answers a
+fixed closing page with a hash-pinned script policy.
+
+The OXPd 1.x agent route now checks the device's callback credential
+before any byte of the body is read (401 with the Basic challenge, 503
+when the store fails). The handler, one per device, answers a
+pre-prompt Continued, takes a context's outcome once at the
+post-prompt (Succeeded with the UPN, display name, e-mail and the
+token broker's session handle as HP's opaque authentication token;
+Canceled; else Failed) and ends the broker's session at a sign-out
+notification. The broker's refresher is Entra's. The Agents module
+gains the Succeeded answer and its user value, checked against HP's
+committed limits. The Server references Identity.Entra; the two lock
+files gain that project entry only; no package is added.
+
+Checked by 54 new test cases (Server.Tests 102 in all,
+Agents.Tests 158), the whole solution total 3462 on Linux and Windows,
+and 19 planted faults each seen red. Against fakes only: how Entra,
+Graph and a device answer is not measured. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

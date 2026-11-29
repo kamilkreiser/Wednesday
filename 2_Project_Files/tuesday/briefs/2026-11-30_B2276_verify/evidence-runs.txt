@@ -1,0 +1,264 @@
+# evidence-runs.txt: gate B2276 (G1), outputs of the gate's own runs, verbatim (scratch fleet/state/s344/g2276/)
+
+## gate.log (runner v3 copy, sha256 df9add82..., every heavy job of the gate)
+2026-11-30 01:55:38 p-restore load1 2.27 (slot-1 rule)
+2026-11-30 01:55:38 p-restore lock taken after 0 waits (slot 1)
+2026-11-30 01:58:23 p-build load1 3.92 (slot-1 rule)
+2026-11-30 01:58:23 p-build lock taken after 0 waits (slot 1)
+2026-11-30 01:58:53 p-t-server load1 3.52 (slot-1 rule)
+2026-11-30 01:58:53 p-t-server lock taken after 0 waits (slot 1)
+2026-11-30 01:59:53 st-restore load1 24.44 (slot-1 rule)
+2026-11-30 02:00:13 st-restore load1 17.89 (slot-1 rule)
+2026-11-30 02:00:33 st-restore load1 12.96 (slot-1 rule)
+2026-11-30 02:00:53 st-restore load1 9.79 (slot-1 rule)
+2026-11-30 02:01:13 st-restore load1 7.54 (slot-1 rule)
+2026-11-30 02:01:33 st-restore load1 5.82 (slot-1 rule)
+2026-11-30 02:01:33 st-restore lock taken after 0 waits (slot 1)
+2026-11-30 02:01:35 st-build load1 11.76 (slot-1 rule)
+2026-11-30 02:01:55 st-build load1 8.94 (slot-1 rule)
+2026-11-30 02:02:15 st-build load1 6.47 (slot-1 rule)
+2026-11-30 02:02:15 st-build lock taken after 0 waits (slot 1)
+2026-11-30 02:02:25 st-t-server load1 8.81 (slot-1 rule)
+2026-11-30 02:02:45 st-t-server load1 6.85 (slot-1 rule)
+2026-11-30 02:02:45 st-t-server lock taken after 0 waits (slot 1)
+
+## runner rc lines (last line of each job)
+st-restore: rc 0 (102s, lock waits 0, load1 5.82) log /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s344/g2276/lane/logs/st-restore.log
+st-build: rc 0 (51s, lock waits 0, load1 6.47) log /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s344/g2276/lane/logs/st-build.log
+st-t-server: rc 1 (54s, lock waits 0, load1 6.85) log /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s344/g2276/lane/logs/st-t-server.log
+p-restore: rc 0 (2s, lock waits 0, load1 2.27) log /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s344/g2276/lane/logs/p-restore.log
+p-build: rc 0 (10s, lock waits 0, load1 3.92) (printed in-session)
+p-t-server: rc 0 (38s, lock waits 0, load1 3.52) (printed in-session)
+
+## probe build (p-build) and Server.Tests run with the gate's probes (p-t-server)
+    0 Warning(s)
+    0 Error(s)
+   Datasec.Suite.Server.Tests  Total: 112, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 37.153s
+
+## probe results.txt (GateProbe.cs sha256 3602c9f2..., the gate's copy only)
+P3 | outcome Completed user the FIRST (stale) sign-in's
+P1c | deviceB sign-out of A's completed context 200 SignOutDone | deviceA post-prompt after 200 Failed
+P1 | deviceB post-prompt 200 Succeeded upn-in-body True | session under B True under A False | deviceA after 200 Failed
+P4 | none: log lines 33, hosting-category lines 2, lines holding the code 0, the state 0
+P4 | category: log lines 33, hosting-category lines 2, lines holding the code 0, the state 0
+P4 | provider: log lines 37, hosting-category lines 6, lines holding the code 2, the state 2
+P1d | second start (no credential) 302 | first state's callback 400 | second state's callback 200 | device post-prompt 200 Succeeded carries the second sign-in's user True
+P5 | callback 500 closing page False | post-prompt 200 Failed | session False | lines holding code/state/context/token 0 | first error line: Microsoft.AspNetCore.Server.Kestrel Error Connection id "0HNQE5558C04S", Request id "0HNQE5558C04S:00000002": An unhandled exception was thrown by the application. System.InvalidOperationException: Cannot read incomplete
+P1b | deviceB post-prompt of A's started context 200 Failed | A's callback 400 | token requests 0 | deviceA post-prompt 200 Failed
+P2 | post-prompt of started 200 Failed | callback after 400 | token requests 0 graph 0 | post-prompt again 200 Failed | session False | flow count 0
+
+## A03 plant: /oxpd1/stray mapped in a second scratch copy (st-*)
+    0 Warning(s)
+    0 Error(s)
+    Datasec.Suite.Server.Tests.AgentRouteCellTests.A03_the_host_maps_one_oxpd1_route_for_post_only_and_another_method_or_path_reaches_no_handler [FAIL]
+      Expected: ["/oxpd1/agents/authentication", "/oxpd1/signin", "/oxpd1/signin/callback"]
+      Actual:   ["/oxpd1/agents/authentication", "/oxpd1/signin", "/oxpd1/signin/callback", "/oxpd1/stray"]
+   Datasec.Suite.Server.Tests  Total: 102, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 34.044s
+
+## hosted3.py cb5c60e8 (GET only) --total 3462 --rules 889 --skipped 4/21 --unit 117 --floor 117 --hardened-scan --guard 32/33
+02:03:09 check runs 4: linux completed success | rules completed success | secret-scan completed success | windows completed success
+RUN linux | completed | success | app github-actions | started 2026-11-29T14:40:04Z | completed 2026-11-29T14:42:31Z | job 141381264349
+RUN rules | completed | success | app github-actions | started 2026-11-29T14:40:04Z | completed 2026-11-29T14:40:13Z | job 141381264027
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T14:40:04Z | completed 2026-11-29T14:40:42Z | job 141381264375
+RUN windows | completed | success | app github-actions | started 2026-11-29T14:40:04Z | completed 2026-11-29T14:45:17Z | job 141381264358
+check runs beside the four: 0 []
+JOB linux | run 46274079302 | attempt 1 | success | steps 12, every step success or skipped: True | log bytes 66599 | echo lines left out 85
+   OK   count 2 (required 2) | total: 3462
+   OK   count 1 (required 1) | succeeded: 3458
+   OK   count 1 (required 1) | skipped: 4
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (32 files)
+   every total line: ['total: 3462', 'total: 3462'] | skipped: ['skipped: 4']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB windows | run 46274079302 | attempt 1 | success | steps 11, every step success or skipped: True | log bytes 65926 | echo lines left out 76
+   OK   count 2 (required 2) | total: 3462
+   OK   count 1 (required 1) | succeeded: 3441
+   OK   count 1 (required 1) | skipped: 21
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (33 files)
+   every total line: ['total: 3462', 'total: 3462'] | skipped: ['skipped: 21']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB secret-scan | run 46274079302 | attempt 1 | success | steps 9, every step success or skipped: True | log bytes 39101 | echo lines left out 149
+   OK   count 1 (required 1) | PLANTED-CONTROL secret-scan: rc 1
+   OK   count 1 (required 1) | PLANTED-CONTROL neutral-scan: planted in 11 places, found by name 1, found under a neutral name 25 of 25, rc 1
+   OK   count 1 (required 1) | NEUTRAL-SCAN: stored objects
+   OK   count 1 (required 1) | objects of this commit not among them 0
+   OK   count 1 (required 1) | commits scanned.
+   OK   count 3 (required 3) | no leaks found
+   OK   count 2 (required 2) | NEUTRAL-EXPORT: listed
+   OK   count 2 (required 2) | , wrong 0
+   OK   count 1 (required 1) | NEUTRAL-SCAN-REACH:
+   OK   count 1 (required 1) | not among the stored objects 0
+   WHOLE | 2:40PM INF 208 commits scanned.
+   WHOLE | NEUTRAL-EXPORT: listed 18, copies of the right length 36, wrong 0
+   WHOLE | NEUTRAL-EXPORT: listed 2677, copies of the right length 5354, wrong 0
+   WHOLE | NEUTRAL-SCAN: stored objects 2677 (1401 blob, 215 commit, 1061 tree), copies written 5354, objects of this commit not among them 0
+   WHOLE | NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches 2677, not among the stored objects 0
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB rules | run 46274079302 | attempt 1 | success | steps 6, every step success or skipped: True | log bytes 37837 | echo lines left out 42
+   OK   count 1 (required 1) | Ran 117 tests in
+   OK   count 1 (required 1) | UNIT-TEST FLOOR: ran 117, floor 117
+   OK   count 1 (required 1) | RULES: clean (889 files)
+   OK   count 2 (required 2) | lines exactly OK
+   control NOT-A-LINE-OF-ANY-LOG count 0
+HOSTED cb5c60e8425cabae3454847dabf881e6439cc4f5: PASS
+
+## control --total 3463
+HOSTED cb5c60e8425cabae3454847dabf881e6439cc4f5: FAIL 4 (linux: 'total: 3463' count 0, required 2; linux: 'succeeded: 3459' count 0, required 1; windows: 'total: 3463' count 0, required 2; windows: 'succeeded: 3442' count 0, required 1)
+
+## hosted3.py ca735b72 (main) --total 3408 --rules 883 --guard 30/31
+RUN Analyze (actions) | completed | success | app github-actions | started 2026-11-29T14:23:19Z | completed 2026-11-29T14:24:17Z | job 141376462073
+RUN Analyze (csharp) | completed | success | app github-actions | started 2026-11-29T14:23:19Z | completed 2026-11-29T14:27:43Z | job 141376462136
+RUN Analyze (python) | completed | success | app github-actions | started 2026-11-29T14:23:19Z | completed 2026-11-29T14:24:03Z | job 141376461758
+RUN linux | completed | success | app github-actions | started 2026-11-29T14:23:18Z | completed 2026-11-29T14:26:52Z | job 141376458111
+RUN rules | completed | success | app github-actions | started 2026-11-29T14:23:18Z | completed 2026-11-29T14:23:23Z | job 141376457831
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T14:23:18Z | completed 2026-11-29T14:23:47Z | job 141376458103
+RUN windows | completed | success | app github-actions | started 2026-11-29T14:23:18Z | completed 2026-11-29T14:29:33Z | job 141376458092
+check runs beside the four: 3 ['Analyze (actions)', 'Analyze (csharp)', 'Analyze (python)']
+   OK   count 2 (required 2) | total: 3408
+   OK   count 1 (required 1) | succeeded: 3404
+   OK   count 1 (required 1) | GUARD: clean (30 files)
+   every total line: ['total: 3408', 'total: 3408'] | skipped: ['skipped: 4']
+   OK   count 2 (required 2) | total: 3408
+   OK   count 1 (required 1) | succeeded: 3387
+   OK   count 1 (required 1) | GUARD: clean (31 files)
+   every total line: ['total: 3408', 'total: 3408'] | skipped: ['skipped: 21']
+   OK   count 1 (required 1) | RULES: clean (883 files)
+HOSTED ca735b72b52112065bf39007f09b6273991de23e: PASS
+
+## mutant rows against the head's files (gate)
+mutants_x125.json 0828ffcd480f1a356f2c62fb2cf6a15482e441abff6b612e2ce14beff9cb3efd
+  mNoNonceCheck       server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S02
+      OLD: if (lines.Count != 1 || !Oxpd1AgentRequest.IsAuthenticationContextId(lines[0]))
+      NEW: if (lines.Count != 1)
+  mQueryContext       server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S02
+      OLD: StringValues lines = context.Request.Headers[ContextHeader];
+      NEW: StringValues lines = context.Request.Headers[ContextHeader].Count == 0 ? context.Request.Query[ContextHeader] : context.Request.Headers[ContextHeader]
+  mStateKept          server Server/Oxpd1/SignInFlow.cs                                 OLDx1 NEWx0 | SignInCellTests.S05
+      OLD: if (!_states.Remove(state, out string? taken))
+      NEW: if (!_states.TryGetValue(state, out string? taken))
+  mErrorIgnored       server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S07
+      OLD: if (query.ContainsKey("error"))
+      NEW: if (query.ContainsKey("error") && !query.ContainsKey("error"))
+  mUnknownSucceeds    server Server/Oxpd1/SignInFlow.cs                                 OLDx1 NEWx0 | SignInCellTests.S08 AgentRouteCellTests.A05
+      OLD: return None;
+      NEW: return new Oxpd1SignInOutcome(Oxpd1SignInState.Completed, null, null);
+  mAnswerTwice        server Server/Oxpd1/SignInFlow.cs                                 OLDx1 NEWx0 | SignInCellTests.S09
+      OLD: if (!_contexts.Remove(contextId, out Entry? entry))
+      NEW: if (!_contexts.TryGetValue(contextId, out Entry? entry))
+  mNoCallerCheck      server Server/Oxpd1/AgentRoute.cs                                 OLDx1 NEWx0 | SignInCellTests.S10 SignInCellTests.S12
+      OLD: reply = await endpoint.AnswerAsync(body, context.Request.ContentType, authorization, context.RequestAborted);
+      NEW: reply = await new Oxpd1AuthenticationAgentEndpoint(new BoundedAgentHandler(new Oxpd1SignInAgentHandler("mutant", context.RequestServices.GetRequiredSe
+  mNoChallenge        server Server/Oxpd1/AgentRoute.cs                                 OLDx1 NEWx0 | SignInCellTests.S10 SignInCellTests.S12
+      OLD: context.Response.Headers.WWWAuthenticate = Oxpd1CheckedAgentEndpoint.Challenge;
+      NEW: _ = Oxpd1CheckedAgentEndpoint.Challenge;
+  mSignOutKept        server Server/Oxpd1/AgentHandlers.cs                              OLDx1 NEWx0 | SignInCellTests.S11
+      OLD: _broker.SignOut(key);
+      NEW: _ = key;
+  mRefresherNotWired  server Server/Composition/LibraryWiring.cs                        OLDx1 NEWx0 | CompositionCellTests.W10
+      OLD: services.AddSingleton<ITokenRefresher>(provider => new EntraTokenRefresher(provider.GetRequiredService<EntraTokenClient>(), provider.GetRequiredServic
+      NEW: services.AddSingleton<ITokenRefresher>(_ => throw new InvalidOperationException("synthetic: the refresher is not wired"));
+  mNoRateLimit        server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S14
+      OLD: if (stamps.Count >= StartsPerCaller)
+      NEW: if (stamps.Count < 0)
+  mNoBound            server Server/Oxpd1/SignInFlow.cs                                 OLDx1 NEWx0 | SignInCellTests.S15
+      OLD: private bool IsExpired(Entry entry) => _time.GetElapsedTime(entry.Started) > Lifetime;
+      NEW: private bool IsExpired(Entry entry) => false;
+  mLogState           server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S16
+      OLD: if (!flow.TryTakeState(state, out string contextId))
+      NEW: context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Oxpd1SignIn").Log(LogLevel.Debug, default, state, null, (s, _) => s);
+     
+  mGraphFailSucceeds  server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S17
+      OLD: grant.Dispose();
+                flow.Fail(contextId);
+      NEW: flow.Complete(contextId, new Oxpd1AuthenticatedUser(grant.ObjectId, grant.ObjectId, null, null, null, null), grant);
+  mNoHandle           server Adapters.Oxpd1.Agents/Oxpd1AuthenticationAgent.cs          OLDx1 NEWx0 | SignInCellTests.S04
+      OLD: if (user.OpaqueAuthenticationToken is not null)
+      NEW: if (user.OpaqueAuthenticationToken is { Length: < 0 })
+  mNoHandleAgents     agents Adapters.Oxpd1.Agents/Oxpd1AuthenticationAgent.cs          OLDx1 NEWx0 | AuthenticationAgentTests.G10
+      OLD: if (user.OpaqueAuthenticationToken is not null)
+      NEW: if (user.OpaqueAuthenticationToken is { Length: < 0 })
+  mEmailUnchecked     agents Adapters.Oxpd1.Agents/Oxpd1AuthenticatedUser.cs            OLDx1 NEWx1 | AuthenticationAgentTests.G11
+      OLD: emailAddress.Length <= MaxEmailAddress && IsEmailAddress(emailAddress)
+      NEW: emailAddress.Length <= MaxEmailAddress
+  mPlainStart         server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S03
+      OLD: internal static async Task StartAsync(HttpContext context, Oxpd1SignInFlow flow, TimeProvider time)
+    {
+        if (!context.Request.IsHttps)
+      NEW: internal static async Task StartAsync(HttpContext context, Oxpd1SignInFlow flow, TimeProvider time)
+    {
+        if (context.Request.IsHttps && !cont
+  mOpenRedirect       server Server/Oxpd1/SignInRoutes.cs                               OLDx1 NEWx0 | SignInCellTests.S19
+      OLD: context.Response.Headers.Location = start.Address.AbsoluteUri;
+      NEW: context.Response.Headers.Location = context.Request.Query.ContainsKey("next") ? context.Request.Query["next"].ToString() : start.Address.AbsoluteUri;
+mutants_x125_r2.json 030eab10bedabab2ad363f1b233bd1b735dab4dfb255e4bdb6fa131332ff7ee8
+  mNoHandle           server Adapters.Oxpd1.Agents/Oxpd1AuthenticationAgent.cs          OLDx1 NEWx0 | SignInCellTests.S04
+      OLD: if (user.OpaqueAuthenticationToken is not null)
+      NEW: if (user.OpaqueAuthenticationToken is not null && user.UserName.Length < 0)
+  mNoHandleAgents     agents Adapters.Oxpd1.Agents/Oxpd1AuthenticationAgent.cs          OLDx1 NEWx0 | AuthenticationAgentTests.G10
+      OLD: if (user.OpaqueAuthenticationToken is not null)
+      NEW: if (user.OpaqueAuthenticationToken is not null && user.UserName.Length < 0)
+
+## mutant runs read (the seat's mutants-run.out, mutants-r2-run.out and mt-*.log, read only)
+== mutants-run.out a1ecc1a8b9b11fd7 last: MUTANTS: 17 of 19 MATCH, 19 of 19 undone equal
+mNoNonceCheck       pre==head True | verdict Total 102 Failed 3 MATCH | mt log Total/Failed [('102', '3')] | FAIL cells []
+mQueryContext       pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells []
+mStateKept          pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S05']
+mErrorIgnored       pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S07']
+mUnknownSucceeds    pre==head True | verdict Total 102 Failed 4 MATCH | mt log Total/Failed [('102', '4')] | FAIL cells ['AgentRouteCellTests.A05', 'SignInCellTests.S09']
+mAnswerTwice        pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S09']
+mNoCallerCheck      pre==head True | verdict Total 102 Failed 18 MATCH | mt log Total/Failed [('102', '18')] | FAIL cells ['AgentRouteCellTests.A01', 'AgentRouteCellTests.A10', 'SignInCellTests.S04', 'SignInCellTests.S09', 'SignInCellTests.S10', 'SignInCellTests.S11']
+mNoChallenge        pre==head True | verdict Total 102 Failed 5 MATCH | mt log Total/Failed [('102', '5')] | FAIL cells ['SignInCellTests.S10']
+mSignOutKept        pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S11']
+mRefresherNotWired  pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['CompositionCellTests.W10']
+mNoRateLimit        pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S14']
+mNoBound            pre==head True | verdict Total 102 Failed 2 MATCH | mt log Total/Failed [('102', '2')] | FAIL cells ['SignInCellTests.S15']
+mLogState           pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S16']
+mGraphFailSucceeds  pre==head True | verdict Total 102 Failed 5 MATCH | mt log Total/Failed [('102', '5')] | FAIL cells []
+mNoHandle           pre==head True | verdict Total 0 Failed 0 DIFFER | mt log Total/Failed [('102', '2')] | FAIL cells ['SignInCellTests.S04', 'SignInCellTests.S16']
+mNoHandleAgents     pre==head True | verdict Total 0 Failed 0 DIFFER | mt log Total/Failed [('158', '2')] | FAIL cells ['AuthenticationAgentTests.G12']
+mEmailUnchecked     pre==head True | verdict Total 158 Failed 3 MATCH | mt log Total/Failed [('158', '3')] | FAIL cells []
+mPlainStart         pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells []
+mOpenRedirect       pre==head True | verdict Total 102 Failed 1 MATCH | mt log Total/Failed [('102', '1')] | FAIL cells ['SignInCellTests.S19']
+== mutants-r2-run.out 4e37fb3aa3a0403c last: MUTANTS: 2 of 2 MATCH, 2 of 2 undone equal
+mNoHandle           pre==head True | verdict Total 102 Failed 2 MATCH | mt log Total/Failed [('102', '2')] | FAIL cells ['SignInCellTests.S04', 'SignInCellTests.S16']
+mNoHandleAgents     pre==head True | verdict Total 158 Failed 2 MATCH | mt log Total/Failed [('158', '2')] | FAIL cells ['AuthenticationAgentTests.G12']
+== FAIL cells per mt log (theory rows included)
+mAnswerTwice             [FAIL] lines  1 | cells ['SignInCellTests.S09']
+mEmailUnchecked          [FAIL] lines  3 | cells ['AuthenticationAgentTests.G11']
+mErrorIgnored            [FAIL] lines  1 | cells ['SignInCellTests.S07']
+mGraphFailSucceeds       [FAIL] lines  5 | cells ['SignInCellTests.S17']
+mLogState                [FAIL] lines  1 | cells ['SignInCellTests.S16']
+mNoBound                 [FAIL] lines  2 | cells ['SignInCellTests.S08', 'SignInCellTests.S15']
+mNoCallerCheck           [FAIL] lines 18 | cells ['AgentRouteCellTests.A01', 'AgentRouteCellTests.A04', 'AgentRouteCellTests.A06', 'AgentRouteCellTests.A08', 'AgentRouteCellTests.A10', 'SignInCellTests.S04', 'SignInCellTests.S09', 'SignInCellTests.S10', 'SignInCellTests.S11', 'SignInCellTests.S12']
+mNoChallenge             [FAIL] lines  5 | cells ['SignInCellTests.S10', 'SignInCellTests.S12']
+mNoHandle                [FAIL] lines  2 | cells ['SignInCellTests.S04', 'SignInCellTests.S16']
+mNoHandleAgents          [FAIL] lines  2 | cells ['AuthenticationAgentTests.G10', 'AuthenticationAgentTests.G12']
+mNoNonceCheck            [FAIL] lines  3 | cells ['SignInCellTests.S02']
+mNoRateLimit             [FAIL] lines  1 | cells ['SignInCellTests.S14']
+mOpenRedirect            [FAIL] lines  1 | cells ['SignInCellTests.S19']
+mPlainStart              [FAIL] lines  1 | cells ['SignInCellTests.S03']
+mQueryContext            [FAIL] lines  1 | cells ['SignInCellTests.S02']
+mRefresherNotWired       [FAIL] lines  1 | cells ['CompositionCellTests.W10']
+mSignOutKept             [FAIL] lines  1 | cells ['SignInCellTests.S11']
+mStateKept               [FAIL] lines  1 | cells ['SignInCellTests.S05']
+mUnknownSucceeds         [FAIL] lines  4 | cells ['AgentRouteCellTests.A05', 'SignInCellTests.S08', 'SignInCellTests.S09']
+
+## gitleaks gl-control.log
+2:04AM INF scanned ~100 bytes (100 bytes) in 1.55ms
+2:04AM WRN leaks found: 2
+
+## gitleaks gl-dir.log
+2:04AM INF scanned ~18067090 bytes (18.07 MB) in 446ms
+2:04AM INF no leaks found
+
+## gitleaks gl-git.log
+2:04AM INF Unknown SCM platform. Use --platform to include links in findings. host=
+2:04AM INF 1 commits scanned.
+2:04AM INF scanned ~137678 bytes (137.68 KB) in 44.7ms
+2:04AM INF no leaks found
+
