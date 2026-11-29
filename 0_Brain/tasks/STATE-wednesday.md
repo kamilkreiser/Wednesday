@@ -1,17 +1,17 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-29 13:29:10 AEDT
-block_bytes: 8173
-block_sha256: d778e140d8d4042810fac588bf83bd2f81e5abad3ec13a2f696a1c0b113355b6
+written: 2026-11-29 13:35:32 AEDT
+block_bytes: 8228
+block_sha256: 8f8e00078f0a3df6110e1b277f88bc3d4a43831ba35166b229ae3c44c1b7a661
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - Written by the Sun 29 Nov successor seat (Fable 5.2, new account, booted after the stoppage of Sat 28 to Sun 29 Nov). This is the FIRST block of the one-block handover (WED-170 cut-over); the legacy file `0_Brain/tasks/NEXT-PICKUP.md` is frozen from here and is history.
 - **Secuura/Blockchain-S, Seat S 133rd (Sonnet 5.5, pane %78 at launch):** close and archive the 13 finished tickets of Seat S 132nd's sort (pile 1 minus KS-663), each re-read at source. Brief: `2_Project_Files/fleet/briefs_staged/2026-11-29_seatS133_close_pile1.md` (its STAMP block wins). NEXT FROM IT: a plan QUESTION mail with a per-ticket CLOSE or LEAVE table, the re-keyed tool's sha256 and any comment bodies. Wednesday answers the plan, then sends a SEPARATE mail `LICENCE CLOSE (Seat S 133rd)` naming keys, the PILES.tsv sha256 (begins 8c53faa0602c), the tool sha256 and each comment body sha256. No write before that mail. No comment by default; a comment only where Kam's 13 Oct form applies. Three ruled cards name KS-1171 (two) and KS-2275 (one): they are in the brief; read the seat's answer on them.
-- **WED/nas-backup (Fable, pane %60):** on ROUND 4b from `2_Project_Files/nas-backup/ANSWER-7.md` (the README link fix, plus one look at every other fixed file name written at the destination). When its STATUS.md shows a ROUND 4b section and READY FOR QA: commit the lane, close the pane alone, commission a FRESH check AS A PANE SEAT on findings 1, 2 (file-level links included), 3, 4, 6, 10 only (model the commission on `2_Project_Files/qa-checks/nasbackup-r3/COMMISSION.md`). A NO GO ends the lane with no card (Kam's ruling). On a pass: the first full copy by the third verdict's 19 ordered conditions, one small set first.
+- **WED/qa-nasbackup (Fable, pane %81 at launch):** the FRESH re-check of the NAS backup's rounds 4 and 4b, commission `2_Project_Files/qa-checks/nasbackup-r4b/COMMISSION.md` (findings 1, 2 with file-level links, 3, 4, 6, 10 only; mutants whole on the 4b engine). The build seat's pane is closed and the lane is committed at READY. When its STATUS.md reads VERDICT WRITTEN, read verdict.md WHOLE. A NO GO ends the lane with no card (Kam's ruling). On a pass: the first full copy by the verdict's ordered conditions, one small set first; the old 03:30 push job still runs nightly.
 - **WED/qa-braindb (Fable, pane %75):** the brain-db re-check of rounds 5 and 5b, relaunched fresh today from `2_Project_Files/qa-checks/braindb-r5/COMMISSION.md`. When its STATUS.md reads VERDICT WRITTEN, read verdict.md WHOLE. A NO GO ends the lane with no card. Owed either way: split or retag the five MIXED lessons and tag the three untagged ones.
-- While any seat works in this tree, EVERY push names `2_Project_Files/nas-backup`, `2_Project_Files/brain-db` and `2_Project_Files/qa-checks` so their files are committed as they stand (the push tool's pull can swap a live lane's files under a running test).
+- While any seat works in this tree, EVERY push names `2_Project_Files/nas-backup`, `2_Project_Files/brain-db` and `2_Project_Files/qa-checks` so their files are committed as they stand (the push tool's pull can swap a live lane's files under a running test; it can also CUT an output a seat is writing into its lane, so seats write run outputs to scratch first).
 
 ## FIRST WORK
 - Run kam_rulings_today.sh and read the three open cards' state FIRST (see OPEN CARDS); act on any tap in the same step as ruling it in the store.
