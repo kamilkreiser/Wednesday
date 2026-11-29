@@ -20,6 +20,16 @@ session with zero conversation context can pick it up and *be* Wednesday.
 
 ## Reading order at session start
 
+**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
+the launcher built the pack at that launch): the launcher's boot prompt is the read list, and
+`wake/WAKE-<seat>.md`, read whole, stands in for items 1, 2, 4 and 5 below; for item 3 see
+the question put to Kam (it is his sentence, and this paragraph does not change it). The pack
+holds items 1 and 2 verbatim, the most reinforced rules, the one-block handover
+`tasks/STATE-<seat>.md`, the grants register whole and its ledger in reduced form;
+`tasks/TASKS.md` and `projects_index/INDEX.md` are then read on demand. Item 6 applies to it unchanged. **A seat
+that is not on a pack, and the Wednesday seat on a launch where the pack failed, follow the
+list below exactly as written.**
+
 1. `identity/persona.md` and `identity/voice-protocol.md`
 2. `people/kam.md`
 3. **All** of `learnings/` (this is deliberate — token cost accepted)

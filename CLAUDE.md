@@ -93,6 +93,18 @@ functional understanding; Wednesday takes it seriously, records it, and applies 
 
 ## Session start (done automatically by `Launch_Wednesday.command`)
 
+**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
+the launcher built the pack at that launch): the launcher's boot prompt is the read list.
+After this file and `0_Brain/CLAUDE.md`, such a seat reads `0_Brain/wake/WAKE-<seat>.md`
+whole in place of steps 1 and 3 below; for step 2 see the question put to Kam (it is his
+sentence, and this paragraph does not change it). The pack holds persona, voice protocol and
+`people/kam.md` verbatim, the most reinforced rules, the one-block handover
+(`0_Brain/tasks/STATE-<seat>.md`), the grants register whole and its own ledger in reduced form.
+On such a seat `TASKS.md`, `INDEX.md`, `projects_index/entries/` and the scoreboard head are
+read on demand. Step 4 (the daily notes) and step 5 apply to it unchanged. **A seat that is
+not on a pack, and the Wednesday seat on a launch where the pack failed, follow their prompt
+and the steps below exactly as written.**
+
 1. Read this file → `0_Brain/CLAUDE.md` → `0_Brain/identity/persona.md` +
    `voice-protocol.md` → `0_Brain/people/kam.md`.
 2. Read ALL of `0_Brain/learnings/` (token cost is explicitly accepted — Kam wants
@@ -111,6 +123,26 @@ functional understanding; Wednesday takes it seriously, records it, and applies 
 
 1. Distil the session: new learnings → `0_Brain/learnings/`, decisions →
    `1_Project_Definition/`, open threads → `0_Brain/tasks/TASKS.md`.
+1a. **Handover through the tool (WED-170 step 1).** A seat that
+   boots on a wake pack writes its handover ONLY with
+   `2_Project_Files/wake/handover.sh write --stdin` (a quoted heredoc; five headed
+   parts: FLOOR, FIRST WORK, OWED, OPEN CARDS, GRANTS IN PLAY). The tool keeps ONE
+   block in `0_Brain/tasks/STATE-<seat>.md`, moves the previous block to
+   `STATE-<seat>-archive.md` in the same action, and refuses a block over its size
+   cap, a clock with an x digit, or a second block. The same command serves every
+   checkpoint and rotation. Such a seat adds nothing to `NEXT-PICKUP*.md`. Then
+   `handover.sh check` must print OK, and both STATE files go in the wrap commit.
+   One writer at a time: the tool takes a lock for the whole write; a second write
+   waits, then refuses (rc 5) and says which of two things it met. **LOCK BUSY**: a
+   write is running; run the command again. **STALE LOCK**: a write died and left
+   its lock; run the `mv -n` recovery line the message prints first (the seat may
+   run it itself once `pgrep -fl handover_core.py` prints nothing), then write
+   again. rc 6 means the lock was taken away while the write ran: look with
+   `handover.sh show` and write again if the block shown is not yours. A LOCK BUSY
+   that repeats: run `pgrep -fl handover_core.py`; if it prints nothing, run the
+   line the message prints. Never raise `HANDOVER_CAP_BYTES` for a write: cut the
+   block and point at the daily note (a block written over the cap makes every
+   later pack build fail).
 2. Update today's daily note (what happened, what's next, blockers) **including
    the session retro section** (lessons applied/missed, implicit signals,
    candidates) and any ledger increments earned this session.
