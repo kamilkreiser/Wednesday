@@ -1,0 +1,30 @@
+A new folder Accessories/ of the OXPd 1.x agent host takes HP's two
+accessories callbacks, HidReportEvent and OwnedAccessoryEvent, only
+behind the device's callback credential. There is no unchecked form:
+the one public constructor of Oxpd1CheckedAccessoriesEndpoint takes
+Oxpd1CallbackCredentials and a handler factory per device.
+
+AnswerAsync calls TryVerify first. A refused caller gets 401 and the
+fixed Sender fault "the caller is not a registered device", and the
+host sends Oxpd1CheckedAgentEndpoint.Challenge; no byte of the body is
+read and no handler is asked. A passed call is read as one SOAP 1.2
+request with the landed strict parser, every value checked against
+HP's committed accessories.xsd (ids of ASCII digits only, the schema's
+bounds, a report type of Input, Output or Feature, 1 to 65535 bytes of
+base64 data, an accessory context id of 32 to 128 letters or digits),
+handed once to the handler of that device, and answered 202 with an
+empty body (HP's two operations have an input and no output). The
+event's device key is always the credential's, never a value of the
+body. Either committed action of HidReportEvent is accepted (the
+binding spells it IAccessoriesServic); an action naming the other
+operation is refused; an event with no report is taken. Faults keep
+the landed agent's statuses and fixed texts; no text holds a key, an
+id, a serial number or a report byte.
+
+Cells C01 to C12 (50 cases) against a fake card reader in the test
+project; eleven mutants turn them red. How a device frames either
+callback and treats any status is UNMEASURED. No card is decoded, no
+landed file changes, no package or project reference is added. Nothing
+ran against a device, a reader or a tenant. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

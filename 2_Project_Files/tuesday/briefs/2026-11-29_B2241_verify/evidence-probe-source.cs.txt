@@ -1,0 +1,475 @@
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Schema;
+using Datasec.Suite.Adapters.Oxpd1.Agents.Accessories;
+using Datasec.Suite.Adapters.Oxpd1.Agents.Callbacks;
+using Datasec.Suite.Adapters.Oxpd1.Agents.Tests.Callbacks;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Agents.Tests.Accessories;
+
+/// <summary>Gate probes, never committed: each prints what the endpoint does with a shape; the device-key probes assert.</summary>
+public class GateProbeTests
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2241/logs/probe-results.txt";
+
+    private static CancellationToken Guard => TestContext.Current.CancellationToken;
+
+    private sealed class Dev
+    {
+        internal Dev(Oxpd1CallbackCredentials c, string key)
+        {
+            Issued = c.Issue(key);
+            Authorization = CallbackSynthetic.Basic(Issued.UserName, Issued.Password);
+        }
+
+        internal IssuedOxpd1CallbackCredential Issued { get; }
+
+        internal string Authorization { get; }
+
+        internal ReaderHandler Handler { get; } = new();
+    }
+
+    private sealed class Two
+    {
+        internal Two()
+        {
+            Credentials = new Oxpd1CallbackCredentials(Store);
+            A = new Dev(Credentials, CallbackSynthetic.DeviceKey);
+            B = new Dev(Credentials, CallbackSynthetic.OtherKey);
+            Endpoint = new Oxpd1CheckedAccessoriesEndpoint(Credentials, key =>
+            {
+                lock (Asked)
+                {
+                    Asked.Add(key);
+                }
+
+                return key == CallbackSynthetic.DeviceKey ? A.Handler : key == CallbackSynthetic.OtherKey ? B.Handler : throw new InvalidOperationException("unknown");
+            });
+        }
+
+        internal MemoryHashStore Store { get; } = new();
+
+        internal Oxpd1CallbackCredentials Credentials { get; }
+
+        internal Dev A { get; }
+
+        internal Dev B { get; }
+
+        internal Oxpd1CheckedAccessoriesEndpoint Endpoint { get; }
+
+        internal List<string> Asked { get; } = [];
+    }
+
+    private static async Task<Oxpd1AccessoriesReply> Send(Two t, Dev d, string envelope, string type = CallbackSynthetic.SoapType)
+    {
+        using MemoryStream body = new(Encoding.UTF8.GetBytes(envelope));
+        return await t.Endpoint.AnswerAsync(body, type, d.Authorization, Guard);
+    }
+
+    private static async Task<Oxpd1AccessoriesReply> SendBytes(Two t, Dev d, byte[] bytes, string type = CallbackSynthetic.SoapType)
+    {
+        using MemoryStream body = new(bytes);
+        return await t.Endpoint.AnswerAsync(body, type, d.Authorization, Guard);
+    }
+
+    private static string Tap => FakeCardReader.Reports(FakeCardReader.Tap());
+
+    private static string Hid(string call) => FakeCardReader.Envelope(call, FakeCardReader.PortHid);
+
+    private static string Line(string name, Oxpd1AccessoriesReply r, Two t) =>
+        name + " | " + r.Status + " " + (r.FaultCode ?? "-") + " | handler A reads " + t.A.Handler.Reads.Count + " owned " + t.A.Handler.Owned.Count
+        + " | B reads " + t.B.Handler.Reads.Count + " owned " + t.B.Handler.Owned.Count + " | asked " + t.Asked.Count;
+
+    [Fact]
+    public async Task G01_a_body_naming_another_device_never_moves_the_event()
+    {
+        List<string> o = [];
+        // the serial and the server context id both name device B, presented with device A's credential
+        Two t = new();
+        Oxpd1AccessoriesReply r = await Send(t, t.A, Hid(FakeCardReader.HidEvent(Tap, serial: CallbackSynthetic.OtherKey, server: CallbackSynthetic.OtherKey)));
+        Oxpd1HidReportEvent e = Assert.Single(t.A.Handler.Reads);
+        Assert.Equal(202, r.Status);
+        Assert.Equal(CallbackSynthetic.DeviceKey, e.DeviceKey);
+        Assert.Empty(t.B.Handler.Reads);
+        Assert.Equal(new[] { CallbackSynthetic.DeviceKey }, t.Asked);
+        o.Add(Line("G01a hid, serial and server = B's key, A's credential", r, t) + " | DeviceKey is A's: " + (e.DeviceKey == CallbackSynthetic.DeviceKey) + " | serial kept as value: " + (e.SerialNumber == CallbackSynthetic.OtherKey));
+
+        // the owned event, serial = B's key
+        Two t2 = new();
+        Oxpd1AccessoriesReply r2 = await Send(t2, t2.A, FakeCardReader.Envelope(FakeCardReader.OwnedEvent().Replace(FakeCardReader.Serial, CallbackSynthetic.OtherKey, StringComparison.Ordinal), FakeCardReader.PortOwned));
+        Oxpd1OwnedAccessoryEvent e2 = Assert.Single(t2.A.Handler.Owned);
+        Assert.Equal(CallbackSynthetic.DeviceKey, e2.DeviceKey);
+        Assert.Empty(t2.B.Handler.Owned);
+        o.Add(Line("G01b owned, serial = B's key, A's credential", r2, t2) + " | DeviceKey is A's: " + (e2.DeviceKey == CallbackSynthetic.DeviceKey));
+
+        // a body carrying an Authorization-like header block and a From naming B
+        Two t3 = new();
+        string hdr = "<w:From xmlns:w=\"" + FakeCardReader.Wsa2005 + "\"><w:Address>" + CallbackSynthetic.OtherKey + "</w:Address></w:From><u:Device xmlns:u=\"urn:example:device\">" + CallbackSynthetic.OtherKey + "</u:Device>";
+        Oxpd1AccessoriesReply r3 = await Send(t3, t3.A, FakeCardReader.Envelope(FakeCardReader.HidEvent(Tap), FakeCardReader.PortHid, hdr));
+        Assert.Equal(CallbackSynthetic.DeviceKey, Assert.Single(t3.A.Handler.Reads).DeviceKey);
+        o.Add(Line("G01c header blocks naming B (wsa From, unknown Device), A's credential", r3, t3));
+
+        // B's own credential: routed to B with B's key
+        Two t4 = new();
+        Oxpd1AccessoriesReply r4 = await Send(t4, t4.B, Hid(FakeCardReader.HidEvent(Tap, serial: CallbackSynthetic.DeviceKey)));
+        Assert.Equal(CallbackSynthetic.OtherKey, Assert.Single(t4.B.Handler.Reads).DeviceKey);
+        Assert.Empty(t4.A.Handler.Reads);
+        o.Add(Line("G01d B's credential, serial = A's key", r4, t4) + " | to B with B's key: True");
+
+        // interleaved concurrent calls of A and B on one endpoint: 32 calls
+        Two t5 = new();
+        SafeHandler ha = new();
+        SafeHandler hb = new();
+        int asked5 = 0;
+        Oxpd1CheckedAccessoriesEndpoint ep5 = new(t5.Credentials, key =>
+        {
+            Interlocked.Increment(ref asked5);
+            return key == CallbackSynthetic.DeviceKey ? ha : hb;
+        });
+        List<Task<Oxpd1AccessoriesReply>> calls = [];
+        for (int i = 1; i <= 32; i++)
+        {
+            Dev d = i % 2 == 0 ? t5.A : t5.B;
+            string other = d == t5.A ? CallbackSynthetic.OtherKey : CallbackSynthetic.DeviceKey;
+            string ord = i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            calls.Add(Task.Run(
+                async () =>
+                {
+                    using MemoryStream body = new(Encoding.UTF8.GetBytes(Hid(FakeCardReader.HidEvent(Tap, ordinal: ord, serial: other))));
+                    return await ep5.AnswerAsync(body, CallbackSynthetic.SoapType, d.Authorization, Guard);
+                },
+                Guard));
+        }
+
+        Oxpd1AccessoriesReply[] all = await Task.WhenAll(calls);
+        Assert.All(all, x => Assert.Equal(202, x.Status));
+        Assert.Equal(16, ha.Reads.Count);
+        Assert.Equal(16, hb.Reads.Count);
+        Assert.All(ha.Reads, x => Assert.Equal(CallbackSynthetic.DeviceKey, x.DeviceKey));
+        Assert.All(hb.Reads, x => Assert.Equal(CallbackSynthetic.OtherKey, x.DeviceKey));
+        Assert.All(ha.Reads, x => Assert.Equal(0u, x.Ordinal % 2));
+        Assert.All(hb.Reads, x => Assert.Equal(1u, x.Ordinal % 2));
+        o.Add("G01e 32 concurrent calls, A and B interleaved, each serial naming the other: A " + ha.Reads.Count + " (all A's key, even ordinals), B " + hb.Reads.Count + " (all B's key, odd), asked " + asked5);
+
+        // the same request object twice: two events, one each (no dedupe, no cache)
+        Two t6 = new();
+        string env = Hid(FakeCardReader.HidEvent(Tap));
+        await Send(t6, t6.A, env);
+        await Send(t6, t6.A, env);
+        o.Add("G01f the same envelope sent twice: handler reads " + t6.A.Handler.Reads.Count + " (one per request), asked " + t6.Asked.Count);
+
+        // a credential rotated between two events: old refused, new taken
+        Two t7 = new();
+        string oldAuth = t7.A.Authorization;
+        await Send(t7, t7.A, env);
+        IssuedOxpd1CallbackCredential again = t7.Credentials.Issue(CallbackSynthetic.DeviceKey);
+        using (MemoryStream b1 = new(Encoding.UTF8.GetBytes(env)))
+        {
+            Oxpd1AccessoriesReply ro = await t7.Endpoint.AnswerAsync(b1, CallbackSynthetic.SoapType, oldAuth, Guard);
+            o.Add("G01g after re-issue, the old value: " + ro.Status + " " + ro.FaultCode);
+        }
+
+        using (MemoryStream b2 = new(Encoding.UTF8.GetBytes(env)))
+        {
+            Oxpd1AccessoriesReply rn = await t7.Endpoint.AnswerAsync(b2, CallbackSynthetic.SoapType, CallbackSynthetic.Basic(again.UserName, again.Password), Guard);
+            o.Add("G01g after re-issue, the new value: " + rn.Status + " reads " + t7.A.Handler.Reads.Count);
+        }
+
+        // a key in another letter case with A's password: refused (ordinal store)
+        Two t8 = new();
+        using (MemoryStream b3 = new(Encoding.UTF8.GetBytes(env)))
+        {
+            Oxpd1AccessoriesReply rc = await t8.Endpoint.AnswerAsync(b3, CallbackSynthetic.SoapType, CallbackSynthetic.Basic(CallbackSynthetic.DeviceKey.ToUpperInvariant(), t8.A.Issued.Password), Guard);
+            o.Add("G01h A's key upper-cased with A's password: " + rc.Status + " asked " + t8.Asked.Count);
+        }
+
+        // the store throws: propagates, no byte read, factory not asked
+        Two t9 = new();
+        t9.Store.FailReads = true;
+        using CountingBody cb = new(Encoding.UTF8.GetBytes(env));
+        Exception? ex = await Record.ExceptionAsync(() => t9.Endpoint.AnswerAsync(cb, CallbackSynthetic.SoapType, t9.A.Authorization, Guard));
+        o.Add("G01i store throws: " + ex?.GetType().Name + " body reads " + cb.Reads + " asked " + t9.Asked.Count);
+
+        File.AppendAllLines(Out, o);
+    }
+
+    [Fact]
+    public async Task G02_shapes_outside_the_cells()
+    {
+        List<string> o = [];
+        async Task Try(string name, string envelope, string type = CallbackSynthetic.SoapType)
+        {
+            Two t = new();
+            Oxpd1AccessoriesReply r = await Send(t, t.A, envelope, type);
+            string extra = t.A.Handler.Reads.Count == 1 ? " | vendor " + t.A.Handler.Reads[0].VendorId + " ordinal " + t.A.Handler.Reads[0].Ordinal + " serial.Length " + t.A.Handler.Reads[0].SerialNumber.Length + " reports " + t.A.Handler.Reads[0].Reports.Count + (t.A.Handler.Reads[0].Reports.Count > 0 ? " data0 " + Convert.ToHexString(t.A.Handler.Reads[0].Reports[0].Data.Span) : string.Empty) : string.Empty;
+            o.Add(Line(name, r, t) + extra);
+        }
+
+        string one = "<x:reports><x:HidReport><x:reportType>Input</x:reportType><x:data>DATA</x:data></x:HidReport></x:reports>";
+        // O1 numbers
+        await Try("O1 vendor 0", Hid(FakeCardReader.HidEvent(Tap, vendor: "0")));
+        await Try("O1 ordinal 0", Hid(FakeCardReader.HidEvent(Tap, ordinal: "0")));
+        await Try("O1 vendor 007", Hid(FakeCardReader.HidEvent(Tap, vendor: "007")));
+        await Try("O1 vendor U+0661", Hid(FakeCardReader.HidEvent(Tap, vendor: "١")));
+        await Try("O1 vendor +1", Hid(FakeCardReader.HidEvent(Tap, vendor: "+1")));
+        await Try("O1 vendor ' 1'", Hid(FakeCardReader.HidEvent(Tap, vendor: " 1")));
+        await Try("O1 ordinal 4294967295", Hid(FakeCardReader.HidEvent(Tap, ordinal: "4294967295")));
+        await Try("O1 vendor 65535", Hid(FakeCardReader.HidEvent(Tap, vendor: "65535")));
+        await Try("O1 vendor 40 digits of 0 then 1", Hid(FakeCardReader.HidEvent(Tap, vendor: new string('0', 40) + "1")));
+        await Try("O1 vendor fullwidth 1 (U+FF11)", Hid(FakeCardReader.HidEvent(Tap, vendor: "１")));
+        await Try("O1 vendor 20<!--x-->49 (comment inside)", Hid(FakeCardReader.HidEvent(Tap, vendor: "20<!--x-->49")));
+        await Try("O1 vendor <![CDATA[2049]]>", Hid(FakeCardReader.HidEvent(Tap, vendor: "<![CDATA[2049]]>")));
+        await Try("O1 vendor &#x32;049 (char ref)", Hid(FakeCardReader.HidEvent(Tap, vendor: "&#x32;049")));
+        // O2 base64
+        await Try("O2 data AAEC with LF inside (AA\\nEC)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AA\nEC", StringComparison.Ordinal))));
+        await Try("O2 data with spaces (AA EC)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AA EC", StringComparison.Ordinal))));
+        await Try("O2 data padding error (AAE)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AAE", StringComparison.Ordinal))));
+        await Try("O2 data unpadded (AQ)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AQ", StringComparison.Ordinal))));
+        await Try("O2 data padded (AQ==)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AQ==", StringComparison.Ordinal))));
+        await Try("O2 data base64url (-_8=)", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "-_8=", StringComparison.Ordinal))));
+        await Try("O2 data leading/trailing space ( AQ== )", Hid(FakeCardReader.HidEvent(one.Replace("DATA", " AQ== ", StringComparison.Ordinal))));
+        await Try("O2 data only white space", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "   ", StringComparison.Ordinal))));
+        // O3 text
+        await Try("O3 serial with U+1F600", Hid(FakeCardReader.HidEvent(Tap, serial: "SYN\U0001F600")));
+        await Try("O3 server context of three spaces", Hid(FakeCardReader.HidEvent(Tap, server: "   ")));
+        await Try("O3 serial with &#x9;", Hid(FakeCardReader.HidEvent(Tap, serial: "SYN&#x9;THETIC")));
+        await Try("O3 serial empty", Hid(FakeCardReader.HidEvent(Tap, serial: string.Empty)));
+        await Try("O3 serial 256", Hid(FakeCardReader.HidEvent(Tap, serial: new string('s', 256))));
+        await Try("O3 server 256", Hid(FakeCardReader.HidEvent(Tap, server: new string('c', 256))));
+        await Try("O3 serial with U+FFFE (as &#xFFFE;)", Hid(FakeCardReader.HidEvent(Tap, serial: "S&#xFFFE;")));
+        await Try("O3 serial with U+0085 (NEL)", Hid(FakeCardReader.HidEvent(Tap, serial: "S\u0085T")));
+        await Try("O3 timestamp not-a-time", Hid(FakeCardReader.HidEvent(Tap, stamp: "not-a-time")));
+        await Try("O3 timestamp 65 chars", Hid(FakeCardReader.HidEvent(Tap, stamp: new string('t', 65))));
+        await Try("O3 timestamp empty", Hid(FakeCardReader.HidEvent(Tap, stamp: string.Empty)));
+        // O4 envelope
+        string hid = FakeCardReader.HidEvent(Tap);
+        await Try("O4 two Body elements", "<s:Envelope xmlns:s=\"" + FakeCardReader.Soap + "\"><s:Body>" + hid + "</s:Body><s:Body>" + hid + "</s:Body></s:Envelope>");
+        await Try("O4 mustUnderstand FaultTo (wsa2005)", FakeCardReader.Envelope(hid, FakeCardReader.PortHid, "<w:FaultTo xmlns:w=\"" + FakeCardReader.Wsa2005 + "\" s:mustUnderstand=\"1\"><w:Address>urn:example:x</w:Address></w:FaultTo>"));
+        await Try("O4 a DTD", "<!DOCTYPE s:Envelope [<!ENTITY e \"2049\">]>" + Hid(FakeCardReader.HidEvent(Tap, vendor: "&e;")));
+        await Try("O4 mustUnderstand=\"0\" unknown block", FakeCardReader.Envelope(hid, FakeCardReader.PortHid, "<u:Unknown xmlns:u=\"urn:example:unknown\" s:mustUnderstand=\"0\">x</u:Unknown>"));
+        await Try("O4 two Header elements", "<s:Envelope xmlns:s=\"" + FakeCardReader.Soap + "\"><s:Header/><s:Header/><s:Body>" + hid + "</s:Body></s:Envelope>");
+        await Try("O4 Body before Header", "<s:Envelope xmlns:s=\"" + FakeCardReader.Soap + "\"><s:Body>" + hid + "</s:Body><s:Header/></s:Envelope>");
+        await Try("O4 an extra Envelope child", "<s:Envelope xmlns:s=\"" + FakeCardReader.Soap + "\"><s:Header/><s:Body>" + hid + "</s:Body><s:Extra/></s:Envelope>");
+        await Try("O4 an Action in an unknown namespace naming Owned", FakeCardReader.Envelope(hid, null, "<w:Action xmlns:w=\"urn:example:other\">" + FakeCardReader.PortOwned + "</w:Action>"));
+        await Try("O4 two Actions, wrong first then right", FakeCardReader.Envelope(hid, FakeCardReader.PortOwned, "<w:Action xmlns:w=\"" + FakeCardReader.Wsa2005 + "\">" + FakeCardReader.PortHid + "</w:Action>"));
+        await Try("O4 two Actions, right first then wrong", FakeCardReader.Envelope(hid, FakeCardReader.PortHid, "<w:Action xmlns:w=\"" + FakeCardReader.Wsa2005 + "\">" + FakeCardReader.PortOwned + "</w:Action>"));
+        await Try("O4 Action with spaces around", FakeCardReader.Envelope(hid, " " + FakeCardReader.PortHid + " "));
+        await Try("O4 Action in another case", FakeCardReader.Envelope(hid, FakeCardReader.PortHid.ToUpperInvariant()));
+        await Try("O4 Owned with the binding's misspelled Hid action", FakeCardReader.Envelope(FakeCardReader.OwnedEvent(), FakeCardReader.BindingHid));
+        await Try("O4 Owned with the misspelled owned action", FakeCardReader.Envelope(FakeCardReader.OwnedEvent(), FakeCardReader.Ns + "/IAccessoriesServic/OwnedAccessoryEvent"));
+        await Try("O4 content type APPLICATION/SOAP+XML; action=x", Hid(hid), "APPLICATION/SOAP+XML; action=x");
+        await Try("O4 content type null", Hid(hid), null!);
+        await Try("O4 MessageID of 257", FakeCardReader.Envelope(hid, FakeCardReader.PortHid).Replace("urn:uuid:5a1e0000-0000-4000-8000-00000000c001", new string('m', 257), StringComparison.Ordinal));
+        await Try("O4 a nesting of 70 elements in a header", FakeCardReader.Envelope(hid, FakeCardReader.PortHid, string.Concat(Enumerable.Repeat("<u:a xmlns:u=\"urn:example:n\">", 70)) + string.Concat(Enumerable.Repeat("</u:a>", 70))));
+        // attributes, nil, extra namespaces
+        await Try("R18a attribute on vendorId", Hid(FakeCardReader.HidEvent(Tap).Replace("<x:vendorId>", "<x:vendorId a=\"1\">", StringComparison.Ordinal)));
+        await Try("R18a xsi:nil on serialNumber (empty)", Hid(FakeCardReader.HidEvent(Tap, serial: string.Empty).Replace("<x:serialNumber>", "<x:serialNumber xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" i:nil=\"true\">", StringComparison.Ordinal)));
+        await Try("R18a xsi:type on vendorId", Hid(FakeCardReader.HidEvent(Tap).Replace("<x:vendorId>", "<x:vendorId xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" i:type=\"x:Whatever\">", StringComparison.Ordinal)));
+        await Try("R18a attribute on HidReportEvent", Hid(FakeCardReader.HidEvent(Tap).Replace("<x:HidReportEvent ", "<x:HidReportEvent foo=\"bar\" ", StringComparison.Ordinal)));
+        await Try("R18a element in other ns between fields", Hid(FakeCardReader.HidEvent(Tap).Replace("<x:productId>", "<u:p xmlns:u=\"urn:example:n\"/><x:productId>", StringComparison.Ordinal)));
+        await Try("R18b serverContextId present in owned only? (hid two serverContextIds)", Hid(FakeCardReader.HidEvent(Tap).Replace("<x:ordinal>", "<x:serverContextId>z</x:serverContextId><x:ordinal>", StringComparison.Ordinal)));
+        await Try("ext HidReport with three children", Hid(FakeCardReader.HidEvent(one.Replace("DATA", "AQ==</x:data><x:data>AQ==", StringComparison.Ordinal))));
+        await Try("ext reports 1000 reports of 8 bytes", Hid(FakeCardReader.HidEvent(FakeCardReader.Reports(Enumerable.Repeat(FakeCardReader.Key(0x1E), 1000)))));
+        await Try("ext body exactly at the bound (padded to 65536)", Pad(Hid(hid), 65536));
+        await Try("ext body one over (65537)", Pad(Hid(hid), 65537));
+        await Try("ext UTF-8 with BOM", "﻿" + Hid(hid));
+        {
+            Two t = new();
+            byte[] utf16 = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Hid(hid))).ToArray();
+            Oxpd1AccessoriesReply r = await SendBytes(t, t.A, utf16, "application/soap+xml; charset=utf-16");
+            o.Add(Line("ext UTF-16 LE with BOM, " + utf16.Length + " bytes", r, t));
+        }
+
+        File.AppendAllLines(Out, o);
+    }
+
+    private static string Pad(string envelope, int total)
+    {
+        int bytes = Encoding.UTF8.GetByteCount(envelope);
+        return envelope.Replace("</s:Body>", new string(' ', total - bytes) + "</s:Body>", StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task G03_handler_shapes_and_the_cancellation()
+    {
+        List<string> o = [];
+        string env = Hid(FakeCardReader.HidEvent(Tap));
+
+        // faulted task
+        {
+            Two t = new();
+            FaultedHandler h = new();
+            Oxpd1CheckedAccessoriesEndpoint ep = new(t.Credentials, _ => h);
+            using MemoryStream b = new(Encoding.UTF8.GetBytes(env));
+            Oxpd1AccessoriesReply r = await ep.AnswerAsync(b, CallbackSynthetic.SoapType, t.A.Authorization, Guard);
+            o.Add("O5 faulted task: " + r.Status + " " + r.FaultCode + " calls " + h.Calls);
+        }
+
+        // OCE of another token while the request's is cancelled: passes
+        {
+            Two t = new();
+            using CancellationTokenSource req = CancellationTokenSource.CreateLinkedTokenSource(Guard);
+            using CancellationTokenSource other = new();
+            other.Cancel();
+            OtherTokenHandler h = new(req, other.Token);
+            Oxpd1CheckedAccessoriesEndpoint ep = new(t.Credentials, _ => h);
+            using MemoryStream b = new(Encoding.UTF8.GetBytes(env));
+            Exception? ex = await Record.ExceptionAsync(() => ep.AnswerAsync(b, CallbackSynthetic.SoapType, t.A.Authorization, req.Token));
+            o.Add("O5 OCE of another token while the request's is cancelled: " + (ex?.GetType().Name ?? "no exception"));
+        }
+
+        // AggregateException wrapping an OCE while the request is cancelled: a 500 (not an OCE)
+        {
+            Two t = new();
+            using CancellationTokenSource req = CancellationTokenSource.CreateLinkedTokenSource(Guard);
+            AggregateHandler h = new(req);
+            Oxpd1CheckedAccessoriesEndpoint ep = new(t.Credentials, _ => h);
+            using MemoryStream b = new(Encoding.UTF8.GetBytes(env));
+            Exception? ex = await Record.ExceptionAsync(async () =>
+            {
+                Oxpd1AccessoriesReply r = await ep.AnswerAsync(b, CallbackSynthetic.SoapType, t.A.Authorization, req.Token);
+                o.Add("O5 AggregateException(OCE) with the request cancelled: reply " + r.Status + " " + r.FaultCode);
+            });
+            if (ex is not null)
+            {
+                o.Add("O5 AggregateException(OCE) with the request cancelled: throws " + ex.GetType().Name);
+            }
+        }
+
+        // the request's token cancelled before the call: what is asked, what is read
+        {
+            Two t = new();
+            using CancellationTokenSource req = new();
+            req.Cancel();
+            using CountingBody b = new(Encoding.UTF8.GetBytes(env));
+            Exception? ex = await Record.ExceptionAsync(() => t.Endpoint.AnswerAsync(b, CallbackSynthetic.SoapType, t.A.Authorization, req.Token));
+            o.Add("O5 token cancelled before the call: " + (ex?.GetType().Name ?? "no exception") + " asked " + t.Asked.Count + " body reads " + b.Reads + " handler reads " + t.A.Handler.Reads.Count);
+        }
+
+        // a refused caller with a cancelled token: still 401, no read
+        {
+            Two t = new();
+            using CancellationTokenSource req = new();
+            req.Cancel();
+            using CountingBody b = new(Encoding.UTF8.GetBytes(env));
+            Oxpd1AccessoriesReply r = await t.Endpoint.AnswerAsync(b, CallbackSynthetic.SoapType, null, req.Token);
+            o.Add("O5 refused caller, token cancelled: " + r.Status + " body reads " + b.Reads);
+        }
+
+        // the reports list a handler gets: can it be changed through a cast?
+        {
+            Two t = new();
+            await Send(t, t.A, env);
+            Oxpd1HidReportEvent e = t.A.Handler.Reads[0];
+            bool isList = e.Reports is List<Oxpd1HidReport>;
+            bool arr = System.Runtime.InteropServices.MemoryMarshal.TryGetArray(e.Reports[0].Data, out ArraySegment<byte> seg);
+            o.Add("ext the event's Reports is a List<> behind IReadOnlyList: " + isList + "; a report's Data exposes its array by MemoryMarshal: " + arr + " (" + seg.Count + " bytes)");
+        }
+
+        // the factory is asked even when the content type is wrong (after TryVerify)
+        {
+            Two t = new();
+            using CountingBody b = new(Encoding.UTF8.GetBytes(env));
+            Oxpd1AccessoriesReply r = await t.Endpoint.AnswerAsync(b, "text/plain", t.A.Authorization, Guard);
+            o.Add("ext wrong content type with a passed credential: " + r.Status + " asked " + t.Asked.Count + " body reads " + b.Reads);
+        }
+
+        File.AppendAllLines(Out, o);
+    }
+
+    [Fact]
+    public void G04_the_committed_schema_on_the_loose_shapes()
+    {
+        List<string> o = [];
+        XmlSchemaSet set = new() { XmlResolver = new XmlUrlResolver() };
+        DirectoryInfo? dir = new(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Datasec.Suite.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        string xsd = Directory.GetFiles(Path.Combine(dir!.FullName, "contracts", "oxpd1", "hp"), "accessories.xsd", SearchOption.AllDirectories).Single();
+        using (XmlReader r = XmlReader.Create(xsd, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+        {
+            set.Add(null, r);
+        }
+
+        set.Compile();
+        void V(string name, string body)
+        {
+            List<string> errors = [];
+            new XDocument(XElement.Parse(body)).Validate(set, (_, e) => errors.Add(e.Severity + ": " + e.Message));
+            o.Add("XSD " + name + " | errors " + errors.Count + (errors.Count > 0 ? " | first: " + errors[0][..Math.Min(140, errors[0].Length)] : string.Empty));
+        }
+
+        string one = "<x:reports><x:HidReport><x:reportType>Input</x:reportType><x:data>DATA</x:data></x:HidReport></x:reports>";
+        V("base line", FakeCardReader.HidEvent(Tap));
+        V("attribute on vendorId", FakeCardReader.HidEvent(Tap).Replace("<x:vendorId>", "<x:vendorId a=\"1\">", StringComparison.Ordinal));
+        V("timestamp not-a-time", FakeCardReader.HidEvent(Tap, stamp: "not-a-time"));
+        V("vendor 007", FakeCardReader.HidEvent(Tap, vendor: "007"));
+        V("vendor ' 1' (white space)", FakeCardReader.HidEvent(Tap, vendor: " 1"));
+        V("vendor +1", FakeCardReader.HidEvent(Tap, vendor: "+1"));
+        V("data AA\\nEC", FakeCardReader.HidEvent(one.Replace("DATA", "AA\nEC", StringComparison.Ordinal)));
+        V("data AQ (unpadded)", FakeCardReader.HidEvent(one.Replace("DATA", "AQ", StringComparison.Ordinal)));
+        V("data -_8= (base64url)", FakeCardReader.HidEvent(one.Replace("DATA", "-_8=", StringComparison.Ordinal)));
+        V("data @ appended", FakeCardReader.HidEvent(one.Replace("DATA", "AQ==@", StringComparison.Ordinal)));
+        V("server three spaces", FakeCardReader.HidEvent(Tap, server: "   "));
+        V("serial with U+1F600", FakeCardReader.HidEvent(Tap, serial: "SYN\U0001F600"));
+        V("element in other ns between fields", FakeCardReader.HidEvent(Tap).Replace("<x:productId>", "<u:p xmlns:u=\"urn:example:n\"/><x:productId>", StringComparison.Ordinal));
+        V("xsi:nil on serialNumber", FakeCardReader.HidEvent(Tap, serial: string.Empty).Replace("<x:serialNumber>", "<x:serialNumber xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" i:nil=\"true\">", StringComparison.Ordinal));
+        V("1000 reports", FakeCardReader.HidEvent(FakeCardReader.Reports(Enumerable.Repeat(FakeCardReader.Key(0x1E), 1000))));
+        File.AppendAllLines(Out, o);
+    }
+
+    private sealed class SafeHandler : IOxpd1AccessoriesCallbackHandler
+    {
+        private readonly System.Collections.Concurrent.ConcurrentQueue<Oxpd1HidReportEvent> reads = new();
+
+        internal List<Oxpd1HidReportEvent> Reads => [.. reads];
+
+        public async Task HidReportAsync(Oxpd1HidReportEvent hidReportEvent, CancellationToken cancellationToken)
+        {
+            await Task.Yield();
+            reads.Enqueue(hidReportEvent);
+        }
+
+        public Task OwnedAccessoryAsync(Oxpd1OwnedAccessoryEvent ownedAccessoryEvent, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    private sealed class FaultedHandler : IOxpd1AccessoriesCallbackHandler
+    {
+        internal int Calls { get; private set; }
+
+        public Task HidReportAsync(Oxpd1HidReportEvent hidReportEvent, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return Task.FromException(new InvalidOperationException("SYNTHETIC-faulted"));
+        }
+
+        public Task OwnedAccessoryAsync(Oxpd1OwnedAccessoryEvent ownedAccessoryEvent, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    private sealed class OtherTokenHandler(CancellationTokenSource request, CancellationToken other) : IOxpd1AccessoriesCallbackHandler
+    {
+        public Task HidReportAsync(Oxpd1HidReportEvent hidReportEvent, CancellationToken cancellationToken)
+        {
+            request.Cancel();
+            throw new OperationCanceledException(other);
+        }
+
+        public Task OwnedAccessoryAsync(Oxpd1OwnedAccessoryEvent ownedAccessoryEvent, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    private sealed class AggregateHandler(CancellationTokenSource request) : IOxpd1AccessoriesCallbackHandler
+    {
+        public Task HidReportAsync(Oxpd1HidReportEvent hidReportEvent, CancellationToken cancellationToken)
+        {
+            request.Cancel();
+            throw new AggregateException(new OperationCanceledException(cancellationToken));
+        }
+
+        public Task OwnedAccessoryAsync(Oxpd1OwnedAccessoryEvent ownedAccessoryEvent, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+}

@@ -1,0 +1,95 @@
+O1 vendor 0 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 0 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 ordinal 0 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 0 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor 007 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 7 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor U+0661 | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O1 vendor +1 | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O1 vendor ' 1' | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O1 ordinal 4294967295 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 4294967295 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor 65535 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 65535 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor 40 digits of 0 then 1 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 1 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor fullwidth 1 (U+FF11) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O1 vendor 20<!--x-->49 (comment inside) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor <![CDATA[2049]]> | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O1 vendor &#x32;049 (char ref) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O2 data AAEC with LF inside (AA\nEC) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 1 data0 000102
+O2 data with spaces (AA EC) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 1 data0 000102
+O2 data padding error (AAE) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O2 data unpadded (AQ) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O2 data padded (AQ==) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 1 data0 01
+O2 data base64url (-_8=) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O2 data leading/trailing space ( AQ== ) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 1 data0 01
+O2 data only white space | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O3 serial with U+1F600 | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O3 server context of three spaces | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O3 serial with &#x9; | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 10 reports 10 data0 00001E0000000000
+O3 serial empty | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 0 reports 10 data0 00001E0000000000
+O3 serial 256 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 256 reports 10 data0 00001E0000000000
+O3 server 256 | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O3 serial with U+FFFE (as &#xFFFE;) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O3 serial with U+0085 (NEL) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 3 reports 10 data0 00001E0000000000
+O3 timestamp not-a-time | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O3 timestamp 65 chars | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O3 timestamp empty | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 two Body elements | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 mustUnderstand FaultTo (wsa2005) | 500 MustUnderstand | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 a DTD | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 mustUnderstand="0" unknown block | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 two Header elements | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 Body before Header | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 an extra Envelope child | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 an Action in an unknown namespace naming Owned | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 two Actions, wrong first then right | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 two Actions, right first then wrong | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 Action with spaces around | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 Action in another case | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 Owned with the binding's misspelled Hid action | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 Owned with the misspelled owned action | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 content type APPLICATION/SOAP+XML; action=x | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+O4 content type null | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 MessageID of 257 | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+O4 a nesting of 70 elements in a header | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+R18a attribute on vendorId | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+R18a xsi:nil on serialNumber (empty) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 0 reports 10 data0 00001E0000000000
+R18a xsi:type on vendorId | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+R18a attribute on HidReportEvent | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+R18a element in other ns between fields | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+R18b serverContextId present in owned only? (hid two serverContextIds) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+ext HidReport with three children | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+ext reports 1000 reports of 8 bytes | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+ext body exactly at the bound (padded to 65536) | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+ext body one over (65537) | 400 Sender | handler A reads 0 owned 0 | B reads 0 owned 0 | asked 1
+ext UTF-8 with BOM | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | vendor 2049 ordinal 1 serial.Length 21 reports 10 data0 00001E0000000000
+ext UTF-16 LE with BOM, 3484 bytes | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1
+XSD base line | errors 0
+XSD attribute on vendorId | errors 1 | first: Error: The 'a' attribute is not declared.
+XSD timestamp not-a-time | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:timestamp' element is invalid - The value 'not-a-time' is 
+XSD vendor 007 | errors 0
+XSD vendor ' 1' (white space) | errors 0
+XSD vendor +1 | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:vendorId' element is invalid - The value '+1' is invalid a
+XSD data AA\nEC | errors 0
+XSD data AQ (unpadded) | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:data' element is invalid - The value 'AQ' is invalid accor
+XSD data -_8= (base64url) | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:data' element is invalid - The value '-_8=' is invalid acc
+XSD data @ appended | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:data' element is invalid - The value 'AQ==@' is invalid ac
+XSD server three spaces | errors 1 | first: Error: The 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14:serverContextId' element is invalid - The value '' is inva
+XSD serial with U+1F600 | errors 0
+XSD element in other ns between fields | errors 1 | first: Error: The element 'hidReportEventData' in namespace 'http://www.hp.com/schemas/imaging/OXPd/service/accessories/2010/04/14' has invalid chi
+XSD xsi:nil on serialNumber | errors 1 | first: Error: If the 'nillable' attribute is false in the schema, the 'xsi:nil' attribute must not be present in the instance.
+XSD 1000 reports | errors 0
+O5 faulted task: 500 Receiver calls 1
+O5 OCE of another token while the request's is cancelled: OperationCanceledException
+O5 AggregateException(OCE) with the request cancelled: reply 500 Receiver
+O5 token cancelled before the call: TaskCanceledException asked 1 body reads 1 handler reads 0
+O5 refused caller, token cancelled: 401 body reads 0
+ext the event's Reports is a List<> behind IReadOnlyList: True; a report's Data exposes its array by MemoryMarshal: True (8 bytes)
+ext wrong content type with a passed credential: 400 asked 1 body reads 0
+G01a hid, serial and server = B's key, A's credential | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1 | DeviceKey is A's: True | serial kept as value: True
+G01b owned, serial = B's key, A's credential | 202 - | handler A reads 0 owned 1 | B reads 0 owned 0 | asked 1 | DeviceKey is A's: True
+G01c header blocks naming B (wsa From, unknown Device), A's credential | 202 - | handler A reads 1 owned 0 | B reads 0 owned 0 | asked 1
+G01d B's credential, serial = A's key | 202 - | handler A reads 0 owned 0 | B reads 1 owned 0 | asked 1 | to B with B's key: True
+G01e 32 concurrent calls, A and B interleaved, each serial naming the other: A 16 (all A's key, even ordinals), B 16 (all B's key, odd), asked 32
+G01f the same envelope sent twice: handler reads 2 (one per request), asked 2
+G01g after re-issue, the old value: 401 Sender
+G01g after re-issue, the new value: 202 reads 2
+G01h A's key upper-cased with A's password: 401 asked 0
+G01i store throws: InvalidOperationException body reads 0 asked 0
+NOTE (gate): the 'XSD server three spaces' row is a PROBE ARTEFACT: XElement.Parse without LoadOptions.PreserveWhitespace drops the whitespace-only text, so the validator saw an empty element; common:ServerContextId is xs:string minLength 1 (common.xsd:639-641, read), so three spaces are schema-valid and the endpoint's 'taken' agrees. The 'ext reports 1000 reports' row is refused by the 65536-byte request bound (about 85 bytes a report, DERIVED), not by a schema rule.
