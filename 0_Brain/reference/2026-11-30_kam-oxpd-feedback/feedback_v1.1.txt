@@ -1,0 +1,469 @@
+DEVELOPMENT FEEDBACK  /  OXPd 1.x
+HP Authentication Suite Embedded Experience
+Screen design review and development instructions
+Document control
+Details
+Audience
+Datasec development team / Claude-assisted engineering
+Review baseline
+OXPd Screen Designs v1, B2158 (54 pages, 52 mocks); OXPd 1.x assumed pending SDK confirmation
+Status
+Design direction endorsed in review; production implementation remains conditional
+Revision
+1.1  |  27 November 2026  |  OXPd 1.x scope correction
+
+Executive decision
+Retain the existing functional-parity scope, using OXPd 1.x as the provisional target. Amend the embedded design system before implementing the 52 screens. Prioritise lightweight, task-first workflows over desktop Microsoft 365 layouts.
+Priority definitions
+Priority
+Meaning
+P0 – Blocker
+Resolve or document an approved technical exception before the affected workflow is implemented or released.
+P1 – Required revision
+Incorporate into the v2 screen design and test against the agreed acceptance criteria.
+P2 – Enhancement
+Separate product-owner decision and backlog item; do not expand functional parity silently.
+
+Instructions to the development team
+Use the v1 mock IDs, source requirement references and STYLE.md traceability; preserve all approved functionality.
+Resolve OXPd 1.x SDK version, authentication, native navigation and device capability dependencies first.
+Create reusable components and explicit state variants; submit revised designs and test evidence for review before production changes.
+Scope correction: the source cover says OXPd 2, but references OXPd 1.x browser constraints. This revision assumes OXPd 1.x as advised by Datasec; confirm exact SDK versions and deployment architecture before implementation. The 19 conditional items remain open.
+
+01 / DESIGN SYSTEM
+Embedded UI standards
+Proposed Datasec baseline; not published HP UI requirements. Validate on the physical panel.
+Visual tokens and typography
+Token
+Value / proposed usage
+Token
+Value / proposed usage
+Primary navy
+#0D293C – header
+Action blue
+#0075AD – primary action
+Canvas
+#F1F5F9 – background
+Selected
+#E5F3FA – selection
+Surface
+#FFFFFF – content
+Secondary text
+#475569 – metadata
+Success
+#16734A
+Warning / error
+#926000 / #B42318
+
+Use HP Forma DJR Office only if licensed and supported by the target browser; otherwise use a tested resident sans-serif. Prefer optimised opaque PNG assets and solid borders. Avoid SVG, alpha, gradients, unsupported glyphs and decorative effects under the provisional 1.x baseline.
+Element
+Proposed 800 × 600 target
+Element
+Proposed target
+Screen title
+24–28 CSS px
+Body / filenames
+16–18 / 17–18 px
+Section title
+20–22 px
+Metadata
+14–16 px
+Primary button
+18–20 px text
+Touch target
+44 × 44 px minimum
+Primary action
+48–56 px high
+File rows / gap
+56–64 px / 8–12 px
+
+Shared screen anatomy
+Header: application, navigation, user and Sign out. Context: breadcrumb, search or selection. Content: bounded, paginated lists or previews. Footer: primary action and cancel/back. Use measured native navigation/keyboard clearances; verify CSS positioning on-device.
+Accessibility and interaction
+Target WCAG 2.2 AA where applicable: 4.5:1 normal text contrast, 3:1 large text and applicable non-text controls; no colour-only status. [R3]
+44 × 44 CSS px is the enhanced WCAG target-size criterion (AAA, with exceptions); AA minimum is 24 × 24 CSS px with exceptions. Adopt the larger baseline for essential actions; measure physical hit areas. [R3]
+Use labelled controls, visible selection, meaningful focus order, accessible names, keyboard clearance, and alternatives to swipe, pinch or long-press. Test localisation, timeout warnings and seated use.
+
+02 / PLATFORM & IDENTITY
+OXPd 1.x profiles and authentication
+Profile
+Layout rules
+Validation focus
+Compact (4.3-inch class)
+Single column; sequential preview/settings; reduced metadata. Mailflow excluded in v1 at 4.3 inches or smaller.
+QR eligibility, viewport, touch targets, native keyboard.
+Standard (8-inch class)
+800 × 600 source baseline; list/tile and simple split layouts.
+M577 FS 5.10.0.7 capture; actual native bar and usable viewport.
+Large (10.1-inch class)
+Expanded previews and optional additional columns.
+Measure actual resolution and layout; do not upscale blindly.
+
+P0 – Microsoft authentication flow (H3)
+The v1 design proposes interactive Microsoft sign-in inside an iframe (p.5). Microsoft documents that Entra interactive prompts cannot render in an iframe; do not work around frame protections or proxy/collect user credentials. [R4] Evaluate supported top-level authentication with HP, or a customer-tenant-hosted smartphone authentication transaction bound to the specific device session. Use device-code flow only when explicitly permitted by tenant policy. [R5]
+Separate passkey from device-code sign-in. Cross-device FIDO2 depends on supported client/browser combinations, Bluetooth and connectivity; the printer browser must not be assumed to support WebAuthn. [R6–R7] A phone-side passkey transaction is a proposed architecture, not a validated implementation. Verify Entra token audience, delegated scopes, Conditional Access claims challenges and session binding; never treat badge possession or a compliant phone as automatic satisfaction of printer/resource policy.
+P0 – OXPd 1.x implementation contract
+Record exact 1.x SDK/API version, firmware, browser, usable viewport, font support, keyboard, lifecycle and device capabilities. Use only documented 1.x interfaces; keep any OXPd2 adapter out of the initial release.
+Treat source-reported 2–3 MB budget, 10 s script cap, ES5 and no SVG/alpha/gradients as conservative provisional limits. Confirm against the partner SDK and physical devices. Use server-rendered HTML, minimal ES5 scripts, bounded DOM, paginated lists and compressed preview images. Avoid SPA frameworks, modern CSS/JS and untested browser APIs. [R1–R2]
+Test supported TLS, certificate trust, network reachability to customer service, identity endpoints and the authorised HP/Microsoft API paths. No insecure fallback.
+Candidate devices: M577 first, then eligible 5800, 6800, 8801, 4301 and installed-base models. Verify OXPd 1.x support and firmware individually; no support is presumed.
+
+03 / SCREEN REVIEW
+Sign-in hub and pull-print release
+Source: v1 pp.3–9. Each priority is a review recommendation, not a status in the source.
+ID / page
+Priority
+Required amendment and acceptance evidence
+H1 · p.3 Sign-in prompt
+P0/P1
+Prioritise physical employee badge and HP Secure Authentication digital badge; retain approved QR/BLE and Microsoft methods. Separate passkey and device code; show only eligible methods. Validate QR scanning and reader status.
+H2 · p.4 Confirming account
+P1
+Show actual method and confirmed state; use indeterminate progress unless real milestones exist. Provide recoverable failure/timeout behaviour.
+H3 · p.5 Microsoft number match
+P0
+Replace iframe-dependent interaction with a supported flow. Keep Microsoft-owned UI untouched. Demonstrate success, cancel, MFA and Conditional Access denial.
+H4 · p.6 First card enrolment
+P0/P1
+Verify authenticated identity and enrolment authorisation before binding. Cover duplicate badge, rejection, expiry, cancellation and confirmed completion; do not imply mandatory one-time enrolment for every tenant.
+H5 · p.7 Release prompt
+P0/P1
+Use explicit release/cancel actions; define whether declining continues to apps or signs out. Countdown reflects policy; never release after timeout unless expressly authorised.
+H6 · p.8 Releasing jobs
+P1
+Distinguish job submitted, released, device-reported completion and failure. Cancel affects only cancellable jobs; define stay-signed-in and timeout behaviour.
+H7 · p.9 AI01–AI09 errors
+P1
+Map real error codes to safe user language, contextual retry/alternate sign-in and support reference. QR help must use approved destination; avoid exposure of tokens or account data.
+
+H1 hierarchy and security constraints
+Top: Sign in to this printer. Two prominent options: tap physical badge; use digital employee badge. Alternate Microsoft sign-in and conditional passkey/device-code options beneath. If QR is enabled, reserve adequate quiet zone and readable size and state which app scans it. Never show a simulated QR or unsupported option in production.
+Pull-print identity and cloud app authorisation must remain distinct. A badge mapping may support a policy-authorised release path without granting broad Microsoft 365 access. Step-up must be enforced whenever the selected resource requires it.
+Required evidence
+Record every supported method and policy combination, unknown/disabled badge, replayed or expired QR, wrong tenant/device session, cancellation, inactivity and next-user isolation. Include Entra sign-in evidence and redacted server correlation IDs.
+
+04 / SCREEN REVIEW
+OneDrive
+Source: v1 pp.10–21. Retain the current approved navigation and permissions model.
+ID / page
+Priority
+Required amendment and acceptance evidence
+O1 · p.10 List view
+P1
+Default to list. Larger filenames, row hit targets and visible Print/Select controls; label scan destination “Scan to this folder”.
+O2 · p.11 Tile view
+P1
+Keep optional tile view; constrain thumbnails and provide readable/truncated names with access to full names.
+O3 · p.12 Navigation drawer
+P1
+Clear distinction between Exit, app navigation and Sign out; close drawer without activating underlying controls.
+O4 · p.13 Multi-select
+P1
+Visible Select mode as an alternative to long-press. Count selection; separate print from destructive actions.
+O5 · p.14 Item actions
+P1
+Separate rename, details and delete; fix clipped controls in modal. Preserve extension rules and confirm destructive operations.
+O6 · p.15 Create folder
+P1
+Inline duplicate/invalid-name errors; preserve input and verify native keyboard clearance. Server must enforce conflicts.
+O7 · p.16 Search
+P1
+Enlarge recent-search targets; add loading/empty/failed states and result location. No cross-user history.
+O8 · p.17 Shared library sites
+P1
+Show recent authorised sites without blocking on full enumeration, if supported. Indicate paging/loading accurately.
+O9 · p.18 Libraries
+P1
+Handle long names and paging; do not imply an exhaustive library list if API returns only first page.
+O10 · p.19 Library columns
+P1
+Default to essential metadata; use actual field definitions. Synthetic status/amount/due values are examples only.
+O11 · p.20 Edit columns
+P1
+Validate types, required fields, write permission and error recovery. Test keyboard and compact profile exclusions.
+O12 · p.21 Scan to folder
+P1
+Show full destination, filename, scan settings and preview. Confirm upload outcome; protect against duplicate retry.
+
+Scope control: v1 explicitly excludes Recent and Shared with me as navigation destinations. Do not add these without product approval. Do not enable delete/edit beyond approved permissions; propose administrator control as a separately approved policy enhancement.
+
+05 / SCREEN REVIEW
+SharePoint and Teams
+Source: v1 pp.22–32. Reuse OneDrive file browsing and scan components wherever possible.
+ID / page
+Priority
+Required amendment and acceptance evidence
+S1 · p.22 Sites
+P1
+Show authorised sites; prioritise existing recent items. Administrator-published destinations require separate approval.
+S2 · p.23 Site search
+P1
+Explicit site search scope; empty state and safe retry, no cross-user recent terms.
+S3 · p.24 Libraries
+P1
+Validate inferred layout against source behaviour. Handle long names and supported pagination.
+S4 · p.25 Library columns
+P1
+Use actual library schemas, not synthetic pill semantics; limit default columns by profile.
+S5 · p.26 Column chooser
+P1
+Advanced sort/group/column settings; maintain readable results and permitted preferences.
+S6 · p.27 Scan with fields
+P1
+Guide destination, scan/preview, required metadata and upload. Validate actual required field types and partial success.
+T1 · p.28 My teams
+P1
+Validate inferred team list; favour names and permitted access rather than unneeded counts.
+T2 · p.29 Channels
+P1
+Validate inferred selection path and supported channel types; show correct destination and permission.
+T3 · p.30 Channel files
+P1
+Reuse file browser; enforce channel/drive permissions and capability-aware actions.
+T4 · p.31 Quick access
+P2
+Conditional in v1; obtain product-owner ruling before build. Consider reuse across apps as a separately approved enhancement.
+T5 · p.32 Scan to channel
+P1
+Display actual channel file destination; distinguish upload from any supported notification outcome.
+
+SharePoint capture workflow
+Choose destination → scan and preview → complete required metadata → upload and verify. A file upload followed by a failed metadata update is a partial failure; retain the authorised object identifier and offer safe recovery without silently creating another document.
+Revalidate access to any pinned or recently used destination at execution time. Preserve the source restriction that metadata is not captured on the OneDrive shared-library scan route unless separately approved.
+
+06 / SCREEN REVIEW
+Mailflow
+Source: v1 pp.33–41. Prioritise document exchange, not a full desktop Outlook experience.
+ID / page
+Priority
+Required amendment and acceptance evidence
+M1 · p.33 Inbox
+P1
+Replace three-pane default with list-first layout; open a dedicated reading view. Keep approved folder/filter/search functions.
+M2 · p.34 Read mail
+P1
+Prioritise attachments and Attach scans and reply; sanitise message HTML and restrict external content/links.
+M3 · p.35 Compose/reply
+P1
+Simplify recipients, subject, scan preview and Send. Confirm recipient/attachment state. Resolve plain-text versus existing rich-text behaviour before parity sign-off.
+M4 · p.36 Quick messages
+P2
+Obtain product ruling; if approved, reduce typing with reusable approved messages.
+M5 · p.37 Quick message editor
+P2
+Conditional; decide whether editing belongs on device or in a tenant portal. Do not remove a required function without approval.
+M6 · p.38 Attachments compose
+P1
+Distinguish remove attachment from delete source document; verify preview and attach state.
+M7 · p.39 Print attachments
+P1
+Show printable/unsupported types and print capability; confirm selected files.
+M8 · p.40 Save draft
+P1
+Use descriptive buttons (Save draft, Discard, Continue editing as supported); avoid ambiguous Yes/No.
+M9 · p.41 Search mail
+P1
+Prioritise approved sender/subject/attachment filters; show result scope, empty and error states.
+
+Mailflow task emphasis
+The primary operations are scan and send, scan and reply, and print attachments. A Scan to Myself / Scan to Me tile is an optional enhancement; it must not be added to parity scope without approval.
+Security guardrails
+Enforce recipient and send restrictions through the authorised Microsoft service and applicable customer policy. Validate how sensitivity labels, DLP and attachment limits are actually enforced; do not claim the panel can independently enforce all Purview policies. Sanitise mail HTML server-side and restrict navigation, scripts and unnecessary remote content. Verify that a send retry cannot inadvertently transmit a second message.
+
+07 / SCREEN REVIEW
+Universal Print and common components
+Source: v1 pp.42–54. Preserve supported print paths and device-reported options.
+ID / page
+Priority
+Required amendment and acceptance evidence
+U1 · p.42 Job list
+P1
+Simplify metadata; prominent Print selected. Print all only where policy permits. Expiry wording: “Unclaimed print jobs expire after three days.” [R9]
+U2 · p.43 Preview/options
+P0/P1
+Validate legitimate access to print job content and permitted overrides. Preserve original settings; explicit apply-to-all. Hide unsupported finishing.
+U3 · p.44 User settings
+P0/P1
+Retain pull auto-release preference subject to approved administrative policy; confirm change and clarify impact.
+U4 · p.45 Registration required
+P1
+Explain registration status and administrator next action. No unapproved device registration from user session.
+C1 · p.46 Scan options
+P1
+Resolve Basic/Image/Pages grouping; prevent Reset/Done footer overlapping settings. Capability-gate options.
+C2 · p.47 Scan preview
+P1
+Larger page actions, explicit destination and Upload label. Confirm remove/rescan and protect temporary data.
+C3 · p.48 Print preview
+P1
+Essential settings first, finishing under advanced; verify paper/tray/colour options against device.
+C4 · p.49 Progress/result
+P1
+Separate in-progress from final state. Show item outcomes, retry failed items where safe; no Cancel upload on completed transaction.
+C5 · p.50 Information
+P1
+Separate application version, service connectivity and cloud availability; use measured statuses.
+C6 · p.51 App guide
+P1
+Short contextual help; avoid untested swipe instructions. Match actual controls.
+C7 · p.52 Admin status
+P2
+Conditional pending D19/OQ-6 ruling; if approved show read-only policy version and last sync without exposing secrets.
+C8 · p.53 Message dialog
+P1
+Contextual recovery actions, severity and support reference; no generic OK-only where recovery exists.
+C9 · p.54 PDF password
+P0/P1
+Masked entry and confirmation; native keyboard clearance, password lifecycle and no logs/cache; verify encryption feature.
+
+Universal Print Anywhere badge release is documented by Microsoft [R8]; OEM/partner integrations have specific API and capability requirements [R10]. Do not assume preview, job mutations or override support from the mockups alone.
+
+08 / SECURITY & STATES
+Shared endpoint security requirements
+Requirement ID
+Implementation requirement / acceptance evidence
+SEC-01 · Session
+No user content, account details, search history, thumbnails or cached access visible to the next user. Test native Home/Back, exit, timeout, browser restart and sign-out.
+SEC-02 · Identity
+Enforce device/session-bound, short-lived and single-use QR transactions; reject replay and mismatched tenant/device. Revalidate badge enrolment and policy.
+SEC-03 · Authorisation
+Enforce least-privilege resource permissions server-side; distinguish identity from authorisation. Never bypass Conditional Access or claim device compliance without evidence.
+SEC-04 · Data
+Keep application services, document processing, temporary content, secrets and preferences in the approved customer-controlled environment. No unapproved external credential vaults, telemetry or east-west device traffic.
+SEC-05 · Preview
+Prevent persistent sensitive browser caching; clear temporary previews and files on completion, expiry or cancellation, according to approved retention policy.
+SEC-06 · Operations
+Use idempotent/correlated operations where supported. Reconcile ambiguous results before retrying print, upload, send or enrolment; do not create duplicate jobs.
+SEC-07 · Logs
+Use safe support IDs and redacted diagnostics. Never log tokens, passwords, document contents; exclude names/recipients by default.
+SEC-08 · Policy
+Test applicable cloud protection, resource permissions, release controls and administrator restrictions. Do not infer enforcement from a hidden button.
+
+Required common state variants
+Loading; no jobs/results; cloud or application-service unavailable; internet unavailable; timeout warning; session expired; CA blocked; badge unknown/already registered; printer not ready; scan failure; partial completion; restricted document; licence unavailable; secure sign-out.
+Use common templates rather than separate layouts. Each state must declare the actual operation phase, permitted next action, whether data has been committed, and what happens if the user leaves the device. Only advertise approved offline functions.
+Nexus AI (P2)
+Optional tenant-local telemetry: authentication method/outcome/duration, application launch, workflow latency, print and scan lifecycle, failure/retry and connectivity. Define minimal event schema, access control, retention and redaction. No customer content or credentials; separately approve Sentinel/Log Analytics integrations.
+
+09 / OPEN DECISIONS
+Closure register: 19 conditional screens
+Source: v1 cover p.1. These are disposition recommendations; no owner decision or technical proof is presumed.
+Screen(s)
+Source uncertainty
+Required disposition / evidence
+H1, H3
+Passkey/code inference; frame unmeasured
+Separate methods; approve supported authentication flow (P0).
+H4, H7
+Enrolment inferred; error wording illustrative
+Validate flow with requirement owner; map real AI01–AI09 text.
+O10, S4
+Synthetic metadata columns
+Validate real schema, selection and colour semantics.
+S3, T1, T2
+No source screenshots
+Confirm layout and navigation against approved requirements/API.
+T4
+Teams quick access conditional
+Product decision before implementation.
+M3
+Plain text instead of rich text
+Resolve functional parity or approve explicit deviation.
+M4, M5
+Quick messages conditional
+Resolve F87/C-82 W32 and ownership of editor.
+U1
+Three-day expiry uncertain
+Public Microsoft documentation supports expiry of unclaimed jobs; verify actual queue path and revise copy. [R9]
+C1
+Proposed option groups
+Approve mapping and test capability-based settings.
+C5
+New Server: Connected tile
+Define source and meaning of connectivity status.
+C6
+Swipe guidance changed
+Confirm actual gesture support; labelled alternative remains.
+C7
+D19 / OQ-6 not ruled
+Obtain product decision; no speculative admin access.
+C9
+Native keyboard unmeasured
+Measure and test password/confirm field visibility.
+
+Additional open platform decisions
+Record native navigation and keyboard dimensions; exact OXPd 1.x SDK version, device support and resource budgets; supported authentication and UP preview/override paths; font and asset licences. Resolve the source cover/runtime discrepancy.
+Decision record format
+For each open item: decision ID, screen ID, source requirement, proposed resolution, owner, SDK/API evidence, test results, approval date and status. Pending decisions remain visible in the requirements matrix. No invented API endpoints or capabilities.
+
+10 / IMPLEMENTATION PLAN
+Claude development work packages
+Work package
+Required output and release gate
+WP0 · Discovery / P0
+Inventory mocks, STYLE.md and licensed 1.x SDK. Confirm exact SDK, firmware and browser; close authentication, native navigation and UP dependencies. Record decisions.
+WP1 · Design system / P1
+Create shared tokens, server-rendered shell, controls, modal, list, preview and status templates. Use minimal ES5 and conservative CSS. Test actual 1.x device; label simulator.
+WP2 · Identity / P0
+Implement only approved auth flow and policy gates; prove session binding, cleanup, fallback restrictions and badge enrolment in test tenant.
+WP3 · Core workflows / P1
+Implement bounded file lists, compressed previews, shared job states and verified OXPd 1.x adapters. Preserve approved functionality and evidence each screen ID.
+WP4 · Validation / P0–P1
+Run device regression, accessibility, security, policy, failure recovery and performance tests. Produce screenshots, test logs and traceability matrix.
+WP5 · Optional roadmap / P2
+Separate backlog for Smart Document Exchange launcher, Quick Workflows, passkey badge, Scan to Me, guest portal and Nexus AI. No implementation without product approval.
+
+Required repository deliverables
+OXPd Screen Designs v2.0 (design revision, not platform version; all 52 original IDs); Embedded Design System v1.0; lightweight HTML prototype and device-profile simulator with 1.x constraints.
+Screen requirements matrix with source IDs, priority, SDK/API dependency, permission, capability gate, acceptance test and disposition. Device compatibility matrix and UAT/security validation guide.
+Shared server-rendered templates, small ES5 scripts, bounded lists, compressed PNG previews, capability/policy configuration, test fixtures and changelog. Separate mock APIs from production; no OXPd2 dependency.
+Claude implementation instruction
+Inspect the repository and licensed OXPd 1.x SDK before code changes. Confirm target generation; report conflicting requirements. Do not invent methods, simulate production success, change token boundaries or introduce dependencies/scope without approval. Prove H1/H3, U1/U2, O1 and C1/C2 on a physical reference device before rollout.
+
+11 / ACCEPTANCE
+Validation and release criteria
+Test ID
+Pass criterion
+AT-01 · Layout
+No clipped or overlapping controls, horizontal overflow, inaccessible native keyboard actions or obscured footer at each approved viewport. Capture actual-device screenshots.
+AT-02 · Touch
+Essential target areas meet approved dimensions; no gesture-only essential actions. Verify contrast, focus, labels and supported localisations.
+AT-03 · Authentication
+Supported methods succeed under approved policy; denied/expired/replayed/wrong-device transactions fail safely. No interactive Entra iframe dependency.
+AT-04 · Session
+Next-user isolation verified across sign-out, native Home/Back, timeout, interrupted network and browser restart.
+AT-05 · Print
+Correct job ownership, selection, release state, cancellation and supported overrides; no duplicate jobs following ambiguous failure.
+AT-06 · Scan
+Correct target and metadata, preview, file conflict, upload and partial success; safe retry without unauthorised duplicate.
+AT-07 · Mail
+Recipient/attachment verification; supported reply/draft/send workflow; sanitised HTML and safe recovery after uncertain send outcome.
+AT-08 · Capabilities
+Correct 1.x SDK/browser and device eligibility verified; unsupported features absent or explained. No unapproved OXPd2 dependency.
+AT-09 · Performance
+Proposed targets: visible local touch feedback within 200 ms; first list results within 2 s under agreed conditions. Measure and report actual percentiles and network conditions.
+AT-10 · Stability
+Repeated sessions and long lists stay within verified 1.x DOM, memory, image and script budgets. No leaks, stale state or duplicate operations.
+AT-11 · Evidence
+All P0 closed or formally excepted; P1 requirements trace to tests; P2 scope separately approved. No unresolved security-critical findings.
+
+Approval gates
+Gate A – SDK and identity proof. Gate B – component and representative mock approval. Gate C – functional parity and device/security UAT. Gate D – release readiness and approved exceptions. Record actual hardware, firmware, tenant policy, expected/actual outcome, evidence reference and reviewer for every test.
+The 200 ms and 2 s objectives are proposed engineering targets, not HP performance guarantees. Test against an agreed baseline dataset and network profile.
+
+12 / REFERENCE MATERIAL
+External references and limitations
+Public references checked 27 November 2026. OXPd 1.x SDK and actual hardware are authoritative for the implementation; OXPd2 is reference context only.
+[R1] HP OXPd .NET/Java developer portal — External-server application logic and device service integration. https://test.hpopenprint.com/node/289
+[R2] HP OXPd JavaScript developer portal — Embedded HTML/CSS/JavaScript context. https://test.hpopenprint.com/oxpd-javascript
+[R3] W3C Web Content Accessibility Guidelines 2.2 — Contrast, input, timing, focus and target size (2.5.8 AA; 2.5.5 AAA). https://www.w3.org/TR/WCAG22/
+[R4] Microsoft: Using MSAL in iframed apps — Interactive Entra prompts cannot render in iframes. https://learn.microsoft.com/en-us/entra/msal/javascript/browser/iframe-usage
+[R5] Microsoft: Block authentication flows with CA — Device-code and transfer restrictions. https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-policy-authentication-flows
+[R6] Microsoft: FIDO2 authentication matrix — Browser/platform support. https://learn.microsoft.com/en-us/entra/identity/authentication/fido2-compatibility
+[R7] Microsoft: Sign in with a synced passkey — Cross-device authentication prerequisites. https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey
+[R8] Microsoft: Badge Release for Universal Print Anywhere — Badge release availability and integration. https://learn.microsoft.com/en-us/universal-print/fundamentals/universal-print-badge-release-integration
+[R9] Microsoft: Universal Print FAQ — Unclaimed jobs aborted after three days; retention distinct from expiry. https://learn.microsoft.com/en-us/universal-print/fundamentals/universal-print-faqs
+[R10] Microsoft: OEM Badge Release Integration — OEM capability and integration requirements. https://learn.microsoft.com/en-us/universal-print/hardware/universal-print-oem-badge-release
+Review boundaries
+Source: OXPd Screen Designs v1, B2158 (27 November 2026), pp.1–54. Source cover says OXPd 2; p.1 cites 1.x browser limits. Datasec advises 1.x as target; exact SDK/runtime remains to be confirmed. Internal Analysis, STYLE.md and SDK materials were not supplied. No hardware test, certification or code inspection was performed.
+Document font: HP Forma DJR Office is specified throughout this editable Word file. The font was not installed in the rendering environment and is not embedded; local rendering used a fallback. Install the licensed font on the recipient system for intended appearance.
