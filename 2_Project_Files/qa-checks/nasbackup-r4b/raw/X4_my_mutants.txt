@@ -1,0 +1,35 @@
+Sun 29 Nov 2026 13:55:11 AEDT
+13:55  up 2 days,  4:02, 2 users, load averages: 35.26 30.87 24.35
+/dev/disk3s1s1   926Gi    13Gi   103Gi    12%    487k  1.1G    0%   /
+engine mutated: de1003943910e4fc7fb4e94af3b9fc51415c02bf4dbc8b253904c613f39f20bc
+=== results (Sun 29 Nov 2026 14:22:27 AEDT) ===
+  SURVIVED  Y14-names-not-NFC-normalised                 an NFD name against its NFC twin is no longer seen as the same part | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y15-names-not-case-folded                    X and x/sub are no longer seen as nesting by this rule | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  CAUGHT    Y01-link-back-to-the-base-accepted           a folder that resolves to the seat folder itself passes | 1 FAIL line(s) (load 51.10 46.79 36.51):
+                FAIL  T30 ... a _tmp_incoming that is a link back to the base is named (no '_tmp_incoming is a link to the base itself: NAMED' in /private/tmp/qa4nb/x4/135511_29985/Y01-link-back-to-the-base-accepted/base/run
+  SURVIVED  Y02-pass2-pass3-versions-not-looked-at       only versions/<stamp> is in the containment check, not _pass2 or _pass3 | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y03-no-recheck-before-a-type-change-move     the containment is not asked again before a type-changed entry is moved | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  CAUGHT    Y04-chunk-check-without-the-stamp            before a chunk the run does not look at its own versions/<stamp> | 2 FAIL line(s) (load 27.16 38.76 35.46):
+                FAIL  T35 a link at this run's own versions/<stamp> name, planted during chunk 1 of 3: NOT exit 0, only the chunk in flight went through it (expected 'failed/2', got 'rc0/6')
+                FAIL  T35 ... the run stops before the next chunk and names the versions folder (no 'stopped in set WEDNESDAY before chunk 2 of 3' in /private/tmp/qa4nb/x4/135511_29985/Y04-chunk-check-without-the-stamp/base/
+  CAUGHT    Y30-only-live-links-refused                  a DANGLING link at a file name is not seen | 11 FAIL line(s) (load 25.96 36.07 35.19):
+                FAIL  T35 a dangling link at README.txt pointing outside: exit 2 (expected '2', got '0')
+                FAIL  T35 ... refused by name (no 'README.txt on the NAS is a SYMLINK' in /private/tmp/qa4nb/x4/135511_29985/Y30-only-live-links-refused/base/run_20261129-140712_78490/fl_a/out/a.txt)
+                FAIL  T35 ... the whole fake NAS is unchanged (expected '6530c4d8e39b39979b9f1fe465e39bfa712b02354464ad1d325641b00530d52d', got '7aeae54fb78e59a0cae7ffbb20bbc2330d746b1750656656db97703c1e5a8311')
+                FAIL  T35 a link at the manifest's name, planted during the run: NOT exit 0, and nothing written outside (expected 'failed/0', got 'rc0/1')
+  CAUGHT    Y31-only-dangling-links-refused              a link to an EXISTING outside file is not seen | 2 FAIL line(s) (load 25.96 36.07 35.19):
+                FAIL  T35 a link at README.txt pointing at an EXISTING outside file: exit 2 (expected '2', got '0')
+                FAIL  T35 ... the outside file is untouched and the fake NAS unchanged (expected 'theirs/same', got 'theirs/changed')
+  SURVIVED  Y32-set-start-file-check-misses-the-lists    at a set's start the symlink-list names are not looked at (the end check still looks) | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y08-proof-accepts-two-links                  the proof refuses only a file with MORE THAN TWO links | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y09-chunk-check-accepts-two-links            before a chunk only a file with MORE THAN TWO links is held back | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y24-chunk-check-on-pass-1-only               a file re-sent on pass 2 or 3 is not looked at again | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y19-content-there-always-yes                 the SENT line says the content is at the destination whether it is or not | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  SURVIVED  Y11-tab-in-a-name-not-escaped                a name holding a tab is written raw into the tab-separated list | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+  CAUGHT    Y33-list-only-for-real-runs                  a dry run writes no left-out list | 1 FAIL line(s) (load 16.50 19.67 25.20):
+                FAIL  T32 a DRY run writes the list too: 5 lines, the same names (expected '5/1', got '0/0')
+  SURVIVED  Y13-unknown-parent-takes-the-root-id         a parent the walk has no record of is judged by the root (fails open) | exit 0, 0 FAIL lines, === 713 passed, 0 failed — fix
+caught: 5 ; survived: 11 ; broken: 0 ; of 16
+Sun 29 Nov 2026 14:22:28 AEDT
+14:22  up 2 days,  4:30, 2 users, load averages: 16.50 19.67 25.20
+/dev/disk3s1s1   926Gi    13Gi   116Gi    10%    487k  1.2G    0%   /

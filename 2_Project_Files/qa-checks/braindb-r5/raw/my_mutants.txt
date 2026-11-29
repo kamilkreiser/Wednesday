@@ -1,0 +1,45 @@
+start 2026-11-29 13:33:30 AEDT ; 13:33  up 2 days,  3:41, 2 users, load averages: 12.38 16.48 15.07 ; free 113 GiB
+none                                             predicted control  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: nothing (control)
+X01_stamp_no_device                              predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F1) a lesson's version no longer includes the device number
+X05_validation_follows_symlinks                  predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F1) the second stat of a lesson follows a symlink
+X06_index_unreadable_at_recheck_is_unmoved       predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F1) a rules index that cannot be read again (gone, a symlink, unreadable) counts as unchanged
+X07_lesson_gone_at_recheck_is_unmoved            predicted caught   CAUGHT 2 FAIL line(s), 867 passed, rc 1: F1.7   its text is not indexed from the read that came before it left ('qzflipOWN' found 3 time(s) in dump-f1-7.sql)
+    broke: (F1) a lesson that is gone when it is stat-ed again counts as unchanged
+X08_only_first_try_validated                     predicted caught   CAUGHT 11 FAIL line(s), 862 passed, rc 1: the tool never reached the pause '2-VALIDATE' (so the case below proves nothing)
+    broke: (F1) the second and third reads are not validated
+X09_refusal_exits_1                              predicted caught   CAUGHT 2 FAIL line(s), 867 passed, rc 1: F1.6 the lesson replaced under each of three reads: the rebuild is REFUSED with rc 5 (rc 1, wanted 5)
+    broke: (F1) the refusal exits 1, not 5
+X11_index_rechecked_by_stat_not_hash             predicted survive  CAUGHT 1 FAIL line(s), 868 passed, rc 1: F1.2 the 'read it again' line is not 'moved: the lesson' alone: braindb: the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/_rules_index.tsv
+    broke: (F1) the rules index is stat-ed again like a lesson instead of being read and hashed again
+X12_folder_opened_once_per_line_not_held         predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F1) the validation stats through a folder opened again by name, not the descriptor the lesson was read through
+G01_folder_symlink_uncounted                     predicted survive  CAUGHT 1 FAIL line(s), 868 passed, rc 1:   and the rebuild output names the skipped directory (no '0_Brain/people/  [directory is or sits under a symlink]' in rebuildS.out)
+    broke: (F2) a folder that is or sits under a symlink is not counted as a gap
+G03_not_regular_uncounted                        predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F2) a directory or FIFO standing where a file should be is not counted as a gap
+G05_unopenable_folder_silent                     predicted caught   CAUGHT 13 FAIL line(s), 856 passed, rc 1: F2 g4: rebuild (also the seat's own DAILY FOLDER is mode 000): rc 0, last line: rebuild: DONE WITH FAULTS: 0 unreadable file(s) skipped, 0 row(s) truncated; they 
+    broke: (F2) a folder that cannot be opened is skipped silently
+G10_amber_does_not_name_files                    predicted caught   CAUGHT 4 FAIL line(s), 865 passed, rc 1: F2 g1: check names the file (no 'NOT indexed: 0_Brain/skills/abs-link.md  [symlink]' in g1-c.out)
+    broke: (F2) AMBER no longer names the files that are not indexed
+G11_amber_does_not_name_lessons                  predicted caught   CAUGHT 2 FAIL line(s), 867 passed, rc 1: F2 5b:   check names such a lesson as NOT indexed (no 'NOT indexed: 0_Brain/learnings/2026-09-04_f-a-fifo.md  [not a regular file]  (a lesson; clause f)' in check
+    broke: (5b) AMBER no longer names the lesson that could not be read
+G13_check_ignores_stored_cut                     predicted caught   CAUGHT 6 FAIL line(s), 863 passed, rc 1: F2 9b: the counts are not on check's first line: check: AMBER, the 85 files that could be read match the index (built 2026-11-29T13:52:19+11:00), BUT 0 other file
+    broke: (F2) check takes the cut count as 0 whatever the last rebuild stored
+G17_doctor_reads_retry_notice_as_answer          predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F1/F2) doctor takes a 'read it again' notice for check's first line
+G18_doctor_stopped_ok_whatever_the_count         predicted survive  SURVIVED (869 passed, 0 failed, rc 0)
+    broke: (F2) with the server stopped and NO count on check's line, doctor says OK
+S01_init_wants_a_scope_file_but_not_a_valid_one  predicted caught   CAUGHT 25 FAIL line(s), 844 passed, rc 1: scope with 'seat tuesday': 'init' rc 0, cluster dir CREATED, lock file CREATED, servers 0
+    broke: (F4) init only tests that a scope file exists
+S03_stop_needs_a_valid_scope                     predicted caught   CAUGHT 67 FAIL line(s), 831 passed, rc 1:   and 'stop' still works under the REFUSED scope: a running server can always be stopped (rc 2, wanted 0)
+    broke: (F4) a RUNNING server cannot be stopped under a refused or missing scope
+S07_up_unscoped                                  predicted caught   CAUGHT 22 FAIL line(s), 847 passed, rc 1: F4 'up' with no scope file: rc 2, cluster dir created, lock file created, servers 1
+    broke: (F4) up does not validate the scope first
+K20_failed_rebuild_exits_0                       predicted caught   CAUGHT 1 FAIL line(s), 868 passed, rc 1: K18 a rebuild whose psql session fails exits 1, not 0 (rc 0, wanted 1)
+    broke: (K18) a failed rebuild says REBUILD FAILED but exits 0
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mymut-133330: 1
+end 2026-11-29 14:15:20 AEDT ; 14:15  up 2 days,  4:22, 2 users, load averages: 15.74 21.89 28.67 ; free 101 GiB
