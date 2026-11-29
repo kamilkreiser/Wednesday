@@ -550,15 +550,15 @@ RECORDS DONE by your Step-0 clock plus 90 minutes, HARD STOP plus 120 (the Stamp
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 11 such lines (the 10 slot lines and the last line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- LAUNCH WINDOW (until; panes whose name holds OXPd2-R at the stamp, the OXPd2-X and OXPd2-G panes named; `main` at the stamp): ____
-- BASE (R350's, R351's and R352's last lines; no B2250 folder or STATUS; the three record files' sha256 at the stamp): ____
-- RULINGS-NEW (exactly `no OXPd word of his on 2026-11-29 before 12:03 but the 09:19 tap, the 09:21 and the 12:02 terminal words`, or the word found, which is a STOP for re-drafting): ____
-- RECORDS (exactly WRITE or HOLD; default HOLD): ____
-- JIRA (exactly WRITE or HOLD; default HOLD): ____
-- Q-ANSWERS (Q1 to Q8; defaults as written): ____
-- STOP-CHECKS (which never-run checks Tuesday accepts as never run on a real output, or what Tuesday ran): ____
-- Hard stop (the absolute outer limit AEDT): ____
-- MODEL RECEIPT (level; `BRIEF_SEAT_LEVEL=` inside the quotes; model id per the project's `CLAUDE.md` line 7): ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s342 read this kit whole with the Read tool (lines 1-564) and stamped at 2026-11-29 20:52:34 +1100. Re-printed at source by one python3 -I program over the live files in the command before this stamp: every LOCATOR hits exactly one open first line (REF-168 168, REF-169 169, REF-175 175, REF-176 176, REF-177 177, REF-178 178, REF-179 179, REF-180 180, REF-181 181, REF-182 182, each `[ ]`) and CREF-114 C-114, CREF-116 C-116; owed H 183 gap-free; C-headings N 116 gap-free; P-2 counts 0, 0, 0 (control 69: 1, 12, 1); history line 1 as P-5, line 3 ends `(records seat)`; P-W: `keep going with the plan` stands at line 56 of the daily note with 12:02.
+- LAUNCH WINDOW (until; panes whose name holds OXPd2-R at the stamp, the OXPd2-X and OXPd2-G panes named; `main` at the stamp): From this stamp until 01:00 AEDT 2026-11-30 (after that, a re-stamp). Panes holding OXPd2-R at the stamp: none (R352's pane %725 closed after its READY, pane_close rc 0). OXPd2-X panes (not a bar): X124 %713; no OXPd2-G pane (gates B2253 and B2254 are in-session readers of the coordinator, no pane). `main` at the stamp: e0419ca0a8fbab3152d61b56710c32c948ab2896 (it may move by PR 82 or 83 during the run: Q7, not a stop). **LAUNCH ONLY with the corrected line, never this kit's own `cockpit.sh add` line (it lacks CLAUDE_CONFIG_DIR):** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-R353 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-29_B2250_SEAT-R353_oxpd2-records-r7d.md'"`.
+- BASE (R350's, R351's and R352's last lines; no B2250 folder or STATUS; the three record files' sha256 at the stamp): R352's STATUS last line `READY B2249: 6c60e7240cde350333b1c1e47b0b932b9fb115f3 | C-107 to C-116 | ticked owed 138, none in part, no evidence | new owed 172 to 183 ...` (read by its watcher 20:50:31); R350 and R351 READY as recorded in the coordinator's handover (P-1 re-reads all three). No `.tools/b2250*` folder and no B2250 STATUS or HANDOVER (ls of `.tools/` and `Briefs/` printed none). sha256 at the stamp (first 16): BACKLOG.md e226fd0df5735ba5 (equals R352's line), CLARIFICATIONS.md 13ffe059d9a10e95, history.md 3bc0074c2381b124.
+- RULINGS-NEW (exactly `no OXPd word of his on 2026-11-29 before 12:03 but the 09:19 tap, the 09:21 and the 12:02 terminal words`, or the word found, which is a STOP for re-drafting): no OXPd word of his on 2026-11-29 before 12:03 but the 09:19 tap, the 09:21 and the 12:02 terminal words
+- RECORDS (exactly WRITE or HOLD; default HOLD): WRITE
+- JIRA (exactly WRITE or HOLD; default HOLD): WRITE
+- Q-ANSWERS (Q1 to Q8; defaults as written): Q1 to Q8 all as written (Q1: the LOCATORS, each re-printed one hit above; Q7: main moving is not a stop).
+- STOP-CHECKS (which never-run checks Tuesday accepts as never run on a real output, or what Tuesday ran): Tuesday accepts as NEVER RUN ON A REAL OUTPUT, each a `STOPPED: NEEDS TUESDAY` if it fails in a way traceable to the kit's wording: the helper and selftest; HOLD R and R2 on the live files; the ticks and insertions on the live BACKLOG.md; the POST and its read-back; P-J, P-L and P-F at your run. Tuesday ran at the stamp: the locators, P-2, P-3, P-5 and P-W reads above on the live files R352 left.
+- Hard stop (the absolute outer limit AEDT): Your Step-0 clock plus 120 minutes, and never later than 02:30 AEDT 2026-11-30.
+- MODEL RECEIPT (level; `BRIEF_SEAT_LEVEL=` inside the quotes; model id per the project's `CLAUDE.md` line 7): level opus; `BRIEF_SEAT_LEVEL=opus` and `CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude` inside the quotes of the corrected line in LAUNCH WINDOW; model id claude-opus-5-5 per the project's CLAUDE.md line 7; this seat's weekly gauge 7d:30% at the stamp.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE s342 2026-11-29 20:52:34 +1100
