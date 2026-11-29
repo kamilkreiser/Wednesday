@@ -503,15 +503,15 @@ RECORDS DONE by the Step-0 clock plus 90 minutes, HARD STOP plus 120 (or the Sta
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 11 such lines (the slot lines and the last line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- LAUNCH WINDOW (until; panes holding OXPd2-R at the stamp, the OXPd2-X and OXPd2-G panes named; `main` at the stamp): ____
-- BASE (R350's and R351's READY lines; the three record files' sha256 as R351 left them; N and M; no B2249, B2250 or B2247 folder or STATUS; `main` e0419ca0, no merged pull request 82): ____
-- RULINGS-NEW (exactly `C-114 and C-115 hold every OXPd word and row of his up to 2026-11-29 09:21; his later words are R353's and R354's`, or what is missing, a STOP for re-drafting): ____
-- RECORDS (exactly WRITE or HOLD; default HOLD): ____
-- JIRA (exactly WRITE or HOLD; default HOLD): ____
-- Q-ANSWERS (Q1 to Q7 and Q-RUNNER; defaults as written): ____
-- STOP-CHECKS (which never-run checks Tuesday accepts as never run on a real output, or what Tuesday ran): ____
-- Hard stop (the absolute outer limit AEDT): ____
-- MODEL RECEIPT (level; `BRIEF_SEAT_LEVEL=` inside the quotes; model id per the project's `CLAUDE.md` line 7): ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Stamped by Tuesday s341 at 20:26 AEDT 2026-11-29. Read whole by Tuesday with the Read tool in three pages (lines 1-180, 181-350, 351-517), and the drafter's final report. Re-printed at source at the stamp: the BASE facts below; Kam's live-board rows of 2026-11-29 before 12:00 (`kam_rulings_today.sh`, read by Tuesday this session): one row, 09:19 his tap on the vault card, choice a; the vault card's store time 2026-11-29T09:20:18.710487+11:00 (decision_queue show, read by Tuesday for R350's stamp).
+- LAUNCH WINDOW (until; panes holding OXPd2-R at the stamp, the OXPd2-X and OXPd2-G panes named; `main` at the stamp): From this stamp until 23:59 AEDT 2026-11-29 (after that, a re-stamp). Panes holding OXPd2-R at the stamp: none (R351's pane closed after its READY). OXPd2-X panes (not a bar): X122 %707, X123 %710, X124 %713; no OXPd2-G pane. `main` at the stamp: e0419ca0a8fbab3152d61b56710c32c948ab2896.
+- BASE (R350's and R351's READY lines; the three record files' sha256 as R351 left them; N and M; no B2249, B2250 or B2247 folder or STATUS; `main` e0419ca0, no merged pull request 82): R350's STATUS last line begins `READY B2246: ea97e4c95b126d2d9` and R351's `READY B2248: ff4b452bbe599d37f` (tail, read by Tuesday). The three record files as R351 left them (shasum -a 256 at the stamp): CLARIFICATIONS.md 0d74a93fea0deb0159ae87ef36035f50632a87c82f581cfbff40c7860940e1f9, BACKLOG.md 6f4a792c26e408d725e3f617cd7dce7d141fb32eb951bb4513299e1a5581fbfe, history.md 8f9bf2d398595d92190ae2cc0a10c835bea2c0a97a550926a0e819bac06382d5; each first 8 hex stands in R351's STATUS (3, 4 and 3 lines). N = 106 (headings `## C-1` to `## C-106`, 106 by grep) and M = 171 (owed lines 1 to 171, 171 by grep), read by Tuesday after R351's READY. No B2249, B2250 or B2247 Briefs file (0) and no such `.tools` folder. `main` e0419ca0 (gh api GET); the newest pull request is 81 (closed): no merged pull request 82.
+- RULINGS-NEW (exactly `C-114 and C-115 hold every OXPd word and row of his up to 2026-11-29 09:21; his later words are R353's and R354's`, or what is missing, a STOP for re-drafting): C-114 and C-115 hold every OXPd word and row of his up to 2026-11-29 09:21; his later words are R353's and R354's
+- RECORDS (exactly WRITE or HOLD; default HOLD): WRITE
+- JIRA (exactly WRITE or HOLD; default HOLD): WRITE
+- Q-ANSWERS (Q1 to Q7 and Q-RUNNER; defaults as written): Q1 to Q7 and Q-RUNNER: defaults as written (Q1 his 09:19 tap, 09:21 words and the heavy-job decision here; Q2 BL-175 to BL-177 in R347's open forms; Q3 BL-178's phrase re-worded; Q4 pointers at e078e6f6; Q5 forward references only with N 106 and M 171, which hold; Q6 the STATUS names and READY prefixes as written, which hold; Q7 J-1 alone, no create).
+- STOP-CHECKS (which never-run checks Tuesday accepts as never run on a real output, or what Tuesday ran): Tuesday accepts as NEVER RUN ON A REAL OUTPUT, each a `STOPPED: NEEDS TUESDAY` if it fails in a way traceable to the kit's wording: the helper and selftest; P-R on the files R350 and R351 really wrote; HOLD R and R2 on the live files; the tick and insertions on the live BACKLOG.md; the POST and its read-back; P-J at your run. Tuesday ran at the stamp: the BASE reads and the rulings read above.
+- Hard stop (the absolute outer limit AEDT): Your Step-0 clock plus 120 minutes, and never later than 02:30 AEDT 2026-11-30.
+- MODEL RECEIPT (level; `BRIEF_SEAT_LEVEL=` inside the quotes; model id per the project's `CLAUDE.md` line 7): level opus; `BRIEF_SEAT_LEVEL=opus` and `CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude` inside the quotes of the kit's own launch line (it carries both); model id claude-opus-5-5 per the project's CLAUDE.md line 7; weekly gauge 27% this hour.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 20:26 AEDT 2026-11-29 by Tuesday s341 (lines 1-517, three Read pages)
