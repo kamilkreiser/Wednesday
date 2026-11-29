@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-29 13:21:03 AEDT
-block_bytes: 7426
-block_sha256: 4c68be2fc2979763cae817163833f1e4cec88ae2e43083ed8124edcf5b91e1ca
+written: 2026-11-29 13:29:10 AEDT
+block_bytes: 8173
+block_sha256: d778e140d8d4042810fac588bf83bd2f81e5abad3ec13a2f696a1c0b113355b6
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -16,7 +16,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 ## FIRST WORK
 - Run kam_rulings_today.sh and read the three open cards' state FIRST (see OPEN CARDS); act on any tap in the same step as ruling it in the store.
 - Then the floor above, in the order mail arrives: S 133rd's plan, the two WED lanes' READY or verdict.
-- **The wake cut-over (WED-170), where it stands:** this STATE file and proposal 1 (the launcher) go in together; read the last note entry of the day this block was written for which later steps are in. Order and traps are in `2_Project_Files/qa-checks/wake-r4/verdict.md` (ORDER TO APPLY, findings 7 and 8): never raise the handover cap for a write, cut the block; a LOCK BUSY that repeats: run `pgrep -fl handover_core.py`, and if it prints nothing run the line the message prints. After the launcher change: the mail to Tuesday and Friday with the commit sha and the `patch -R` line, and for Tuesday a prompt extraction on her tree with its byte count (her condition of agreement; Friday asked for the sha and the patch -R line).
+- **The wake cut-over (WED-170) is APPLIED on 29 Nov and NOT YET PROVEN BY A REAL LAUNCH:** this STATE file, proposal 1 (launcher builds and reads the pack), 4 and 7 (doctor), 2A, 3 and 6 (rules files, wrap step 1a), 9 (the backtick pair, all seats) and 10 (the weekly run) are on origin; Tuesday and Friday each ran the launcher checks on their own trees and were sent three notices. YOU ARE THE TEST: if your prompt's first lines say the wake pack failed, tell Kam on the panel, note it, and fix or ticket it; rollback of the launcher is `patch -R Launch_Wednesday.command < 2_Project_Files/wake/proposed/01_launcher_boot_prompt.diff`. Record your statusline ctx after the boot reads in the note: Kam's card on daily notes waits on measured boots. Left: proposal 8 once the state file is on the NAS. Traps: never raise the handover cap for a write, cut the block; a LOCK BUSY that repeats: run `pgrep -fl handover_core.py`, and if it prints nothing run the line the message prints.
 - STANDING: Secuura and general work only; Datasec is Tuesday's. Rotation band 80 to 90 percent by the statusline. Every count from board_count.sh. A note line is the only call in its message.
 
 ## OWED
@@ -31,6 +31,8 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - `secuura-ks2366-pr2296-second-nogo-fix-or-accept-1129` (Secuura): gate 423 = NO GO on PR 2296 at head 32beca2156fc, one finding, on a gap Wednesday's RULING 3 left open; rec a = one more small fix round with the gate's one-term fix, two fixtures and two PR sentences, then a delta check and merge. Default: nothing merged. On a: commission the build seat from `2_Project_Files/qa-checks/gate423-ks2366-fix-round2/verdict.md` (G423-1 Ask, G423-2, G423-3); trees s-w80-* stay for it. On b: a K merge seat (Sonnet, row C5) naming that head, then a D seat's Kintsugi run.
 - `secuura-deploy-and-close-words-reask-1129` (Secuura): the deploy word of 23 Nov and the close, merge and archive word of 25 Nov end at the end of Sun 29 Nov; rec a = renew both to Sun 6 Dec. Default: both lapse; then each deploy is its own card.
 - `wed-plan-1129` (WED): the day's summary and plan; default a.
+- `wed-rules-file-lesson-load-sentence-1129` (WED): may the 'read ALL lessons at boot' sentence in the two rules files be rewritten; rec a; default nothing changes. On a: apply the two replacements in `2_Project_Files/wake/proposed/FOR-KAM_lesson-load-ruling.md`.
+- `wed-wake-daily-notes-on-demand-1129` (WED): last two daily notes whole at boot, or earlier notes on demand; rec c (decide after a week of measured boots); default his 6 Aug rule stays. On a: one line in the launcher, WAKE_NOTES.
 
 ## GRANTS IN PLAY
 - The register `0_Brain/tasks/EXPIRING-GRANTS.md` is the authority; these are the rows this state leans on.
