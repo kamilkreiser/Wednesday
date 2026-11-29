@@ -1,0 +1,47 @@
+Sun 29 Nov 2026 13:50:54 AEDT
+13:50  up 2 days,  3:58, 2 users, load averages: 34.42 25.17 20.31
+/dev/disk3s1s1   926Gi    13Gi   102Gi    12%    487k  1.1G    0%   /
+== t0. CONTROL: no swap
+    rc=0 GOOD=1 COMPLETE=1 state=good | marked copies on the fake NAS: [] | 
+    NOT DELIVERED lines: 0 first: 
+== t1. the second link exists BEFORE the plan (the walk's own rule)
+    rc=0 GOOD=1 COMPLETE=1 state=good | marked copies on the fake NAS: [] | 
+    NOT DELIVERED lines: 0 first: 
+    the run's note:     SKIPPED: 1 file(s) with more than one hard link (another name for the same file may sit in a secrets folder); first: files/later.txt. Al
+== t2. swapped in between the plan and its chunk (during the FIRST engine call, which carries another file)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [] |   HARD LINK AFTER THE PLAN, NOT SENT: WEDNESDAY/files/later.txt|
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (NOT SENT: it has more than one hard link now and had one when it was planned; another name for the same fi
+== t3. swapped in during its OWN engine call, before the engine reads it (between the hand-over and the proof)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [current/WEDNESDAY/files/later.txt ] |   HARD LINK AFTER THE PLAN, SENT: WEDNESDAY/files/later.txt -> nas/General/Wednesday/nightly-backup/current/WEDNESDAY/files/later.txt (its content is there now: YES)|
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (the source has 2 hard links now and had one when it was planned; it was SENT before that was seen, and its
+== t4. swapped in AFTER its engine call has finished and before the proof reads it (the plain content was sent)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [] |   HARD LINK AFTER THE PLAN, SENT: WEDNESDAY/files/later.txt -> nas/General/Wednesday/nightly-backup/current/WEDNESDAY/files/later.txt (its content is there now: no)|
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (the source has 2 hard links now and had one when it was planned; it was SENT before that was seen, and its
+== t5. a second link given to the SAME file (ln, content unchanged) while the proof is hashing it (NB_TEST_HASH_DELAY=1.5; the link is made 0.6 s after the engine call returns)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [] |   HARD LINK AFTER THE PLAN, NOT SENT: WEDNESDAY/files/later.txt|
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (NOT SENT AGAIN (pass 1 of this run sent it while it was changing, before the second link was seen): it has
+    (control: the link was made: yes; link count of files/later.txt now: 2)
+== t6. swapped in during its own engine call and SWAPPED BACK before the proof (the seat's stated limit: a link that appears and is gone again)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [versions/2026-12-01_010000_81943_pass2/WEDNESDAY/files/later.txt versions/2026-12-01_010000_81943_pass3/WEDNESDAY/files/later.txt current/WEDNESDAY/files/later.txt ] | 
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (the source kept changing while it was being copied)
+    the run's reason for it:  (the source kept changing while it was being copied)
+    the NEXT night: rc=0 GOOD=1 | marked copies on the fake NAS now: [versions/2026-12-02_010000_83280/WEDNESDAY/files/later.txt versions/2026-12-01_010000_81943_pass2/WEDNESDAY/files/later.txt versions/2026-12-01_010000_81943_pass3/WEDNESDAY/files/later.txt ]
+== t7. found by the nightly SAMPLE's read-back on a later night: the file was proven on night 1 and is given a second link during night 2 (before its plan)
+    night 1 rc=0
+    rc=0 GOOD=1 COMPLETE=2 state=good | marked copies on the fake NAS: [] | 
+    NOT DELIVERED lines: 0 first: 
+    destination files/later.txt still holds night 1's content: 'plain v1' ; the run's note:     SKIPPED: 1 file(s) with more than one hard link (another name for the same file may sit in a secrets folder); first:
+== t8. TWO links that are BOTH inside the plan: at plan time (ln files/x.txt files/y.txt before the run)
+    rc=0 GOOD=1 COMPLETE=1 state=good | marked copies on the fake NAS: [] | 
+    NOT DELIVERED lines: 0 first: 
+    files/x.txt at the destination: no ; files/y.txt: no ; named in the drive manifest: 1  ; SKIPPED line:     SKIPPED: 2 file(s) with more than one hard link (another name for the same file may sit in a secrets folde
+== t9. TWO planned files made into links of each other AFTER the plan (rm files/later.txt; ln files/x.txt files/later.txt during the first engine call)
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [] |   HARD LINK AFTER THE PLAN, NOT SENT: WEDNESDAY/files/later.txt|  HARD LINK AFTER THE PLAN, NOT SENT: WEDNESDAY/files/x.txt|
+    NOT DELIVERED lines: 2 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (NOT SENT: it has more than one hard link now and had one when it was planned; another name for the same fi
+    files/x.txt at the destination: no ; files/later.txt: no
+== t10. the planned path becomes a SYMLINK to the secret after the plan
+    rc=8 GOOD=0 COMPLETE=0 state=failed | marked copies on the fake NAS: [] | 
+    NOT DELIVERED lines: 1 first:   NOT DELIVERED: WEDNESDAY/files/later.txt (the source is no longer a regular file)
+Sun 29 Nov 2026 13:51:22 AEDT
+13:51  up 2 days,  3:58, 2 users, load averages: 46.69 28.76 21.75
+/dev/disk3s1s1   926Gi    13Gi   102Gi    12%    487k  1.1G    0%   /

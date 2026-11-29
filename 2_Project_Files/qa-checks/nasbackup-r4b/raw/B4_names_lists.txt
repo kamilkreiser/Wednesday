@@ -1,0 +1,55 @@
+Sun 29 Nov 2026 13:52:24 AEDT
+13:52  up 2 days, 4 hrs, 2 users, load averages: 39.57 30.59 22.98
+/dev/disk3s1s1   926Gi    13Gi   101Gi    12%    487k  1.1G    0%   /
+== a. a real run
+  rc=0 GOOD=1
+  set WEDNESDAY: lines in the drive list 12 | the run printed 12 | the manifest says (entries/sum of secret counts) 12/12 | bytes with a raw TAB beyond the one separator per line: 0 | raw CR bytes: 0
+  set Proj: lines in the drive list 3 | the run printed 3 | the manifest says (entries/sum of secret counts) 3/3 | bytes with a raw TAB beyond the one separator per line: 0 | raw CR bytes: 0
+  the WEDNESDAY list as written (od -c would be longer; cat -v):
+      .env.example	env-file
+      4_Credentials	credentials-folder-name
+      certs/ trailing space .env	env-file
+      certs/-dash.pem	key-or-certificate
+      certs/a\ttab.key	key-or-certificate
+      certs/back\\slash.pem	key-or-certificate
+      certs/cr\rname.p12	key-or-certificate
+      certs/new\nline.pem	key-or-certificate
+      certs/root-ca.crt	key-or-certificate
+      certs/zażó�M-^B�M-^G-ünï.pem	key-or-certificate
+      ev/post_api_credentials_ok.json	credential-file
+      src/secrets.ts	credential-file
+  a folder is ONE line and nothing under it is named: lines naming 4_Credentials: 1 ; lines naming the file inside it: 0
+== b. every file on the fake NAS searched for each name: by content / by file name (0/0 wanted)
+    secrets.ts                       0/0
+    root-ca.crt                      0/0
+    post_api_credentials_ok.json     0/0
+    .env.example                     1/0
+    4_Credentials                    1/0
+    line.pem                         0/0
+    tab.key                          0/0
+    slash.pem                        0/0
+    name.p12                         0/0
+    -dash.pem                        0/0
+    ünï.pem                        0/0
+    id_rsa                           0/0
+    service-account-prod.json        0/0
+    QA4INNER                         0/0
+    CONTROLS (must be above 0): 'main.ts' by content 1 by name 1 ; 'ordinary' 1 ; the manifest's count key 'left_out_by_secret_shape_entries' by content 1 ; files on the fake NAS in all: 11
+    the secret bodies on the fake NAS: 0
+== c. the list's own file inside the source: copies of its marker on the fake NAS (0 wanted): 0 ; files named *left_out_by_secret_shape.tsv there (any case): 0 ; the neighbour (…tsv.txt) arrived: 1
+    this run's own lists lie in the seat tree's lane? (the fixture's lane is outside the tree, so the next lines use the planted ones only)
+== e. a symlink with an ordinary name whose TARGET is a left-out file: what the symlink list ON THE SHARE holds
+    nas/General/Wednesday/nightly-backup/manifests/2026-12-01_010000_28259_run_WEDNESDAY_symlinks.tsv
+      src/current-token	../4_Credentials/token.txt
+      src/env-sample	../.env.example
+      src/plain-link	main.ts
+    so on the fake NAS, by content: 'token.txt' 1 ; '4_Credentials' 1 ; '.env.example' 1   <- the 0/0 rows of section b for these two names are NOT 0 by content: see the rows above
+== d. a dry run on a fresh copy of the same fixture
+  rc=0 ; dry lists: WEDNESDAY 12 lines, Proj 3 lines ; identical to the real run's lists: yes ; files on the fake NAS after the dry run: 1 (the fixture's own outside file is 1)
+== f. the lane's saved REAL dry run (stamp 2026-11-27_221134_46090), from the checker's snapshot: COUNTS ONLY
+  left-out lists on the drive: 15 files for 15 sets; 2767 lines in all; sets whose list length differs from the manifest's count: 0
+  recorded symlinks in the real lists: 982 ; of them with a TARGET path that holds a secret-shaped name: 0 {}
+  (a real run copies the symlink lists to the share's manifests folder; the dry run wrote them on the drive only)
+Sun 29 Nov 2026 13:52:26 AEDT
+13:52  up 2 days, 4 hrs, 2 users, load averages: 39.57 30.59 22.98
+/dev/disk3s1s1   926Gi    13Gi   101Gi    12%    487k  1.1G    0%   /

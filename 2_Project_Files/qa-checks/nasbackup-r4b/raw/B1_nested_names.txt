@@ -1,0 +1,40 @@
+Sun 29 Nov 2026 13:50:04 AEDT
+13:50  up 2 days,  3:57, 2 users, load averages: 30.84 23.67 19.56
+/dev/disk3s1s1   926Gi    13Gi   103Gi    12%    487k  1.1G    0%   /
+== nested, must be refused (rc 2, GOOD 0)
+  X and X/sub: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Proj' and 'Proj/sub' (one name is a path prefix of 
+  inner first: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Proj/sub' and 'Proj' (one name is a path prefix of 
+  another case: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Proj' and 'PROJ/Sub' (one name is a path prefix of 
+  three levels, top and bottom: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'A/B/C' and 'A' (one name is a path prefix of the ot
+  three levels, middle and bottom: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'A/B/C' and 'A/B' (one name is a path prefix of the 
+  NFC outer, NFD inner: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Café' and 'Café/x' (one name is a path prefix of t
+  NFD outer, NFC inner, other case: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'café' and 'CAFÉ/x' (one name is a path prefix of t
+  the same name twice: rc=2 GOOD=0 own-content copies: - | 
+  the same name, NFC and NFD: rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Café' and 'Café' (one name is a path prefix of the
+  one name under two clients: rc=2 GOOD=0 own-content copies: - | the destination name 'Proj' is used under two clients (General and Secuura): the baseline of the fall rul
+  one name under two clients, case: rc=2 GOOD=0 own-content copies: - | the destination name 'Proj' is used under two clients (General and Secuura): the baseline of the fall rul
+== malformed names, must be refused
+  trailing separator: rc=2 GOOD=0 own-content copies: - | set destination name 'Proj/' must be a plain relative name
+  doubled separator: rc=2 GOOD=0 own-content copies: - | set destination name 'Proj//sub' must be a plain relative name
+  a dot part: rc=2 GOOD=0 own-content copies: - | set destination name 'Proj/./sub' must be a plain relative name
+  a dot-dot part: rc=2 GOOD=0 own-content copies: - | set destination name 'Proj/../Proj/sub' must be a plain relative name
+  absolute: rc=2 GOOD=0 own-content copies: - | set destination name '/Proj/sub' must be a plain relative name
+== NOT nested, must be accepted (rc 0, GOOD 1) with each set's file holding its own content (1 and 1)
+  a prefix of a NAME, not a path part: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  ... with a dash: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  ... shorter: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  siblings three levels down: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  siblings, one deeper: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  nested under ANOTHER client: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+== edges: what the rule says, and what the fake NAS (case-folding APFS) then holds
+  sharp s against SS (casefold makes them equal): rc=2 GOOD=0 own-content copies: - | the destinations of two sets of client General NEST: 'Straße' and 'STRASSE/x' (one name is a path prefix 
+  fullwidth letter (a different name everywhere): rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  trailing dot on the outer name: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  trailing space on the outer name: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+  a backslash in place of the separator: rc=0 GOOD=1 own-content copies: P1 holds 1 P2 holds 1 | 
+== the REAL conf, read-only, through the 4b engine's own load_conf (no NAS path is touched: nas_root is only a string here)
+  conf sha256 1444d1fa35d5f264
+  LOADED: 15 sets (General=13, Secuura=2); nested pairs in one client: 0; nested pairs across two clients: 1; names used twice: 0; allow_empty: 1; exclude_path: 12
+Sun 29 Nov 2026 13:50:18 AEDT
+13:50  up 2 days,  3:57, 2 users, load averages: 28.36 23.46 19.56
+/dev/disk3s1s1   926Gi    13Gi   103Gi    12%    487k  1.1G    0%   /

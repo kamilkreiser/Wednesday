@@ -1,0 +1,43 @@
+### r3_copies/A4_dest_escape_and_chunks.sh against engine 'r3' (8d20bab638ddb438)
+/dev/disk3s1s1   926Gi    13Gi   103Gi    12%    487k  1.1G    0%   /
+Sun 29 Nov 2026 13:50:08 AEDT
+13:50  up 2 days,  3:57, 2 users, load averages: 29.41 23.49 19.52
+== A4a current/<set> is a SYMLINK to a folder outside the seat's destination
+  rc=0 GOOD=1 refused: 
+  files now in the OUTSIDE folder: a.txt keep.txt sub 
+== A4b the seat folder itself (<NAS>/General/Wednesday) is a symlink to another client's folder
+  rc=0 GOOD=1 refused: 
+  entries now under nas/Datasec/x: 15 (1 = only itself)
+== A4c a symlinked SUBFOLDER inside current/<set> (sub -> outside), source has sub/b.txt changed
+  night1 rc=0
+  night2 rc=0 GOOD=1; outside/b.txt now: theirs; sub is: Directory
+    problems: 
+== A4d versions/ is a symlink to outside; a changed file's old copy would be written through it
+  night1 rc=0
+  night2 rc=0 GOOD=1; files now under outside2: 1
+== A6a odd names in one chunk list: newline, leading dash, glob characters, trailing space, backslash, leading #, ;
+  planted 18 odd names; rc=0 GOOD=1; chunks: 5; deleting lines>0: 0
+  source files 21 ; destination files 21 ; content diff: 0 lines
+  first problem (if any): 
+  engine argument lists the tool built (distinct option words over all calls): --backup --backup-dir --files-from --from0 --no-h --stats --temp-dir --timeout -I -O -t 
+== A6b versions/: the same file replaced by chunk passes and by TWO runs in one night: is any earlier copy overwritten?
+  run0 rc=0
+  run1 (f1 changes after each of the first engine calls) rc=8 GOOD=0 resent: 2 re-sent
+  run2 the same night rc=0 GOOD=1
+  version folders: 2026-12-01_011000_48433 2026-12-01_011000_48433_pass2 2026-12-01_011000_48433_pass3 2026-12-01_012000_49194 
+    copies whose first line is exactly 'v0 file 1' kept under versions/: 1
+    copies whose first line is exactly 'v1 file 1 longer' kept under versions/: 3
+    copies whose first line is exactly 'v0 file 7' kept under versions/: 1
+    copies whose first line is exactly 'v1 file 7 longer' kept under versions/: 1
+    distinct contents of sub/f1.txt kept under versions/: 4 in 4 files
+== A6c SIGKILL of the tool in chunk 3 of 5 (the engine hangs); then what the next run trusts
+  after SIGKILL: index rows=10 state.last_attempt=running last_good=None COMPLETE=0 lock left=yes files at destination=10
+  a new run while the orphan engine lives: rc=6 REFUSED — the run that held the lock /private/tmp/qa4nb/fx_r3_r3/135008_44985/k9/lane/state/wednesday.lock.d i
+  orphan ended; files at destination now=15 index rows=10; clear-stale-lock rc=0
+  altered behind the tool (delivered by the orphan, no index row): f18.txt
+  resume rc=0 GOOD=1;     to copy: 11 files, 114 B (10 new, 1 changed -> previous copy kept in version;     compared by sha256 (same size, source changed or not yet proven): 5 files, 4 identical
+  after the resume: source and destination differ in 0 lines; the altered content is kept in versions/: 1 file
+Sun 29 Nov 2026 13:50:27 AEDT
+13:50  up 2 days,  3:58, 2 users, load averages: 27.05 23.27 19.51
+script exit: 0
+/dev/disk3s1s1   926Gi    13Gi   102Gi    12%    487k  1.1G    0%   /

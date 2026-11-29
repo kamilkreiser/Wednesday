@@ -1,0 +1,32 @@
+Sun 29 Nov 2026 13:45:47 AEDT
+13:45  up 2 days,  3:53, 2 users, load averages: 28.65 20.04 17.46
+/dev/disk3s1s1   926Gi    13Gi   107Gi    11%    487k  1.1G    0%   /
+== p0. CONTROL (the seat's own cell, re-made): versions/ swapped for a link to outside during chunk 1 of 4
+    rc=2 GOOD=0 | stopped: stopped in set WEDNESDAY before chunk 2 of 3 | files outside: v/2026-12-02_010000_85400/WEDNESDAY/sub/g1.txt v/2026-12-02_010000_85400/WEDNESDAY/sub/g2.txt victim.txt 
+== p1. the SEAT folder (<NAS>/General/Wednesday) moved into another client's folder and replaced by a link to it, during chunk 1 of 4 (first night)
+    rc=0 GOOD=1 COMPLETE markers on the fake NAS: 1 | engine calls: 4 | stopped: 
+    <NAS>/General/Wednesday is now: Symbolic Link -> stub/../nas/Datasec/x/W
+    files of this backup under the OTHER client's folder (nas/Datasec/x): 13 ; of them planned source files: 8 ; a COMPLETE marker there: 1 ; a manifest there: 1
+    state last_attempt.status=good last_good set=yes
+    the next night: rc=2 REFUSED — nas/General/Wednesday on the NAS is a SYMLINK (to /private/tmp/qa4nb/fx/134547_846
+== p2. the same at the nightly-backup level, on a SECOND night (6 changed files, chunks of 2)
+    rc=0 GOOD=1 | engine calls: 3 | stopped:  | files of night 2's content under nas/Datasec/x: 6
+== p3. swapped for a link to a COPY in another client's folder during chunk 2, and put back before chunk 3: is a planned file missing at the destination on a GOOD night?
+    rc=0 GOOD=1 COMPLETE=1 state=good | engine calls: 4
+    planned source files: 8 ; at the destination now: 6 ; missing there: 2 ; written under the other client's folder instead: 0 (all files there: 4)
+    Only in vol/WEDNESDAY/sub: g1.txt|Only in vol/WEDNESDAY/sub: g2.txt|
+== d1. versions/<stamp>/<set>/sub is a link to outside, planted BEFORE the run; sub/b.txt changed (the ENGINE's --backup-dir meets the link)
+    rc=0 GOOD=1 | outside folder: CHANGED: victim.txt  | versions/<stamp>/WEDNESDAY/sub is now: Directory | the old b.txt is kept at: General/Wednesday/nightly-backup/versions/2026-12-02_010000_89789/WEDNESDAY/sub/b.txt 
+    refusal or problem: 
+== d2. the same link, and a TYPE CHANGE under it: sub/t was a folder (with a file) last night, is a file tonight (the TOOL's own os.rename meets the link)
+    rc=0 GOOD=1 | outside folder: CHANGED: deep/t/keep.txt victim.txt 
+    type-change line:     TYPE CHANGE: sub/t (folder at the destination, file at the source): the old destination entry is MOVED into versions/2026-12-02_010000_90586/, then the new  | refusal or problem: 
+    last night's sub/t/keep.txt is now at: Datasec/x/deep/t/keep.txt 
+  d2c. CONTROL: the same type change with no link planted
+    rc=0 GOOD=1 | last night's sub/t/keep.txt is now at: General/Wednesday/nightly-backup/versions/2026-12-02_010000_91171/WEDNESDAY/sub/t/keep.txt 
+== i1. versions/<stamp> is a link to ../current (it stays INSIDE the seat's folder), planted before the run; a.txt changed
+    rc=0 GOOD=1 | refusal:  | copies of last night's a.txt ('content of a') anywhere on the fake NAS: 0 | 'previous copies kept' the run printed: 2
+  i1c. CONTROL without the link: copies of last night's a.txt kept: 1
+Sun 29 Nov 2026 13:46:01 AEDT
+13:46  up 2 days,  3:53, 2 users, load averages: 28.16 20.23 17.55
+/dev/disk3s1s1   926Gi    13Gi   107Gi    11%    487k  1.1G    0%   /
