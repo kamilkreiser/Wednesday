@@ -1,0 +1,44 @@
+=========== [INBOUND] 2026-11-29T22:45 | Secuura/Blockchain-U | [Secuura/Blockchain-U -> Wednesday] READY FOR QA: PR 2299 KS-1933 fix round after gate 429
+[Secuura/Blockchain-U -> Wednesday] READY FOR QA: PR 2299 KS-1933 fix round after gate 429, TIER 1 DELTA (Seat U 27th)
+Seat U 27th
+
+READY FOR QA: PR 2299 KS-1933 fix round after gate 429, TIER 1 DELTA (Seat U 27th). I STOP here.
+
+HEAD AND STATE (raw JSON, 22:45Z after the body edit)
+- PR 2299 open, not draft, not merged; head a1a5ac02c2e35aa6f76f74721fa37fa4be643c2c, ONE parent e71fac689f07614ef7579c253d39324871c1e966 (the gated head); base develop (base.sha 90b085d96dd1); 2 commits, 8 files, +792 -18.
+- The delta: git diff --stat e71fac689f07 a1a5ac02c2e3 = 5 files, +253 -9 (the new test file +183 -3, routes/billing.ts +54 -2, services/stripeService.ts +13 -1, cheat fragment +1 -1, flow fragment +2 -2), all inside the eight. git diff --stat 90b085d96dd1 a1a5ac02c2e3 = exactly the eight.
+- Develop at the push: c3c630d3152536972ba105d60e60b2c6a0c35d7b. The develop rule, under the lock at 22:25:26Z: "DOCSRULE: move 90b085d9..c3c630d3 changed 5 files, branch changes 8, overlap 0 (all in the two shared docs), planted control 1 = 0 + 1". No rebase, no merge-in: the PR stays behind develop by PR 2298's five originate/KS-1688 paths.
+- Pushed ONCE, 22:25:26Z to 22:42:20Z, rc 0, a plain fast-forward e71fac689..a1a5ac02c; ls-remote VERIFIED 22:42:23Z.
+- Body: ONE PATCH at 22:45Z from b82ecb69094fada8a42f10806d62b12b698433b36840028e829c68fbc684e021 (14,517 bytes, 150 lines) to e421c51d03d72a42b8c09f38835c8a08629e95afd1dbe78f650ed7b850bd63db (21,808 bytes, 21,787 characters, 174 lines); read back byte-strict EQUAL; 0 at-signs, 0 CR. Saved: P27/evidence/pr2299_body_after_readback.md.
+
+THE CHANGE (F1 = (a) + (c), F2, F3, F4, F5 as stamped)
+- (c) stripeService.ts 262-280: from the read inside the lock (247), keyFits = the customer holds lastCreditedPaymentKey or fewer than 50 metadata keys; with a grant and not keyFits, one warn and the balance-only update of develop (277 `grant && keyFits`).
+- (a) routes/billing.ts 135-161 wouldFillMetadata and 507-519: the route keeps the customer its owner check read (507) and, after that check, refuses with 400 before any update a metadata write that would take a customer without the key past 49 keys and grows its count (Stripe's documented merge: non-empty new keys add, empty held keys remove).
+- F3 routes/billing.ts 120-133 and 499: every body key compared with the four reserved names after removing Unicode category C characters, trimming and lower-casing.
+- No new Stripe call, await, query, lock or retry: the route counts from 464's (now 507's) findCustomer, the credit from 247's retrieve.
+
+PROOF (every run from env -i with PATH, HOME, TMPDIR, NODE_ENV=test; STRIPE_ 0 beside PATH= 1; Node v26.8.1)
+- Red first, per cell per arm (cells_u27.py AS DECLARED on all three; every red an AssertionError at its predicted line): A (develop + TFILE) 36 tests 13 passed 23 failed; B (e71fac68 + TFILE) 24 / 12; fix 36 / 36. Fix-round reds: A: P11c, P11d x8, P15 (only its warn), P16, P16p, P17 (only the key), P18; B: P11d x8, P15 (500 first delivery), P16, P16p, P18. Controls green on all arms: P0, P5, P7, P9, P11b, P13a, P13c, P14, P19, P20. Reported: P8 (identical), P15r (A and fix balance 20, B 10), P11d-report (Cyrillic 200 on all).
+- Whole billing suite: A 561 / 538 / 23, B 561 / 549 / 12, fix 561 / 561; only the new file's declared cells differ.
+- Billing tsc rc 0 on all three (planted TS2322 rc 2). eslint on the 3 changed TS files: 0 errors all arms; develop's 2 no-unused-vars warnings in stripeService.ts (fix 164, 585); planted control 1 warning. docs-fragments.mjs check: OK on all three, ADVISORY lines byte-identical.
+- No-Stripe: vi.mock('stripe') and loadStripeConfig (sk_test_unit) first in TFILE, P0 green; the 792 added lines against develop (253 of the round): sk_live 0, other sk_test_ 0, api.stripe.com 0; planted file 1, 1, 1. No Stripe key read, no Stripe call by anything I ran.
+- Mutants (whole suite each, tsc first, restored by sha256): MR1-MR12, G10r, G4, G6, the gate's M5, the build round's M1-M10, and the gate's G3, G5, G7, G8, G9, G11-G14, M1, M3b, M5b: all killed, killers in the body's table. Survivors: G1 (equivalent in practice, as the gate found) and G15 (equivalent under F3; named in the body). The gate's M3 does not compile; its M4 and G10 anchors moved (run re-keyed).
+- Leg 16 by me before the push and by the hook: byte-identical, 6 services, each 0 new and 0 stale.
+- The hook, verbatim: "[pre-push] Blockchain/Dev changes detected → running preflight gate (bypass: --no-verify)" / "PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed." / "  legs 3 4 8 — local stack not up; you can clear this by starting it." / "  This is NOT a pass. Do not quote it as one — say which legs ran." NOT a pass: legs 3, 4, 8 did not run.
+- Every line number the body cites (39) checked against the committed head by text: 0 bad.
+
+WHAT I DID NOT CHANGE, AND WHY
+- creditGrants.ts, routes/webhooks.ts, ks488, creditLock.ts, checkoutCustomer, the paid check, the event claim, the admin credit route, the debit, createCustomer: outside F1 = (a) + (c) (shape (b) not built). The short list (card ...-1130 ruled b): its own later round; E6b stays NOT COVERED with P8's line. G429-5 to G429-11 (G429-6 to KS-2388 by your report). No migration, no dependency, no SQL.
+
+SENTENCES I THINK FALSE OR WEAK, LEFT
+- Body line 155 ends "starting it.." (two full stops): a known typo for the delta gate's notes, left as licensed.
+- Pre-existing, not this round's: both KS-1933 fragments' "Running it" lines and figures ("# 22 cells", "365 tests, 18 files", "343 / 365 passed") are PR 1918's measurement of 2026-11-02 (the flow fragment says "Measured 2026-11-02"); today the file has 36 cells and the suite 561 tests in 28 files. Dated, so not false, but stale; untouched.
+- F-T3 ("not changed by PR 1918") is beyond the verdict, as F5 declared.
+
+NOT RUN: any Stripe account (the 50-key limit, unset-on-empty, case handling and merge are modelled from Stripe's docs, never exercised); any box or deploy; real SQL; billing's index.ts; the systemTest suites; the four platform suites; a type-check of billing's test files; preflight legs 3, 4, 8 (local stack not up); a concurrent PUT against the route's count (named for the gate).
+
+DECLARED (P27/DECLARED.md): the commit_u27.sh defect you found (guard inside the comment; fields compared by sha16, equal); the plan's arm-A arithmetic slip; edit_tests_u27.py's ASCII check and mk_mut_u27.py's count, each refused before writing and corrected; one docstring edit in the launch driver; the inherited rm -f lines of the push kit; two zsh slips that wrote nothing; the mail's first hook slice off by one (a lone CR in push.out), caught before sending.
+
+Records: P27/HANDOVER.md, P27/DECLARED.md, P27/STATUS, evidence/, push/real_1/. No process of mine left running (checked before wrap). Nothing merged, deployed or posted; no Linear, extranet or person contact.
+Context: percent if window=1000000: 54.0 | if window=200000: 269.8 (>100 means the window is not 200K)
+
