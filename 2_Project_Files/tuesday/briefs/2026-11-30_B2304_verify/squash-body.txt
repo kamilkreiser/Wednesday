@@ -1,0 +1,37 @@
+src/Datasec.Suite.Identity.Entra, the Microsoft sign-in token code,
+second round.
+
+A refresh answer whose id token names another object id than the
+session's subject now fails closed. EntraTokenRefresher returns a
+grant that states that other object id, with an empty access token,
+an empty renewal state and an expiry of the clock's now, instead of
+throwing. The session broker compares the stated subject first and
+ends the session (one SignedOut event with the reason
+SubjectMismatch, the record erased, the next read SessionNotFound);
+the user signs in again. Before, the throw was a failed refresh and
+the session went on with the token it held. No byte of the answer's
+tokens leaves the refresher: the grant takes none, and the answer's
+arrays are cleared as before. EntraError.SubjectMismatch stays a
+member and is no longer thrown by the module.
+
+A failure while the client credential writes its fields (a secret
+store failing with another exception type than its own, a
+certificate the host has disposed) now leaves EntraTokenClient as
+EntraException with the reason CredentialMissing, no inner exception
+and none of the other component's text, the form cleared first and
+nothing sent. The module's own EntraException passes unchanged. So
+the app token source answers null after it, a started sign-in is
+dropped, and the sign-in callback's catch of EntraException covers
+it. The README and the doc lines say both rules.
+
+No public or internal member, type or signature changes; no project,
+lock or build file changes.
+
+Checked by 6 new test cases (the Entra tests 52 to 58; one row of a
+landed refresh cell moves to the new cells because its expectation
+was the old behaviour), the whole solution total 3480 on Linux and
+Windows, and 6 planted faults each seen red. Against fakes only: how
+Microsoft Entra answers a refresh is not measured. Nothing is
+deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

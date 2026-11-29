@@ -1,0 +1,100 @@
+LANDING FORM for Composer PCOMP-129 (the justification hint words): ONE squash of ONE commit 694f74c0 onto main 3222c898
+(kit B2303 run tag B2303A, seat C111, gate B2305). Written by gate B2305 at main 3222c898, read by gh api -X GET between
+09:40:20 and 09:44:24 AEDT 2026-11-30. Form: gate B2117's landing.txt (the newest Composer landing; control: B2304's
+landing.txt does not name Datasec-Security-Composer), with B2304's check wait.
+
+THIS LANDING IS NOT A CONTENT RELEASE AND NOTHING DEPLOYS. The squash changes one sentence of one screen and adds one test
+file; no release file changes. The content-release refusal stands: a deploy of a changed content release needs the product
+owner's own card, and the live demo site is the product owner's. Nobody deploys anything after this landing.
+The repository has no .github/ directory; its only workflows are the dynamic CodeQL default setup and Dependabot Updates,
+and it has no environments: a merge to main starts no deploy job (only the two CodeQL Analyze legs).
+The instrument every deploy order runs (rc 1 = changed release = REFUSE) must read rc 0 across this squash:
+  git diff --quiet 3222c898f6b6057edd91b7d137a4b7d56cf34791 <new main> -- content/release-demo content/release-draft
+The gate re-measured at the pinned head against main: content/release-demo/CONTENT_HASH 23cd95f58dd0ceabecac0c3f5796aeba9b0edd62,
+content/release-demo/bundle.json 3c327d9373772210c7f74e64887a72287bcd8537, content/release-draft/CONTENT_HASH
+09d597c64f07d19c98aeb0859086499ea74300b7, content/release-draft/bundle.json 3ed9445ba35faed5f7e821161a58c8e9f54c931d,
+content/sources/SOURCES.json 30269393179065c9f023e0f0a0081cb9e8dd1449: each equal at both (values begin 5db37614db639330
+and 5679855b0b9c7948). What the live demo runs was NOT measured (no request to a hosted site).
+
+Who decides to land, and when: the coordinator (Tuesday), on this gate, only when VERDICT.md reads GO or GO WITH FINDINGS.
+The words are the product owner's approved sentence (his 2026-11-30 08:48:50 tap, option a); every other choice in the lane
+is the drafter's or the coordinator's. Landing rule: C-101 and C-161 (squash pinned to the tested head, through CodeQL,
+one parent, subject ending with the pull request number).
+
+HEAD TO LAND: 694f74c0b957b878341a68a0ab27c126bfb558cf on b2303a/justification-hint-words (matching-refs/heads/b2303a: ONE
+row), ONE commit, ONE parent 3222c898f6b6057edd91b7d137a4b7d56cf34791 (= main), tree 37709d597822b503dfb7cbba1cead697727d2e28.
+compare/main...694f74c0: ahead 1, behind 0, 2 files: apps/web/src/screens/ControlDetail.tsx modified +1 -1 (blob
+93eb461fcf27f9652e5c2e56417d1c687c873f18), apps/web/src/screens/w2/b2303-justification-hint-dom.test.tsx added +261 -0
+(blob ae79b66f1c93c9d67aeacc01d656cdaedc0dd547).
+
+MAIN AT THE GATE'S READS: 3222c898f6b6057edd91b7d137a4b7d56cf34791 (PR 134's squash; one parent d06508f8; tree 34094898).
+Its check runs 4 (Analyze (javascript-typescript) and Analyze (csharp), twice each), all success; code-scanning analyses
+at 3222c898 results_count 0 for both languages; open alerts repository-wide 0 (20 alerts, all fixed). Open pull requests 0.
+Newest issue or pull request number 134. Ruleset "Security scan rule" on the default branch (active, no bypass actors):
+deletion, non_fast_forward, code_scanning (CodeQL, errors / high_or_higher), required_status_checks [] (empty).
+delete_branch_on_merge false; squash allowed.
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/Datasec Security Composer/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request (step 1) and the one merge line (step 4).
+
+0. RE-READ FIRST.
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/git/matching-refs/heads/b2303a --jq '.[] | [.ref, .object.sha] | @tsv'
+   main 3222c898f6b6057edd91b7d137a4b7d56cf34791 = go on (any other sha = MAIN MOVES below, before step 1). The branch must be
+   694f74c0b957b878341a68a0ab27c126bfb558cf, one row; if it moved: STOP (a head nobody reviewed is never landed).
+
+1. THE PULL REQUEST (Tuesday), from this folder:
+   gh pr create --repo datasecau/Datasec-Security-Composer --base main --head b2303a/justification-hint-words --title "$(cat pr-title.txt)" --body-file pr-body.md
+   Record PRNUM (135 expected). Re-read:
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/pulls/PRNUM --jq '[.head.sha, .base.ref, .commits, .changed_files, .additions, .deletions] | @tsv'
+   Required: 694f74c0b957b878341a68a0ab27c126bfb558cf, main, 1, 2, 262, 1.
+
+2. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/Datasec Security Composer/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/Datasec-Security-Composer PRNUM 694f74c0b957b878341a68a0ab27c126bfb558cf 60 40 --min-checks 3
+   3 = the distinct check names on the last merged Composer pull request, #134 (head 75d27893, read by the gate):
+   CodeQL (github-advanced-security), Analyze (javascript-typescript), Analyze (csharp), each completed success. The head
+   holds 0 check runs at the gate's read (the branch push starts none). Every one must be green, CodeQL included. A missing
+   or failed check is a STOP, never bypassed, no alert dismissed.
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+   gh api -X GET 'repos/datasecau/Datasec-Security-Composer/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/Datasec-Security-Composer/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/Datasec-Security-Composer/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+   Required: a /language:javascript-typescript and a /language:csharp analysis for the PR ref (no row yet = not analysed:
+   wait, never read it as done), results_count 0 each; open alerts on the PR ref 0; repository-wide open alerts 0; head sha
+   the pin, mergeable true, mergeable_state clean. ANY open alert = STOP (news for a new card, never dismissed by the lander).
+
+3. LAST READ BEFORE THE MERGE: step 0's two reads again; the branch equals the pin and main equals 3222c898 (or the main
+   that MAIN MOVES cleared).
+
+4. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file):
+   gh pr merge PRNUM --repo datasecau/Datasec-Security-Composer --squash --match-head-commit 694f74c0b957b878341a68a0ab27c126bfb558cf --subject "$(sed "s/#PRNUM/#$PRNUM/" squash-subject.txt)" --body-file squash-body.txt
+   (main's newest squash subject ends with its number, (#134); set PRNUM in the shell first.) No --admin, no bypass, no
+   --delete-branch. If the merge is refused (the code_scanning rule included), stop and read why; never a bypass.
+   The gate scanned squash-subject.txt, squash-body.txt, pr-title.txt and pr-body.md for the CK5 words (ruled, ruling,
+   tuesday, wednesday, friday, reviewer, owner), the name tokens kamil / kam / paul, a card id, and B-number / PCOMP / C-number /
+   SEAT / plan-comp (python -I, word-bounded, the attribution lines aside): 0 hits in each of the four files; control (a planted
+   "by kamil", "_ruled_", "B2303", "PCOMP-129" and a card id) 5 of 5 fire. Re-scan if any text is edited.
+
+5. AFTER, on main (GET only):
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/pulls/PRNUM --jq '[.merged, .merge_commit_sha] | @tsv'
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/commits/main --jq '[.sha, (.parents | length), .parents[0].sha, .commit.tree.sha, .commit.message] | @tsv'
+   Required: merged true; ONE parent 3222c898f6b6057edd91b7d137a4b7d56cf34791; tree 37709d597822b503dfb7cbba1cead697727d2e28
+   (when main did not move); subject = squash-subject.txt with the real number; ONE Co-Authored-By trailer.
+   gh api -X GET repos/datasecau/Datasec-Security-Composer/compare/3222c898f6b6057edd91b7d137a4b7d56cf34791...<new main> --jq '.files[] | [.filename, .status, .sha] | @tsv'
+   Required: exactly the two paths and blobs of HEAD TO LAND.
+   The release instrument above (rc 0; record it) over a fetched copy, or the compare's file list naming nothing under content/.
+   Check runs on <new main> (poll until completed; both Analyze legs success) and open code-scanning alerts on
+   refs/heads/main (expected 0). A red here is a NEW finding, never a re-run.
+
+6. Nothing deploys. No release is cut. The examples are not rebuilt. The demo site is not touched. The head branch is kept.
+   Then the records pass reads FOR-RECORDS.md.
+
+MAIN MOVES (read refs/heads/main at step 0 and again at step 3): if it is no longer 3222c898, ALL THREE must pass or STOP and re-gate:
+ (1) compare 3222c898...<new main> names nothing under content/, apps/web/, nor vitest.config.ts, .prettierignore,
+     eslint.config.js, package.json, package-lock.json, tsconfig*.json, docker/Dockerfile, scripts/ci.sh;
+ (2) at the new main, apps/web/src/screens/ControlDetail.tsx blob == 987db5921aa8b04f71ccc1542b91ae633664480e and
+     apps/web/src/screens/w2/b2303-justification-hint-dom.test.tsx does not exist;
+ (3) no other open pull request's file list holds one of the two paths.
+If all pass the reviewed head stands; the squash tree then differs from the head's, so the tree line of step 5 becomes
+"moved main tree plus the two files". The seat's runs were at base 3222c898 only; a move touching anything in (1) voids them.
