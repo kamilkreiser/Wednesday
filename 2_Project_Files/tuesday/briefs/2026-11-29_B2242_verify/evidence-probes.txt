@@ -1,0 +1,82 @@
+A random bytes 65536 | header json bytes 93810 | assertion chars 125723 (bound 262144) | x5c equal True | verify True | padding False | asked 1 | TokenForm returned Byte[]
+A plus bytes 65536 | header json bytes 524315 | assertion chars 699730 (bound 262144) | x5c equal True | verify True | padding False | asked 1 | TokenForm ArgumentException
+A slash bytes 65536 | header json bytes 87410 | assertion chars 117190 (bound 262144) | x5c equal True | verify True | padding False | asked 1 | TokenForm returned Byte[]
+A plus-max-ok bytes 21000 | header json bytes 168026 | assertion chars 224678 (bound 262144) | x5c equal True | verify True | padding False | asked 1 | TokenForm returned Byte[]
+A plus-24000 bytes 24000 | header json bytes 192026 | assertion chars 256678 (bound 262144) | x5c equal True | verify True | padding False | asked 1 | TokenForm returned Byte[]
+A too-big bytes 65537 | ReadCompletion null
+A largest all-plus certificate whose assertion fits the token form: 24512 bytes
+B printable nonce (94 chars) | read back equal True | claims json escapes \u 7 | alphabet ok True | TokenForm returned Byte[] | signed data equal True
+B resource 2092 chars | ReadCompletion null
+B nonce tab | ArgumentException | asked 0 | IsNonce False
+B nonce del | ArgumentException | asked 0 | IsNonce False
+B nonce e-acute | ArgumentException | asked 0 | IsNonce False
+B nonce nbsp | ArgumentException | asked 0 | IsNonce False
+B nonce fullwidth | ArgumentException | asked 0 | IsNonce False
+B nonce lone-surrogate | ArgumentException | asked 0 | IsNonce False
+B nonce nul | ArgumentException | asked 0 | IsNonce False
+D signer returns null | PrintRegistrationException SignatureRefused | asked 1
+D signer returns 256 zero bytes | returned <an assertion, 3 parts, not printed> | asked 1
+D signer returns 384 bytes (RSA-3072 length) | PrintRegistrationException SignatureRefused | asked 1
+D signer throws CryptographicException | CryptographicException | asked 1
+D null completion and bad nonce | ArgumentNullException | bad nonce and empty client | ArgumentException | asked 0
+D two builds over one completion | asked 2 | signing inputs equal True | assertions equal True (RSA PKCS#1 v1.5 is deterministic)
+D empty client message holds a value: False
+E challenge nonce twice | returned SECOND
+E challenge nonce escaped A | returned ABC
+E challenge nonce escaped space | PrintRegistrationException MalformedAnswer
+E challenge nonce null | PrintRegistrationException MalformedAnswer
+E challenge nonce object | PrintRegistrationException MalformedAnswer
+E challenge bom | PrintRegistrationException MalformedAnswer
+E challenge trailing comma | PrintRegistrationException MalformedAnswer
+E challenge comment | PrintRegistrationException MalformedAnswer
+E challenge empty | PrintRegistrationException MalformedAnswer
+E challenge deep | PrintRegistrationException MalformedAnswer
+E challenge deep object | PrintRegistrationException MalformedAnswer
+E challenge two roots | PrintRegistrationException MalformedAnswer
+E challenge invalid utf-8 byte | PrintRegistrationException MalformedAnswer
+E challenge default memory | PrintRegistrationException MalformedAnswer
+E token overlong utf-8 | PrintRegistrationException MalformedAnswer
+E expires_in "+5" | PrintRegistrationException MalformedAnswer
+E expires_in " 5" | PrintRegistrationException MalformedAnswer
+E expires_in "5 " | PrintRegistrationException MalformedAnswer
+E expires_in "٥" | PrintRegistrationException MalformedAnswer
+E expires_in "0x10" | PrintRegistrationException MalformedAnswer
+E expires_in 1e3 | PrintRegistrationException MalformedAnswer
+E expires_in 1E2 | PrintRegistrationException MalformedAnswer
+E expires_in 3599.0 | PrintRegistrationException MalformedAnswer
+E expires_in 2147483648 | PrintRegistrationException MalformedAnswer
+E expires_in -0 | PrintRegistrationException MalformedAnswer
+E expires_in "-1" | PrintRegistrationException MalformedAnswer
+E expires_in "" | PrintRegistrationException MalformedAnswer
+E expires_in null | PrintRegistrationException MalformedAnswer
+E expires_in true | PrintRegistrationException MalformedAnswer
+E expires_in "00000" | PrintRegistrationException MalformedAnswer
+E expires_in "00005" | returned 5s
+E expires_in "86400" | returned 86400s
+E expires_in "99999" | PrintRegistrationException MalformedAnswer
+E expires_in "\u0035" | returned 5s
+E expires_in [5] | PrintRegistrationException MalformedAnswer
+E token escaped A | returned 1 bytes
+E token escaped space | PrintRegistrationException MalformedAnswer
+E token escaped del | PrintRegistrationException MalformedAnswer
+E token e-acute | PrintRegistrationException MalformedAnswer
+E token escaped slash | returned 3 bytes
+E token escaped quote | returned 3 bytes
+E token twice | returned the last copy
+E challenge twice reads | returned the last copy
+E token 65536 escaped t (6 bytes each) | returned 65536 bytes
+F TokenForm a.b.c | returned Byte[]
+F TokenForm equals | ArgumentException
+F TokenForm plus | ArgumentException
+F TokenForm percent | ArgumentException
+F TokenForm e-acute | ArgumentException
+F TokenForm fullwidth digit | ArgumentException
+F TokenForm space | ArgumentException
+F TokenForm max | returned Byte[]
+F TokenForm of a.b.c | grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&request=a.b.c
+F ChallengeForm | grant_type=srv_challenge&windows_api_version=2.0 | two calls distinct arrays True
+G submit 429 then 200 | GraphCallException (exact type True) NotResent status 429 attempts 1 | sends 1 | posts 1 | request ids distinct 1 | bodies distinct 1 | refreshes 0 | waits 0
+G submit 503 then 200 | GraphCallException (exact type True) NotResent status 503 attempts 1 | sends 1 | posts 1 | request ids distinct 1 | bodies distinct 1 | refreshes 0 | waits 0
+G submit 401 then 200 | ok True | sends 2 | posts 2 | request ids distinct 1 | bodies distinct 1 | refreshes 1 | waits 0
+G submit 401, 429 then 200 | GraphCallException (exact type True) NotResent status 429 attempts 2 | sends 2 | posts 2 | request ids distinct 1 | bodies distinct 1 | refreshes 1 | waits 0
+G submit 200 | ok True | sends 1 | posts 1 | request ids distinct 1 | bodies distinct 1 | refreshes 0 | waits 0

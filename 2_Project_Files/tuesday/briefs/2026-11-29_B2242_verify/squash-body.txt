@@ -1,0 +1,35 @@
+A new DeviceTokenMessages in the admin API's Universal Print module
+builds and reads the messages of the device-token request of the
+project's analysis report A3 (section 4.2.3, steps 1 to 3); nothing in
+it sends a byte and it makes no network object, key or certificate.
+
+ChallengeForm is grant_type=srv_challenge&windows_api_version=2.0.
+ReadChallenge takes the answer's Nonce (that case only) of 1 to 4096
+printable ASCII characters but the space. BuildAssertion writes the
+header (alg RS256, one x5c element: the standard base64 of the
+completion's certificate) and the claims (request_nonce, grant_type
+device_token, resource, client_id in lower-case D form, redirect_uri
+https://localhost, iss the cloud device id), each part base64url
+without padding, and asks the caller's IDeviceAssertionSigner once,
+after every argument check, over the two parts joined by a dot; a
+signature that is not 256 bytes is the new last failure kind
+SignatureRefused. TokenForm carries the escaped jwt-bearer grant and
+an assertion of 1 to 262144 base64url characters and dots. ReadToken
+takes access_token (1 to 65536 printable ASCII characters but the
+space) and expires_in (1 to 86400 seconds, a JSON number or a string
+of 1 to 5 digits) as a CloudDeviceToken. Any other answer, a lone
+surrogate escape included, is MalformedAnswer.
+
+The registration readers gain three rows: a lone surrogate in
+registration_id and in cloud_device_id, and a cloud device id ending
+in a line feed, each MalformedAnswer on the landed code. The README
+gains the messages' section, rules and limits, and its re-send line
+now names the Graph layer's own rule for a POST.
+
+Cells D01 to D11 (35 cases) against literals, the signature verified
+with a key made in the test, and the three rows (38 cases in all).
+How the device-token service answers and whether it takes this
+assertion are UNMEASURED. Nothing ran against a tenant, a device or a
+Microsoft host. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

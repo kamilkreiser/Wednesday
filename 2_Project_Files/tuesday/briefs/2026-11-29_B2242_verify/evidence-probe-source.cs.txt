@@ -1,0 +1,293 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Datasec.Suite.AdminApi.UniversalPrint;
+using Datasec.Suite.Graph;
+using Datasec.Suite.UniversalPrint.Registration;
+using Xunit;
+
+namespace Datasec.Suite.AdminApi.Tests.UniversalPrint;
+
+/// <summary>Gate probe (never committed): every value synthetic, every answer a literal; nothing leaves the process.</summary>
+public class GateProbeTests
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2242/logs/probe-out.txt";
+    private static readonly List<string> Lines = [];
+
+    private static void P(string line) => Lines.Add(line);
+
+    private static string Kind(Func<object?> f)
+    {
+        try
+        {
+            object? r = f();
+            return "returned " + (r is null ? "null" : r is string text ? text : r.GetType().Name);
+        }
+        catch (PrintRegistrationException e)
+        {
+            return "PrintRegistrationException " + e.Kind;
+        }
+        catch (Exception e)
+        {
+            return e.GetType().Name;
+        }
+    }
+
+    private static PrintRegistrationCompletion? CompletionWith(byte[] certificate) =>
+        PrintRegistrationClient.ReadCompletion(PrintSynthetic.Local, TokenSynthetic.Utf8(PrintSynthetic.Completion("certificate", "\"" + Convert.ToBase64String(certificate) + "\"")));
+
+    private static byte[] Repeat(byte[] unit, int length)
+    {
+        byte[] b = new byte[length];
+        for (int i = 0; i < length; i++)
+        {
+            b[i] = unit[i % unit.Length];
+        }
+
+        return b;
+    }
+
+    private static void Certificate(string name, byte[] certificate)
+    {
+        PrintRegistrationCompletion? completion = CompletionWith(certificate);
+        if (completion is null)
+        {
+            P("A " + name + " bytes " + certificate.Length + " | ReadCompletion null");
+            return;
+        }
+
+        using AssertionSigner signer = new();
+        string assertion = DeviceTokenMessages.BuildAssertion(completion, TokenSynthetic.Nonce, TokenSynthetic.Client, signer);
+        string[] parts = assertion.Split('.');
+        using JsonDocument header = JsonDocument.Parse(TokenSynthetic.Unurl(parts[0]));
+        bool x5c = header.RootElement.GetProperty("x5c")[0].GetString() == Convert.ToBase64String(certificate);
+        bool verify = signer.Key.VerifyData(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]), TokenSynthetic.Unurl(parts[2]), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        bool padding = assertion.Contains('=', StringComparison.Ordinal);
+        string form = Kind(() => DeviceTokenMessages.TokenForm(assertion));
+        P("A " + name + " bytes " + certificate.Length + " | header json bytes " + TokenSynthetic.Unurl(parts[0]).Length + " | assertion chars " + assertion.Length + " (bound " + DeviceTokenMessages.MaxAssertionLength + ") | x5c equal " + x5c + " | verify " + verify + " | padding " + padding + " | asked " + signer.Asked.Count + " | TokenForm " + form);
+    }
+
+    private sealed class Signer(Func<byte[]?> answer) : IDeviceAssertionSigner
+    {
+        internal int Asked { get; private set; }
+
+        public byte[] SignRs256(RegistrationId registration, ReadOnlySpan<byte> data)
+        {
+            Asked++;
+            return answer()!;
+        }
+    }
+
+    private sealed class NoWait : IGraphDelay
+    {
+        internal int Waits { get; private set; }
+
+        public ValueTask DelayAsync(TimeSpan delay, CancellationToken cancellationToken)
+        {
+            Waits++;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class Refreshing : IGraphTokenSource
+    {
+        internal int Refreshes { get; private set; }
+
+        public ValueTask<GraphToken> GetTokenAsync(CancellationToken cancellationToken) => ValueTask.FromResult(new GraphToken(PrintSynthetic.Access));
+
+        public ValueTask<GraphToken?> GetNewTokenAsync(CancellationToken cancellationToken)
+        {
+            Refreshes++;
+            return ValueTask.FromResult<GraphToken?>(new GraphToken("synthetic-access-0002"));
+        }
+    }
+
+    private static async Task Submit(string name, HttpStatusCode[] statuses)
+    {
+        FakeRegistrationService service = new((i, _) => i < statuses.Length ? PrintSynthetic.Json("{}", statuses[i]) : PrintSynthetic.Submitted());
+        using HttpClient http = new(service);
+        NoWait delay = new();
+        Refreshing tokens = new();
+        PrintRegistrationClient client = new(new GraphClient(http, new GraphOptions(new Uri(PrintSynthetic.BaseText)), null, delay));
+        using CancellationTokenSource guard = PrintGuard.TenSeconds();
+        string result;
+        try
+        {
+            PendingPrintRegistration pending = await client.SubmitAsync(PrintSynthetic.Submission(), tokens, guard.Token);
+            result = "ok " + (pending.ServiceId == PrintSynthetic.ServiceId);
+        }
+        catch (GraphCallException e)
+        {
+            result = "GraphCallException (exact type " + (e.GetType() == typeof(GraphCallException)) + ") " + e.Kind + " status " + (int?)e.StatusCode + " attempts " + e.Attempts;
+        }
+        catch (Exception e)
+        {
+            result = e.GetType().Name;
+        }
+
+        List<SeenRequest> seen = service.Seen;
+        P("G " + name + " | " + result + " | sends " + seen.Count + " | posts " + seen.Count(s => s.Method == HttpMethod.Post) + " | request ids distinct " + seen.Select(s => s.RequestId).Distinct().Count() + " | bodies distinct " + seen.Select(s => s.Body).Distinct().Count() + " | refreshes " + tokens.Refreshes + " | waits " + delay.Waits);
+    }
+
+    [Fact]
+    public async Task Probe()
+    {
+        // A: the certificate sizes (the kit's welcomed probe).
+        Certificate("random", RandomNumberGenerator.GetBytes(65536));
+        Certificate("plus", Repeat([0xFB, 0xEF, 0xBE], 65536));
+        Certificate("slash", Repeat([0xFF], 65536));
+        Certificate("plus-max-ok", Repeat([0xFB, 0xEF, 0xBE], 21000));
+        Certificate("plus-24000", Repeat([0xFB, 0xEF, 0xBE], 24000));
+        Certificate("too-big", Repeat([0x5A], 65537));
+        int lo = 1, hi = 65536;
+        while (lo < hi)
+        {
+            int mid = (lo + hi + 1) / 2;
+            PrintRegistrationCompletion c = CompletionWith(Repeat([0xFB, 0xEF, 0xBE], mid))!;
+            using AssertionSigner s = new();
+            string a = DeviceTokenMessages.BuildAssertion(c, TokenSynthetic.Nonce, TokenSynthetic.Client, s);
+            if (a.Length <= DeviceTokenMessages.MaxAssertionLength)
+            {
+                lo = mid;
+            }
+            else
+            {
+                hi = mid - 1;
+            }
+        }
+
+        P("A largest all-plus certificate whose assertion fits the token form: " + lo + " bytes");
+
+        // B: every printable character in the nonce and the resource id; the claims read back equal.
+        StringBuilder all = new();
+        for (char c = '!'; c <= '~'; c++)
+        {
+            all.Append(c);
+        }
+
+        string nonce = all.ToString();
+        using (AssertionSigner signer = new())
+        {
+            string assertion = DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), nonce, TokenSynthetic.Client, signer);
+            string[] parts = assertion.Split('.');
+            string claimsJson = Encoding.UTF8.GetString(TokenSynthetic.Unurl(parts[1]));
+            using JsonDocument claims = JsonDocument.Parse(claimsJson);
+            P("B printable nonce (94 chars) | read back equal " + (claims.RootElement.GetProperty("request_nonce").GetString() == nonce) + " | claims json escapes \\u " + (claimsJson.Split("\\u").Length - 1) + " | alphabet ok " + assertion.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.') + " | TokenForm " + Kind(() => DeviceTokenMessages.TokenForm(assertion)) + " | signed data equal " + (Encoding.ASCII.GetString(signer.Asked[0].Data) == parts[0] + "." + parts[1]));
+            string resource = new string('r', 2000) + nonce.Replace("\"", string.Empty, StringComparison.Ordinal).Replace("\\", string.Empty, StringComparison.Ordinal);
+            PrintRegistrationCompletion? c2 = PrintRegistrationClient.ReadCompletion(PrintSynthetic.Local, TokenSynthetic.Utf8(PrintSynthetic.Completion("mcp_svc_resource_id", "\"" + resource + "\"")));
+            if (c2 is not null)
+            {
+                string a2 = DeviceTokenMessages.BuildAssertion(c2, nonce, TokenSynthetic.Client, signer);
+                using JsonDocument cl2 = JsonDocument.Parse(TokenSynthetic.Unurl(a2.Split('.')[1]));
+                P("B resource " + resource.Length + " chars, printable | read back equal " + (cl2.RootElement.GetProperty("resource").GetString() == resource) + " | assertion " + a2.Length);
+            }
+            else
+            {
+                P("B resource " + resource.Length + " chars | ReadCompletion null");
+            }
+        }
+
+        foreach ((string name, string bad) in new[] { ("tab", "a\tb"), ("del", "a\u007Fb"), ("e-acute", "a\u00E9b"), ("nbsp", "a\u00A0b"), ("fullwidth", "\uFF21"), ("lone-surrogate", "\uD800"), ("nul", "a\0b") })
+        {
+            Signer s = new(() => new byte[256]);
+            P("B nonce " + name + " | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), bad, TokenSynthetic.Client, s)) + " | asked " + s.Asked + " | IsNonce " + DeviceTokenMessages.IsNonce(bad));
+        }
+
+        // D: the signer.
+        {
+            Signer nul = new(() => null);
+            P("D signer returns null | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), TokenSynthetic.Nonce, TokenSynthetic.Client, nul)) + " | asked " + nul.Asked);
+            Signer zeros = new(() => new byte[256]);
+            P("D signer returns 256 zero bytes | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), TokenSynthetic.Nonce, TokenSynthetic.Client, zeros)) + " | asked " + zeros.Asked);
+            Signer big = new(() => new byte[384]);
+            P("D signer returns 384 bytes (RSA-3072 length) | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), TokenSynthetic.Nonce, TokenSynthetic.Client, big)) + " | asked " + big.Asked);
+            Signer throws = new(() => throw new CryptographicException("synthetic"));
+            P("D signer throws CryptographicException | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), TokenSynthetic.Nonce, TokenSynthetic.Client, throws)) + " | asked " + throws.Asked);
+            Signer order = new(() => new byte[256]);
+            P("D null completion and bad nonce | " + Kind(() => DeviceTokenMessages.BuildAssertion(null!, "a b", Guid.Empty, order)) + " | bad nonce and empty client | " + Kind(() => DeviceTokenMessages.BuildAssertion(TokenSynthetic.Completion(), "a b", Guid.Empty, order)) + " | asked " + order.Asked);
+            PrintRegistrationCompletion c = TokenSynthetic.Completion();
+            using AssertionSigner twice = new();
+            string a1 = DeviceTokenMessages.BuildAssertion(c, TokenSynthetic.Nonce, TokenSynthetic.Client, twice);
+            string a2 = DeviceTokenMessages.BuildAssertion(c, TokenSynthetic.Nonce, TokenSynthetic.Client, twice);
+            P("D two builds over one completion | asked " + twice.Asked.Count + " | signing inputs equal " + twice.Asked[0].Data.SequenceEqual(twice.Asked[1].Data) + " | assertions equal " + (a1 == a2) + " (RSA PKCS#1 v1.5 is deterministic)");
+            ArgumentException ce = Assert.Throws<ArgumentException>(() => DeviceTokenMessages.BuildAssertion(c, TokenSynthetic.Nonce, Guid.Empty, twice));
+            P("D empty client message holds a value: " + (ce.Message.Contains(TokenSynthetic.Nonce, StringComparison.OrdinalIgnoreCase) || ce.Message.Contains("0000", StringComparison.Ordinal)));
+        }
+
+        // E: answers outside the tested shapes.
+        string tok = "\"access_token\":\"" + TokenSynthetic.Token + "\"";
+        foreach ((string name, string body) in new[]
+        {
+            ("nonce twice", "{\"Nonce\":\"FIRST\",\"Nonce\":\"SECOND\"}"),
+            ("nonce escaped A", "{\"Nonce\":\"\\u0041BC\"}"),
+            ("nonce escaped space", "{\"Nonce\":\"a\\u0020b\"}"),
+            ("nonce null", "{\"Nonce\":null}"),
+            ("nonce object", "{\"Nonce\":{}}"),
+            ("bom", "\uFEFF{\"Nonce\":\"ABC\"}"),
+            ("trailing comma", "{\"Nonce\":\"ABC\",}"),
+            ("comment", "{\"Nonce\":\"ABC\"/*c*/}"),
+            ("empty", string.Empty),
+            ("deep", new string('[', 65) + new string(']', 65)),
+            ("deep object", "{\"a\":" + string.Concat(Enumerable.Repeat("{\"a\":", 70)) + "1" + new string('}', 71)),
+            ("two roots", "{\"Nonce\":\"ABC\"}{}"),
+        })
+        {
+            P("E challenge " + name + " | " + Kind(() => DeviceTokenMessages.ReadChallenge(TokenSynthetic.Utf8(body))));
+        }
+
+        byte[] badUtf8 = [.. TokenSynthetic.Utf8("{\"Nonce\":\"A"), 0xFF, .. TokenSynthetic.Utf8("\"}")];
+        P("E challenge invalid utf-8 byte | " + Kind(() => DeviceTokenMessages.ReadChallenge(badUtf8)));
+        P("E challenge default memory | " + Kind(() => DeviceTokenMessages.ReadChallenge(default)));
+        byte[] badUtf8Token = [.. TokenSynthetic.Utf8("{\"access_token\":\"A"), 0xC0, 0x80, .. TokenSynthetic.Utf8("\",\"expires_in\":5}")];
+        P("E token overlong utf-8 | " + Kind(() => DeviceTokenMessages.ReadToken(badUtf8Token)));
+
+        foreach (string expiry in new[] { "\"+5\"", "\" 5\"", "\"5 \"", "\"\u0665\"", "\"0x10\"", "1e3", "1E2", "3599.0", "2147483648", "-0", "\"-1\"", "\"\"", "null", "true", "\"00000\"", "\"00005\"", "\"86400\"", "\"99999\"", "\"\\u0035\"", "[5]" })
+        {
+            P("E expires_in " + expiry + " | " + Kind(() =>
+            {
+                using CloudDeviceToken t = DeviceTokenMessages.ReadToken(TokenSynthetic.Utf8("{" + tok + ",\"expires_in\":" + expiry + "}"));
+                return t.Lifetime.TotalSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + "s";
+            }));
+        }
+
+        foreach ((string name, string token) in new[] { ("escaped A", "\\u0041"), ("escaped space", "a\\u0020b"), ("escaped del", "a\\u007Fb"), ("e-acute", "a\u00E9b"), ("escaped slash", "a\\/b"), ("escaped quote", "a\\\"b") })
+        {
+            P("E token " + name + " | " + Kind(() =>
+            {
+                using CloudDeviceToken t = DeviceTokenMessages.ReadToken(TokenSynthetic.Utf8("{\"access_token\":\"" + token + "\",\"expires_in\":5}"));
+                return Encoding.ASCII.GetString(t.AsSpan()).Length + " bytes";
+            }));
+        }
+
+        P("E token twice | " + Kind(() =>
+        {
+            using CloudDeviceToken t = DeviceTokenMessages.ReadToken(TokenSynthetic.Utf8("{\"access_token\":\"FIRST\",\"access_token\":\"SECONDX\",\"expires_in\":5}"));
+            return Encoding.ASCII.GetString(t.AsSpan()) == "SECONDX" ? "the last copy" : "the first copy";
+        }));
+        P("E challenge twice reads | " + Kind(() => DeviceTokenMessages.ReadChallenge(TokenSynthetic.Utf8("{\"Nonce\":\"FIRST\",\"Nonce\":\"SECOND\"}")) == "SECOND" ? "the last copy" : "the first copy"));
+        P("E token 65536 escaped t (6 bytes each) | " + Kind(() =>
+        {
+            using CloudDeviceToken t = DeviceTokenMessages.ReadToken(TokenSynthetic.Utf8("{\"access_token\":\"" + string.Concat(Enumerable.Repeat("\\u0074", 65536)) + "\",\"expires_in\":5}"));
+            return t.AsSpan().Length + " bytes";
+        }));
+
+        // F: the token form's alphabet.
+        foreach ((string name, string assertion) in new[] { ("a.b.c", "a.b.c"), ("equals", "a=b"), ("plus", "a+b"), ("percent", "a%41"), ("e-acute", "a\u00E9"), ("fullwidth digit", "\uFF11"), ("space", "a b"), ("max", new string('a', DeviceTokenMessages.MaxAssertionLength)) })
+        {
+            P("F TokenForm " + name + " | " + Kind(() => DeviceTokenMessages.TokenForm(assertion)));
+        }
+
+        P("F TokenForm of a.b.c | " + Encoding.ASCII.GetString(DeviceTokenMessages.TokenForm("a.b.c")));
+        P("F ChallengeForm | " + Encoding.ASCII.GetString(DeviceTokenMessages.ChallengeForm()) + " | two calls distinct arrays " + !ReferenceEquals(DeviceTokenMessages.ChallengeForm(), DeviceTokenMessages.ChallengeForm()));
+
+        // G: the landed submit on the Graph layer of main (D7).
+        await Submit("submit 429 then 200", [(HttpStatusCode)429]);
+        await Submit("submit 503 then 200", [HttpStatusCode.ServiceUnavailable]);
+        await Submit("submit 401 then 200", [HttpStatusCode.Unauthorized]);
+        await Submit("submit 401, 429 then 200", [HttpStatusCode.Unauthorized, (HttpStatusCode)429]);
+        await Submit("submit 200", []);
+
+        File.WriteAllLines(Out, Lines);
+    }
+}
