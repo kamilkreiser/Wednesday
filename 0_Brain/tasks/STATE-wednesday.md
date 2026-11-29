@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-29 15:31:27 AEDT
-block_bytes: 9024
-block_sha256: 06f9b455b33374ea98947ddea24ade2d06d29b445dd905e8a34761c996f61398
+written: 2026-11-29 15:43:35 AEDT
+block_bytes: 8793
+block_sha256: d863bd24015b721767f939fdeaa79c04a0a211186769a161695861e3767a4bfb
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -28,16 +28,14 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - NAS: the old 03:30 push was killed by its four-hour cap on 28 and 29 Nov as on earlier nights; no secrets-named folder under the mirror to depth 5 on 29 Nov. Weekly consolidation is due (first session after Sunday).
 
 ## OPEN CARDS
-- `secuura-ks2366-pr2296-second-nogo-fix-or-accept-1129` (Secuura): gate 423 = NO GO on PR 2296 at head 32beca2156fc, one finding, on a gap Wednesday's RULING 3 left open; rec a = one more small fix round with the gate's one-term fix, two fixtures and two PR sentences, then a delta check and merge. Default: nothing merged. On a: commission the build seat from `2_Project_Files/qa-checks/gate423-ks2366-fix-round2/verdict.md` (G423-1 Ask, G423-2, G423-3); trees s-w80-* stay for it. On b: a K merge seat (Sonnet, row C5) naming that head, then a D seat's Kintsugi run.
-- `secuura-deploy-and-close-words-reask-1129` (Secuura): the deploy word of 23 Nov and the close, merge and archive word of 25 Nov end at the end of Sun 29 Nov; rec a = renew both to Sun 6 Dec. Default: both lapse; then each deploy is its own card.
-- `wed-plan-1129` (WED): the day's summary and plan; default a.
-- `wed-rules-file-lesson-load-sentence-1129` (WED): may the 'read ALL lessons at boot' sentence in the two rules files be rewritten; rec a; default nothing changes. On a: apply the two replacements in `2_Project_Files/wake/proposed/FOR-KAM_lesson-load-ruling.md`.
-- `wed-wake-daily-notes-on-demand-1129` (WED): last two daily notes whole at boot, or earlier notes on demand; rec c (decide after a week of measured boots); default his 6 Aug rule stays. On a: one line in the launcher, WAKE_NOTES.
+- 0 open cards of this seat's. Kam ruled all five on 29 Nov 15:40 (verbatim in that day's note); each is ruled in the store.
+- RULED, NOT YET IN AN ARTEFACT: `secuura-ks2366-pr2296-second-nogo-fix-or-accept-1129` = a, "One more small fix round, then merge". It must land in Seat W 81st's brief: a drafter was writing `2_Project_Files/fleet/briefs_staged/2026-11-29_seatW81_ks2366_repair_fix_round3.md` and its DRAFTER-REPORT. If they exist and no W seat is live: read both WHOLE, stamp (Wednesday's RULING 3 of 27 Nov is withdrawn by name), send with brief_and_launch.sh on lane W, then mark the card delivered. After its READY: a delta gate AS A PANE SEAT (model the commission on `2_Project_Files/qa-checks/gate423-ks2366-fix-round2/COMMISSION.md`), then a K merge seat (Sonnet, row C5), then a D seat's Kintsugi run and the before and after counts to Kam. Another NO GO stops the repair and goes back to Kam.
+- OWED TO KAM about Sun 6 Dec (card wed-wake-daily-notes-on-demand-1129 = c): measured boot readings from real launches on the pack, then ask again.
 
 ## GRANTS IN PLAY
 - The register `0_Brain/tasks/EXPIRING-GRANTS.md` is the authority; these are the rows this state leans on.
 - Secuura board grant: Kam, 27 Nov 21:24:36, card secuura-board-grant-reask-1127 = a, "Renew to Fri 4 Dec, old In Progress column first". Outer read Fri 2026-12-04. Seat S 133rd's writes rest on it.
 - KS-2366 repair: Kam's card secuura-ks2366-repair-old-stuck-certifications-1127 = a (repair, Kintsugi first; demo is its own card with Stuart's nod).
 - WED lanes: Kam's cards of 27 Nov 21:24 = a on the NAS backup (one short fix round on four points, then the first full copy) and on brain-db (one short fix round on the two faults only); a failed re-check ends either lane.
-- ENDING at the end of Sun 29 Nov unless Kam renews on the card above: 'deploy everything as soon as its tested and ready' (23 Nov) and 'close and merge and archive what you can' (25 Nov). After that date they are dead: re-asked, never assumed.
+- Secuura deploy word (23 Nov) and close, merge and archive word (25 Nov): RENEWED by Kam 29 Nov 15:40:16, card secuura-deploy-and-close-words-reask-1129 = a, "Renew both to Sun 6 Dec". Both end at the END OF SUNDAY 2026-12-06, then re-ask. Limits as before: Kintsugi first, demo only with Stuart's nod, only merged and gated work.
 - Usage: new account since 29 Nov; no stop override is in play.
