@@ -1,0 +1,82 @@
+PB od listed item id '<id>' | TAKEN | requests 1
+PB od listed item id '<id>\u000A' | THREW OneDriveBrowseException | requests 1
+PB od listed item id '<id>\u000D\u000A' | THREW OneDriveBrowseException | requests 1
+PB od listed item id '<id>.' | TAKEN | requests 1
+PB od next link item tail '' | TAKEN | requests 2 second https://graph.example.test/v1.0/me/drive/items/<id>/children?$skiptoken=s2
+PB od next link item tail '%0A' | THREW OneDriveBrowseException | requests 1
+PB od next link item tail '\u000A' | THREW OneDriveBrowseException | requests 1
+PA od list suffix '\u000A' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u000A' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u000A' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u000D\u000A' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u000D\u000A' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u000D\u000A' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u000D' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u000D' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u000D' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u0085' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u0085' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u0085' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u2028' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u2028' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u2028' rule False | THREW ArgumentException | requests 0
+PA od list suffix ' ' rule False | THREW ArgumentException | requests 0
+PA od upload suffix ' ' rule False | THREW ArgumentException | requests 0
+PA od download suffix ' ' rule False | THREW ArgumentException | requests 0
+PA od list suffix '.' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/<id>./children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload suffix '.' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/<id>.:/scan-0001.pdf:/createUploadSession
+PA od download suffix '.' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/<id>.
+PA od list suffix '%0A' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '%0A' rule False | THREW ArgumentException | requests 0
+PA od download suffix '%0A' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u0009' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u0009' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u0009' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u0000' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u0000' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u0000' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u200B' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u200B' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u200B' rule False | THREW ArgumentException | requests 0
+PA od list suffix '/' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '/' rule False | THREW ArgumentException | requests 0
+PA od download suffix '/' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\uFF0E' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\uFF0E' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\uFF0E' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u000B' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u000B' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u000B' rule False | THREW ArgumentException | requests 0
+PA od list suffix '\u000C' rule False | THREW ArgumentException | requests 0
+PA od upload suffix '\u000C' rule False | THREW ArgumentException | requests 0
+PA od download suffix '\u000C' rule False | THREW ArgumentException | requests 0
+PA od list whole '.' rule False | THREW ArgumentException | requests 0
+PA od upload whole '.' rule False | THREW ArgumentException | requests 0
+PA od download whole '.' rule False | THREW ArgumentException | requests 0
+PA od list whole '..' rule False | THREW ArgumentException | requests 0
+PA od upload whole '..' rule False | THREW ArgumentException | requests 0
+PA od download whole '..' rule False | THREW ArgumentException | requests 0
+PA od list whole '...' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/.../children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole '...' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/...:/scan-0001.pdf:/createUploadSession
+PA od download whole '...' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/...
+PA od list whole '!' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/!/children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole '!' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/!:/scan-0001.pdf:/createUploadSession
+PA od download whole '!' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/!
+PA od list whole '-' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/-/children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole '-' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/-:/scan-0001.pdf:/createUploadSession
+PA od download whole '-' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/-
+PA od list whole '....' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/..../children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole '....' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/....:/scan-0001.pdf:/createUploadSession
+PA od download whole '....' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/....
+PA od list whole 'a..b' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/a..b/children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole 'a..b' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/a..b:/scan-0001.pdf:/createUploadSession
+PA od download whole 'a..b' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/a..b
+PA od list whole '.a' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/.a/children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole '.a' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/.a:/scan-0001.pdf:/createUploadSession
+PA od download whole '.a' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/.a
+PA od list whole 'a.' rule True | TAKEN | requests 1 first https://graph.example.test/v1.0/me/drive/items/a./children?$select=id,name,size,lastModifiedDateTime,folder,file,remoteItem
+PA od upload whole 'a.' rule True | TAKEN | requests 2 first POST https://graph.example.test/v1.0/me/drive/items/a.:/scan-0001.pdf:/createUploadSession
+PA od download whole 'a.' rule True | THREW DriveFileException | requests 2 first GET https://graph.example.test/v1.0/me/drive/items/a.
+PA od list leading lf rule False | THREW ArgumentException | requests 0
+PA od upload leading lf rule False | THREW ArgumentException | requests 0
+PA od download leading lf rule False | THREW ArgumentException | requests 0

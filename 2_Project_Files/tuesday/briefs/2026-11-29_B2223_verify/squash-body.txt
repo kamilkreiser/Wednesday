@@ -1,0 +1,33 @@
+The SharePoint library gets its follow-up, and the OneDrive item-id rule
+now ends at the end of the text.
+
+SharePoint: SharePointFiles.UploadAsync refuses the stored item unless it
+is a file whose size is exactly the length sent; an answer with no size
+or a null size is now refused too (MalformedItem, after the session call
+and the piece). FindLibraryListAsync skips the web-address rule when the
+library's web address is absent or empty, so an empty address matches no
+list; the display-name rule and the only-list rule then decide. Seven
+rows join the landed cells S06, S08 and S11: no size, a null size, a
+folder as the stored item, an http session address, two lists of one
+display name, an empty web address, and an eTag GUID outside the D form.
+No landed row changes its expectation.
+
+The README says the GraphClient handed in must be built over an
+HttpClient with no default Authorization header (such a header would go
+with the pieces to the session address), and names three limits: the
+columns carry no list id, so the caller passes the list it read them
+from; only readOnly and the _Hidden group leave a column out, as the
+source app does; the stored item's name is not compared with the name
+sent.
+
+OneDrive: MyDriveBrowser.IsItemId's pattern ends in \z instead of $, so
+an id ending in a line feed is refused before any request by the folder
+listing, the upload's folder id and the download. One row joins the
+landed cell O03.
+
+Every cell runs against a fake handler; every fake answer is an
+assumption of its cell. How Microsoft Graph answers these calls is not
+measured. Nothing ran against a device, a tenant or a Microsoft host.
+Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

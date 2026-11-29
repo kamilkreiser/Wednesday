@@ -1,0 +1,218 @@
+using System.Net;
+using System.Text;
+using Datasec.Suite.Graph;
+using Xunit;
+
+namespace Datasec.Suite.SharePoint.Tests;
+
+/// <summary>Gate B2223 probes (scratch only, never committed). Each probe PRINTS what it saw to a file; none asserts.</summary>
+public class GateProbe2223
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("G2223_OUT") ?? "/dev/null";
+    private static readonly object Lock = new();
+
+    private static void P(string line)
+    {
+        lock (Lock)
+        {
+            File.AppendAllText(Out, line + "\n");
+        }
+    }
+
+    private static string Show(string s)
+    {
+        StringBuilder b = new();
+        foreach (char c in s)
+        {
+            b.Append(c is >= ' ' and <= '~' ? c.ToString() : "\\u" + ((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return b.ToString();
+    }
+
+    private static string Mask(string uri) => uri
+        .Replace(Synthetic.SiteId, "<site>", StringComparison.Ordinal)
+        .Replace(Synthetic.DriveId, "<drive>", StringComparison.Ordinal)
+        .Replace(Synthetic.FolderId, "<folder>", StringComparison.Ordinal);
+
+    private static string Ex(Exception e) => e switch
+    {
+        SharePointException s => "SharePointException " + s.Kind + " p" + s.Page + " i" + s.Item,
+        GraphCallException g => "GraphCallException " + g.Kind,
+        _ => e.GetType().Name,
+    };
+
+    private static readonly string[] Suffixes = ["\n", "\r\n", "\r", "\u0085", "\u2028", " ", ".", "%0A", "\t", "\u0000", "\u200B", "/", "\uFF0E", "\u000B", "\u000C"];
+
+    private static string Seen(List<Recorded> seen) => seen.Count == 0 ? "requests 0" : "requests " + seen.Count + " first " + seen[0].Method + " " + Mask(seen[0].Address.AbsoluteUri);
+
+    /// <summary>(a) every trailing shape through the real request builders of the browser and the files.</summary>
+    [Fact]
+    public async Task PA_trailing_shapes()
+    {
+        foreach (string sfx in Suffixes)
+        {
+            foreach (string at in new[] { "site", "drive", "folder", "uploadfolder", "uploaddrive", "filename", "libraries-site" })
+            {
+                using CancellationTokenSource guard = Guard.TenSeconds();
+                using Rig rig = new((index, _) => index == 0 && (at.StartsWith("upload", StringComparison.Ordinal) || at == "filename")
+                    ? Synthetic.Json("{\"uploadUrl\":\"" + Synthetic.SessionAddress + "\"}")
+                    : at is "uploadfolder" or "uploaddrive" or "filename"
+                        ? Synthetic.Json(Synthetic.File("SYNTHETICFILE0001", Synthetic.FileName, 10, Synthetic.ETag), HttpStatusCode.Created)
+                        : Synthetic.Json(Synthetic.Page([])));
+                string site = at is "site" or "libraries-site" ? Synthetic.SiteId + sfx : Synthetic.SiteId;
+                string drive = at is "drive" or "uploaddrive" ? Synthetic.DriveId + sfx : Synthetic.DriveId;
+                string folder = at is "folder" or "uploadfolder" ? Synthetic.FolderId + sfx : Synthetic.FolderId;
+                string name = at == "filename" ? Synthetic.FileName + sfx : Synthetic.FileName;
+                string rule = at switch
+                {
+                    "site" or "libraries-site" => SharePointIds.IsSiteId(site) ? "True" : "False",
+                    "drive" or "uploaddrive" => SharePointIds.IsItemId(drive) ? "True" : "False",
+                    "filename" => SharePointIds.IsFileName(name) ? "True" : "False",
+                    _ => SharePointIds.IsItemId(folder) ? "True" : "False",
+                };
+                string outcome;
+                try
+                {
+                    if (at == "libraries-site")
+                    {
+                        await rig.Browser.ListLibrariesAsync(site, rig.Tokens, guard.Token);
+                    }
+                    else if (at is "site" or "drive" or "folder")
+                    {
+                        await rig.Browser.ListFolderAsync(site, drive, folder, rig.Tokens, guard.Token);
+                    }
+                    else
+                    {
+                        using MemoryStream content = new(Synthetic.Bytes(10));
+                        await rig.Files.UploadAsync(site, drive, folder, name, content, 10, rig.Tokens, guard.Token);
+                    }
+
+                    outcome = "TAKEN";
+                }
+                catch (Exception e)
+                {
+                    outcome = "THREW " + Ex(e);
+                }
+
+                P("PA sp " + at + " suffix '" + Show(sfx) + "' rule " + rule + " | " + outcome + " | " + Seen(rig.Graph.Seen));
+            }
+        }
+    }
+
+    private static async Task<string> Upload(string stored, HttpStatusCode status = HttpStatusCode.Created)
+    {
+        using CancellationTokenSource guard = Guard.TenSeconds();
+        using Rig rig = new((index, _) => index == 0 ? Synthetic.Json("{\"uploadUrl\":\"" + Synthetic.SessionAddress + "\"}") : Synthetic.Json(stored, status));
+        using MemoryStream content = new(Synthetic.Bytes(10));
+        string outcome;
+        try
+        {
+            LibraryItem item = await rig.Files.UploadAsync(Synthetic.SiteId, Synthetic.DriveId, null, Synthetic.FileName, content, 10, rig.Tokens, guard.Token);
+            outcome = "RETURNED kind " + item.Kind + " size " + (item.Size?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none");
+        }
+        catch (Exception e)
+        {
+            outcome = "THREW " + Ex(e);
+        }
+
+        return outcome + " | requests " + rig.Graph.Seen.Count + " | piece auth " + (rig.Graph.Seen.Count > 1 ? (rig.Graph.Seen[1].Authorization ?? "null") : "-");
+    }
+
+    /// <summary>(b) the size rule of the stored item, length sent 10.</summary>
+    [Fact]
+    public async Task PB_size_rule()
+    {
+        const string head = "{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",";
+        (string Label, string Body)[] shapes =
+        [
+            ("control size 10 file", head + "\"size\":10,\"file\":{}}"),
+            ("size 0", head + "\"size\":0,\"file\":{}}"),
+            ("size -1", head + "\"size\":-1,\"file\":{}}"),
+            ("size -10", head + "\"size\":-10,\"file\":{}}"),
+            ("size Int64.Max", head + "\"size\":9223372036854775807,\"file\":{}}"),
+            ("size Int64.Max+1", head + "\"size\":9223372036854775808,\"file\":{}}"),
+            ("size 2^64", head + "\"size\":18446744073709551616,\"file\":{}}"),
+            ("size 1e30", head + "\"size\":1e30,\"file\":{}}"),
+            ("size string \"12\"", head + "\"size\":\"12\",\"file\":{}}"),
+            ("size string \"10\"", head + "\"size\":\"10\",\"file\":{}}"),
+            ("size 10.0", head + "\"size\":10.0,\"file\":{}}"),
+            ("size 1e1", head + "\"size\":1e1,\"file\":{}}"),
+            ("size 10 bool-true", head + "\"size\":true,\"file\":{}}"),
+            ("no size", head + "\"file\":{}}"),
+            ("size null", head + "\"size\":null,\"file\":{}}"),
+            ("size 10 on folder", head + "\"size\":10,\"folder\":{\"childCount\":0}}"),
+            ("size 10 folder and file", head + "\"size\":10,\"folder\":{},\"file\":{}}"),
+            ("size 10 no facet", head + "\"size\":10}"),
+            ("size 10 file null", head + "\"size\":10,\"file\":null}"),
+            ("size 10 then null (dup)", head + "\"size\":10,\"size\":null,\"file\":{}}"),
+            ("size null then 10 (dup)", head + "\"size\":null,\"size\":10,\"file\":{}}"),
+            ("size 10 then 11 (dup)", head + "\"size\":10,\"size\":11,\"file\":{}}"),
+            ("size 11 then 10 (dup)", head + "\"size\":11,\"size\":10,\"file\":{}}"),
+            ("size 10 remoteItem", head + "\"size\":10,\"file\":{},\"remoteItem\":{}}"),
+        ];
+        foreach ((string label, string body) in shapes)
+        {
+            P("PB " + label + " | " + await Upload(body));
+        }
+
+        P("PB size 10 file status 200 | " + await Upload(head + "\"size\":10,\"file\":{}}", HttpStatusCode.OK));
+    }
+
+    private static string Drive(string? web) => web is null
+        ? "{\"id\":\"b!SYNTHETICDRIVE0001\",\"name\":\"Documents\",\"driveType\":\"documentLibrary\"}"
+        : "{\"id\":\"b!SYNTHETICDRIVE0001\",\"name\":\"Documents\",\"webUrl\":" + System.Text.Json.JsonSerializer.Serialize(web) + ",\"driveType\":\"documentLibrary\"}";
+
+    private static string ListJson(string id, string name, string? web, bool absent = false) => absent
+        ? "{\"id\":\"" + id + "\",\"displayName\":\"" + name + "\",\"list\":{\"template\":\"documentLibrary\"}}"
+        : "{\"id\":\"" + id + "\",\"displayName\":\"" + name + "\",\"webUrl\":" + (web is null ? "null" : System.Text.Json.JsonSerializer.Serialize(web)) + ",\"list\":{\"template\":\"documentLibrary\"}}";
+
+    /// <summary>(P3) the web-address rule through the real library reader: ListLibrariesAsync, then FindLibraryListAsync.</summary>
+    [Fact]
+    public async Task PC_web_address()
+    {
+        const string a = "00000000-0000-4000-8000-000000000013";
+        const string b = "00000000-0000-4000-8000-000000000015";
+        string w = Synthetic.LibraryWeb;
+        (string Label, string? LibWeb, string[] Lists)[] shapes =
+        [
+            ("lib absent, A absent B absent", null, [ListJson(a, "A", null, true), ListJson(b, "B", null, true)]),
+            ("lib absent, A null B x", null, [ListJson(a, "A", null), ListJson(b, "B", w + "2")]),
+            ("lib null-json, A null B null", "<null>", [ListJson(a, "A", null), ListJson(b, "B", null)]),
+            ("lib empty, A empty B x", "", [ListJson(a, "A", ""), ListJson(b, "B", w + "2")]),
+            ("lib empty, A empty B empty", "", [ListJson(a, "A", ""), ListJson(b, "B", "")]),
+            ("lib empty, A absent B absent", "", [ListJson(a, "A", null, true), ListJson(b, "B", null, true)]),
+            ("lib empty, only list A empty", "", [ListJson(a, "A", "")]),
+            ("lib empty, A named Documents empty, B empty", "", [ListJson(a, "Documents", ""), ListJson(b, "B", "")]),
+            ("lib space, A space B x", " ", [ListJson(a, "A", " "), ListJson(b, "B", w + "2")]),
+            ("lib tab, A tab B x", "\t", [ListJson(a, "A", "\t"), ListJson(b, "B", w + "2")]),
+            ("lib w, A W-uppercased B x", w, [ListJson(a, "A", w.ToUpperInvariant()), ListJson(b, "B", w + "2")]),
+            ("lib w, A w-slash B x", w, [ListJson(a, "A", w + "/"), ListJson(b, "B", w + "2")]),
+            ("lib w, A w-decoded B x", w, [ListJson(a, "A", w.Replace("%20", " ", StringComparison.Ordinal)), ListJson(b, "B", w + "2")]),
+            ("lib w, A w B w", w, [ListJson(a, "A", w), ListJson(b, "B", w)]),
+            ("lib w, A Documents x B Documents y", w, [ListJson(a, "Documents", w + "1"), ListJson(b, "Documents", w + "2")]),
+            ("lib w, A documents(case) x B y", w, [ListJson(a, "documents", w + "1"), ListJson(b, "B", w + "2")]),
+        ];
+        foreach ((string label, string? libWeb, string[] lists) in shapes)
+        {
+            using CancellationTokenSource guard = Guard.TenSeconds();
+            string drives = Synthetic.Page([libWeb == "<null>" ? "{\"id\":\"b!SYNTHETICDRIVE0001\",\"name\":\"Documents\",\"webUrl\":null,\"driveType\":\"documentLibrary\"}" : Drive(libWeb)]);
+            using Rig rig = new((index, _) => index == 0 ? Synthetic.Json(drives) : Synthetic.Json(Synthetic.Page(lists)));
+            string outcome;
+            try
+            {
+                IReadOnlyList<LibraryEntry> libs = await rig.Browser.ListLibrariesAsync(Synthetic.SiteId, rig.Tokens, guard.Token);
+                LibraryEntry lib = libs[0];
+                string read = lib.WebUrl is null ? "null" : "'" + Show(lib.WebUrl) + "'";
+                LibraryList? found = await rig.Browser.FindLibraryListAsync(Synthetic.SiteId, lib, rig.Tokens, guard.Token);
+                outcome = "lib.WebUrl " + (read.Length > 12 ? "set" : read) + " -> " + (found is null ? "null" : found.Id.ToString("D").EndsWith("13", StringComparison.Ordinal) ? "list A" : "list B");
+            }
+            catch (Exception e)
+            {
+                outcome = "THREW " + Ex(e);
+            }
+
+            P("PC " + label + " | " + outcome + " | requests " + rig.Graph.Seen.Count);
+        }
+    }
+}

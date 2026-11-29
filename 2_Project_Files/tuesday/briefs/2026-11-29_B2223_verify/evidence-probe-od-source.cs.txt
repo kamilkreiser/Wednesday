@@ -1,0 +1,140 @@
+using System.Net;
+using System.Text;
+using Datasec.Suite.Graph;
+using Xunit;
+
+namespace Datasec.Suite.OneDrive.Tests;
+
+/// <summary>Gate B2223 probes (scratch only, never committed). Each probe PRINTS what it saw to a file; none asserts.</summary>
+public class GateProbe2223
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("G2223_OUT") ?? "/dev/null";
+    private static readonly object Lock = new();
+
+    private static void P(string line)
+    {
+        lock (Lock)
+        {
+            File.AppendAllText(Out, line + "\n");
+        }
+    }
+
+    private static string Show(string s)
+    {
+        StringBuilder b = new();
+        foreach (char c in s)
+        {
+            b.Append(c is >= ' ' and <= '~' ? c.ToString() : "\\u" + ((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return b.ToString();
+    }
+
+    private static string Mask(string uri) => uri.Replace(Synthetic.FolderId, "<id>", StringComparison.Ordinal);
+
+    private static readonly string[] Suffixes = ["\n", "\r\n", "\r", "\u0085", "\u2028", " ", ".", "%0A", "\t", "\u0000", "\u200B", "/", "\uFF0E", "\u000B", "\u000C"];
+
+    private static readonly string[] Whole = [".", "..", "...", "!", "-", "....", "a..b", ".a", "a."];
+
+    /// <summary>(a) every trailing shape through the three request builders that take an item id.</summary>
+    [Fact]
+    public async Task PA_trailing_shapes()
+    {
+        List<(string Label, string Id)> ids = [.. Suffixes.Select(s => ("suffix '" + Show(s) + "'", Synthetic.FolderId + s)), .. Whole.Select(w => ("whole '" + w + "'", w)), ("leading lf", "\n" + Synthetic.FolderId)];
+        foreach ((string label, string id) in ids)
+        {
+            string rule = MyDriveBrowser.IsItemId(id) ? "True" : "False";
+            {
+                using CancellationTokenSource guard = Guard.TenSeconds();
+                using Rig rig = new((_, _) => Synthetic.Json(Synthetic.Page([])));
+                string outcome;
+                try
+                {
+                    await rig.Browser.ListFolderAsync(id, rig.Tokens, guard.Token);
+                    outcome = "TAKEN";
+                }
+                catch (Exception e)
+                {
+                    outcome = "THREW " + e.GetType().Name;
+                }
+
+                List<Uri> seen = rig.Graph.Seen;
+                P("PA od list " + label + " rule " + rule + " | " + outcome + " | requests " + seen.Count + (seen.Count > 0 ? " first " + Mask(seen[0].AbsoluteUri) : string.Empty));
+            }
+
+            foreach (string call in new[] { "upload", "download" })
+            {
+                using CancellationTokenSource guard = Guard.TenSeconds();
+                using FileRig rig = new((index, _) => call == "upload"
+                    ? (index == 0 ? FileRig.Session() : FileRig.Stored(10))
+                    : Synthetic.Json("{\"id\":\"SYNTHETICFILE0001\",\"name\":\"scan-0001.pdf\",\"size\":10,\"file\":{},\"@microsoft.graph.downloadUrl\":\"" + FileRig.DownloadAddress + "\"}"));
+                string outcome;
+                try
+                {
+                    if (call == "upload")
+                    {
+                        using MemoryStream content = new(FileRig.Bytes(10));
+                        await rig.Files.UploadAsync(id, FileRig.FileName, content, 10, rig.Tokens, guard.Token);
+                    }
+                    else
+                    {
+                        await rig.Files.DownloadAsync(id, rig.Tokens, guard.Token);
+                    }
+
+                    outcome = "TAKEN";
+                }
+                catch (Exception e)
+                {
+                    outcome = "THREW " + e.GetType().Name;
+                }
+
+                List<Recorded> seen = rig.Drive.Seen;
+                P("PA od " + call + " " + label + " rule " + rule + " | " + outcome + " | requests " + seen.Count + (seen.Count > 0 ? " first " + seen[0].Method + " " + Mask(seen[0].Address.AbsoluteUri) : string.Empty));
+            }
+        }
+    }
+
+    /// <summary>(a, beyond) the next link and an answer id: an item id ending in a line feed inside a listed item or a next link.</summary>
+    [Fact]
+    public async Task PB_answer_ids()
+    {
+        foreach (string id in new[] { Synthetic.FolderId, Synthetic.FolderId + "\n", Synthetic.FolderId + "\r\n", Synthetic.FolderId + "." })
+        {
+            using CancellationTokenSource guard = Guard.TenSeconds();
+            string item = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["id"] = id, ["name"] = "n", ["folder"] = new Dictionary<string, int> { ["childCount"] = 0 } });
+            using Rig rig = new((_, _) => Synthetic.Json(Synthetic.Page([item])));
+            string outcome;
+            try
+            {
+                _ = await rig.Browser.ListRootAsync(rig.Tokens, guard.Token);
+                outcome = "TAKEN";
+            }
+            catch (Exception e)
+            {
+                outcome = "THREW " + e.GetType().Name;
+            }
+
+            P("PB od listed item id '" + Show(Mask(id)) + "' | " + outcome + " | requests " + rig.Graph.Seen.Count);
+        }
+
+        foreach (string tail in new[] { "", "%0A", "\n" })
+        {
+            using CancellationTokenSource guard = Guard.TenSeconds();
+            string next = Synthetic.BaseText + "me/drive/items/" + Synthetic.FolderId + tail + "/children?$skiptoken=s2";
+            using Rig rig = new((index, _) => index == 0 ? Synthetic.Json(Synthetic.Page([], next)) : Synthetic.Json(Synthetic.Page([])));
+            string outcome;
+            try
+            {
+                await rig.Browser.ListRootAsync(rig.Tokens, guard.Token);
+                outcome = "TAKEN";
+            }
+            catch (Exception e)
+            {
+                outcome = "THREW " + e.GetType().Name;
+            }
+
+            List<Uri> seen = rig.Graph.Seen;
+            P("PB od next link item tail '" + Show(tail) + "' | " + outcome + " | requests " + seen.Count + (seen.Count > 1 ? " second " + Mask(seen[1].AbsoluteUri) : string.Empty));
+        }
+    }
+}
