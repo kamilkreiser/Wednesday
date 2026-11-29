@@ -1,0 +1,120 @@
+cb6ddf0a | date (run at each read) -> 07:37:17 first ... 08:10:02 last; every clock in line 1 printed by date
+61b03c9b | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output (the kit says sysctl was NOT read)
+3254cf2e | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+925cce68 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+d82800f0 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+0628868f | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+1501a891 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+92f24add | /usr/bin/grep -c -F 'BRIEF_SEAT_LEVEL' <tuesday>/brief_seat.sh -> 3
+5a1688ae | awk 'NR==31' <tuesday>/brief_seat.sh -> LEVEL="${BRIEF_SEAT_LEVEL:-opus}" (grep -n BRIEF_SEAT_LEVEL:- -> 31)
+1fe1bfe0 | /usr/bin/grep -c -F 'LEVEL="${BRIEF_SEAT_LEVEL:-opus}"' <tuesday>/brief_seat.sh -> 1
+0dec8bb9 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+e67a0ca3 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+8f23252d | bash <tuesday tools>/decision_queue.sh show <exact id> > d2298/card.txt -> rc 0; the id occurs 1 time in the output; ruling: choice=a ruled_ts=2026-11-30T07:33:04
+bcf1f7fb | awk 'NR==1444' <main>/src/MpsCalc.Api/Quotes/QuoteEndpoints.cs | /usr/bin/grep -c -F 'at most 100 UTF-16 code units (an emoji counts as two)' -> 1
+1825fedd | /usr/bin/grep -n -F 'UTF-16 code units (an emoji counts as two) and customer' <main>/QuoteEndpoints.cs -> 1444
+451d2d49 | wc -l <scratch d2298>/logs/failed-by-file.txt -> 64 lines (one per failed method, file then name)
+9ba1b321 | /usr/bin/grep -n -F '"version": "0.9.0-b103"' <main>/docs/api/openapi.json -> 5 (count 1)
+4e8481c5 | dotnet test (whole Api project) on the tree base+source edits only, log <scratch d2298>/logs/api-a-src.log, grep '^(Passed|Failed)!' -> Failed!  - Failed:     6, Passed:  3675, Skipped:     0, Total:  3681
+bda6ef4c | same log: the failed names (6) are 3 methods x 2 hosts; this name is one of them, 2 rows
+d972364d | awk 'NR==220' <main>/tests/MpsCalc.Api.Tests/QuoteApiTests.V0Duplicate.cs -> Assert.Equal("Q-SYN-1-COPY", RefOf(c3));
+556a30be | /usr/bin/grep -n -F 'public const string CopySuffix = "-COPY";' <main>/QuoteEndpoints.cs -> 611
+fa437b01 | /usr/bin/grep -n -F 'V0_two_clones_of_one_quote_may_share' <main>/QuoteApiTests.V0Duplicate.cs -> 269; in api-a-src.log failed 2 rows
+259c4744 | awk 'NR==58' <main>/web/src/screens/quote/Toolbar.tsx -> /** One duplicate call with the source id and nothing else (the server adds -COPY), then ...
+98574b3a | awk 'NR==24' <main>/web/src/test/fakeApi.tsx | grep -c -F 'TEST-001-COPY' -> 1; awk 'NR==48' <main>/web/e2e/support/quoteMock.ts | grep -c -F 'TEST-001-COPY' -> 1
+cb6d8ee4 | awk 'NR==24' <main>/web/src/test/fakeApi.tsx | /usr/bin/grep -c -F 'TEST-001-COPY' -> 1
+3cf1e316 | awk 'NR==48' <main>/web/e2e/support/quoteMock.ts | /usr/bin/grep -c -F 'TEST-001-COPY' -> 1
+57d9b78c | /usr/bin/grep -rn -F 'at most 200 characters each' <main>/tests <main>/web/src | wc -l -> 0; control <main>/src -> 1
+edaa0769 | same run as 57d9b78c -> 0 over tests/ and web/src
+9635e8d6 | same run as 57d9b78c -> 0 over tests/ and web/src
+385cb27d | same grep over <main>/src | wc -l -> 1 (QuoteEndpoints.cs:1458)
+54e25b33 | python3 -I apply_edits_m178.py on a fresh base clone (one pass, and T then -T) -> every assert count==1 passed; rc 0
+d2ba8916 | /usr/bin/grep -c -F 'os.replace(tmp, p)' <scratch>/apply_edits_m178.py -> 1
+1d2bdf4d | same as 54e25b33
+21515cb7 | python3 -I <kit-extracted>/apply_edits_m178.py <fresh base clone> -> 5 lines, each holds "| blob before" and "| blob after" (output copied from the run)
+a4ff1fd6 | same run as 21515cb7
+5be1e0f2 | git -C <proto head> diff --numstat <base> HEAD~1 (commit 1) -> 3 3 docs/API.md; 2 2 docs/api/openapi.json; 23 9 QuoteEndpoints.cs; 31 0 QuoteStore.cs; 111 7 V0Duplicate.cs
+df864b5f | same run -> 3	3	docs/API.md
+da2fdc44 | same run -> 2	2	docs/api/openapi.json
+383a889c | git -C <proto head> diff --numstat after the sync -> 2 2 SOURCE.txt; 2 2 openapi.snapshot.json; 4 4 schema.ts
+553b5ce3 | same run -> 2	2	web/src/api/generated/SOURCE.txt and 2	2	openapi.snapshot.json
+a2ff655c | git status --porcelain after the sync -> M web/src/api/generated/SOURCE.txt (and the two others; 3 lines)
+19df0e9b | env -C <proto head>/web TZ=UTC npx vitest run src/api/contract.sync.test.ts src/api/contract.test.ts -> rc 0; Test Files  2 passed (2); Tests  4 passed (4)
+aa0a1a44 | same run -> Tests  4 passed (4)
+80a7b713 | dotnet test --filter FullyQualifiedName~V0_ on base + T, log <scratch d2298>/logs/red-V0.log -> Failed!  - Failed:    20, Passed:   140, Skipped:     0, Total:   160; 20 names = 10 methods x 2 hosts (QuoteApiTests, QuoteApiTestsUnderEntra), the ten of the kit
+7468894f | same as 80a7b713
+ad6c130b | same as 80a7b713 (10 distinct method names, counted by sort -u)
+77c7fca1 | base V0_ filter -> Total 146; head -> Total 160 (logs base-V0.log, head-V0.log)
+c245a8de | <scratch d2298>/logs/head-V0.log grep '^(Passed|Failed)!' -> Passed!  - Failed:     0, Passed:   160, Skipped:     0, Total:   160
+9310b73d | <scratch d2298>/logs/base-V0.log grep '^(Passed|Failed)!' -> Passed!  - Failed:     0, Passed:   146, Skipped:     0, Total:   146
+e77bb9b1 | mutant m1 run <scratch d2298>/logs/mut-m1.log -> Failed!  - Failed:     1, Passed:   159, Skipped:     0, Total:   160; the one red: QuoteApiTests.V0_C6_eight_derived_copies_at_the_same_moment_take_eight_different_references (a race; one run)
+ad8f1af0 | mutant m3 run <scratch d2298>/logs/mut-m3.log -> Failed!  - Failed:     2, Passed:   158, Skipped:     0, Total:   160; reds: V0_C5_... in QuoteApiTests and QuoteApiTestsUnderEntra
+813ec255 | same as ad8f1af0
+e6cc81de | python3 -I mutate_m178.py <scratch clone> m1|m2|m3 -> each printed "<m> planted in <path>" (assert count==1 passed, 3 runs)
+0f0b8dc8 | mutate runs -> "m1 planted in .../QuoteStore.cs", "m2 planted in .../QuoteStore.cs", "m3 planted in .../QuoteEndpoints.cs"
+b1237886 | awk 'NR==13' <main>/tests/MpsCalc.Api.Tests/QuoteApiTests.cs -> public partial class QuoteApiTests : IDisposable
+4e402fdc | every dotnet test log of the drafter holds one line matching '^(Passed|Failed)!' (grep run on each log)
+6352c972 | same as 4e402fdc
+906fe3ad | /usr/bin/grep -c -E '^\[Fact\]' V0Duplicate.cs at base -> 0 and at head -> 0; indented '^[[:space:]]+\[Fact\]' -> 15 and 22
+7c415a48 | env -C <proto head>/web npx eslint . -> rc 0
+59992456 | env -C <proto head>/web npx tsc -b -> rc 0
+c8c9f545 | dotnet build <proto head>/MpsCalc.slnx -c Release -> rc 0; log release-head.log: 0 Warning(s), 0 Error(s)
+e602874e | release-head.log grep Warning(s) -> "    0 Warning(s)"
+d8e44584 | release-head.log grep Error(s) -> "    0 Error(s)"
+e28fc1d8 | env -C <proto head>/web TZ=UTC npx vitest run -> Test Files  149 passed (149); Tests  1750 passed (1750)
+cb455aa8 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+bff96b88 | '<project>/.tools/dotnet-10.0.404/dotnet' --version -> 10.0.404
+4b3ef0f8 | same run -> 10.0.404
+e12c0308 | dotnet restore <proto>/MpsCalc.slnx --source "$HOME/.nuget/packages" -> rc 0 (logs restore-*.log, 8 runs)
+344174da | <tools>/node-v24.22.2-darwin-arm64/bin/node --version -> v24.22.2
+bed1ebe5 | same run -> v24.22.2
+41f154a8 | same PATH npm --version -> 11.19.1
+df3e89e0 | same run -> 11.19.1
+7f2b80e9 | env -C <proto head>/web npm ci --prefer-offline --no-audit --no-fund -> rc 0 (08:02:25 to 08:02:26 by date: 1 s)
+c8c02d04 | awk 'NR==41' <main>/.github/workflows/ci.yml -> the comment 'Directory.Build.props sets TreatWarningsAsErrors'; grep -n build -> 42, test -> 43
+82108125 | awk 'NR==93' <main>/.github/workflows/ci.yml -> - run: VITE_MPSCALC_AUTH=entra npm run build && node scripts/check-bundle.mjs dist
+bc226d5e | /usr/bin/grep -n -F 'dotnet build MpsCalc.slnx -c Release' <main>/.github/workflows/ci.yml -> 42
+f7c34b1f | /usr/bin/grep -n -F 'dotnet test MpsCalc.slnx -c Release --no-build' <main>/.github/workflows/ci.yml -> 43
+e0d859c1 | /opt/homebrew/bin/gitleaks version -> 8.30.1
+a90efa13 | same run -> 8.30.1
+345f7c34 | gitleaks dir --no-banner --redact <scratch>/gl/canary (a random ghp_ token) -> rc 1; <scratch>/gl/files (8 copies) -> rc 0
+de2243b6 | tmux list-panes -a -F '#{pane_id} #{@cockpit_name}' -> %0 tuesday; OXPd panes; no Datasec/MPS- line
+91ee92f3 | git -C '<project>/2_Project_Files' --no-optional-locks config --local --get user.name | wc -c -> 12
+4515684d | git -C '<project>/2_Project_Files' --no-optional-locks config --local --get user.email | wc -c -> 29
+3df64651 | same as 4515684d (value not printed)
+6fbdeed5 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+602f96cd | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+f088157e | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+a2a699e9 | gh api -X GET repos/datasecau/MPS-Commercial-Calculator/git/ref/heads/main --jq .object.sha -> c295071b550133ef836710e7fc1865f6ea0c006b (07:37:51)
+cf8c14bd | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+51ba414a | release-head.log -> "    0 Warning(s)" (base release build NOT run by the drafter; the Debug base build printed 0 Warning(s))
+17b55081 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+b2dcd7a8 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+0315b17d | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+0a19c2b6 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+a5e43be9 | the V0_ filter runs above (146 base, 160 head, 160 red-table total)
+62cab065 | same as e28fc1d8
+973208bd | same as 7c415a48
+eb96ce6e | same as 59992456
+9e6d0b37 | /usr/bin/grep -n -F 'npm audit --omit=dev --audit-level=high' <main>/.github/workflows/ci.yml -> 65; NOT run by the drafter
+9ea2815d | awk 'NR==17' <main>/.gitignore -> .local/ ; dist/ ignore NOT measured by the drafter (the seat prints the porcelain count)
+ebb253b6 | git -C <proto head> status --porcelain | wc -l -> 0 after commit 2 and after vitest, eslint, tsc
+1f90b884 | git -C <proto head> diff --name-only <base> HEAD -> the 8 paths of the kit (8 lines)
+d24886b5 | same as 345f7c34
+a9497e11 | python3 -c len(subject) -> 109 (ASCII, at most 120); the name scan of scans2298 over it: quiet
+ab0682e4 | gh api -X GET repos/datasecau/MPS-Commercial-Calculator/git/matching-refs/heads/b2298 --jq length -> 0 (08:07:58); control heads/b2106 -> 1
+b89893ce | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+45758ddd | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+05c4a32d | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+7e6e1014 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+da784e17 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+31c89f16 | same as a2a699e9
+9bc7a319 | python3 -I d2298/jget.py <env> MPSCALC-361 -> Done (status read by GET; JQL not used by the drafter)
+082421f2 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+97afea0e | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+9059a1ff | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+c211ca53 | same as de2243b6
+b97b8491 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+d16e89d7 | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+03e12cfb | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
+be11198c | UNMEASURED by design: a command, word, name or format the seat writes or runs; not matched against any file or output
