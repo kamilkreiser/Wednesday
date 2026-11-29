@@ -94801,18 +94801,18 @@
   "id": "datasec-oxpd-n1-codeql-bypass-alerts-1130",
   "client_project": "Datasec/OXPd",
   "title": "OXPd sign-in: two CodeQL alerts flag a real limit; hold the landing, or how to treat them?",
-  "bluf": "Datasec/OXPd. The printer sign-in work (round 1, PR 88) cannot merge: GitHub's code scanning found 2 high alerts, 'user-controlled bypass', on the page that starts a Microsoft sign-in (SignInRoutes.cs lines 75 and 82; read by Tuesday 02:32 today; main has 0). They point at a limit our own review already found: any caller with a well-formed header can START a sign-in, because the start is not yet bound to a device (that binding comes with a later lane). A drafter offered a code reshuffle that would stop the alerts firing without changing what is checked (its reading of the rule, unverified by me): I refused it as hiding the alert, which our rule forbids. Round 2 still fixes the review's other findings (one stale callback could finish a newer sign-in as the wrong user). Nothing is deployed and no real printer reaches this route yet. My recommendation: a. Your precedent: on 11-17 you had seven NexusAI alerts that read as intended dismissed as won't fix (card nexusai-intended-alerts-dismiss-1117, b); these two differ: they flag a real limit not yet fixed, not intended behaviour.",
-  "default_action": "a until you answer: nothing lands; round 2 is built and reviewed",
+  "bluf": "Datasec/OXPd. CORRECTION to this card before you rule: my first version said holding until the start is bound to a device would clear these alerts; the round-2 review read the rule's own text and found it would not. The rule fires because the checked call's name contains 'auth' (IsAuthenticationContextId); the same HTTPS check elsewhere, with no such call after it, raises nothing. So the two alerts are a name pattern on a check that IS correct; the real limit (any caller can start a sign-in, not yet tied to a device) stays written in the README either way. Rounds 1 and 2 of the printer sign-in are built and reviewed (GO, the wrong-user bug fixed, the bad-answer crash fixed). Nothing is deployed and no printer reaches this yet. Your 11-17 NexusAI precedent: you had seven alerts dismissed as won't fix with the reading as the comment. My recommendation now: b.",
+  "default_action": "Nothing lands until you answer; both rounds wait reviewed",
   "options": [
    {
     "key": "a",
     "label": "Hold the landing until the start is device-bound",
-    "detail": "Round 2 is built and reviewed now; the sign-in lands with the device binding lane; the Christmas copy's sign-in waits on that lane"
+    "detail": "WARNING: device binding would not clear these alerts (review B2284), so this hold has no end; the sign-in would not land"
    },
    {
     "key": "b",
     "label": "Dismiss the 2 alerts with a written reason",
-    "detail": "An exception to the never-dismiss rule, for these 2 only: reason 'known limit, recorded in the README, fixed by the device binding lane'; it lands after round 2's review"
+    "detail": "For these 2 only, as won't fix, the comment naming the rule's name pattern and the README limit; the sign-in then lands as one squash of rounds 1 and 2"
    },
    {
     "key": "c",
@@ -94820,7 +94820,7 @@
     "detail": "The alerts stop firing; the limit stays, written in the README; not recommended"
    }
   ],
-  "recommended": "a",
+  "recommended": "b",
   "ts": "2026-11-30T02:57:45.311720+11:00",
   "status": "open",
   "ruled_choice": null,
@@ -94928,6 +94928,27 @@
    "CARD datasec-oxpd-ca-vault-k3-1127",
    "CARD datasec-oxpd-graph-send-429-e33-1129",
    "CARD datasec-oxpd-assign-licence-test-user-1129"
-  ]
+  ],
+  "amendments": [
+   {
+    "ts": "2026-11-30T04:15:21.578661+11:00",
+    "reason": "Gate B2284 (round 2 review) measured that my option a rests on a false premise: binding the start to a device would NOT clear the two alerts (the rule keys on a method name), so a hold would never end. Recommendation moves from a to b.",
+    "changed": [
+     "bluf",
+     "recommended",
+     "default_action",
+     "option:a",
+     "option:b"
+    ],
+    "before": {
+     "bluf": "Datasec/OXPd. The printer sign-in work (round 1, PR 88) cannot merge: GitHub's code scanning found 2 high alerts, 'user-controlled bypass', on the page that starts a Microsoft sign-in (SignInRoutes.cs lines 75 and 82; read by Tuesday 02:32 today; main has 0). They point at a limit our own review already found: any caller with a well-formed header can START a sign-in, because the start is not yet bound to a device (that binding comes with a later lane). A drafter offered a code reshuffle that would stop the alerts firing without changing what is checked (its reading of the rule, unverified by me): I refused it as hiding the alert, which our rule forbids. Round 2 still fixes the review's other findings (one stale callback could finish a newer sign-in as the wrong user). Nothing is deployed and no real printer reaches this route yet. My recommendation: a. Your precedent: on 11-17 you had seven NexusAI alerts that read as intended dismissed as won't fix (card nexusai-intended-alerts-dismiss-1117, b); these two differ: they flag a real limit not yet fixed, not intended behaviour.",
+     "recommended": "a",
+     "default_action": "a until you answer: nothing lands; round 2 is built and reviewed",
+     "option:a": "Round 2 is built and reviewed now; the sign-in lands with the device binding lane; the Christmas copy's sign-in waits on that lane",
+     "option:b": "An exception to the never-dismiss rule, for these 2 only: reason 'known limit, recorded in the README, fixed by the device binding lane'; it lands after round 2's review"
+    }
+   }
+  ],
+  "amended_ts": "2026-11-30T04:15:21.578685+11:00"
  }
 ]
