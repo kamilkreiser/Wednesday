@@ -110,3 +110,86 @@ MUTANTS: 8 of 8 caught on the expected assertion; 0 not
 mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-140515-3118 ; 2026-11-29 14:05:15 AEDT
 -- batch: F1_stamp_no_ctime F1_torn_read_accepted_at_the_end F1_single_try F1_fourth_try F2_check_green_over_gaps F2_amber_exits_0 F2_not_plain_uncounted F2_unreadable_uncounted ; free 116 GiB ; 14:21:05 ; load averages: 13.63 20.39 26.02
 mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-142105-54684 ; 2026-11-29 14:21:05 AEDT
+F1_stamp_no_ctime              CAUGHT  2 failing line(s), 1 on the expected assertion  [F1.5 the OTHER text is NOT in the index (the change time gave the rewrite away) ('qzflipOTHER' found 2 time(s) in dump-f1-5.sql)]
+                                 broke: (F1) inode, size and modification time only, as the verdict's fix was worded: a rewrite in place that puts the time back is not seen
+F1_torn_read_accepted_at_the_end CAUGHT  6 failing line(s), 1 on the expected assertion  [F1.6 the lesson replaced under each of three reads: the rebuild is REFUSED with rc 5 (rc 0, wanted 5)]
+                                 broke: (F1) after three tries the last, torn, read is used instead of refusing
+F1_single_try                  CAUGHT  21 failing line(s), 1 on the expected assertion  [F1.1 the lesson read in state B, the rules index read after the tree moved to state A: the rebuild ends rc 0 (rc 5, wanted 0)]
+                                 broke: (F1) no second read: one moved file refuses the rebuild at once
+F1_fourth_try                  CAUGHT  10 failing line(s), 1 on the expected assertion  [F1.6 the lesson replaced under each of three reads: the rebuild is REFUSED with rc 5 (rc 0, wanted 5)]
+                                 broke: (F1) a fourth try: not 'at most three'
+F2_check_green_over_gaps       CAUGHT  59 failing line(s), 3 on the expected assertion  [F2 g1: check (a skill that is a SYMLINK into 3_Access_Keys): rc 0 (wanted 6), first line: check: GREEN, 84 files on disk match the index (buil]
+                                 broke: (F2) check says GREEN, rc 0, while files that matched the allow-list are not indexed, as in round 4b
+F2_amber_exits_0               CAUGHT  31 failing line(s), 1 on the expected assertion  [F2 g1: check (a skill that is a SYMLINK into 3_Access_Keys): rc 0 (wanted 6), first line: check: AMBER, the 84 files that could be read match ]
+                                 broke: (F2) check says AMBER but exits 0
+F2_not_plain_uncounted         CAUGHT  41 failing line(s), 9 on the expected assertion  [F2 g1: rebuild (a skill that is a SYMLINK into 3_Access_Keys): rc 0, last line: rebuild: done; no file was unreadable and no row was truncated]
+                                 broke: (F2) a symlink, a hard link or another non-plain file is not counted
+F2_unreadable_uncounted        CAUGHT  13 failing line(s), 5 on the expected assertion  [F2 g4: rebuild (also the seat's own DAILY FOLDER is mode 000): rc 0, last line: rebuild: DONE WITH FAULTS: 1 unreadable file(s) skipped, 0 row]
+                                 broke: (F2) an unreadable file or folder is not counted
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-142105-54684: 0
+finished 2026-11-29 14:30:32 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: F2_cut_uncounted F2_rebuild_done_over_gaps F2b_lesson_faults_uncounted F2b_check_green_over_lesson_fault F2b_rebuild_done_over_lesson_fault F2b_doctor_stopped_ok_over_lesson_fault F2b_rule_leftouts_are_gaps F2_doctor_ok_over_gaps ; free 115 GiB ; 14:30:41 ; load averages: 15.29 16.41 21.31
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-143041-50986 ; 2026-11-29 14:30:41 AEDT
+F2_cut_uncounted               CAUGHT  7 failing line(s), 5 on the expected assertion  [F2 9b: the counts are not on check's first line: check: AMBER, the 85 files that could be read match the index (built 2026-11-29T14:31:25+11:0]
+                                 broke: (F2) a cut row is not counted
+F2_rebuild_done_over_gaps      CAUGHT  10 failing line(s), 2 on the expected assertion  [F2 g1: rebuild (a skill that is a SYMLINK into 3_Access_Keys): rc 0, last line: rebuild: done; no file was unreadable and no row was truncated]
+                                 broke: (F2) the rebuild's last line says 'done' over a skipped symlink, as in round 4b
+F2b_lesson_faults_uncounted    CAUGHT  25 failing line(s), 9 on the expected assertion  [F2 5b: check after the first rebuild is AMBER, rc 6: four lesson files are not plain files (round 5 said GREEN, rc 0) (rc 0, wanted 6)]
+                                 broke: (5b) an unreadable or non-plain LESSON is not counted, as in round 5
+F2b_check_green_over_lesson_fault CAUGHT  38 failing line(s), 3 on the expected assertion  [F2 l1: check (ONE LESSON is unreadable (mode 000) and nothing else is wrong): rc 0 (wanted 6), first line: check: GREEN, 84 files on disk matc]
+                                 broke: (5b) check counts the lesson on its line but still says GREEN, rc 0
+F2b_rebuild_done_over_lesson_fault CAUGHT  4 failing line(s), 2 on the expected assertion  [F2 l2: rebuild (ONE LESSON is a symlink and nothing else is wrong): rc 0, last line: rebuild: done; no file was unreadable and no row was trun]
+                                 broke: (5b) the rebuild's last line says 'done' over a lesson that is a symlink
+F2b_doctor_stopped_ok_over_lesson_fault CAUGHT  2 failing line(s), 1 on the expected assertion  [F2 l1s: doctor, server stopped, one unreadable lesson: rc 0: OK brain-db: server stopped (on demand; the next search starts it), /private/tmp/]
+                                 broke: (5b) with the server stopped doctor says OK when only a lesson is unreadable
+F2b_rule_leftouts_are_gaps     CAUGHT  50 failing line(s), 5 on the expected assertion  [F2 5b MUST STAY GREEN: the rebuild's last line says 'done' although 113 lessons are left out by clauses a, b, c, d and t (no 'rebuild: done; n]
+                                 broke: (5b) every left-out lesson is counted as a gap: the rule at work turns check AMBER
+F2_doctor_ok_over_gaps         CAUGHT  15 failing line(s), 2 on the expected assertion  [F2 g1: doctor (a skill that is a SYMLINK into 3_Access_Keys): rc 1 (wanted 1): OK brain-db: index current, /private/tmp/claude-501/-Volumes-De]
+                                 broke: (F2) doctor says OK over a gap
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-143041-50986: 0
+finished 2026-11-29 14:36:59 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: F2_doctor_rc0_over_gaps F2_doctor_stopped_ok F2_up_rc0_over_gaps F4_init_unscoped F4_start_unscoped F4_stop_makes_a_lock_file K18_nonzero_psql_is_done F5_no_lock ; free 115 GiB ; 14:37:09 ; load averages: 16.61 16.14 19.27
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-143709-74328 ; 2026-11-29 14:37:09 AEDT
+F2_doctor_rc0_over_gaps        CAUGHT  8 failing line(s), 1 on the expected assertion  [F2 g1: doctor (a skill that is a SYMLINK into 3_Access_Keys): rc 0 (wanted 1): WARN brain-db: index current but it has GAPS, /private/tmp/clau]
+                                 broke: (F2) doctor prints WARN over a gap but exits 0
+F2_doctor_stopped_ok           CAUGHT  3 failing line(s), 2 on the expected assertion  [F2 g7: doctor: OK brain-db: server stopped, and 4 other file(s) matched the allow-list and are NOT indexed (unreadable 1, not a plain file 3, ]
+                                 broke: (F2) with the server stopped doctor says OK over the gaps it can count
+F2_up_rc0_over_gaps            CAUGHT  7 failing line(s), 1 on the expected assertion  [F2 g1: up (a skill that is a SYMLINK into 3_Access_Keys): rc 0 (wanted 6): check: AMBER, the 84 files that could be read match the index (buil]
+                                 broke: (F2) up exits 0 over a gap, so a launcher block would print its check line as success
+F4_init_unscoped               CAUGHT  32 failing line(s), 5 on the expected assertion  [F4 'init' with no scope file: rc 0, cluster dir created, lock file created, servers 0]
+                                 broke: (F4) init does not validate the scope first, as in round 4b
+F4_start_unscoped              CAUGHT  32 failing line(s), 6 on the expected assertion  [F4 'start' with no scope file: rc 1, cluster dir absent, lock file created, servers 0]
+                                 broke: (F4) start does not validate the scope first, as in round 4b
+F4_stop_makes_a_lock_file      CAUGHT  2 failing line(s), 2 on the expected assertion  [F4 'stop' with no scope file and no cluster: rc 0, lock file created: stop: not running (no pid file in /private/tmp/claude-501/-Volumes-DevMA]
+                                 broke: (F4) stop takes the lock, and so creates the lock file, where no cluster exists (the last line of the checker's DB12 and M2)
+K18_nonzero_psql_is_done       CAUGHT  4 failing line(s), 4 on the expected assertion  [K18 a rebuild whose psql session fails exits 1, not 0 (rc 0, wanted 1)]
+                                 broke: (K18, the third checker's surviving mutant) a rebuild whose psql session FAILED still prints 'rebuild: done' and exits 0
+F5_no_lock                     CAUGHT  3 failing line(s), 2 on the expected assertion  [  stop behind the same holder gives up the same way (rc 0, wanted 75)]
+                                 broke: init, start and stop are no longer serialised by the lock
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-143709-74328: 0
+finished 2026-11-29 14:43:01 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: F6_stale_pid_unexplained F7_unreadable_aborts F7_row_not_capped F8_separators_kept F9_stop_trusts_pidfile rules_row_always_first lessons_first_off seat_follows_WED_AGENT ; free 115 GiB ; 14:43:11 ; load averages: 17.06 18.70 19.74
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-144311-96946 ; 2026-11-29 14:43:11 AEDT
+F6_stale_pid_unexplained       CAUGHT  3 failing line(s), 3 on the expected assertion  [  it says STALE PID FILE in one line (no 'STALE PID FILE: /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8]
+                                 broke: start no longer explains a pid file that names a live foreign process
+F7_unreadable_aborts           CAUGHT  20 failing line(s), 10 on the expected assertion  [rebuild with one unreadable lesson and one 3 MB section still succeeds (rc 1, wanted 0)]
+                                 broke: an unreadable file is no longer caught
+F7_row_not_capped              CAUGHT  16 failing line(s), 2 on the expected assertion  [rebuild with one unreadable lesson and one 3 MB section still succeeds (rc 1, wanted 0)]
+                                 broke: an over-long row is no longer truncated
+F8_separators_kept             CAUGHT  1 failing line(s), 1 on the expected assertion  [a row holding the separator bytes 0x1F and 0x1E is FOUND by search (ANSWER-3 F8) (no '0_Brain/skills/separator-bytes.md' in s8.out)]
+                                 broke: the two separator bytes are no longer stripped on read
+F9_stop_trusts_pidfile         CAUGHT  29 failing line(s), 3 on the expected assertion  [the foreign process was killed by stop]
+                                 broke: the first checker's M2: stop signals whatever the pid file names
+rules_row_always_first         CAUGHT  1 failing line(s), 1 on the expected assertion  [result 1 is not the lesson:  1. 0.0134  [rules]  CLAUDE.md:9]
+                                 broke: a rules-file row is put first whatever it matched
+lessons_first_off              CAUGHT  6 failing line(s), 1 on the expected assertion  [default: incident rows follow under their own heading (no 'also, incident rows from the ledger and daily notes' in k1.out)]
+                                 broke: the default order is the old mixed one
+seat_follows_WED_AGENT         CAUGHT  4 failing line(s), 2 on the expected assertion  [WED_AGENT=tuesday on a tree named WEDNESDAY is refused with rc 2 (the tree decides the seat; the variable may only agree) (rc 3, wanted 2)]
+                                 broke: the seat follows WED_AGENT and an unknown tree defaults to wednesday
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-144311-96946: 1
+finished 2026-11-29 14:48:54 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+finished 2026-11-29 14:49:02 AEDT; free 114 GiB

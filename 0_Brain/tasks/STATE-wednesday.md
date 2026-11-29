@@ -1,17 +1,17 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-29 14:22:38 AEDT
-block_bytes: 8668
-block_sha256: 6aa1b389f91ae2ece96d1287b27d830cbd49399a3ec63838d7250709f2cea466
+written: 2026-11-29 14:55:18 AEDT
+block_bytes: 8999
+block_sha256: bb17803a3e5369146a63a51550d7dfabb5ef10ae59c5344ab97fd1375c31d68c
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - Written by the Sun 29 Nov successor seat (Fable 5.2, new account, booted after the stoppage of Sat 28 to Sun 29 Nov). This is the FIRST block of the one-block handover (WED-170 cut-over); the legacy file `0_Brain/tasks/NEXT-PICKUP.md` is frozen from here and is history.
 - **Secuura: no seat live.** Seat S 133rd closed and archived 9 of pile 1's 13 (KS-2283, 1209, 1497, 2253, 1931, 1171, 2177, 2176, 2341), wrapped, scored 0.97, pane closed; In Progress 193, In Review 7, Blocked 3 by board_count.sh on 29 Nov. Left In Progress: KS-2324, KS-2058, KS-2275 (each needs a live check on Kintsugi) and KS-2075 (part of its PR is KS-1988's). THE THREE LIVE CHECKS DO NOT GO TO KINTSUGI: no agent login there can make them (admin session, SYSTEM_ADMIN erasure, a test tenant; see `2_Project_Files/fleet/briefs_staged/2026-11-29_seatD89_kintsugi_live_checks_DRAFTER-REPORT.md`). The route is already ruled: Kam's card secuura-ks-residue-disposable-stack-1104 = a (4 Nov): owed checks run on a disposable LOCAL copy of the stack with seeded logins; tickets that pass close with that evidence stated. NEXT, once both WED checkers have finished (a local stack is heavy; load read 25 to 36 today): a drafter writes that brief from the 4 Nov card, the earlier stack seats' records and S 133rd's HANDOVER (`/Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-11-29_seatS-133rd/HANDOVER.md`, FOR THE LIVE CHECK and FOR THE FOLLOW-UP TICKET). The Kintsugi draft brief beside the report is reference only: do not launch it.
 - **WED/qa-nasbackup (Fable, pane %81 at launch):** the FRESH re-check of the NAS backup's rounds 4 and 4b, commission `2_Project_Files/qa-checks/nasbackup-r4b/COMMISSION.md` (findings 1, 2 with file-level links, 3, 4, 6, 10 only; mutants whole on the 4b engine). The build seat's pane is closed and the lane is committed at READY. When its STATUS.md reads VERDICT WRITTEN, read verdict.md WHOLE. A NO GO ends the lane with no card (Kam's ruling). On a pass: the first full copy by the verdict's ordered conditions, one small set first; the old 03:30 push job still runs nightly.
-- **WED/qa-braindb (Fable, pane %75):** the brain-db re-check of rounds 5 and 5b, relaunched fresh today from `2_Project_Files/qa-checks/braindb-r5/COMMISSION.md`. When its STATUS.md reads VERDICT WRITTEN, read verdict.md WHOLE. A NO GO ends the lane with no card. Owed either way: split or retag the five MIXED lessons and tag the three untagged ones.
-- While any seat works in this tree, EVERY push names `2_Project_Files/nas-backup`, `2_Project_Files/brain-db` and `2_Project_Files/qa-checks` so their files are committed as they stand (the push tool's pull can swap a live lane's files under a running test; it can also CUT an output a seat is writing into its lane, so seats write run outputs to scratch first).
+- **brain-db lane: ENDED 29 Nov.** Its fourth check returned NO GO (`2_Project_Files/qa-checks/braindb-r5/verdict.md`, read whole): a folder that cannot be examined is skipped silently under GREEN (a sound small fix exists), and a lesson changed through a memory map can index other-seat text (can be narrowed, not closed). By Kam's 27 Nov ruling a failed re-check ends it with no card; he was told on the WED panel that his word reopens it. Its name appears 0 times in the launcher, doctor and rules files; its pane is closed. Do NOT commission anything on it without his word. Owed regardless: retag the five MIXED lessons and the untagged ones.
+- While any seat works in this tree, pushes are kept FEW and name files, not the checker's folder `2_Project_Files/qa-checks/nasbackup-r4b` (three times on 29 Nov a push replaced or cut a file a seat was writing; WED-176) (the push tool's pull can swap a live lane's files under a running test; it can also CUT an output a seat is writing into its lane, so seats write run outputs to scratch first).
 
 ## FIRST WORK
 - Run kam_rulings_today.sh and read the three open cards' state FIRST (see OPEN CARDS); act on any tap in the same step as ruling it in the store.
