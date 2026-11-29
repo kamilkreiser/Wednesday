@@ -1,0 +1,34 @@
+# DRAFTER-REPORT: Seat S 137th brief (drafter, 2026-11-29, clock 20:40 from date)
+
+Brief: `/Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-11-29_seatS137_file_three_and_close_ks2058.md`, 111 lines, 29,958 bytes (wc -lc), STAMP empty. (Previous S brief: 199 lines, 64,787 bytes.)
+
+## C points (commission facts measured wrong, overstated or unsupported)
+- C1. Overstated: "nested keys are dropped". The replacer array keeps those key NAMES at every depth, so a nested key whose name is also a top-level name is KEPT. Source: `P136/tools/repro_hash_s136.js` third check, output line "serialised c : {"details":{"title":"x"},"title":"t"}" in `P136/evidence/repro_hash_s136.out`. The brief tells the seat to say which nested keys are dropped and which kept.
+- C2. The KS-2058 draft credits PR 2076 with behaviour; Seat D 89th found PR 2076's only governance product change is a comment (`governanceService.ts` line 607), and that the behaviours attributed to both PRs arrive with PR 2051. Source: `D89/HANDOVER.md` lines 78 and 104 (and the D 89th mail's L4 line). The S 134th draft's last bullet speaks of PR 2076 as "tests and words, the omitted-did race". The commission said only the base sentence needs correcting; the brief makes this second correction required.
+- C3. The close is for Kintsugi only and rests on file equality, not a label: D 89th's HANDOVER line 100 says every image label on Kintsugi reads `unknown`; the build route was a declared deviation (hoisted installs on D 89th's Mac); `631ccfb8266a` could not be built (negative control on source text only). The commission's "equals its own build ... file for file" is accurate (21 of 21, 364 of 364, lit_running.out and build_g4e43.out read) but the brief adds these limits so the corrected sentence carries them. The app side is a RANGE (4e4347818772 to 4764b2cfbc28 equal); only the shared side is a point.
+- C4. G423-1 is not just "the reader finding": gate 423's own rating is "Blocker by the rule; Medium by effect", gate 423 was NO GO at head 32beca2156fc, and Wednesday's RULING 3 accepted it as declared. Gate 424 (head aefb51f8, GO WITH NOTES) says G423-1's forgery path is closed while the decorative-key residue stays (G424-3). The brief tells the seat to keep the two apart and state the rating.
+- C5. Supported, new fact: gate 424's head tree `1656360868b4` equals the merged tree (K 95th mail `2026-11-29_K95_answer_merged.md`), so gate 424 read the code that merged. The brief carries it. Gate 424 and 423 both read code at base develop `4764b2cf`, not at the merged squash; the ticket must say which sha each read.
+- C6. Hash and size claims all held: KS-1814 title `86a04cef...` and body `ce83dbea...` equal; KS-2058 draft `515ca3dcc1b9047dba2e70775628a6715b1c0f7c217adf0e881bcb223ceb92e5`; repro script `371a3577...` and output `96876214...`; S 135th write tool prefixes equal to the W4 values of the S 136th brief. Gate 424 verdict 281 lines 29,285 bytes and gate 423 322 lines 34,225 bytes equal the commission. Verdict sha256 values (945dbeb5... and cfba4eea...) are new, measured by me; the brief pins them.
+- C7. Held but unverified by me: "10 before, 0 after" appears in D 89th's mail `D89_apply_done_after_counts.txt` (read lines 1 to 40; "Stuck certifications, QA: 10 -> 0", `expected=10 written=10 result=COMMITTED`). I did not open the apply file itself.
+- C8. S 136th's HANDOVER says the filing and close tools were not built and the newest built ones are S 135th's; confirmed by listing `P135/tools`. S 134th's HANDOVER says its tools for KS-2058 expected 2 comments and pin S 134th's census, so the seat should not reuse S 134th's tools; the brief points to S 135th's.
+- C9. One ruled-undelivered entry names a key of this round: `secuura-ks1814-company-admin-reanchor-1030` = a (ruled 2026-10-30 07:18). The commission did not mention it; the brief records it in the RULED section. None names KS-2058, KS-2366 or the hash finding (my filter also matched unrelated hash topics, ignored).
+- C10. S 136th HANDOVER says the whole-board diff cannot show a comment-only write; the brief carries its query and requires it in W4. Note KS-2058's close is a comment plus state plus archive, so the diff tool will see the state and archive but not the comment.
+
+## Read whole
+S 136th HANDOVER (71 lines) and DECLARED (73 lines); the newest S brief (200 lines, in two Reads); D 89th status part 2 mail (49 lines); KS-1814 title and body files; S 134th's KS-2058 draft; `repro_hash_s136.js`, its output and `part_N_finding.md`; D 89th `lit_running.out` and `build_g4e43.out`.
+
+## Read in part
+Gate 424 verdict: lines 1 to 45, 118 to 177, 255 to 281 (headings at 120, 132, 144, 153; NOT TESTED at 264). Gate 423 verdict: lines 1 to 40, 128 to 160, 300 to 322 (G423-1 at 132; NOT TESTED at 304). D 89th HANDOVER lines 70 to 114 (plus a grep for the first line). D 89th apply-done mail lines 1 to 40, each cut at 500 characters. K 95th answer mail lines 1 to 20, cut at 500 characters. S 134th HANDOVER lines 30 to 43. S 135th `file_ticket_s135.py` lines 1 to 30 (each cut at 300 characters); S 135th LICENCE CLOSE and LICENCE FILE mails, each line cut at 600 or 700 characters. `decision_queue.sh list ruled --undelivered secuura-` and `list`, filtered by pattern; no `show` run.
+
+## Could not establish
+- Any live Linear fact: KS-2058's state, creator, assignee, subscribers, comments (whether a client person is on it); that the three tickets do not already exist.
+- The code lines at develop `5e6f287b591a` (certifications.ts 94 to 97, documentRepo.ts 221 to 224): carried from S 136th, not read.
+- PR 2296's live state (carried from Wednesday's read and K 95th's mail).
+- The launcher's current sha256 (carried from S 136th); the plan-mail budget effect of this brief on a Sonnet seat.
+- That Seat U 25th's live check passed (report not read).
+- Whether the S 134th draft's source line citations (db.ts 243; governanceService.ts 190, 625 to 628, 651) are correct; D 89th's HANDOVER puts the comment-only change at line 607, which the seat checks.
+- I did not measure the wc of the SELF-CHECK-gate forms against the send gate itself; I checked by grep: no reversible, local, contained, low-risk, "Kam's words" or typed x-digit clock; no line with the word card carries a double quote; 13 provenance rows, each three fields ending `read 2026-11-29` (my awk count: 13 rows with the date ending; the three later lines flagged BAD by my script are STAMP bullets after the section, not provenance rows).
+
+## Things that may stop the launch
+- None found that stops it outright. Watch: the brief carries four filings or closes in one plan; if the seat hits 35 percent it may send a partial plan, which Wednesday should treat as a normal result, not a fault.
+- Q3 in the STAMP is Wednesday's: whether the Part B ticket may state the Kintsugi apply result.
