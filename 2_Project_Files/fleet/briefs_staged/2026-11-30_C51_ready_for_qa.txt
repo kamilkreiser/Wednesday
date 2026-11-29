@@ -1,0 +1,131 @@
+NEW ROWS: 2 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T155430Z.txt)
+     1	[INBOUND] 2026-11-29T15:54 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to 
+     2	[INBOUND] 2026-11-29T15:53 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to 
+=========== [INBOUND] 2026-11-29T15:54 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to 
+[Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to its source, TIER 1 (Seat C 51st)
+Seat C 51st
+
+CORRECTION FIRST: my READY mail sent a minute before this one went out as an UNFILLED TEMPLATE (a fill step stopped on an assertion and the send was not chained to it). Treat that one as VOID; this is the READY.
+
+READY FOR QA: PR 2298 KS-1688 version needs access to its source, TIER 1. Built to the brief, the STAMP and your ANSWER of 14:53:22Z. Nothing merged, deployed, commented or written to Linear; no extranet call; no box.
+
+== THE PULL REQUEST ==
+- PR 2298, base develop, branch feature/ks-1688-security-post-apidocumentsidversion-has-no (Linear's branchName).
+- Head b3d1a2c771447cb9f80559c7cf809c38ac2d2469, ONE commit, parent develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf (the live tip at build time; tree read equal to the brief's dc667f80dcde). Tree 7a8e2fa45594ec158c80a62155d096288d3f1fe7.
+- Title and body read back byte-equal as raw JSON (create_pr_c51: no problems; an independent gh api read: title sha16 94309fb1e8629831, body sha16 90bf0257f0c1b78c, both equal to the files).
+- Files (5): routes/documents.ts +24 -9; NEW __tests__/ks1688-version-needs-access-to-its-source.test.ts; NEW ...integration.test.ts; NEW cheat and flow fragments KS-1688-version-needs-access-to-its-source.html. Total +641 -9 (unit file 325, integration file 263, fragments 15 and 14).
+- Author and committer: develop's tip author, read in my own clone inside the commit tool (Q-A), never printed, never written as config.
+
+== THE TABLE AS BUILT (predicate A, callerMayAnchorDocument, documents.ts 1564-1572 at the head; the check at 2715-2724, right after the load 2711-2714) ==
+- ALLOW: the owner (owned, and an inherited child); the creating connector on an owned source and an owner-less source with its row, and on a child THIS key minted; a platform administrator everywhere.
+- REFUSE with the 2713 body byte for byte: another connector (S1-S5); the surviving key after an S merge; another organisation's ISSUER_ADMIN/ORG_ADMIN; a same-organisation non-owner (U2); a verified recipient with a write role or scope (U7); the creating connector on an owner-less source with no row (U4), on a certification's derived document (U5), and on a child another key minted (U3).
+- Unchanged: 401 (no user id), the 403 at 2670 (role or scope), 404 unknown or other tenant.
+- Awaits (Q-U3, Q-U3b): recordConnectorProvenance returns its promise (174-187; a failure is still a warn at 185 and still 201); awaited at 847 (create, the only changed line of that route) and 2797 (version). The third caller, 3240, is POST /:id/lifecycle-events: it writes a lifecycle:<action> row, which wasCreatedByConnector does not read (create and create:connector only), so a version call straight after it does not depend on it; unchanged.
+
+== FIGURES PER ARM (arm A = develop plus ONLY the two new test files) ==
+- originate jest WHOLE (final run 15:36Z, committed content): head 253 files 3848/3848; arm A 253 files 3830/3848, the 18 failures exactly the declared cells; compare_c51.py: ALL AS DECLARED, 0 failing on both arms.
+- New unit file: head 29/29; arm A 11/29.
+- New real-SQL file (scratch Postgres 15, socket only, no TCP listener; 11 init files + run-migrations: applied 60, failed 0, 119 tables): head 8/8 as superuser and 8/8 as secuura_app; arm A 3/8 in both roles.
+- WHOLE integration config (34 files), both arms, both roles: every file but mine has the same status and failing-cell count on both arms in each role; mine passes on head, fails 5/8 on A. Failing on both arms: 13 files superuser (one 'focused', no failing cell), 9 secuura_app: mostly refusing to run here (no app login in the superuser run, no secuura_platform database or platform_document_registry, a BYPASSRLS role) and three assertion failures with equal counts on both arms (ks1114 1/17, ks1557-verify-trusts-certification-evidence 4/17 and 3/17, ks1991-registry-backfill 2/23). Table: evidence/integ_all_compare.txt.
+- originate tsc --noEmit rc 0 (planted type error rc 2). eslint per changed file per arm from originate's own folder: 0 errors 0 warnings on all three files, head and A (planted control: 2 errors, 2 warnings).
+- packages/shared vitest WHOLE from its own folder: 1746/1747 on both arms (the KS-278 wallet cell).
+- docs-fragments check: OK (two ADVISORY lines that develop prints identically).
+
+== RED FIRST, BY NAME ==
+- Unit, red on A and green on the head (18): X1-X14 (A answers 201), X15 (A answers the type guard's 400), X16 (A answers the cycle 422), C10 and C11 (the creation row missing when the 201 arrives).
+- Real SQL, red on A as BOTH roles and green on the head as both: I2, I3, I5 (A answers 201), I7 and I8 (the row missing at the 201, no sleep).
+- Controls, green on both arms (prove nothing about the change): unit C1-C9; real SQL I1 (originate for a person, watermark, sign-cert back to back, lineage certify from the last child, anchor kick on each child: 201, 201, 201, 202, 202), I4, I6.
+- I8 (new, first named in my 15:28Z STATUS): the version-then-version timing cell. One connector watermarks its person-owned document and sign-certs the child in the next statement, no sleep; it asserts each child's create:connector row exists when its 201 arrives. It proves the 2797 await (Platform S's watermark then sign-cert) as I7 proves the 847 await (originate then watermark). Both red on A in both roles: on develop the row was absent at the 201.
+- I6, owned by KS-2382, reported not asserted, nothing fixed: a create:connector row for the source planted in ANOTHER tenant: as measured on the head: superuser 201 (the other tenant's row admits the caller), secuura_app 404 (RLS hides it). On arm A both roles answer 201 (no check there).
+- Changed expectations in existing tests: NONE (census: 32 blocks in 8 files reach the route; every caller is the owner, a platform admin or the creating connector).
+
+== MUTANTS (s-c51-mut; each tsc rc 0; one counted site; restored by sha256; tsc control: a planted type error gives rc 2) ==
+13 of 13 KILLED, no survivor (killers: unit ; real SQL superuser / secuura_app):
+M1 check deleted: X1-X16 ; I2 I3 I5 / I2 I3 I5. (Its first form, `false && ...`, did not compile, TS2345, and is not counted.)
+M2 moved after the type guard: X15. M3 moved after the save: X1-X16 ; I2 / I2.
+M4a refusal 403: X1-X16 ; I2 I3 I5 / I2 I3 I5 I6. M4b another body: X1-X16 ; I2 I3 I5 / I2 I3 I5.
+M5 platform term widened to ORG_ADMIN: X6 X7. M6 role term removed: X14. M10 recipient arm added: X12 X13. M11 owner term removed: C1 C5.
+M7 the version route's creation row removed: C4 C10 ; I1 I8 / I1 I8.
+M8 SQL document binding neutralised: real SQL only, I5 / I5. M9 SQL connector binding neutralised: real SQL only, I2 I5 / I2 I5.
+M12 version await removed: C10 ; I8 / I8. M13 create await removed (847): C11 ; I5 I7 / I5 I7. The two timing mutants also died on real SQL on this machine's pool; C10 and C11 (a slowed write) are their deterministic killers, since a faster pool could let I7 or I8 pass under them.
+
+== HOOK VERDICT, VERBATIM ==
+PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  legs 3 4 8 — local stack not up; you can clear this by starting it.
+  This is NOT a pass. Do not quote it as one — say which legs ran.
+(push 15:37:37Z to 15:52:41Z, rc 0, 904 s, through the derived pushlock: load1 3.85 at the gate, develop unmoved, no overlap; VERIFIED 15:52:44Z; lock released, queue left. Gate test 15:36:42Z PASS: census control fired, merge-tree both orders = head tree with 12 planted controls.)
+
+== NOT RUN ==
+Schemathesis, Akto, Playwright, k6; preflight legs 3, 4, 8; the integration config with a platform database or MULTI_TENANCY_ENABLED=true; a real gateway and auth-service token; Platform S's calls; any box and any deploy; frontends and other services' suites; a develop-alone whole-suite arm (A is develop plus only the two new test files).
+
+== DEVIATIONS FROM THE PLAN, BY NAME ==
+- The anchor kick is on REAL SQL (I1), not in the unit file: a unit file that names ANCHORING_SERVICE_URL must be listed in ks1293-originate-suite-is-hermetic's manifest (MANIFEST-DRIFT went red on both arms in my first whole-suite run), a file outside my closed list. The unit file now names no anchoring key and carries a fetch guard that refuses every address but the in-process server, asserted after each cell. No file outside the list was touched.
+- I8 is new (the version-then-version timing cell), split from I1 when I1 went red on arm A as secuura_app at its row check: the race on develop.
+- --forceExit on whole-config integration runs (another file's open handle kept jest alive after its results); details and every void run in DECLARED.md.
+
+== WHAT A GATE SHOULD ATTACK ==
+- The check's place against 2729 (type guard), 2736 (cycle walk), 2789 (save), 2790 and 2797 (rows), 2810 (event): X15, X16, the no-write assertions; M2, M3.
+- The awaited rows under back-to-back calls (I7, I8; M12, M13) and under a FAILING write (still 201, no row: that child cannot be versioned by its minter; residue named in the body).
+- The SQL bindings on real SQL (M8, M9 die only there) and the missing tenant term (I6: superuser 201).
+- The shared connector:api-key principal.
+- A source addressed by its primary-key uuid: the check judges the LOADED row (whose data is copied), but the parent link at 2770 and the parent's version row at 2790 use the REQUEST id (pre-existing).
+- Pre-fix foreign children (U6): 055 could credit a foreign minter when its call carried onBehalfOf (055 178-181; documents.ts 138); every foreign child since PR 1654 has the 2797-type row directly.
+- Any cell green on A presented as a change: none (compare verdict ALL AS DECLARED).
+
+Context percent if window=1000000: 53.4. Load at the push load1 3.85 at the push gate. STOPPING here.
+
+=========== [INBOUND] 2026-11-29T15:53 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to 
+[Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2298 KS-1688 version needs access to its source, TIER 1 (Seat C 51st)
+Seat C 51st
+
+READY FOR QA: PR {PR} KS-1688 version needs access to its source, TIER 1. Built to the brief, the STAMP and your ANSWER of 14:53:22Z. Nothing merged, deployed, commented or written to Linear; no extranet call; no box.
+
+== THE PULL REQUEST ==
+- PR {PR}, base develop, branch feature/ks-1688-security-post-apidocumentsidversion-has-no (Linear's branchName).
+- Head {HEAD}, ONE commit, parent develop 90b085d96dd17ab4434e4fe0c2d653c259e74bcf (the live tip at build time; tree read equal to the brief's dc667f80dcde). Tree {TREE}.
+- Title and body read back byte-equal as raw JSON ({READBACK}).
+- Files (5): routes/documents.ts +24 -9; NEW __tests__/ks1688-version-needs-access-to-its-source.test.ts; NEW ...integration.test.ts; NEW cheat and flow fragments KS-1688-version-needs-access-to-its-source.html. {STAT}
+- Author and committer: develop's tip author, read in my own clone inside the commit tool (Q-A), never printed, never written as config.
+
+== THE TABLE AS BUILT (predicate A, callerMayAnchorDocument, documents.ts 1564-1572 at the head; the check at 2715-2724, right after the load 2711-2714) ==
+- ALLOW: the owner (owned, and an inherited child); the creating connector on an owned source and an owner-less source with its row, and on a child THIS key minted; a platform administrator everywhere.
+- REFUSE with the 2713 body byte for byte: another connector (S1-S5); the surviving key after an S merge; another organisation's ISSUER_ADMIN/ORG_ADMIN; a same-organisation non-owner (U2); a verified recipient with a write role or scope (U7); the creating connector on an owner-less source with no row (U4), on a certification's derived document (U5), and on a child another key minted (U3).
+- Unchanged: 401 (no user id), the 403 at 2670 (role or scope), 404 unknown or other tenant.
+- Awaits (Q-U3, Q-U3b): recordConnectorProvenance returns its promise (174-187; a failure is still a warn at 185 and still 201); awaited at 847 (create, the only changed line of that route) and 2797 (version). The third caller, 3240, is POST /:id/lifecycle-events: it writes a lifecycle:<action> row, which wasCreatedByConnector does not read (create and create:connector only), so a version call straight after it does not depend on it; unchanged.
+
+== FIGURES PER ARM (arm A = develop plus ONLY the two new test files) ==
+{FIGURES}
+
+== RED FIRST, BY NAME ==
+- Unit, red on A and green on the head (18): X1-X14 (A answers 201), X15 (A answers the type guard's 400), X16 (A answers the cycle 422), C10 and C11 (the creation row missing when the 201 arrives).
+- Real SQL, red on A as BOTH roles and green on the head as both: I2, I3, I5 (A answers 201), I7 and I8 (the row missing at the 201, no sleep).
+- Controls, green on both arms (prove nothing about the change): unit C1-C9; real SQL I1 (originate for a person, watermark, sign-cert back to back, lineage certify from the last child, anchor kick on each child: 201, 201, 201, 202, 202), I4, I6.
+- I6 (KS-2382), reported not asserted: a create:connector row for the source planted in ANOTHER tenant: superuser 201, secuura_app 404 on the head.
+- Changed expectations in existing tests: NONE (census: 32 blocks in 8 files reach the route; every caller is the owner, a platform admin or the creating connector).
+
+== MUTANTS (s-c51-mut; each tsc rc 0; one counted site; restored by sha256; tsc control: a planted type error gives rc 2) ==
+{MUTANTS}
+
+== HOOK VERDICT, VERBATIM ==
+{HOOK}
+
+== NOT RUN ==
+{NOTRUN}
+
+== DEVIATIONS FROM THE PLAN, BY NAME ==
+- The anchor kick is on REAL SQL (I1), not in the unit file: a unit file that names ANCHORING_SERVICE_URL must be listed in ks1293-originate-suite-is-hermetic's manifest (MANIFEST-DRIFT went red on both arms in my first whole-suite run), a file outside my closed list. The unit file now names no anchoring key and carries a fetch guard that refuses every address but the in-process server, asserted after each cell. No file outside the list was touched.
+- I8 is new (the version-then-version timing cell), split from I1 when I1 went red on arm A as secuura_app at its row check: the race on develop.
+- --forceExit on whole-config integration runs (another file's open handle kept jest alive after its results); details and every void run in DECLARED.md.
+
+== WHAT A GATE SHOULD ATTACK ==
+- The check's place against 2729 (type guard), 2736 (cycle walk), 2789 (save), 2790 and 2797 (rows), 2810 (event): X15, X16, the no-write assertions; M2, M3.
+- The awaited rows under back-to-back calls (I7, I8; M12, M13) and under a FAILING write (still 201, no row: that child cannot be versioned by its minter; residue named in the body).
+- The SQL bindings on real SQL (M8, M9 die only there) and the missing tenant term (I6: superuser 201).
+- The shared connector:api-key principal.
+- A source addressed by its primary-key uuid: the check judges the LOADED row (whose data is copied), but the parent link at 2770 and the parent's version row at 2790 use the REQUEST id (pre-existing).
+- Pre-fix foreign children (U6): 055 could credit a foreign minter when its call carried onBehalfOf (055 178-181; documents.ts 138); every foreign child since PR 1654 has the 2797-type row directly.
+- Any cell green on A presented as a change: none (compare verdict ALL AS DECLARED).
+
+Context {CTX}. Load at the push {LOAD}. STOPPING here.
+
+NEW-ROWS: 2  ROWS-IN-DIGEST: 32  SEEN:      168  BATCH: /private/tmp/wed_newmail/batch_20261129T155430Z.txt
