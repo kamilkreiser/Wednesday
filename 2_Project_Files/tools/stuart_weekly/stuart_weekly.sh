@@ -134,8 +134,8 @@ else
   PRIOR="$(ls -d "$OUTBASE"/*_stuart-meeting-items 2>/dev/null | sort | while read -r d; do b="$(basename "$d")"; [ "${b%%_*}" \< "$DATE" ] && echo "$d"; done | tail -1)"
   [ -n "$PRIOR" ] && [ -f "$PRIOR/items.md" ] && { cp "$PRIOR/items.md" "$STAGE/prior_items.md"; /usr/bin/grep -o 'secuura-[a-z0-9-]*-[0-9]\{4\}' "$PRIOR/items.md" | sort -u > "$STAGE/extra_ids.txt"; echo "stage: prior week = $PRIOR"; }
   $PY "$SELF/stuart_lib.py" cards "$PROJECT_DIR/0_Brain/dashboard/data/decisions.json" "$STAGE" 21 "$STAGE/extra_ids.txt" || fail stage "decision-card staging failed"
-  awk '/^## /{n++} n==1{print} n>1{exit}' "$PROJECT_DIR/0_Brain/tasks/NEXT-PICKUP.md" | head -60 > "$STAGE/next_pickup_top.md"
-  [ -s "$STAGE/next_pickup_top.md" ] || fail stage "NEXT-PICKUP.md top block is empty or unreadable"
+  bash "$PROJECT_DIR/2_Project_Files/wake/handover.sh" show | head -60 > "$STAGE/next_pickup_top.md"
+  [ -s "$STAGE/next_pickup_top.md" ] || fail stage "the STATE block (handover.sh show) is empty or unreadable"
   cp "$SELF/golden/items.md" "$STAGE/golden_items.md"; cp "$SELF/golden/layout.md" "$STAGE/golden_layout.md"; cp "$SELF/commission_research.md" "$STAGE/commission_research.md"
   {
     echo "today: $DATE ($PRETTY)"; echo "weekday: Monday"; echo "meeting date to put on the documents: $PRETTY"

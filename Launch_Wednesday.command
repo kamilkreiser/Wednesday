@@ -742,7 +742,7 @@ FIRST ACTIONS (token cost is accepted — do the full reads, don't skim):
    ${WEEK_FIRST_ACT}; if it is lapsed or not live, do not act on it — card Kam
    (2026-09-16 unattended-week design, piece a).
 5. Read yesterday's and today's notes in THIS SEAT'S OWN note directory. Resolve it,
-   never hardcode it: `bash 2_Project_Files/tools/note_entry.sh --where` prints today's
+   never hardcode it: \`bash 2_Project_Files/tools/note_entry.sh --where\` prints today's
    path and writes nothing (Wednesday -> 0_Brain/daily/, Tuesday -> 0_Brain/daily_tuesday/;
    an unrecognised tree REFUSES rc 2 rather than guessing, which is the same recognition
    rule as install_all_jobs.sh). Create today's from ${BRAIN_DIR}/daily/_template.md if
