@@ -95189,5 +95189,40 @@
    "CARD secuura-ks2366-pr2296-second-nogo-fix-or-accept-1129",
    "CARD secuura-ks1933-last-double-credit-case-1129"
   ]
+ },
+ {
+  "id": "secuura-ks1991-dry-run-counts-apply-or-not-1130",
+  "client_project": "Secuura/Blockchain",
+  "title": "KS-1991: the dry run on Kintsugi is done (8 rows would be added, nothing written). Apply, or not on this box?",
+  "bluf": "No action is needed for other work to continue; by default nothing is applied. The dry run you approved ran once on Kintsugi this morning. The counts: the backfill would add 8 registry rows, for 2 of the 6 tenants; the registry on Kintsugi holds 0 rows today; a separate count by plain database reads also gives 8. Nothing was written: the run reported 0 written, the registry's row count and write counters are the same before and after, and the database server was set to refuse writes on the one connection the script's insert can use. Read by me: the run's output file (its summary numbers and its hash). Everything else here is the deploy seat's measure (Seat D 91st, its results mail), not checked by me. Three things it found that bear on an apply. One: 142 of the 151 documents on Kintsugi carry a tenant id that is absent from the tenants table, so the script does not read them and an apply would leave them without a registry row. Two: Kintsugi's originate runs with multi-tenancy switched off (measured), no document has been created there since 25 Nov, and the registry's insert counter reads 0; by two seats' reading of the code, unread by me, the registry is written in multi-tenant mode alone, so on this box the 8 rows may serve nothing. Three: the apply is not ready to run: the registry's id column has no value in the script's insert and whether the column fills itself was not read; the apply path has run on no box; the script has no undo. The read-only setting could not be forced on the documents connection (the connection pooler refuses it); on that connection a write was prevented by the script's text, not by the server. Your card of 29 Nov ruled the dry run and kept the apply for your second word; this is that question, with the numbers.",
+  "default_action": "If you don't answer: nothing is applied on any box, and the counts are recorded on KS-1991 as a comment.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Do not apply on Kintsugi; record the counts and ticket the findings",
+    "detail": "The counts go on KS-1991 as a comment. One follow-up ticket holds the 142 documents outside the tenants table and the question of which environment the registry matters on. Nothing is written to the box. Recommended: on a box with multi-tenancy off the rows may serve nothing, and the apply still has open questions."
+   },
+   {
+    "key": "b",
+    "label": "Apply the 8 rows on Kintsugi",
+    "detail": "One more deploy-seat round: it first reads whether the id column fills itself and proposes how a write of exactly 8 rows is fenced, brings me that plan, then applies on my separate go and measures after. The rows could afterwards be removed by a hand-written delete alone, which would need your word."
+   },
+   {
+    "key": "c",
+    "label": "Leave it open for now",
+    "detail": "Nothing is applied and nothing is ticketed; the counts stay in the seat's record."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-11-30T07:07:49.480183+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "CARD secuura-wednesday-go-counts-as-kams-word-1030",
+   "CARD secuura-ks-1171-8k-unconfigured-chain-counts-as-answered-1106",
+   "CARD secuura-ks1991-verify-presents-later-copy-fix-1110",
+   "CARD secuura-ks1991-registry-backfill-kintsugi-1129"
+  ]
  }
 ]

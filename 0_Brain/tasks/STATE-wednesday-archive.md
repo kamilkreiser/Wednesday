@@ -4,6 +4,39 @@ seat: wednesday
 source: entries are added ONLY by 2_Project_Files/wake/handover.sh, newest first, each the previous block verbatim. Nothing here is edited or deleted.
 ---
 
+# ARCHIVED 2026-11-30 07:10:28 AEDT | block written 2026-11-30 07:04:26 AEDT | 7440 bytes | sha256 b0e70b0c2a397467
+
+## FLOOR
+- Written at a CHECKPOINT by the seat that booted after the 06:16 rotation of Mon 30 Nov (Fable 5.2; statusline ctx:67% by tmux capture in the building call; not a rotation). TWO seats live, TWO in-session Sonnet drafters. KAM RULED FIVE CARDS at 06:54 to 06:55 (all ruled in the store): Fable allowance = a (DELIVERED: Launch_Wednesday.command boots this seat on opus until 2026-12-06 13:00, then fable by itself; THE NEXT BOOT'S STATUSLINE IS THE PROOF: read the model field and say so on the WED panel); plan = a; KS-1688 merge order = a; KS-1688 recipient = b; demo chain lookup = a.
+- **Seat D 91st (pane %162, Opus), Kintsugi, the KS-1991 backfill DRY RUN**: its plan has route GO; pgbouncer refused the forced session on the documents leg, so Wednesday ruled variant (iii): ONE run as dry3, platform leg forced, default leg unforced (answers `fleet/briefs_staged/2026-11-30_D91_answer_plan.md`, `_answer_pg.md`, `_answer_pb.md`). A 300 s bound; past it the seat sends AFTER reads alone and mails a STOP. NEXT FROM IT: ONE results mail. Then: read its output files yourself (hashes), the COUNTS TO KAM on the panel or a card before any apply, mark nothing as applied, wrap word, verify, score, detector, close.
+- **Seat C 53rd (pane %165, Opus), BUILD KS-1933**: plan confirmed, the go to build, commit, ONE push and ONE PR on six conditions (answer `fleet/briefs_staged/2026-11-30_C53_answer_plan.md`). NEXT FROM IT: READY FOR QA; then Wednesday's own GitHub read and a FULL tier 1 gate as a pane seat (Opus, row G1; gate 427's commission is the model; attack list in the brief's READY section). Card secuura-ks1933-second-payment-between-one-key-or-short-list-1130 is OPEN (default a: as built).
+- **PR 2298 (KS-1688): gate 428 GO WITH NOTES** at head 26c79467e23e; NOT MERGED. Kam's a on the merge-order card: a drafter is writing the K merge seat's brief (`fleet/briefs_staged/2026-11-30_seatK97_merge_pr2298.md` plus DRAFTER-REPORT): read both WHOLE, stamp (the squash subject), launch alone in its two-minute window; then plan, READY TO MERGE, Wednesday's own GitHub read, the GO as its own mail (form `fleet/briefs_staged/2026-11-30_K96_go.md`), squash verified at source, Kam told, the merge-order card marked. AFTER THE MERGE: a build lane for his recipient ruling b (a verified recipient may version an OWNED document; small, own gate); a board seat: gate 428's notes as ONE ticket, G428-2's figures on KS-2384.
+- **Demo chain lookup (his a)**: a drafter is writing `fleet/briefs_staged/2026-11-30_seatD92_demo_chain_lookup_ks2366.md` plus DRAFTER-REPORT; launch ONLY after Seat D 91st has wrapped (one seat per lane); the result and a draft line for Stuart go to Kam.
+- Seat S 141st wrapped 0.97 (KS-2383 to KS-2386); gate 428 0.98; C 52nd final 0.96. PR 2297 merged as 90b085d96dd1; NOTHING IS DEPLOYED. The consolidation MEASUREMENT DRAFT is on disk UNREAD (`0_Brain/learnings/_audits/2026-11-30_consolidation_DRAFT.md`).
+- In Kam's drawer, unanswered: the line for Stuart on KS-1688; the texts for Peter's and Stuart's tickets (KS-1703 twice, KS-1387: cards unmarked).
+
+## FIRST WORK
+- Run kam_rulings_today.sh FIRST (5 rows from him today at the 06:55:23 read, all card taps). A tap is ruled in the store in the same step as acting; a refused store write (rc 7) means push first, which pulls. Then newmail.sh run bare to a file.
+- Whatever the floor returned, in the FLOOR's order: D 91st's results; C 53rd's READY; the K merge brief; the demo brief.
+- A DEPLOY of the squash is NOT commissioned: a deploy round first recounts owner-less documents AND counts keys minted without a connector id, read-only, and the numbers go to Kam.
+- STANDING: Secuura and general work only. Rotation band 80 to 90 percent by the statusline, read BEFORE any sentence about it. A note, a push and a card write are three calls; so are a write and its check, an edit and its send. Search ruled cards (ids, titles AND summaries, by ticket key) AND the board before calling anything a gap, a hold or a new card. A sentence that says work is HELD names the comment or card that shows it, read in that action. In a commission mark every fact: read by me, quoted, or carried unread. A card's detail is read whole before a receipt tells Kam what happens next. Say 'licensed' until the tool says 'filed'. The panel tool refuses absence words ('nothing', 'only' among them): reword to what was measured. A push that ends 'HEAD != origin' is read with a fetch and git status first.
+
+## OWED
+- To Kam about Sun 6 Dec: WED-177 (four measured boots, ctx 13% each after the pack; this seat read 28% after both daily notes, the 29 Nov note being 292 KB) and the re-ask of the two Secuura words. Board grant outer read Fri 4 Dec.
+- WED tickets PARKED behind Secuura: WED-169 to WED-178. For WED-176 when WED work resumes: the dashboard's writer collides with pulls and pushes; digests and rules card collide when two seats boot within minutes; the usage gate prints a 100 percent stop with WED_USAGE_STOP unset; the capacity line's 7 against the rules card's 24; the note tool's 120-second receipt window.
+- Secuura findings not yet placed: the team's update-your-local-develop note after two merges (a message to people: Kam's); whether closing KS-678 told Peter; KS-1184 and KS-2006 still say 'KS-1087 item 2' (now KS-2379); KS-2376's auto-made link and one word in KS-1087's close comment (no seat has an edit tool); Seat S 131st's hash list is mode 644; a document row on Kintsugi updated 29 Nov 06:55:39Z by an unknown writer; 15 uncommitted older daily notes in the vault; the session hook still invites the seen call; whose nod demo needs; a ruling on the one REFUSE row before any demo apply; demo needs a redeploy past the KS-2366 fix; PR 2297's body says KS-1688 is held (merged history; the KS-1688 PR body says what is true).
+- Rule 3c (ledger archive) falls due on 1 Dec (rows of 27 Nov). Still owed: the mark text on card secuura-ks1695-ownerless-records-who-reads-1020 that says KS-1688 is held; the consolidation AUDIT NOTE from the draft. A seat that rotates in adds its own retro lines, not a second morning card. This seat's wrap duties (retro, history entry, ledger rows) are NOT yet done.
+- A notice line to the Tuesday and Friday seats: the shared launcher's wednesday model line changed (commit f354c46345); their branches are untouched.
+- This seat's wrap duties are NOT done: the retro, the history entry, ledger rows (slips so far: acts chained in one call four times; one sentence to Kam ahead of its act, 'the brief is prepared'; no lesson file written).
+
+## OPEN CARDS
+- ONE of this seat's: secuura-ks1933-second-payment-between-one-key-or-short-list-1130 (default a). Ruled today and NOT yet delivered: the merge-order card (the squash), the recipient card (a later PR), the demo chain-lookup card (the round's results), wed-plan-1130 (mark against the note at the wrap).
+
+## GRANTS IN PLAY
+- The register `0_Brain/tasks/EXPIRING-GRANTS.md` is the authority.
+- Secuura board grant: outer read Fri 2026-12-04. Secuura deploy word and close, merge and archive word: both to the END OF SUNDAY 2026-12-06 (Kintsugi first, demo only with a nod, only merged and gated work). The KS-1991 dry run, the KS-1933 build, the PR 2298 merge and the demo lookup each rest on their own ruled card.
+- Usage: weekly gauge 64% by the usage gate's line at the last launch; this seat's Fable allowance read 80% at boot (renews 6 Dec).
+
 # ARCHIVED 2026-11-30 07:04:26 AEDT | block written 2026-11-30 06:49:42 AEDT | 9109 bytes | sha256 502f956c3ad7d33d
 
 ## FLOOR
