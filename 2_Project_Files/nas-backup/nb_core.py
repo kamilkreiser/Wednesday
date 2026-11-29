@@ -798,6 +798,7 @@ def ensure_dest_chain(root_existing, rel_parts, create):
 
 
 DEST_SUBFOLDERS = ("versions", "manifests", "runs", "_tmp_incoming")
+STAMP_TAGS = ("",) + tuple("_pass%d" % n for n in range(2, MAX_PASSES + 1))
 
 
 def dest_file_names(croot, stamp, set_names=()):
@@ -821,7 +822,7 @@ def linked_file(paths):
     return None
 
 
-def dest_escape(ctx, client, dest=None):
+def dest_escape(ctx, client, dest=None, stamp=None):
     """ROUND 4 (third check, finding 2). Returns None when every folder this tool writes for `client` resolves
     INSIDE the seat's own folder, realpath(<NAS>/<Client>/<Seat>/nightly-backup); else one sentence naming the
     first that does not. Looked at: the set's destination (current/<dest>, when `dest` is given), versions,
@@ -831,6 +832,11 @@ def dest_escape(ctx, client, dest=None):
     paths = [os.path.join(croot, sub) for sub in DEST_SUBFOLDERS]
     if dest is not None:
         paths.insert(0, os.path.join(croot, "current", *dest.split("/")))
+    if dest is not None and stamp is not None:
+        # ROUND 4b (ANSWER-7): this run's own versions folders have a PREDICTABLE name (the run stamp). The tool moves
+        # type-changed entries into them and hands them to the engine as --backup-dir; a link planted at that name
+        # would carry those writes out. realpath of a path that does not exist yet still resolves a link above it.
+        paths += [os.path.join(croot, "versions", stamp + tag, *dest.split("/")) for tag in STAMP_TAGS]
     for p in paths:
         rp = os.path.realpath(p)
         if rp == base or not contains(base, rp):
@@ -1848,7 +1854,7 @@ def backup_body(ctx, mode, stamp, lines, say, st0, run_log, scheduled, out_of_se
                 ensure_dest_chain(os.path.join(c["nas_root"], s["client"]), [ctx.info["cap"], BACKUP_FOLDER], create=True)
             # ROUND 4 (third check, finding 2): BEFORE ANYTHING IS WRITTEN FOR THIS SET, every folder it would write
             # into must resolve inside this seat's own nightly-backup folder. A dry run is held to it as well.
-            esc = dest_escape(ctx, s["client"], s["dest"])
+            esc = dest_escape(ctx, s["client"], s["dest"], stamp)
             if esc:
                 raise Refused("REFUSED — %s; nothing written for set %s" % (esc, s["dest"]))
             if mode == "run":
@@ -2060,6 +2066,10 @@ def backup_body(ctx, mode, stamp, lines, say, st0, run_log, scheduled, out_of_se
                             "set were withdrawn and each file was compared with its source again: %d more are wrong and are "
                             "sent again now" % (len(rest), n_again))
                     # 2. type changes: MOVE the old destination entry into versions/<stamp>/ (never deleted)
+                    if plan["type_changes"]:
+                        esc = dest_escape(ctx, s["client"], s["dest"], stamp)          # ROUND 4b: asked again, the plan took time
+                        if esc:
+                            raise Refused("REFUSED — %s; stopped in set %s before a type-changed entry was moved" % (esc, s["dest"]))
                     for rel, drel, what in plan["type_changes"]:
                         vpath = os.path.join(croot, "versions", stamp, *(s["dest"].split("/") + drel.split("/")))
                         os.makedirs(os.path.dirname(vpath), exist_ok=True)
@@ -2083,7 +2093,7 @@ def backup_body(ctx, mode, stamp, lines, say, st0, run_log, scheduled, out_of_se
                                           "chunk %d of %d" % (c["nas_root"], s["dest"], ci, len(chunks)))
                         # ROUND 4 (finding 2): ... and so is the destination, before every chunk: a symlink put into
                         # the chain while the set is being copied gets at most the one chunk that was in flight.
-                        esc = dest_escape(ctx, s["client"], s["dest"])
+                        esc = dest_escape(ctx, s["client"], s["dest"], stamp)
                         if esc:
                             raise Refused("REFUSED — %s; stopped in set %s before chunk %d of %d"
                                           % (esc, s["dest"], ci, len(chunks)))

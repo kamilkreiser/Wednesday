@@ -334,10 +334,13 @@ mutant G02-readme-written-through-a-link "T35 a dangling link at README.txt: not
 mutant G03-no-file-link-check-before-the-manifest "T35 a link at the COMPLETE marker" '            if lk:
                 escapes.append(' '            if False:
                 escapes.append('
-mutant G04-complete-marker-not-looked-at "T35 a link at the COMPLETE marker" 'os.path.join(croot, "runs", "RUN_%s_COMPLETE.txt" % stamp),' 'os.path.join(croot, "runs", "RUN_%s_COMPLETE.txt.not" % stamp),'
+mutant G04-complete-marker-not-looked-at "T35 a link at the COMPLETE marker" '"RUN_%s_COMPLETE.txt" % stamp),
+             os.path.join(croot, "manifests"' '"RUN_%s_COMPLETE.txt.not" % stamp),
+             os.path.join(croot, "manifests"'
 mutant G05-manifest-not-looked-at "T35 a link at the manifest" 'os.path.join(croot, "manifests", "%s_manifest.json" % stamp)]' 'os.path.join(croot, "manifests", "%s_manifest.json.not" % stamp)]'
 mutant G06-symlink-lists-not-looked-at "T35 a link at the symlink list" ' for n in set_names]' ' for n in ()]'
 mutant G07-readme-not-looked-at "T35 a link at README.txt pointing at an EXISTING outside file: exit 2" 'names = [os.path.join(croot, "README.txt"),' 'names = [os.path.join(croot, "README.txt.not"),'
+mutant G08-stamped-versions-folder-not-looked-at "T35 a link at this run's own versions/<stamp> name" '    if dest is not None and stamp is not None:' '    if False:'
 wait
 
 echo
