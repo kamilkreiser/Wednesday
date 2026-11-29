@@ -1,0 +1,40 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb2/cbc897/harness/qgb_harness.rs	2026-11-30 02:14:04
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb2/cbc897/harness/qgb2_harness.rs	2026-11-30 03:42:36
+@@ -1,4 +1,4 @@
+-//! QA-GATE-BIND's own differential harness (NOT part of the repository; copied byte-identical into a
++//! QA-GATE-BIND's own differential harness (R2 copy: three marked additions) (NOT part of the repository; copied byte-identical into a
+ //! base tree and a head tree under the check's scratch, run there with `--release`).
+ //! env: QGB_SEED (u64), QGB_SIDE (`base` | `head`), QGB_OUT (output file, one JSON cell per line).
+ //! It drives the REAL coagent-hook against a REAL gated coagentd (an ungated guest sends the peer
+@@ -121,7 +121,7 @@
+         ("null", Some(Value::Null), false),
+         ("number", Some(json!(7)), false),
+         ("object", Some(json!({"id": r.tuid()})), false),
+-        ("empty", Some(json!("")), true),
++        ("empty", Some(json!("")), false),
+         ("one_byte", Some(json!("q")), true),
+         ("exactly_256", Some(json!(format!("toolu_{}", "a".repeat(250)))), true),
+         ("bytes_257", Some(json!(format!("toolu_{}", "b".repeat(251)))), false),
+@@ -496,6 +496,8 @@
+                         }
+                     }
+                     gg.status(&format!("tuid:{name}:status"));
++                    let gf = gate_file(&dh);
++                    gg.o.cell(&format!("tuid:{name}:gate"), gf);
+                 }
+                 // The same ids through the gate command raw (escaped forms, a lone surrogate).
+                 let s3 = gg.r.session();
+@@ -809,6 +811,13 @@
+         ("read_other_key", "inbox_read", Some(json!({"a": 1})), false),
+         ("read_args_array_id", "inbox_read", Some(json!([x])), false),
+         ("wait_args_array", "wait", Some(json!([1])), false),
++        ("read_args_array_x", "inbox_read", Some(json!(["x"])), false),
++        ("read_args_number", "inbox_read", Some(json!(5)), false),
++        ("read_args_true", "inbox_read", Some(json!(true)), false),
++        ("wait_args_array_x", "wait", Some(json!([1, "x"])), false),
++        ("wait_args_array_null", "wait", Some(json!([1, null])), false),
++        ("wait_args_string", "wait", Some(json!("x")), false),
++        ("wait_args_number", "wait", Some(json!(1)), false),
+         ("wait_plain", "wait", Some(json!({"timeout_s": 1})), false),
+         ("wait_call_id", "wait", Some(json!({"timeout_s": 1, "call_id": x})), true),
+         ("wait_call_id_null", "wait", Some(json!({"timeout_s": 1, "call_id": null})), true),
