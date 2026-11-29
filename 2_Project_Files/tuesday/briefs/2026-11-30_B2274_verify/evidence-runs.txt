@@ -1,0 +1,350 @@
+# gate B2274 evidence: runs (each block is a program's output, copied by program from /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274)
+
+== bootcheck-gate.txt
+WORK /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/scratch/boot/run-20261130T005348
+BASH GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+SCRIPT sha256 8d6878ebb566089a33a0137395de56158f5b440353d427e4cb3a24f17d0af3e3  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/boot.sh
+SCRIPT sha256 ee4fea0ad6bd67876fc15fa6dcd4f968f4e3dc7f768e31e02794281b44c30eed  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/backup.sh
+SCRIPT sha256 b63f3d72343cad7997eab56a8da11f89665b2e8311efa5250fd1582c09f50f13  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/compose.json
+SCRIPT sha256 bdb930cdf6fa4c51c43fa49bbfa2e30a810bd826cfc145afde81378e4c7ed1df  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/scratch/main-compose.json
+PASS B01 bash -n of both scripts rc 0
+  CONTROL B01 an unclosed if appended: FIRED
+PASS B02 a bad image digest (empty, 63 hex, 64 zeros, not hex, upper case): exit non-zero before any network call
+  CONTROL B02 a boot that checks only the length: FIRED
+PASS B03 a tarball whose digest differs: no docker load, the file under quarantine/, exit non-zero
+  CONTROL B03 the digest check removed: FIRED
+PASS B04 the CANARY secret values in no byte of stdout, stderr or fake.log; each exactly once, in its file (postgres-password under db/, the TLS values under kv/)
+  CONTROL B04 a copy that echoes one value: FIRED
+PASS B05 kv/ and db/ mode 0700, each secret file 0400; a chown 1654:1654 of each kv file and 0:0 of the db file
+  CONTROL B05 a copy that writes 0644: FIRED
+PASS B06 no file system: ONE mkfs.ext4 on SUITE_DATA_DEVICE; ext4 present: NO mkfs
+  CONTROL B06 a copy without the blkid guard: FIRED
+PASS B07 order: disk mounted, secrets staged, tarball verified, docker load, compose up
+  CONTROL B07 a copy that starts compose first: FIRED
+PASS B08 a second run on the same SUITE_ROOT: exit 0, no second mkfs, secrets re-staged, compose up again
+  CONTROL B08 a copy that refuses an existing folder: FIRED
+PASS B09 the vault answers 403 for postgres-password: exactly SUITE_RETRIES GETs, the sleeps recorded, exit non-zero naming it, no compose up
+  CONTROL B09 a copy with no bound (the fake stops it past 50): FIRED
+PASS B10 metadata calls: Metadata: true, --noproxy *, the token path, vault or storage resource; no token printed; argv-token 0 on every event; config-bearer 6 [events 24, argv-token sum 0, config-bearer sum 6]
+  CONTROL B10 a copy that logs the token: FIRED [failed: no token in stdout, stderr or fake.log] [events 24, argv-token sum 0, config-bearer sum 6]
+  CONTROL B10 fetch_secret in main's argument form: FIRED [failed: argv-token 0 on every event; config-bearer sum 6] [events 24, argv-token sum 4, config-bearer sum 2]
+  CONTROL B10 fetch_blob in main's argument form: FIRED [failed: argv-token 0 on every event; config-bearer sum 6] [events 24, argv-token sum 2, config-bearer sum 4]
+PASS B11 azbridge: no config secret: one line, no enable, exit 0; a .deb whose digest differs: no dpkg, exit non-zero; with config: enabled, 0600
+  CONTROL B11 a copy that enables anyway: FIRED
+  CONTROL B11 a copy that installs before the check: FIRED
+PASS B12 backup.sh: an empty dump: exit non-zero, no PUT; a dump: ONE PUT to backups/printsuite/<stamp>.sql.gz, BlockBlob, bearer, no sig, no key [events 3, argv-token sum 0, config-bearer sum 1]
+  CONTROL B12 a copy that sends an empty dump: FIRED [failed: empty dump: exit non-zero, no PUT] [events 3, argv-token sum 0, config-bearer sum 1]
+  CONTROL B12 a copy that adds ?sig=x: FIRED [failed: landed PUT properties (URL, BlockBlob, no sig, no key, no token in the log)] [events 3, argv-token sum 0, config-bearer sum 1]
+  CONTROL B12 the PUT in main's argument form: FIRED [failed: argv-token 0 on every event; config-bearer sum 1; the PUT holds -H If-None-Match: *] [events 3, argv-token sum 1, config-bearer sum 0]
+  CONTROL B12 If-None-Match removed: FIRED [failed: the PUT holds -H If-None-Match: *] [events 3, argv-token sum 0, config-bearer sum 1]
+PASS B13 the boot env missing each key in turn: exit non-zero naming it, before any network call
+  CONTROL B13 a copy that defaults a missing SUITE_KV_URI: FIRED
+PASS B14 nothing outside SUITE_ROOT is written (listing of <lane>/scratch/ minus SUITE_ROOT equal, boot then backup)
+  CONTROL B14 a copy that writes <SUITE_ROOT>/../leak: FIRED
+PASS B15 after a good boot: db's /run mounts hold exactly postgres-password; server's exactly the TLS certificate and key [db sees ['postgres-password']; server sees ['server-tls-cert-pem', 'server-tls-key-pem']]
+  CONTROL B15 main's compose.json in the root (the pair's other half): FIRED [failed: db sees exactly postgres-password; server-tls-key-pem not visible to db] [db sees ['server-tls-cert-pem', 'server-tls-key-pem']; server sees ['server-tls-cert-pem', 'server-tls-key-pem']]
+  CONTROL B15 a boot that stages postgres-password into kv/: FIRED [failed: db sees exactly postgres-password; server sees exactly the TLS certificate and key] [db sees []; server sees ['postgres-password', 'server-tls-cert-pem', 'server-tls-key-pem']]
+PASS B16 a vault token holding a quote, a newline and a url line: exit non-zero naming no vault token, no GET of /secrets/, nothing to elsewhere.example.test
+  CONTROL B16 a copy without the token character check: FIRED [failed: stderr names no vault token; no curl event to /secrets/]
+PARSED-FORM curl with --config -: name curl, args ["--config", "-", "--fail", "--silent", "--show-error", "--proto", "=https", "--max-time", "30", "-w", "\\n%{http_code}", "https://kv-fixture.vault.example.test/secrets/server-tls-cert-pem?api-version=7.4"], argv-token 0, config-bearer 1
+PARSED-FORM curl to the metadata service: name curl, args ["--fail", "--silent", "--show-error", "--max-time", "10", "--noproxy", "*", "-H", "Metadata: true", "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net"], argv-token 0, config-bearer 0
+PARSED-FORM another fake: name mountpoint, args ["-q", "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/scratch/boot/run-20261130T005348/roots/forms-69/var/lib/datasec-suite"], argv-token 0, config-bearer 0
+PARSED-FORM upload line: ['upload 62 bytes']
+PARSED-FORM bad config line (B16's hostile token through a copy without the check): 1 such lines; the event before it: ["--config", "-", "--fail", "--silent", "--show-error", "--proto", "=https", "--max-time", "30", "-w", "\\n%{http_code}", "https://kv-fixture.vault.example.test/secrets/server-tls-cert-pem?api-version
+CONTROLS: 23 of 23 FIRED
+BOOT CELLS: 16 of 16 PASS
+
+== checks-gate.txt
+SET green2; main.json sha256 850c87ca754d2986db72521d8d93d380aa0be9b49729f888c7133695ce202f1e; staged blobs: README.md 1618e9d99705, main.bicep faa221f79d3f, README.md 7643da6ceac4, backup.sh ee4fea0ad6bd, boot.sh 8d6878ebb566, cloud-init.yaml dfe3e7268830, compose.json b63f3d72343c
+PASS S1 paths: 5 rows, all M (deploy/azure/README.md, packaging/linux/README.md, packaging/linux/backup.sh, packaging/linux/boot.sh, packaging/linux/compose.json); main.bicep (sha256 faa221f79d3f70ef), cloud-init.yaml (sha256 dfe3e72688307cb5) and Dockerfile (sha256 b062d7bea04326af) equal to BASE's blobs
+  CONTROL S1 one extra staged file: FIRED (name-status [('A', 'packaging/linux/extra.txt'), ('M', 'deploy/azure/README.md'), ('M', 'packaging/linux/README.md'), ('M', 'packaging/linux/backup.sh'), ('M', )
+  CONTROL S1 one changed landed line (line 100): FIRED (deploy/azure/main.bicep differs from BASE's blob)
+  CONTROL S1 a changed Dockerfile: FIRED (Dockerfile differs from BASE)
+PASS S2 build: 0 Warning/Error lines; last 'BUILD green2: OK (0 warnings)'
+  CONTROL S2 a planted Warning BCP line in a copy of the log: FIRED (1 Warning/Error lines; last 'BUILD green2: OK (0 warnings)')
+PASS S3 resources: 21 resources (13 landed + 8 new)
+  CONTROL S3 one planted extra resource: FIRED (22 resources (13 landed + 8 new): [('Microsoft.Network/publicIPAddresses', 'oxpd2-mock-pip-extra')])
+PASS S4 NSG (P4): outbound allow-out-pe-443 100, allow-out-pe-9400-9599 110, allow-out-entra-443 120, allow-out-keyvault-443 130, allow-out-storage-443 140, allow-out-internet-443 150, deny-all-outbound 4096; deny-all-outbound 4096 the highest; inbound only deny-all-inbound; no Allow on 80 or *; Internet only by allow-out-internet-443
+  CONTROL S4 an outbound allow at 4097: FIRED (outbound rules [('allow-out-pe-443', 100), ('allow-out-pe-9400-9599', 110), ('allow-out-entra-443', 120), ('allow-out-keyvault-443', 130), ('allow-out-storage-4)
+  CONTROL S4 an inbound allow: FIRED (inbound rules [('deny-all-inbound', 'Deny', 4096), ('allow-in-443', 'Allow', 200)])
+  CONTROL S4 a port-80 allow: FIRED (outbound rules [('allow-out-pe-443', 100), ('allow-out-pe-9400-9599', 110), ('allow-out-entra-443', 120), ('allow-out-keyvault-443', 130), ('allow-out-storage-4)
+PASS S5 storage and disk: storage allowSharedKeyAccess false, allowBlobPublicAccess false, minimumTlsVersion "TLS1_2", supportsHttpsTrafficOnly true; disk networkAccessPolicy DenyAll
+  CONTROL S5 allowSharedKeyAccess true: FIRED (differs: ['allowSharedKeyAccess'])
+  CONTROL S5 allowBlobPublicAccess true: FIRED (differs: ['allowBlobPublicAccess'])
+  CONTROL S5 minimumTlsVersion TLS1_0: FIRED (differs: ['minimumTlsVersion'])
+  CONTROL S5 supportsHttpsTrafficOnly false: FIRED (differs: ['supportsHttpsTrafficOnly'])
+  CONTROL S5 disk networkAccessPolicy AllowAll: FIRED (differs: ['disk networkAccessPolicy'])
+PASS S6 boot assembly: line 1 #cloud-config, JSON after it; 4 tokens once each; 7 write_files paths; 3 runcmd; boot env 14 keys; compiled assembly equal; custom data 33084 characters (limit 65,536), sha256 c89765eb213b8a2ee4984f5b99a234bfaabcfb5fe73905e43f1d6375e94b150c
+  CONTROL S6 a token twice: FIRED (token counts {'@BOOT_SH_B64@': 1, '@BACKUP_SH_B64@': 1, '@COMPOSE_B64@': 2, '@BOOT_ENV_B64@': 1})
+  CONTROL S6 a missing #cloud-config: FIRED (line 1 is '{')
+  CONTROL S6 an eighth write_files path: FIRED (write_files ['/usr/local/sbin/datasec-suite-boot', '/usr/local/sbin/datasec-suite-backup', '/etc/datasec-suite/compose.json', '/etc/datasec-suite/boot.env', '/e)
+PASS S7 no secrets: 0 value-shaped secrets in the 7 files (15 lines name a password, none with a value)
+  CONTROL S7 one private key block: FIRED (hits ['packaging/linux/README.md:2 BEGIN [A-Z ]*PRIVATE KEY'])
+  CONTROL S7 one AccountKey=: FIRED (hits ['packaging/linux/README.md:2 AccountKey='])
+  CONTROL S7 one SharedAccessKey=: FIRED (hits ['packaging/linux/README.md:2 SharedAccessKey='])
+  CONTROL S7 one sig=: FIRED (hits ['packaging/linux/README.md:2 sig='])
+  CONTROL S7 one password value: FIRED (hits ['packaging/linux/README.md:2 password\\s*[:=]\\s*\\S'])
+  CONTROL S7 one ssh-rsa key: FIRED (hits ['packaging/linux/README.md:2 ssh-rsa AAAA'])
+PASS S8 compose: services server and db with D12's properties exactly (db's secrets volume /run/datasec-suite/db); no db volume on, under or above /run/datasec-suite/kv; no privileged, network_mode, cap_add, pid, ipc or docker.sock; db no ports; server ports [127.0.0.1:443:8443]; both pull_policy never
+  CONTROL S8 privileged true: FIRED (a service sets privileged)
+  CONTROL S8 0.0.0.0:443:8443: FIRED (server ports ['0.0.0.0:443:8443'])
+  CONTROL S8 a ports on db: FIRED (db has ports)
+  CONTROL S8 db mounting the kv folder (main's line 34): FIRED (db mounts /run/datasec-suite/kv (the kv folder, under it or a parent of it))
+PASS S9 boot script hygiene: boot.sh and backup.sh: line 2 set -euo pipefail; no set -x, curl -v, --trace, --insecure, curl -k; http:// only to 169.254.169.254, each such curl with --noproxy '*'; every other curl has --proto =https and --fail; /bin/bash -n rc 0
+  CONTROL S9 set -x: FIRED (packaging/linux/boot.sh:273 a forbidden option)
+  CONTROL S9 curl -v: FIRED (packaging/linux/boot.sh:138 a forbidden option)
+  CONTROL S9 --trace: FIRED (packaging/linux/backup.sh:88 a forbidden option)
+  CONTROL S9 --insecure: FIRED (packaging/linux/boot.sh:144 a forbidden option)
+  CONTROL S9 curl -k: FIRED (packaging/linux/backup.sh:88 curl -k)
+  CONTROL S9 plain http: FIRED (packaging/linux/boot.sh:24 plain http)
+  CONTROL S9 a curl without --proto: FIRED (packaging/linux/boot.sh:138 a curl without --proto =https and --fail)
+  CONTROL S9 line 2 changed: FIRED (packaging/linux/backup.sh: lines 1 and 2)
+  CONTROL S9 bash -n failure: FIRED (packaging/linux/boot.sh: bash -n rc 2)
+  CONTROL S9 --noproxy '*' removed from boot.sh's metadata call: FIRED (packaging/linux/boot.sh:121 a metadata curl without --noproxy '*')
+PASS S10 words: WORDS: clean (2 files); B2xxx counts 0 and 0
+  CONTROL S10 a B-number and a banned word in the added lines: FIRED (WORDS: 1 hits; B2xxx counts 1 and 0)
+PASS S11 OS disk storage type (L3): VM osDisk.managedDisk.storageAccountType "StandardSSD_LRS"
+  CONTROL S11 osDisk storage type flipped to Premium_LRS: FIRED (VM osDisk.managedDisk.storageAccountType "Premium_LRS")
+PASS S12 compiled template only in the boot text (Q2): green sha256 1b038e5a9fe4445a (= the round-1 what-if input); differing leaves 4: metadata._generator.templateHash, variables.$fxv#1, variables.$fxv#2, variables.$fxv#3; each $fxv leaf decodes to its file (BASE's in green, the index's in green2); $fxv#1 to #3 referenced only in variables.cloudInit; variables('cloudInit') only in resources[14].properties.osProfile.customData
+  CONTROL S12 green2 with deny-all-outbound's priority 4096 -> 4000: FIRED (leaves outside the boot text differ: ['resources[0].properties.securityRules[7].properties.priority'])
+  CONTROL S12 green2 whose outputs gain [variables('cloudInit')]: FIRED (leaves outside the boot text differ: ['outputs.plantedBootText.type', 'outputs.plantedBootText.value'])
+PASS S13 no bearer as a curl argument (M2): 0 -H Authorization lines; 3 token lines in the stdin form (printf header ... | curl --config -), every other token line a get_token call
+  CONTROL S13 BASE's two scripts (main's argument form): FIRED (3 lines: packaging/linux/boot.sh:130 -H Authorization; packaging/linux/boot.sh:135 -H Authorization; packaging/linux/backup.sh:82 -H Authorization)
+PASS S14 README sentences (M1): azure/README.md 'Trusted Launch, a StandardSSD OS disk)' 0 (want 0); azure/README.md 'are checked over the compiled template, ' 1 (want 1); linux/README.md 'passed to curl as a command-line argumen' 0 (want 0); linux/README.md 'A token reaches curl only as its configu' 1 (want 1)
+  CONTROL S14 BASE's two READMEs: FIRED (azure/README.md 'Trusted Launch, a StandardSSD OS disk)' 1 (want 0); azure/README.md 'are checked over the compiled template, ' 0 (want 1); linux/README.md 'pas)
+  CONTROL S10 the B-number pattern over foundation.parameters.json counts 1 (want 1): FIRED
+CONTROLS: 43 of 43 FIRED
+CHECKS: 14 of 14 PASS
+
+== probes.txt (gate probes over the runner's fakes)
+PASS E1 boot: no fake's environment holds a plan token [rc 0, fake calls 24, env-token sum 0]
+PASS E1 backup: no fake's environment holds a plan token [rc 0, fake calls 3, env-token sum 0]
+PASS E1 control (export KV_TOKEN ST_TOKEN): env-token counted [fake calls 24, env-token sum 27]
+PASS H boot vault token space refused
+PASS H boot storage token space refused
+PASS H backup storage token space refused
+PASS H boot vault token backslash refused
+PASS H boot storage token backslash refused
+PASS H backup storage token backslash refused
+PASS H boot vault token percent refused
+PASS H boot storage token percent refused
+PASS H backup storage token percent refused
+PASS H boot vault token quote refused
+PASS H boot storage token quote refused
+PASS H backup storage token quote refused
+PASS H boot vault token dquote refused
+PASS H boot storage token dquote refused
+PASS H backup storage token dquote refused
+PASS H boot vault token cr refused
+PASS H boot storage token cr refused
+PASS H backup storage token cr refused
+PASS H boot vault token tab refused
+PASS H boot storage token tab refused
+PASS H backup storage token tab refused
+PASS H boot vault token empty refused
+PASS H boot storage token empty refused
+PASS H backup storage token empty refused
+PASS H boot vault token newline-url refused
+PASS H boot storage token newline-url refused
+PASS H backup storage token newline-url refused
+PASS J a JWT-shaped vault token passes; bearer on stdin only [rc 0 argv 0 cfg 6]
+INFO R upgrade in place without a reboot (main's boot, then the round's, same /run): rc 0 0; {'db': ['postgres-password'], 'server': ['postgres-password', 'server-tls-cert-pem', 'server-tls-key-pem']}
+PROBES: 31 of 31 PASS
+
+== leafdiff.txt (gate's own flatten, empty containers counted)
+LEAVES a 384 b 384 differing 4
+DIFF metadata._generator.templateHash
+DIFF variables.$fxv#1
+DIFF variables.$fxv#2
+DIFF variables.$fxv#3
+REF variables('$fxv#0') in: ['variables.cloudInit']
+REF variables('$fxv#1') in: ['variables.cloudInit']
+REF variables('$fxv#2') in: ['variables.cloudInit']
+REF variables('$fxv#3') in: ['variables.cloudInit']
+REF variables('$fxv#4') in: []
+REF variables('cloudInit') in: ['resources[14].properties.osProfile.customData']
+REF variables('bootEnv') in: ['variables.cloudInit']
+VARS ['$fxv#0', '$fxv#1', '$fxv#2', '$fxv#3', 'bootEnv', 'cloudInit', 'privateEndpointSubnetName', 'relayPrivateDnsZoneName', 'serverSecretNames', 'serverSubnetName']
+FXV $fxv#0 not base64 2740
+FXV $fxv#1 b64 decodes, sha256 8d6878ebb566089a 10607
+FXV $fxv#2 b64 decodes, sha256 ee4fea0ad6bd6787 4011
+FXV $fxv#3 b64 decodes, sha256 b63f3d72343cad79 1252
+
+== curl-config.txt (macOS curl --config - via --libcurl, file:// only)
+curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+good:   slist1 = curl_slist_append(slist1, "Authorization: Bearer CANARY-tok.en_1-2");
+good:   curl_easy_setopt(hnd, CURLOPT_URL, "file:///dev/null");
+hostile-without-D2:   slist1 = curl_slist_append(slist1, "Authorization: Bearer CANARY");
+hostile-without-D2:   slist2 = curl_slist_append(slist2, "Authorization: Bearer CANARY");
+hostile-without-D2:   curl_easy_setopt(hnd, CURLOPT_URL, "file:///etc/hosts");
+hostile-without-D2:   curl_easy_setopt(hnd, CURLOPT_URL, "file:///dev/null");
+
+== build-green.txt
+INPUT SHA256 faa221f79d3f70eff9083d9fe52e370e7c158d81d0f8b67b9f28a8d84f1cfe87  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/baseclone/deploy/azure/main.bicep
+INPUT SHA256 dfe3e72688307cb5208812b5e76c23f31ecef6aeeff1cfb3b5ec688f256c8ee8  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/baseclone/packaging/linux/cloud-init.yaml
+INPUT SHA256 6d54d480d8c0a51d10796e7fa82e9e140fca6b58222113ca835c8ad02b42de85  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/baseclone/packaging/linux/boot.sh
+INPUT SHA256 d46ea0e70937300affc68e5a900ddd39cc0547b6d9f276be4fe8ff26b3dac136  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/baseclone/packaging/linux/backup.sh
+INPUT SHA256 bdb930cdf6fa4c51c43fa49bbfa2e30a810bd826cfc145afde81378e4c7ed1df  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/baseclone/packaging/linux/compose.json
+INPUT SHA256 ff1adf6516d112768c06adb5b73b082f81a5f0d13465b5bd483917d8c2ee3e7d  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/gate/whatif/server.parameters.json
+BICEP-RC 0
+BICEP-STDOUT-BEGIN
+
+BICEP-STDOUT-END
+BICEP-STDERR-BEGIN
+
+BICEP-STDERR-END
+SHA256 faa221f79d3f70eff9083d9fe52e370e7c158d81d0f8b67b9f28a8d84f1cfe87  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/deploy/azure/main.bicep
+SHA256 dfe3e72688307cb5208812b5e76c23f31ecef6aeeff1cfb3b5ec688f256c8ee8  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/packaging/linux/cloud-init.yaml
+SHA256 6d54d480d8c0a51d10796e7fa82e9e140fca6b58222113ca835c8ad02b42de85  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/packaging/linux/boot.sh
+SHA256 d46ea0e70937300affc68e5a900ddd39cc0547b6d9f276be4fe8ff26b3dac136  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/packaging/linux/backup.sh
+SHA256 bdb930cdf6fa4c51c43fa49bbfa2e30a810bd826cfc145afde81378e4c7ed1df  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/packaging/linux/compose.json
+SHA256 ff1adf6516d112768c06adb5b73b082f81a5f0d13465b5bd483917d8c2ee3e7d  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/parameters.json
+SHA256 1b038e5a9fe4445a8df1b61f9a6c97e2adfa848dd2cb98a69d756378a58eb3c4  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green/main.json
+BUILD green: OK (0 warnings)
+
+== build-green2.txt
+INPUT SHA256 faa221f79d3f70eff9083d9fe52e370e7c158d81d0f8b67b9f28a8d84f1cfe87  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/deploy/azure/main.bicep
+INPUT SHA256 dfe3e72688307cb5208812b5e76c23f31ecef6aeeff1cfb3b5ec688f256c8ee8  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/cloud-init.yaml
+INPUT SHA256 8d6878ebb566089a33a0137395de56158f5b440353d427e4cb3a24f17d0af3e3  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/boot.sh
+INPUT SHA256 ee4fea0ad6bd67876fc15fa6dcd4f968f4e3dc7f768e31e02794281b44c30eed  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/backup.sh
+INPUT SHA256 b63f3d72343cad7997eab56a8da11f89665b2e8311efa5250fd1582c09f50f13  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/clone/packaging/linux/compose.json
+INPUT SHA256 ff1adf6516d112768c06adb5b73b082f81a5f0d13465b5bd483917d8c2ee3e7d  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/lane/gate/whatif/server.parameters.json
+BICEP-RC 0
+BICEP-STDOUT-BEGIN
+
+BICEP-STDOUT-END
+BICEP-STDERR-BEGIN
+
+BICEP-STDERR-END
+SHA256 faa221f79d3f70eff9083d9fe52e370e7c158d81d0f8b67b9f28a8d84f1cfe87  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/deploy/azure/main.bicep
+SHA256 dfe3e72688307cb5208812b5e76c23f31ecef6aeeff1cfb3b5ec688f256c8ee8  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/packaging/linux/cloud-init.yaml
+SHA256 8d6878ebb566089a33a0137395de56158f5b440353d427e4cb3a24f17d0af3e3  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/packaging/linux/boot.sh
+SHA256 ee4fea0ad6bd67876fc15fa6dcd4f968f4e3dc7f768e31e02794281b44c30eed  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/packaging/linux/backup.sh
+SHA256 b63f3d72343cad7997eab56a8da11f89665b2e8311efa5250fd1582c09f50f13  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/packaging/linux/compose.json
+SHA256 ff1adf6516d112768c06adb5b73b082f81a5f0d13465b5bd483917d8c2ee3e7d  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/parameters.json
+SHA256 850c87ca754d2986db72521d8d93d380aa0be9b49729f888c7133695ce202f1e  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s343/g2274/rb/whatif/green2/main.json
+BUILD green2: OK (0 warnings)
+
+== hosted.txt
+00:56:45 check runs 4: linux completed success | rules completed success | secret-scan completed success | windows completed success
+RUN linux | completed | success | app github-actions | started 2026-11-29T13:41:33Z | completed 2026-11-29T13:44:03Z | job 141364745721
+RUN rules | completed | success | app github-actions | started 2026-11-29T13:41:34Z | completed 2026-11-29T13:41:41Z | job 141364745962
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T13:41:33Z | completed 2026-11-29T13:42:05Z | job 141364745921
+RUN windows | completed | success | app github-actions | started 2026-11-29T13:41:34Z | completed 2026-11-29T13:47:24Z | job 141364745898
+check runs beside the four: 0 []
+JOB linux | run 46268793396 | attempt 1 | success | steps 12, every step success or skipped: True | log bytes 66246 | echo lines left out 85
+   OK   count 2 (required 2) | total: 3316
+   OK   count 1 (required 1) | succeeded: 3312
+   OK   count 1 (required 1) | skipped: 4
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (30 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 4']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB windows | run 46268793396 | attempt 1 | success | steps 11, every step success or skipped: True | log bytes 65714 | echo lines left out 76
+   OK   count 2 (required 2) | total: 3316
+   OK   count 1 (required 1) | succeeded: 3295
+   OK   count 1 (required 1) | skipped: 21
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (31 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 21']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB secret-scan | run 46268793396 | attempt 1 | success | steps 9, every step success or skipped: True | log bytes 38939 | echo lines left out 149
+   OK   count 1 (required 1) | PLANTED-CONTROL secret-scan: rc 1
+   OK   count 1 (required 1) | PLANTED-CONTROL neutral-scan: planted in 11 places, found by name 1, found under a neutral name 25 of 25, rc 1
+   OK   count 1 (required 1) | NEUTRAL-SCAN: stored objects
+   OK   count 1 (required 1) | objects of this commit not among them 0
+   OK   count 1 (required 1) | commits scanned.
+   OK   count 3 (required 3) | no leaks found
+   OK   count 2 (required 2) | NEUTRAL-EXPORT: listed
+   OK   count 2 (required 2) | , wrong 0
+   OK   count 1 (required 1) | NEUTRAL-SCAN-REACH:
+   OK   count 1 (required 1) | not among the stored objects 0
+   WHOLE | 1:41PM INF 205 commits scanned.
+   WHOLE | NEUTRAL-EXPORT: listed 18, copies of the right length 36, wrong 0
+   WHOLE | NEUTRAL-EXPORT: listed 2643, copies of the right length 5286, wrong 0
+   WHOLE | NEUTRAL-SCAN: stored objects 2643 (1380 blob, 212 commit, 1051 tree), copies written 5286, objects of this commit not among them 0
+   WHOLE | NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches 2643, not among the stored objects 0
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB rules | run 46268793396 | attempt 1 | success | steps 6, every step success or skipped: True | log bytes 37771 | echo lines left out 42
+   OK   count 1 (required 1) | Ran 117 tests in
+   OK   count 1 (required 1) | UNIT-TEST FLOOR: ran 117, floor 117
+   OK   count 1 (required 1) | RULES: clean (863 files)
+   OK   count 2 (required 2) | lines exactly OK
+   control NOT-A-LINE-OF-ANY-LOG count 0
+HOSTED f4c2dadf8a3df39d22821607da5339df91107fa6: PASS
+
+== hosted-ctl.txt (control --total 3317)
+00:56:54 check runs 4: linux completed success | rules completed success | secret-scan completed success | windows completed success
+RUN linux | completed | success | app github-actions | started 2026-11-29T13:41:33Z | completed 2026-11-29T13:44:03Z | job 141364745721
+RUN rules | completed | success | app github-actions | started 2026-11-29T13:41:34Z | completed 2026-11-29T13:41:41Z | job 141364745962
+RUN secret-scan | completed | success | app github-actions | started 2026-11-29T13:41:33Z | completed 2026-11-29T13:42:05Z | job 141364745921
+RUN windows | completed | success | app github-actions | started 2026-11-29T13:41:34Z | completed 2026-11-29T13:47:24Z | job 141364745898
+check runs beside the four: 0 []
+JOB linux | run 46268793396 | attempt 1 | success | steps 12, every step success or skipped: True | log bytes 66246 | echo lines left out 85
+   DIFF count 0 (required 2) | total: 3317
+   DIFF count 0 (required 1) | succeeded: 3313
+   OK   count 1 (required 1) | skipped: 4
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (30 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 4']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB windows | run 46268793396 | attempt 1 | success | steps 11, every step success or skipped: True | log bytes 65714 | echo lines left out 76
+   DIFF count 0 (required 2) | total: 3317
+   DIFF count 0 (required 1) | succeeded: 3296
+   OK   count 1 (required 1) | skipped: 21
+   OK   count 1 (required 1) | failed: 0
+   OK   count 1 (required 1) | 0 Warning(s)
+   OK   count 1 (required 1) | 0 Error(s)
+   OK   count 1 (required 1) | GUARD: clean (31 files)
+   every total line: ['total: 3316', 'total: 3316'] | skipped: ['skipped: 21']
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB secret-scan | run 46268793396 | attempt 1 | success | steps 9, every step success or skipped: True | log bytes 38939 | echo lines left out 149
+   OK   count 1 (required 1) | PLANTED-CONTROL secret-scan: rc 1
+   OK   count 1 (required 1) | PLANTED-CONTROL neutral-scan: planted in 11 places, found by name 1, found under a neutral name 25 of 25, rc 1
+   OK   count 1 (required 1) | NEUTRAL-SCAN: stored objects
+   OK   count 1 (required 1) | objects of this commit not among them 0
+   OK   count 1 (required 1) | commits scanned.
+   OK   count 3 (required 3) | no leaks found
+   OK   count 2 (required 2) | NEUTRAL-EXPORT: listed
+   OK   count 2 (required 2) | , wrong 0
+   OK   count 1 (required 1) | NEUTRAL-SCAN-REACH:
+   OK   count 1 (required 1) | not among the stored objects 0
+   WHOLE | 1:41PM INF 205 commits scanned.
+   WHOLE | NEUTRAL-EXPORT: listed 18, copies of the right length 36, wrong 0
+   WHOLE | NEUTRAL-EXPORT: listed 2643, copies of the right length 5286, wrong 0
+   WHOLE | NEUTRAL-SCAN: stored objects 2643 (1380 blob, 212 commit, 1051 tree), copies written 5286, objects of this commit not among them 0
+   WHOLE | NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches 2643, not among the stored objects 0
+   control NOT-A-LINE-OF-ANY-LOG count 0
+JOB rules | run 46268793396 | attempt 1 | success | steps 6, every step success or skipped: True | log bytes 37771 | echo lines left out 42
+   OK   count 1 (required 1) | Ran 117 tests in
+   OK   count 1 (required 1) | UNIT-TEST FLOOR: ran 117, floor 117
+   OK   count 1 (required 1) | RULES: clean (863 files)
+   OK   count 2 (required 2) | lines exactly OK
+   control NOT-A-LINE-OF-ANY-LOG count 0
+HOSTED f4c2dadf8a3df39d22821607da5339df91107fa6: FAIL 4 (linux: 'total: 3317' count 0, required 2; linux: 'succeeded: 3313' count 0, required 1; windows: 'total: 3317' count 0, required 2; windows: 'succeeded: 3296' count 0, required 1)
+
+== gitleaks-dir.out
+[90m12:57AM[0m [32mINF[0m [1mscanned ~17844129 bytes (17.84 MB) in 624ms[0m
+[90m12:57AM[0m [32mINF[0m [1mno leaks found[0m
+
+== gitleaks-git.out
+[90m12:57AM[0m [32mINF[0m [1mUnknown SCM platform. Use --platform to include links in findings.[0m [36mhost=[0m
+[90m12:57AM[0m [32mINF[0m [1m1 commits scanned.[0m
+[90m12:57AM[0m [32mINF[0m [1mscanned ~5890 bytes (5.89 KB) in 31ms[0m
+[90m12:57AM[0m [32mINF[0m [1mno leaks found[0m
+
+== scanctl.out (planted control)
+[90m12:57AM[0m [32mINF[0m [1mscanned ~49 bytes (49 bytes) in 865µs[0m
+[90m12:57AM[0m [33mWRN[0m [1mleaks found: 1[0m
+
+== squash-scan.txt (subject with #86)
+SQUASH-SCAN: function neutral_export cut from the workflow (22 lines); scanner options: --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+SQUASH-SCAN: control (the message plus the planted value): rc 1, found 2, stored objects 2, copies written 4
+SQUASH-SCAN: message: rc 0, found 0, stored objects 2, copies written 4
+SQUASH-SCAN: clean

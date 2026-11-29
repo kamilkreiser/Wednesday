@@ -1,0 +1,35 @@
+packaging/linux/boot.sh and backup.sh no longer pass the VM identity's
+bearer token to curl as a command-line argument. Each of the three
+calls that carry it (a vault secret, an image blob, the nightly backup
+PUT) writes one header line with the shell's builtin printf into curl's
+configuration on standard input (--config -), so no process argument
+holds the token. A token from the instance metadata service that holds
+a character outside letters, digits, dot, dash and underscore is
+refused before it is used, since it would otherwise become text inside
+curl's configuration. Both metadata calls carry --noproxy '*', and the
+backup PUT carries If-None-Match: * so a blob of the same name is not
+overwritten.
+
+The database's password is staged into a folder of its own,
+/run/datasec-suite/db (root, mode 0700, the file 0400), and compose.json
+mounts that folder alone into the db container, so PostgreSQL's
+container sees its password and no TLS file; the server's folder keeps
+the TLS certificate and key only. A folder rather than a single-file
+mount, because by Docker's documentation a missing bind source is made
+as a folder, and the boot replaces each secret file whole.
+
+deploy/azure/README.md no longer lists the OS disk among the values in
+what-if's planned payload for the VM, and says the OS disk's storage
+type and the boot text are checked over the compiled template, not in
+what-if's answer. packaging/linux/README.md says the same changes in
+words.
+
+Checked by boot cells against local fakes (the token counted in every
+fake's arguments: none; what each container's secret mount holds; a
+hostile token refused), by static checks, and by comparing the compiled
+template with main's: it differs only in the boot text, which what-if
+shows masked, so no what-if was run. Whether Ubuntu's curl, Docker and
+Blob storage answer as written is measured by a deployed VM's first
+boot. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
