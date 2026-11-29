@@ -1,0 +1,2 @@
+VERDICT WRITTEN PR 2298: NO GO (at head b3d1a2c771447cb9f80559c7cf809c38ac2d2469; full, tier 1)
+G427-1 Major (introduced): a hung creation-row write holds the create/version 201 without bound (40 s measured); fix = bound the two awaits. G427-2/-3 Medium (body/fragment sentences: transfer-custody path; sign-cert/sign-wallet sentence and unstated cost). Access rule itself holds on every cell, both roles. Postgres /private/tmp/g427/pg stopped rc 0 at 16:49:20Z, 0 processes. Verdict: verdict.md here.
