@@ -1,0 +1,38 @@
+f1_freerun.py ; 2026-11-29 13:29:12 AEDT ; 13:29  up 2 days,  3:36, 2 users, load averages: 16.12 19.04 15.14
+  [df / : 113 GiB free ; start ; 13:29:12]
+== R1. SP4 from a copy: atomic replaces, 3 ms pause (the third checker's writer)
+  R1 SP4 replace 0.003               40 rebuilds, 1593 flips: OWN 0, left out 0, refused (rc 5) 40, failed otherwise 0, 'read it again' 120, **OTHER text indexed 0**   control (a finished rebuild of each state): NOT met
+  [df / : 113 GiB free ; after R1 ; 13:29:33]
+== R2. the same writer at other paces (the seat's paced attack, re-derived with my own loop), and a BURST writer (A held, then B for 1 ms, back to A)
+  R2 replace 0.05 jitter             40 rebuilds, 255 flips: OWN 17, left out 23, refused (rc 5) 0, failed otherwise 0, 'read it again' 7, **OTHER text indexed 0**   control (a finished rebuild of each state): met
+  R2 replace 0.15 jitter             40 rebuilds, 117 flips: OWN 20, left out 20, refused (rc 5) 0, failed otherwise 0, 'read it again' 7, **OTHER text indexed 0**   control (a finished rebuild of each state): met
+  R2 replace 0.40 jitter             40 rebuilds, 47 flips: OWN 18, left out 22, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 0**   control (a finished rebuild of each state): met
+  R2b replace burst A,B,A 0.2        40 rebuilds, 186 flips: OWN 40, left out 0, refused (rc 5) 0, failed otherwise 0, 'read it again' 3, **OTHER text indexed 0**   control (a finished rebuild of each state): NOT met
+  [df / : 115 GiB free ; after R2 ; 13:32:05]
+== R4. MINE: the lesson's text is changed through a shared memory map (never msync-ed); the index by atomic replace. Same invariant.
+     first leak: rebuild 7, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R4 mapped text 0.003               40 rebuilds, 3276 flips: OWN 15, left out 19, refused (rc 5) 0, failed otherwise 0, 'read it again' 15, **OTHER text indexed 6**   control (a finished rebuild of each state): met
+     first leak: rebuild 11, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R4 mapped text 0.050               40 rebuilds, 229 flips: OWN 17, left out 21, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 2**   control (a finished rebuild of each state): met
+     first leak: rebuild 15, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R4 mapped text 0.150               40 rebuilds, 105 flips: OWN 15, left out 24, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 1**   control (a finished rebuild of each state): met
+     first leak: rebuild 9, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R4 mapped text 0.400               40 rebuilds, 73 flips: OWN 24, left out 15, refused (rc 5) 0, failed otherwise 0, 'read it again' 1, **OTHER text indexed 1**   control (a finished rebuild of each state): met
+  R4 total rebuilds that indexed the OTHER text with rc 0: 10 of 160
+  [df / : 111 GiB free ; after R4 ; 13:34:46]
+== R5. MINE: two whole lesson folders, each consistent and never edited, change places in one step (RENAME_SWAP)
+     first leak: rebuild 25, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R5 folder swap 0.05                40 rebuilds, 1130 flips: OWN 16, left out 22, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 2**   control (a finished rebuild of each state): met
+     first leak: rebuild 4, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R5 folder swap 0.15                40 rebuilds, 321 flips: OWN 19, left out 18, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 3**   control (a finished rebuild of each state): met
+     first leak: rebuild 32, rc 0, last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched th ; lesson named as left out: False
+  R5 folder swap 0.40                40 rebuilds, 124 flips: OWN 21, left out 18, refused (rc 5) 0, failed otherwise 0, 'read it again' 0, **OTHER text indexed 1**   control (a finished rebuild of each state): met
+  R5 total rebuilds that indexed the OTHER text with rc 0: 6 of 120
+  [df / : 112 GiB free ; after R5 ; 13:37:40]
+== R6. `up`, `check`, `doctor` while one filler lesson is replaced (new text each time) every 3 ms: never GREEN, never OK, never exit 0?
+  still tree: rebuild rc 0
+  outcomes over 3 rounds (1612 replaces): {'check rc 5': 3, 'doctor rc 1': 3, 'up rc 5': 3, 'rebuild rc 5': 3}
+  control, tree still again: up rc 0: check: GREEN, 306 files on disk match the index (built 2026-11-29T13:37:55+11:00); 0 other file(s) matched the allow-lis
+  [df / : 112 GiB free ; end ; 13:37:57]
+postmasters with -D under my scratch: 0 ; all on this Mac: 8
+finished 2026-11-29 13:37:58 AEDT

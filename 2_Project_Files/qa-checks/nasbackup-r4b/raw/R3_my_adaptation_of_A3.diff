@@ -1,0 +1,15 @@
+50,63d49
+< say "== h. many deletions: 700 of 1000 files deleted mid-run at the ceiling conf; are ALL named in the last lines / manifest / state?"
+< fixture h; for i in $(seq 1 1000); do echo "f $i" > "$T/vol/WEDNESDAY/sub/t$i.txt"; done
+< for i in $(seq 1 70000); do :; done
+< "$PY" -c 'import os,sys
+< d=sys.argv[1]
+< for i in range(1001, 70001): open("%s/t%d.txt" % (d, i), "w").write("f")' "$T/vol/WEDNESDAY/sub"
+< CONF_RSYNC="$(mk_stub del650 'if [ "$N" = 1 ]; then for i in $(seq 60001 60650); do mv "$V/sub/t$i.txt" "$STUBDIR/taken/"; done; fi; "$REAL" "$@"; exit $?')"; CONF_CHUNK=70010
+< std_conf "max_deleted_files=100" "max_deleted_fraction=0.01"
+< rc=$(run "$(at 0 1 0)" r); say "  70,002 planned, 650 deleted (allowed 1% = 700): rc=$rc GOOD=$(good r)"
+< say "  DELETED AT SOURCE lines in the run's last lines: $(/usr/bin/grep -c -F '  DELETED AT SOURCE:' "$T/o/r.txt") ; 'and N more' line: $(line r '... and' 1 80)"
+< "$PY" -c 'import json,glob,sys
+< m=json.load(open(sorted(glob.glob(sys.argv[1]+"/lane/manifests/wednesday/*_run_manifest.json"))[-1]))
+< s=json.load(open(sys.argv[1]+"/lane/state/wednesday.json"))
+< print("  manifest deleted_during_run names: %d ; per-set deleted_count=%s names=%d ; state last_good.deleted_during_run names: %d" % (len(m["deleted_during_run"]), m["sets"][0].get("deleted_count"), len(m["sets"][0].get("deleted_during_run", [])), len((s.get("last_good") or {}).get("deleted_during_run", []))))' "$T"

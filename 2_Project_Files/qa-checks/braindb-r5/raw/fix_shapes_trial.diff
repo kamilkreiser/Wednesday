@@ -1,0 +1,32 @@
+247a248,250
+> FOLDERS = []
+> 
+> 
+252a256,263
+>     for absd, d, fst in FOLDERS:
+>         try:
+>             now_d = os.stat(absd, follow_symlinks=False)
+>         except OSError:
+>             now_d = None
+>         if now_d is None or (now_d.st_dev, now_d.st_ino) != (fst.st_dev, fst.st_ino):
+>             moved.append(d + "/")
+>     del FOLDERS[:]
+270c281,283
+<                 except OSError:
+---
+>                     if hashlib.sha256(open_checked(dirfd, name)[0]).digest() != hashlib.sha256(out[rel][1]).digest():
+>                         now = None
+>                 except (Unsafe, OSError):
+298a312,317
+>         try:
+>             lst = os.lstat(absd)
+>         except FileNotFoundError:
+>             continue                                     # no such folder: nothing matched
+>         except OSError as e:
+>             skipped.append((d + "/", "unreadable: %s" % type(e).__name__)); continue
+300c319
+<             continue
+---
+>             skipped.append((d + "/", "symlink" if stat.S_ISLNK(lst.st_mode) else "not a regular file")); continue
+310a330
+>             FOLDERS.append((absd, d, os.fstat(dirfd)))

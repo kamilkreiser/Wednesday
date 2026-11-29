@@ -24,3 +24,66 @@ MUTANTS: 7 of 7 caught on the expected assertion; 0 not
 mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-132418-11408 ; 2026-11-29 13:24:18 AEDT
 -- batch: Qc_value_tierlike_ok Qc_second_block_ok Qc_closed_list_loose Qd_comment_ok Qd_tierlike_line_ok Qd_entity_ok Qd_name_test_put_back Qt_any_bytes ; free 116 GiB ; 13:30:46 ; load averages: 17.04 18.48 15.30
 mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-133047-18186 ; 2026-11-29 13:30:47 AEDT
+Qc_value_tierlike_ok           CAUGHT  3 failing line(s), 1 on the expected assertion  [left-out lessons or their clauses differ from the plan]
+                                 broke: (c) a tier assignment inside another key's value is not refused by (c) (clause (d) still catches it: the clause table goes red)
+Qc_second_block_ok             CAUGHT  3 failing line(s), 1 on the expected assertion  [left-out lessons or their clauses differ from the plan]
+                                 broke: (c) a second frontmatter block is not refused by (c) (clause (d) still catches its tier line: the clause table goes red)
+Qc_closed_list_loose           CAUGHT  24 failing line(s), 4 on the expected assertion  [absent  xcanary504  clause (c): tier P-Acme/Thing ('xcanary504' found 3 time(s) in dump-A.sql)]
+                                 broke: (c) the tier list is not closed: any P- client, and W in other spellings
+Qd_comment_ok                  CAUGHT  18 failing line(s), 3 on the expected assertion  [absent  xcanary706  clause (d): an HTML comment naming a project, without the word tier ('xcanary706' found 6 time(s) in dump-A.sql)]
+                                 broke: (d) an HTML comment no longer leaves the lesson out
+Qd_tierlike_line_ok            CAUGHT  21 failing line(s), 6 on the expected assertion  [absent  xcanary709  clause (d): a body line 'tier: P-Other/X' (a marker without comment syntax) ('xcanary709' found 6 time(s) in dump-A.sql)]
+                                 broke: (d) a tier-like line in the body no longer leaves the lesson out
+Qd_entity_ok                   CAUGHT  16 failing line(s), 1 on the expected assertion  [absent  xcanary715  clause (d): a numeric character reference spelling the first letter of the word tier ('xcanary715' found 3 time(s) in dump]
+                                 broke: (d) a numeric character reference is accepted
+Qd_name_test_put_back          CAUGHT  38 failing line(s), 25 on the expected assertion  [present xneighbour741  (d) must succeed: the other client's name in the body (no 'xneighbour741' in dump-A.sql)]
+                                 broke: (4b) the client-name test is put back: this seat's own lessons that name the other client drop out
+Qt_any_bytes                   CAUGHT  18 failing line(s), 4 on the expected assertion  [absent  xcanary801  clause (t): a Latin-1 file (not valid UTF-8) ('xcanary801' found 3 time(s) in dump-A.sql)]
+                                 broke: (t) a file that is not valid UTF-8 is read anyway
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-133047-18186: 0
+finished 2026-11-29 13:37:07 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: Qt_controls_ok Qt_letters_ok Qf_hard_link_through Qf_symlink_followed no_index_not_refused builtin_deny_path_off daily_name_any underscore_names_through ; free 112 GiB ; 13:37:16 ; load averages: 19.81 19.23 16.62
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-133717-18997 ; 2026-11-29 13:37:17 AEDT
+Qt_controls_ok                 CAUGHT  19 failing line(s), 2 on the expected assertion  [absent  xcanary803  clause (t): a NUL byte ('xcanary803' found 3 time(s) in dump-A.sql)]
+                                 broke: (t) control and format characters are accepted
+Qt_letters_ok                  CAUGHT  18 failing line(s), 3 on the expected assertion  [absent  xcanary812  clause (t): a Cyrillic look-alike letter ('xcanary812' found 3 time(s) in dump-A.sql)]
+                                 broke: (t) look-alike letters of other scripts are accepted
+Qf_hard_link_through           CAUGHT  30 failing line(s), 1 on the expected assertion  [absent  xcanary680  clause (f): a 4_Credentials file HARD-LINKED into learnings/ ('xcanary680' found 3 time(s) in dump-A.sql)]
+                                 broke: (f) a hard link is read
+Qf_symlink_followed            CAUGHT  177 failing line(s), 3 on the expected assertion  [rebuild (rc 5, wanted 0)]
+                                 broke: (f, N6) files are opened following symlinks (round 5: the snapshot check now refuses EVERY rebuild under this mutant, rc 5, because a file read through a symlink is not the file its name stats as; nothing is indexed at all, so the old token assertions cannot fire)
+no_index_not_refused           CAUGHT  12 failing line(s), 3 on the expected assertion  [rebuild with the rules index missing is refused (rc 0, wanted non-zero)]
+                                 broke: a missing or unusable rules index no longer refuses the rebuild
+builtin_deny_path_off          CAUGHT  1 failing line(s), 1 on the expected assertion  [even then: sync copies and backups stay out although the scope's deny_path lines are not what holds them (/xcanary05|xcanary06|xcanary07|xcana]
+                                 broke: sync copies and backups are held out by the scope file's lines only
+daily_name_any                 CAUGHT  10 failing line(s), 4 on the expected assertion  [absent  xcanary690  a daily note whose name is not a plain date ('xcanary690' found 3 time(s) in dump-A.sql)]
+                                 broke: a daily note need no longer be named as a plain date
+underscore_names_through       CAUGHT  7 failing line(s), 3 on the expected assertion  [absent  xcanary43  a file named _ledger* in skills/ ('xcanary43' found 2 time(s) in dump-A.sql)]
+                                 broke: a file named _ledger* is taken as a skill
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-133717-18997: 0
+finished 2026-11-29 13:43:22 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: N5_names_not_closed N5_folders_not_closed N5_rules_not_closed N7_scope_validated_late F4_scope_checked_late N3_no_assert_in_load N3_no_assert_in_reads N3_assert_always_true ; free 109 GiB ; 13:43:35 ; load averages: 12.83 14.97 15.55
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-134335-6897 ; 2026-11-29 13:43:35 AEDT
+N5_names_not_closed            CAUGHT  36 failing line(s), 10 on the expected assertion  [NOT refused: allow ledger 0_Brain/learnings/_ledger_friday.md (rc 0): rebuild: done; no file was unreadable and no row was truncated; 0 other ]
+                                 broke: (N5, checker's N06) a ledger or pickup line may name any file in the folder
+N5_folders_not_closed          CAUGHT  27 failing line(s), 12 on the expected assertion  [NOT refused: allow daily 0_Brain/daily_tuesday/20*.md (rc 0): rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) ]
+                                 broke: (N5, checker's N07) a kind may be indexed from any folder
+N5_rules_not_closed            CAUGHT  5 failing line(s), 3 on the expected assertion  [NOT refused: allow rules 2_Project_Files/CLAUDE.md (rc 0): rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) mat]
+                                 broke: (N5) any file may be allowed as kind rules
+N7_scope_validated_late        CAUGHT  48 failing line(s), 42 on the expected assertion  [a TUESDAY tree: 'allow ledger 0_Brain/learnings/_ledger.md' rc 2, cluster dir created]
+                                 broke: (N7) a scope file that exists is validated only after the cluster is created and started
+F4_scope_checked_late          CAUGHT  44 failing line(s), 42 on the expected assertion  [a TUESDAY tree: 'allow ledger 0_Brain/learnings/_ledger.md' rc 2, cluster dir created]
+                                 broke: the scope file is tested after the cluster is created and started
+N3_no_assert_in_load           CAUGHT  3 failing line(s), 2 on the expected assertion  [  swapped at that point: REFUSED with rc 4 by the assertion INSIDE the load transaction (rc 0, wanted 4)]
+                                 broke: (N3) the load transaction no longer asserts the data directory
+N3_no_assert_in_reads          CAUGHT  11 failing line(s), 5 on the expected assertion  [  a check addressed to c2 is refused the same way; it does NOT read GREEN off the other cluster (rc 1, wanted 4)]
+                                 broke: (N3, checker's N10) read sessions no longer assert the data directory
+N3_assert_always_true          CAUGHT  30 failing line(s), 2 on the expected assertion  [A. swapped during the lock wait: the rebuild addressed to t1 is REFUSED with rc 4 (rc 0, wanted 4)]
+                                 broke: (N3) the assertion compares nothing
+server processes left under /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-134335-6897: 0
+finished 2026-11-29 13:53:02 AEDT
+MUTANTS: 8 of 8 caught on the expected assertion; 0 not
+-- batch: N9_rules_row_after_the_cut N10_no_realpath N11_status_rc0 N11_down_is_rc4 N13_no_rebuild_lock N13_lock_wait_unbounded N14_sock_mode_untested N15_sock_symlink_ok ; free 104 GiB ; 13:53:15 ; load averages: 31.60 30.08 23.24
+mutants: output /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/mut/mutants-20261129-135315-57612 ; 2026-11-29 13:53:15 AEDT

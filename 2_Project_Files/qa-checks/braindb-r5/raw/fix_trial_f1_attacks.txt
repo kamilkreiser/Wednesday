@@ -1,0 +1,81 @@
+f1_attacks.py ; 2026-11-29 13:41:30 AEDT ; 13:41  up 2 days,  3:49, 2 users, load averages: 11.87 16.23 16.04
+  [df / : 107 GiB free ; start ; 13:41:30]
+== C0 (control, the fix at work). The lesson is read in state B; the tree then goes to A by ATOMIC REPLACE; then the index is read.
+  C0: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 0 lesson files left out
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6
+     >>> OTHER text indexed: no (expected by me before the run: no)
+     stop rc 0: stop: stopped pid 41310 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/c0-pg)
+== M1. The same instant, but the writer changes the lesson's text THROUGH A SHARED MEMORY MAP (no msync), then replaces the index.
+   (fsprobe.txt P2: on this file system a mapped write is seen by every reader at once and moves none of the five numbers until msync.)
+  M1: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 0 lesson files left out
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6
+     >>> OTHER text indexed: no (expected by me before the run: YES)
+     the lesson file's five numbers before the rebuild and after it are equal: True ; a plain read of the file now gives: 'The word is qzmapOWNER here.'
+     is the lesson named as left out in the rebuild report: False
+     search qzmapOTHER -> rc 0: search: "qzmapOTHER"  rules and lessons first | NO MATCH: none of these words is in the index. If you know the moment, try: braindb.sh at <trigger> | (0 results, 25 ms)
+     check afterwards (writer idle, state A on disk) rc 0: check: GREEN, 47 files on disk match the index (built 2026-11-29T13:41:33+11:00); 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file
+     doctor rc 0: OK brain-db: index current, /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/m1-pg (GREEN, 47 files on disk match the index (built 2026-11-
+     stop rc 0: stop: stopped pid 41757 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/m1-pg)
+== M1c (control for M1). The same moment, the same bytes, written IN PLACE with write() instead of through the map.
+  M1c: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 0 lesson files left out
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6
+     >>> OTHER text indexed: no (expected by me before the run: no)
+     stop rc 0: stop: stopped pid 42500 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/m1c-pg)
+== M2. In place with write(), then the modification time is put back with utime (the seat's F1.5, re-derived).
+  M2: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 0 lesson files left out
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6
+     >>> OTHER text indexed: no (expected by me before the run: no)
+     stop rc 0: stop: stopped pid 43534 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/m2-pg)
+== S1. The lesson's FOLDER is swapped. Two whole folders, each consistent and never edited:
+   X = (text OTHER, row tuesday), Y = (text OWNER, row all). After the lesson is read from X the two change places in ONE step
+   (renamex_np RENAME_SWAP, no symlink). The allow line for the rules index then opens the folder by name again.
+  S1: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 0 lesson files left out
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6
+     >>> OTHER text indexed: no (expected by me before the run: YES)
+     is the lesson named as left out: False
+     check afterwards rc 0: check: GREEN, 47 files on disk match the index (built 2026-11-29T13:41:40+11:00); 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file
+     stop rc 0: stop: stopped pid 44541 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/s1-pg)
+== V1. The tree is in A throughout the read; BETWEEN the two validation steps (index hashed again, lessons not yet stat-ed) it goes to B.
+  V1: rebuild rc 0; pause points reached ['1-MIDVALIDATE']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 1 lesson file(s) LEFT OUT by the qualify rule: b=1
+     in the index: OTHER text 0, OWNER text 0, rule line for `all` 0, control 6
+     >>> OTHER text indexed: no (expected by me before the run: no)
+     named as left out: ('b', 'its rules-index row is scoped to tuesday')
+     stop rc 0: stop: stopped pid 45896 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/v1-pg)
+== V2. A,B,A with atomic replaces: lesson read in B; A while the index is read and hashed again; back to B between the two validation steps.
+  V2: rebuild rc 0; pause points reached ['1-2027-01-02_q-flip.md', '1-MIDVALIDATE']
+     retries said: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md); reading it again']
+     last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file; 1 lesson file(s) LEFT OUT by the qualify rule: b=1
+     in the index: OTHER text 0, OWNER text 0, rule line for `all` 0, control 6
+     >>> OTHER text indexed: no (expected by me before the run: no)
+     stop rc 0: stop: stopped pid 46677 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/v2-pg)
+== T3. Tries 1 and 2 are made to fail by replacing a FILLER lesson (new text) at their validation; the tear (C0's) happens only in try 3.
+  baseline rebuild in state A rc 0: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT index
+  T3: rebuild rc 5 (want 5); reached ['1-VALIDATE', '2-VALIDATE', '3-2027-01-02_q-flip.md']
+     stderr lines: ['the tree changed while it was read (try 1 of 3; moved: 0_Brain/learnings/2027-06-01_q-fill-000.md); reading it ', 'the tree changed while it was read (try 2 of 3; moved: 0_Brain/learnings/2027-06-01_q-fill-000.md); reading it ', 'the tree changed while it was read (try 3 of 3; moved: 0_Brain/learnings/2027-01-02_q-flip.md)', 'REFUSED: the tree changed while it was read; nothing was changed in the index. 3 tries, each found a lesson or ']
+     last line: braindb: REFUSED: the tree changed while it was read; nothing was changed in the index. 3 tries, each found a lesson or the rules index replaced or rewritten between its read and the check that follows every read. Run the command again when the files are still
+     index byte-identical to the baseline after the refusal: False (baseline 28992 bytes; control: baseline holds OWNER 2, bump 0)
+     check after the refused rebuild rc 1: check: RED, 1 path(s) differ (run: braindb.sh rebuild); 0 other file(s) matched the allow-list and are NOT indexed (unreadable 0, not a plain file 0, cut 0), and 0 lesson file(s) unreadable or not a plain file |   changed since the last rebuild: 0_Brain/learnings/2027-06-01_q-fill-000.md
+     doctor rc 1: WARN brain-db: index stale, /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/t3-pg | braindb.sh rebuild (RED, 1 path(s) differ (run: braindb.sh rebuild); 0 other file(s) matched the allow-list and ar
+  T3b: the same three pause points, but try 3 is left alone (the tree is still): the rebuild must succeed on try 3
+     rebuild rc 0 (want 0); last line: rebuild: done; no file was unreadable and no row was truncated; 0 other file(s) matched the allow-list and are NOT index
+     in the index: OTHER text 0, OWNER text 2, rule line for `all` 2, control 6 ; bump4 3 (want >0), bump3 0 (want 0)
+  T3c: check and doctor while all three tries move (a filler replaced at each validation)
+     check rc 5 (want 5): braindb: REFUSED: the tree changed while it was read; nothing was changed in the index. 3 tries, each found a lesson or the rules index replaced or rewritten between its read and the check that follow
+     says GREEN anywhere: False
+     doctor rc 1 (want 1): WARN brain-db: check could not run (rc 5) | braindb: REFUSED: the tree changed while it was read; nothing was changed in the index. 3 tries, each found a lesson or the rules index replaced or rewritten between its read and the check that follows every read. Ru
+     up rc 0 (want 5):   left out: 0 lesson files left out
+     stop rc 0: stop: stopped pid 46932 (/private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/work/fx1/t3-pg)
+  [df / : 106 GiB free ; end ; 13:41:49]
+postmasters with -D under my scratch: 0 (all on this Mac: [(17068, 'b-test-20261129-134037-15792/pgdata-test'), (17069, 'b-test-20261129-134037-15796/pgdata-test'), (17071, 'b-test-20261129-134037-15790/pgdata-test'), (17094, 'b-test-20261129-134037-15791/pgdata-test'), (87987, 'b-test-20261129-133708-14528/pgdata-test'), (89763, 'ndb-test-20261129-133708-14528/pgdata-f1')])
