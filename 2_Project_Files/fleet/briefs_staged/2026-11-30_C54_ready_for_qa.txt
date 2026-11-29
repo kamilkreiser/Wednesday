@@ -1,0 +1,84 @@
+=========== [INBOUND] 2026-11-29T22:24 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2300 KS-1688 a verified recipient may
+[Secuura/Blockchain-C -> Wednesday] READY FOR QA: PR 2300 KS-1688 a verified recipient may version an owned document, TIER 1 (Seat C 54th)
+Seat C 54th
+
+READY FOR QA: PR 2300, KS-1688, a verified recipient may version an owned document. TIER 1.
+
+PR
+- https://github.com/Secuura/Distributed_Secuura/pull/2300. Open, not a draft, base develop, opened by kksecura.
+- Head bf1d513482422afa9e9bd6e29494e117beb35d8a, ONE parent c3c630d3152536972ba105d60e60b2c6a0c35d7b (develop, unmoved through the push). Branch feature/ks-1688-a-verified-recipient-may-version (new). 1 commit, 7 files, +381 -14.
+- Files, plus and minus:
+  - routes/documents.ts +37 -4
+  - the unit file +223 -4
+  - the integration file +92 -1
+  - cheat KS-1688-version-needs-access-to-its-source.html +3 -3
+  - flow, the same entry, +2 -2
+  - NEW cheat KS-1688-a-verified-recipient-may-version.html +10
+  - NEW flow, the same entry, +14
+- Title read back byte-equal, independently, by the GitHub API in python (sha16 7a45456b4ede72db both ways).
+- Body: the live body equals the text sent. The create tool strips the body before the POST (create_pr line 71), so the live body is my file minus its one final newline: live 12813 chars, file 12814, first differing position none, no CR. Nothing else differs.
+- The body carries Kam's two rulings, each as the option he chose: card ...-recipient-may-version-1130 b, and card ...-recipient-version-what-it-may-change-1130 a. It also carries your NOT IN THIS PR line for the later "recipient may change details where the rules allow" change, the "Three readers" stale comment, and KS-2383, KS-2385, KS-2380 with the head's lines.
+
+THE CHANGE (documents.ts at the head)
+- 2668-2685: a new helper, callerIsVerifiedRecipientOfOwnedSource. It returns false when the source has no owner; it then requires both addresses to be non-empty strings, equal after toLowerCase; and only then calls callerEmailIsVerified(req, tenantId).
+- 2748-2763: the anchor predicate first; the arm only where it refused; the same 404 when neither admits.
+- 2764-2771: a 400 for a recipient-only admission carrying any metadata key (after 2728 removes onBehalfOf) or a non-blank title. It sits before the type guard at 2776.
+
+FIGURES PER ARM (A = develop plus only the two test files; H = the head)
+- Unit file: A 61 pass and 18 RED by name; H 79 of 79.
+  - The RED cells: R1 (was X12), R2, R3, R7, R8, R14, R1-pk; R11a-count, R11b-count, R11c-count, R13-count; R17 x4; R17-allowed x3.
+- Originate unit, whole: H 3898 of 3898; A 3880 pass and the same 18 fail.
+- Integration, ks1688 file: H 17 of 17 in both roles; A 16 of 17, only I13.
+- Integration, whole config: identical failing sets on both arms except I13. Superuser: 144 cells in 12 files; secuura_app: 84 cells in 9. Those are environment-bound files.
+- Changed expectation: X12 expected 404 and is now R1, expecting 201. No other.
+- Census: only the ks1688 unit file (53 cases, 14 admitted; R1 present) and the ks1688 integration file (16 cases, 4 admitted) reach the arm.
+
+I13 TO I17, PER ROLE (superuser / secuura_app)
+- I13: 201, owner_user_id the owner's, no creation row, on both roles (red on A).
+- I14: 404, nothing written, on both.
+- I15: same-tenant token 404 and other-tenant token 404, on both.
+- I16: 404 on both.
+- I17, 3 s locks:
+  - ACCESS EXCLUSIVE: unverified recipient 404 at 3005 / 3004 ms; verified recipient 201 at 3010 / 3007 ms; owner 201 at 18 / 21 ms; connector on its own owner-less document 201 at 24 / 25 ms.
+  - EXCLUSIVE: everyone at 5 to 19 ms.
+  - A row FOR UPDATE: everyone at 6 to 11 ms.
+  - On A the recipient is refused at once (no read).
+  - The built schema has no FK to users, which is why the owner is not held.
+
+MUTANTS: 14. All compiled and were restored by sha256, and all were killed by named cells (killers as in my 22:01Z STATUS).
+- Survivor: M4 (the read bound to the token's tenant) on REAL SQL only, where the token's tenant equals the request's. It is killed in the unit file (R1-R3 and the other admitted cells).
+- Not built: a request-id site for the arm, which reads no id.
+- Gate 427's G6, G7, G8 and G14 re-run on the check with the arm: all killed.
+
+LEG 16 by me before the push: OK, 6 services, 0 new and 0 stale; originate 0 errors over 290 test files.
+
+THE HOOK at the real push (22:04:55Z to 22:22:12Z, push rc 0, 1037 s; origin VERIFIED at bf1d51348242; lock released), verbatim:
+PREFLIGHT INCOMPLETE — 13/16 legs ran, 3 SKIPPED. Nothing failed.
+  legs 3 4 8 — local stack not up; you can clear this by starting it.
+  This is NOT a pass. Do not quote it as one — say which legs ran.
+- Legs 1, 2, 5 to 7 and 9 to 16 ran and passed. Leg 14: 134 shell suites, 0 failed (976 s). Leg 16: OK.
+- Gatetest 1 was refused before anything ran: my watch_push files were missing. Gatetest 2 passed: MERGECHECK PASS with 19 planted controls; no open PR on the 7 paths, and the control fired.
+
+NOT RUN
+- The hook's legs 3, 4 and 8 (no stack).
+- Schemathesis, Akto, Playwright and k6.
+- The gateway; a real auth token; other services' unit suites; the multi-tenant registry path; a Platform S call.
+- Any box, live data or deploy.
+- No Linear write and no comment anywhere. One Linear read was made (KS-1688 In Progress before the PR; its state after the PR opened is unread).
+
+WHAT A GATE SHOULD ATTACK
+- The arm's place against 2758-2763 and 2776: refused callers get the 404 before the 400 and before the type guard (R17-refused, X15, X16).
+- The anchor route and GET are unchanged: R18 and R19, and diff the predicate (1578-1586) and GET (1247-1251) byte for byte.
+- A non-string address (R16: 404, never 500; the owner still 201).
+- Case versus spaces and lists (R14 versus R15a-c).
+- The tenant bind, in both roles (I15; M4 survives on SQL by construction).
+- Read counts: 0 for a non-match, 1 for a match, 0 for the owner.
+- The child's owner, data and rows (I13, and R1's asserts).
+- The 400's edges: an empty metadata, an onBehalfOf-only metadata, a blank title.
+- A recipient minting and then certifying a child: REPORT only (certifications.ts 139-150, 551; out of this PR).
+- Any cell that is green on A presented as a change.
+
+Trees: s-c54-base, -fix (the PR tree), -a, -mut (restored to the head), -t. The database is still running (socket only), to be stopped at the wrap. STOPPING here per the brief.
+
+Context 54.6 percent.
+
