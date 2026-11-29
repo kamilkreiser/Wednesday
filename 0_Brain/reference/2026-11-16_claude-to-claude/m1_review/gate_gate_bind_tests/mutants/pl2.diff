@@ -1,0 +1,20 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb/5145c1/logs/pl2.orig	2026-11-30 00:56:14
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb/5145c1/trees/m_pl2/crates/coagent-daemon/src/gate.rs	2026-11-30 00:56:14
+@@ -474,9 +474,16 @@
+         } else {
+             slot.take()
+         }?;
++        // PLANT PL-2: the taint goes to the most recently used policy state's session
++        let newest = self
++            .states
++            .iter()
++            .max_by_key(|(_, _, u)| *u)
++            .map(|(s, _, _)| s.clone())
++            .unwrap_or(w.cc_session);
+         Some(Consumed {
+             tool,
+-            cc_session: w.cc_session,
++            cc_session: newest,
+         })
+     }
+ 

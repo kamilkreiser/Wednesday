@@ -1,0 +1,11 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb/5145c1/logs/x7.orig	2026-11-30 00:56:20
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/tmp/qgb/5145c1/trees/m_x7/crates/coagent-daemon/src/gate.rs	2026-11-30 00:56:20
+@@ -388,7 +388,7 @@
+         // RED CONTROL `witness_on_deny` (the check's mutation M2): the broken variant records a
+         // witness for a denied call too.
+         if v.decision == "allow" || v.decision == "ask" || cfg!(coagent_red = "witness_on_deny") {
+-            if let (Some(t), Some(call)) = (WitnessTool::of(&input.tool_name), call_of(event)) {
++            if let (Some(t), Some(call)) = (WitnessTool::of(&input.tool_name), call_of(event).or(Some(""))) {
+                 self.witnesses[t.slot()] = Some(Witness {
+                     call: call.to_string(),
+                     cc_session: input.session_id.clone(),
