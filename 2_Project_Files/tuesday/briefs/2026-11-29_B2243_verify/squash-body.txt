@@ -1,0 +1,35 @@
+A new Oxpd1ScanCaller in the OXPd 1.x client makes one of four calls
+of a closed list, Oxpd1ScanKind, from HP's committed Scan service
+description at its first revision: GetDefaultBasicOptions for the
+transmission mode Job, GetDefaultFileOptions for a file type and a
+color mode, StartScanJob in the app's UI context, and CancelScanJob.
+Each is a dry run unless Execute is set; a dry run sends nothing and
+reads no setting. An executed call is one request through the client's
+admin sender (HTTP Basic for the user admin and the setting's
+password), and a missing setting ends NoCredential before any
+connection.
+
+A default options call is answered only by one result holding HP's
+options in HP's order, each 1 to 64 letters, digits, dots, minus or
+plus signs; a PDF encryption password in the file options answer is
+dropped. A start is answered only by one text result of HP's UUID
+form (36 characters, not all zeros), and then carries the cancel of
+that job id in the same UI context; a refused call carries no undo.
+An answer whose value the client's mask changed ends MalformedAnswer.
+The start sends a per-job secret of 32 to 128 base64url characters in
+the destination's network credentials (user scan) to an absolute https
+address only; the secret is an internal property, replaced in Request
+and in the fault code, and in no ToString. A fault code also shows the
+call's own ids replaced. A token canceled before the send throws
+OperationCanceledException and sends nothing; a cancellation after it
+throws Oxpd1ScanCanceledException.
+
+Cells S01 to S13 (79 cases) against the stub device on 127.0.0.1. How
+a printer answers any of the four, whether it accepts the admin user
+for them and how it presents the secret to a receiver are UNMEASURED.
+The client's record holds each envelope as sent, the secret and the
+ids included. A cancel writes the job id in lower case, so an answer
+in upper case is cancelled by an id text that differs from it. Nothing
+ran against a printer, a device or a tenant. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

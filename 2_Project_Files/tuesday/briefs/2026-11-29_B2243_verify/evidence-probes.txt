@@ -1,0 +1,46 @@
+P8a the token canceled while the setting is read | no result | error Oxpd1ScanCanceledException | seen 0 | reads 1
+P8b the token canceled after the answer | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null
+P4a start answered 502 with a good body | dry False | outcome HttpStatus | applied Unknown | job null | undo null | basic null | file null
+P4b start answered 500 with a good body | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null
+P4c cancel faulted | dry False | outcome Fault | applied Unknown | job null | undo null | basic null | file null
+P4d cancel answered with text inside the empty response | dry False | outcome Answered | applied Yes | job null | undo null | basic null | file null
+P3a start answered lower | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | the cancel's body holds the answered text (ordinal) True | holds the lower D form True
+P3a start answered upper | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | the cancel's body holds the answered text (ordinal) False | holds the lower D form True
+P3a start answered mixed | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null | the cancel's body holds the answered text (ordinal) False | holds the lower D form True
+P3b start answer comment-inside | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null
+P3b start answer cdata | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null
+P3b start answer attribute | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null
+P3b start answer newline | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null
+P3b start answer pi-inside | dry False | outcome Answered | applied Yes | job set | undo CancelScanJob | basic null | file null
+P3c basic answer option-cdata | dry False | outcome Answered | applied Yes | job null | undo null | basic set | file null | options taken
+P3c basic answer option-comment | dry False | outcome Answered | applied Yes | job null | undo null | basic set | file null | options taken
+P3c basic answer option-not-hp-value | dry False | outcome Answered | applied Yes | job null | undo null | basic set | file null | options taken
+P3c basic answer option-nil-attr | dry False | outcome MalformedAnswer | applied Unknown | job null | undo null | basic null | file null | options -
+P3c basic answer option-prefixed-ns | dry False | outcome Answered | applied Yes | job null | undo null | basic set | file null | options taken
+P3c basic answer result-comment-between | dry False | outcome Answered | applied Yes | job null | undo null | basic set | file null | options taken
+P6 fault secret-beyond-cut | dry False | outcome Fault | applied Unknown | job null | undo null | basic null | file null | fault code length 256 | whole value in it False | longest leading part of the value in it 17 of 43 | ToString holds that part True
+P6 fault secret-lower | dry False | outcome Fault | applied Unknown | job null | undo null | basic null | file null | fault code length 27 | whole value in it False | longest leading part of the value in it 1 of 43 | ToString holds that part True
+P6 fault ui-beyond-cut | dry False | outcome Fault | applied Unknown | job null | undo null | basic null | file null | fault code length 256 | whole value in it False | longest leading part of the value in it 7 of 32 | ToString holds that part True
+P6 equality | two calls that differ only in the secret are Equal False | same secret Equal False
+P6 public members holding the secret False | DestinationSecret getter public False | public setters [Execute] | public constructors 0
+P2a empty setting | dry False | outcome NoCredential | applied No | job null | undo null | basic null | file null | seen 0 | reads 1
+P2b setting reader throws | no result | error InvalidOperationException | seen 0 | reads 1
+P2c four executed calls | requests 4 | every header the admin user and the setting's password True | every path the scan service True | methods POST
+P1a dry run with a canceled token | dry True | outcome  | applied No | job null | undo null | basic null | file null | error none | seen 0 | reads 0
+P1b executed then with Execute false | dry True | outcome  | applied No | job null | undo null | basic null | file null | seen 0 | reads 0
+P1c the undo of an answered start sent as it comes | undo Execute False | dry True | outcome  | applied No | job null | undo null | basic null | file null | seen 0 | reads 0
+P5 dest-idn | made | destination https://bücher.example/scan | length 27
+P5 dest-empty-query | refused ArgumentException
+P5 dest-encoded-at | made | destination https://lab-host.example/rec%40eiver | length 36
+P5 dest-upper-scheme | made | destination https://lab-host.example/scan | length 29
+P5 dest-ipv6 | made | destination https://[::1]:8443/scan | length 23
+P5 dest-dotdot | made | destination https://lab-host.example/scan | length 29
+P5 name-dotdot | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P5 name-trailing-space | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P5 name-nbsp | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P5 secret-32 | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P5 secret-128 | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P5 server-1 | made | destination https://lab-host.example:8443/scan/receiver | length 43
+P6 secret-plus message | ArgumentException | message holds the value False
+P6 ui-dash message | ArgumentException | message holds the value False
+P6 server-control message | ArgumentException | message holds the value False

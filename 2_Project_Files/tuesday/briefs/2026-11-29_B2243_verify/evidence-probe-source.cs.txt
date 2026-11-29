@@ -1,0 +1,307 @@
+using System.Reflection;
+using System.Text;
+using Xunit;
+
+namespace Datasec.Suite.Adapters.Oxpd1.Tests;
+
+// Gate probe (never committed): prints measured lines to OUT; asserts nothing but that each probe ran.
+public class ScanGateProbeTests
+{
+    private const string OUT = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2243/scratch/probe-out.txt";
+    private const string Setting = "SYNTHETIC_OXPD1_SETTING";
+    private const string Password = "synthetic-admin-0001";
+    private const string S = "http://www.w3.org/2003/05/soap-envelope";
+    private const string ScanNs = "http://www.hp.com/schemas/imaging/OXPd/service/scan/2010/04/14";
+    private const string UiId = "SYNTHETICuicontext00000000000001";
+    private const string Secret = "SYNTHETICscanreceiver0000000000000000000001";
+    private const string NameBase = "synthetic-scan";
+    private const string ScanPath = "/hp/device/webservices/OXPd/ScanService";
+    private static readonly Guid JobId = Guid.Parse("5ca70000-0000-4000-8000-00000000c010");
+    private static readonly Uri Destination = new("https://lab-host.example:8443/scan/receiver");
+    private static readonly object Gate = new();
+
+    private static readonly (string Name, string Value)[] BasicSet =
+    [
+        ("backgroundCleanup", "NotApplicable"), ("blankImageRemovalMode", "Off"), ("colorDropoutMode", "Off"), ("colorMode", "Color"),
+        ("contrastAdjustment", "NotApplicable"), ("cropMode", "Off"), ("customLength", "11"), ("customWidth", "8.5"),
+        ("darknessAdjustment", "NotApplicable"), ("duplexFormat", "NotApplicable"), ("fileType", "Pdf"), ("jobAssemblyMode", "Off"),
+        ("mediaOrientation", "Portrait"), ("mediaSize", "A4"), ("mediaSource", "Auto"), ("mediaWeightAdjustment", "NotApplicable"),
+        ("misfeedDetectionMode", "Off"), ("outputQuality", "NotApplicable"), ("plexMode", "Simplex"), ("previewMode", "Off"),
+        ("progressDialogMode", "On"), ("resolution", "Res300x300"), ("sharpnessAdjustment", "NotApplicable"), ("textPhotoOptimization", "NotApplicable"),
+    ];
+
+    private static readonly (string Name, string Value)[] FileSet =
+    [
+        ("ocrLanguage", "NotApplicable"), ("pdfCompressionMode", "Normal"), ("tiffCompressionMode", "NotApplicable"), ("xpsCompressionMode", "NotApplicable"),
+    ];
+
+    private static CancellationToken Guard => TestContext.Current.CancellationToken;
+
+    private static void W(string line)
+    {
+        lock (Gate)
+        {
+            System.IO.File.AppendAllText(OUT, line + "\n");
+        }
+    }
+
+    private static (Oxpd1Client Client, Func<int> Reads) Client(StubDevice stub, Func<string?>? setting = null)
+    {
+        int reads = 0;
+        Oxpd1ClientOptions options = new("127.0.0.1", [TestCertificates.Sha256(stub.Certificate)], Setting) { SoapPort = stub.Port, TreePort = stub.Port, Timeout = TimeSpan.FromSeconds(10) };
+        Oxpd1Client client = new(options, name =>
+        {
+            Interlocked.Increment(ref reads);
+            return name == Setting ? (setting is null ? Password : setting()) : null;
+        }, null);
+        return (client, () => Volatile.Read(ref reads));
+    }
+
+    private static string Envelope(string inner) => "<s:Envelope xmlns:s=\"" + S + "\"><s:Body>" + inner + "</s:Body></s:Envelope>";
+
+    private static string FaultBody(string code) =>
+        Envelope("<s:Fault><s:Code><s:Value>" + code + "</s:Value></s:Code><s:Reason><s:Text xml:lang=\"en\">synthetic fault </s:Text></s:Reason></s:Fault>");
+
+    private static string Elements(IEnumerable<(string Name, string Value)> values) => string.Concat(values.Select(v => "<" + v.Name + ">" + v.Value + "</" + v.Name + ">"));
+
+    private static string OptionsAnswer(string operation, string inside) =>
+        Envelope("<" + operation + "Response xmlns=\"" + ScanNs + "\"><" + operation + "Result>" + inside + "</" + operation + "Result></" + operation + "Response>");
+
+    private static string StartAnswerRaw(string resultOpen, string inside) =>
+        Envelope("<StartScanJobResponse xmlns=\"" + ScanNs + "\">" + resultOpen + inside + "</StartScanJobResult></StartScanJobResponse>");
+
+    private static Oxpd1ScanCall Start(Uri? dest = null, string secret = Secret, string name = NameBase, string? server = "synthetic-server-0001") =>
+        Oxpd1ScanCall.StartScanJob(UiId, new([.. BasicSet]), new([.. FileSet]), dest ?? Destination, secret, name, server);
+
+    private static async Task<(Oxpd1ScanResult? R, string? Error, int Seen, int Reads)> Run(StubBehaviour b, Oxpd1ScanCall call, CancellationToken? token = null, Func<string?>? setting = null)
+    {
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: b);
+        (Oxpd1Client client, Func<int> reads) = Client(stub, setting);
+        using (client)
+        {
+            try
+            {
+                Oxpd1ScanResult r = await new Oxpd1ScanCaller(client).CallAsync(call, token ?? Guard);
+                return (r, null, stub.Seen.Count, reads());
+            }
+            catch (Exception e)
+            {
+                return (null, e.GetType().Name, stub.Seen.Count, reads());
+            }
+        }
+    }
+
+    private static string Show(Oxpd1ScanResult? r) => r is null ? "no result" :
+        $"dry {r.DryRun} | outcome {r.Outcome} | applied {r.Applied} | job {(r.ScanJobId is null ? "null" : "set")} | undo {(r.Undo is null ? "null" : r.Undo.Kind.ToString())} | basic {(r.BasicOptions is null ? "null" : "set")} | file {(r.FileOptions is null ? "null" : "set")}";
+
+    [Fact]
+    public async Task G1_dry_runs()
+    {
+        using CancellationTokenSource cts = new();
+        cts.Cancel();
+        var a = await Run(new StubBehaviour(), Start(), cts.Token);
+        W($"P1a dry run with a canceled token | {Show(a.R)} | error {a.Error ?? "none"} | seen {a.Seen} | reads {a.Reads}");
+        var b = await Run(new StubBehaviour(), (Start() with { Execute = true }) with { Execute = false });
+        W($"P1b executed then with Execute false | {Show(b.R)} | seen {b.Seen} | reads {b.Reads}");
+        var c = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) }, Start() with { Execute = true });
+        var c2 = await Run(new StubBehaviour(), c.R!.Undo!);
+        W($"P1c the undo of an answered start sent as it comes | undo Execute {c.R.Undo!.Execute} | {Show(c2.R)} | seen {c2.Seen} | reads {c2.Reads}");
+    }
+
+    [Fact]
+    public async Task G2_credentials()
+    {
+        var a = await Run(new StubBehaviour(), Start() with { Execute = true }, setting: () => string.Empty);
+        W($"P2a empty setting | {Show(a.R)} | seen {a.Seen} | reads {a.Reads}");
+        var b = await Run(new StubBehaviour(), Start() with { Execute = true }, setting: () => throw new InvalidOperationException("synthetic"));
+        W($"P2b setting reader throws | {Show(b.R)} | error {b.Error ?? "none"} | seen {b.Seen} | reads {b.Reads}");
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = FaultBody("s:Sender") , ForceStatus = 500 });
+        (Oxpd1Client client, _) = Client(stub);
+        using (client)
+        {
+            Oxpd1ScanCaller caller = new(client);
+            foreach (Oxpd1ScanCall call in new[] { Oxpd1ScanCall.DefaultBasicOptions(), Oxpd1ScanCall.DefaultFileOptions("Pdf", "Color"), Start(), Oxpd1ScanCall.CancelScanJob(UiId, JobId) })
+            {
+                await caller.CallAsync(call with { Execute = true }, Guard);
+            }
+        }
+
+        string expected = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("admin:" + Password));
+        W($"P2c four executed calls | requests {stub.Seen.Count} | every header the admin user and the setting's password {stub.Seen.All(s => s.Authorization == expected)} | every path the scan service {stub.Seen.All(s => s.Path == ScanPath)} | methods {string.Join(",", stub.Seen.Select(s => s.Method).Distinct())}");
+    }
+
+    [Fact]
+    public async Task G3_answers()
+    {
+        string d = JobId.ToString("D");
+        string mixed = string.Concat(d.Select((ch, i) => i % 2 == 0 ? char.ToUpperInvariant(ch) : ch));
+        foreach ((string name, string text) in new[] { ("lower", d), ("upper", d.ToUpperInvariant()), ("mixed", mixed) })
+        {
+            var r = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", text) }, Start() with { Execute = true });
+            string undoRequest = r.R?.Undo is null ? string.Empty : (await Run(new StubBehaviour(), r.R.Undo)).R!.Request;
+            W($"P3a start answered {name} | {Show(r.R)} | the cancel's body holds the answered text (ordinal) {undoRequest.Contains(">" + text + "<", StringComparison.Ordinal)} | holds the lower D form {undoRequest.Contains(">" + d + "<", StringComparison.Ordinal)}");
+        }
+
+        foreach ((string name, string open, string inside) in new[]
+        {
+            ("comment-inside", "<StartScanJobResult>", d[..18] + "<!--x-->" + d[18..]),
+            ("cdata", "<StartScanJobResult>", "<![CDATA[" + d + "]]>"),
+            ("attribute", "<StartScanJobResult a=\"1\">", d),
+            ("newline", "<StartScanJobResult>", d + "\n"),
+            ("pi-inside", "<StartScanJobResult>", d[..18] + "<?x y?>" + d[18..]),
+        })
+        {
+            var r = await Run(new StubBehaviour { ForceBody = StartAnswerRaw(open, inside) }, Start() with { Execute = true });
+            W($"P3b start answer {name} | {Show(r.R)}");
+        }
+
+        (string Name, string Value)[] v = [.. BasicSet];
+        foreach ((string name, string inside) in new[]
+        {
+            ("option-cdata", "<backgroundCleanup><![CDATA[NotApplicable]]></backgroundCleanup>" + Elements(v.Skip(1))),
+            ("option-comment", "<backgroundCleanup>NotApp<!--x-->licable</backgroundCleanup>" + Elements(v.Skip(1))),
+            ("option-not-hp-value", "<backgroundCleanup>Zzz</backgroundCleanup>" + Elements(v.Skip(1))),
+            ("option-nil-attr", "<backgroundCleanup xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" i:nil=\"true\"></backgroundCleanup>" + Elements(v.Skip(1))),
+            ("option-prefixed-ns", "<q:backgroundCleanup xmlns:q=\"" + ScanNs + "\">NotApplicable</q:backgroundCleanup>" + Elements(v.Skip(1))),
+            ("result-comment-between", Elements(v.Take(1)) + "<!--x-->" + Elements(v.Skip(1))),
+        })
+        {
+            var r = await Run(new StubBehaviour { ForceBody = OptionsAnswer("GetDefaultBasicOptions", inside) }, Oxpd1ScanCall.DefaultBasicOptions() with { Execute = true });
+            string first = r.R?.BasicOptions is null ? "-" : "taken";
+            W($"P3c basic answer {name} | {Show(r.R)} | options {first}");
+        }
+    }
+
+    [Fact]
+    public async Task G4_undo()
+    {
+        var a = await Run(new StubBehaviour { ForceStatus = 502, ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) }, Start() with { Execute = true });
+        W($"P4a start answered 502 with a good body | {Show(a.R)}");
+        var b = await Run(new StubBehaviour { ForceStatus = 500, ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) }, Start() with { Execute = true });
+        W($"P4b start answered 500 with a good body | {Show(b.R)}");
+        var c = await Run(new StubBehaviour { ForceStatus = 500, ForceBody = FaultBody("s:Receiver") }, Oxpd1ScanCall.CancelScanJob(UiId, JobId) with { Execute = true });
+        W($"P4c cancel faulted | {Show(c.R)}");
+        var e = await Run(new StubBehaviour { ForceBody = Envelope("<CancelScanJobResponse xmlns=\"" + ScanNs + "\">text</CancelScanJobResponse>") }, Oxpd1ScanCall.CancelScanJob(UiId, JobId) with { Execute = true });
+        W($"P4d cancel answered with text inside the empty response | {Show(e.R)}");
+    }
+
+    [Fact]
+    public void G5_arguments()
+    {
+        foreach ((string name, Func<Oxpd1ScanCall> make) in new (string, Func<Oxpd1ScanCall>)[]
+        {
+            ("dest-idn", () => Start(dest: new Uri("https://bücher.example/scan"))),
+            ("dest-empty-query", () => Start(dest: new Uri("https://lab-host.example/scan?"))),
+            ("dest-encoded-at", () => Start(dest: new Uri("https://lab-host.example/rec%40eiver"))),
+            ("dest-upper-scheme", () => Start(dest: new Uri("HTTPS://LAB-HOST.EXAMPLE/scan"))),
+            ("dest-ipv6", () => Start(dest: new Uri("https://[::1]:8443/scan"))),
+            ("dest-dotdot", () => Start(dest: new Uri("https://lab-host.example/a/../scan"))),
+            ("name-dotdot", () => Start(name: "..")),
+            ("name-trailing-space", () => Start(name: "scan ")),
+            ("name-nbsp", () => Start(name: "scan x")),
+            ("secret-32", () => Start(secret: new string('s', 32))),
+            ("secret-128", () => Start(secret: new string('s', 128))),
+            ("server-1", () => Start(server: "x")),
+        })
+        {
+            try
+            {
+                Oxpd1ScanCall c = make();
+                W($"P5 {name} | made | destination {c.Destination?.AbsoluteUri} | length {c.Destination?.AbsoluteUri.Length}");
+            }
+            catch (Exception e)
+            {
+                W($"P5 {name} | refused {e.GetType().Name}");
+            }
+        }
+
+        foreach ((string name, Action make, string value) in new (string, Action, string)[]
+        {
+            ("secret-plus message", () => Start(secret: Secret + "+"), Secret),
+            ("ui-dash message", () => Oxpd1ScanCall.CancelScanJob(UiId + "-", JobId), UiId),
+            ("server-control message", () => Start(server: "synthetic\u0001server"), "synthetic"),
+        })
+        {
+            try
+            {
+                make();
+                W($"P6 {name} | made");
+            }
+            catch (ArgumentException e)
+            {
+                W($"P6 {name} | {e.GetType().Name} | message holds the value {e.Message.Contains(value, StringComparison.OrdinalIgnoreCase)}");
+            }
+        }
+    }
+
+    [Fact]
+    public async Task G6_texts()
+    {
+        foreach ((string name, string code) in new[]
+        {
+            ("secret-beyond-cut", "s:Sender " + new string('x', 230) + Secret),
+            ("secret-lower", "s:Sender " + Secret.ToLowerInvariant()),
+            ("ui-beyond-cut", "s:Sender " + new string('x', 240) + UiId),
+        })
+        {
+            var r = await Run(new StubBehaviour { ForceStatus = 500, ForceBody = FaultBody(code) }, Start() with { Execute = true });
+            string fc = r.R?.FaultCode ?? string.Empty;
+            string needle = name.StartsWith("ui", StringComparison.Ordinal) ? UiId : Secret;
+            int longest = 0;
+            for (int n = needle.Length; n > 0; n--)
+            {
+                if (fc.Contains(needle[..n], StringComparison.OrdinalIgnoreCase))
+                {
+                    longest = n;
+                    break;
+                }
+            }
+
+            W($"P6 fault {name} | {Show(r.R)} | fault code length {fc.Length} | whole value in it {fc.Contains(needle, StringComparison.OrdinalIgnoreCase)} | longest leading part of the value in it {longest} of {needle.Length} | ToString holds that part {(longest > 0 && r.R!.ToString().Contains(needle[..longest], StringComparison.OrdinalIgnoreCase))}");
+        }
+
+        Oxpd1ScanCall one = Start();
+        Oxpd1ScanCall two = Start(secret: Secret.Replace('1', '2'));
+        W($"P6 equality | two calls that differ only in the secret are Equal {one.Equals(two)} | same secret Equal {one.Equals(Start())}");
+
+        var a = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) }, Start() with { Execute = true });
+        bool anyPublic = false;
+        foreach (object o in new object[] { a.R!, a.R!.Undo!, Start(), Start() with { Execute = true } })
+        {
+            foreach (PropertyInfo p in o.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                object? val = p.GetValue(o);
+                if (val is not null && (val.ToString() ?? string.Empty).Contains(Secret, StringComparison.OrdinalIgnoreCase))
+                {
+                    anyPublic = true;
+                    W($"P6 public member holding the secret: {o.GetType().Name}.{p.Name}");
+                }
+            }
+        }
+
+        PropertyInfo secretProp = typeof(Oxpd1ScanCall).GetProperty("DestinationSecret", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        string setters = string.Join(",", typeof(Oxpd1ScanCall).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod?.IsPublic == true).Select(p => p.Name));
+        W($"P6 public members holding the secret {anyPublic} | DestinationSecret getter public {secretProp.GetMethod!.IsPublic} | public setters [{setters}] | public constructors {typeof(Oxpd1ScanCall).GetConstructors().Length}");
+    }
+
+    [Fact]
+    public async Task G8_cancellation()
+    {
+        using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(Guard);
+        var a = await Run(new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) }, Start() with { Execute = true }, cts.Token, () =>
+        {
+            cts.Cancel();
+            return Password;
+        });
+        W($"P8a the token canceled while the setting is read | {Show(a.R)} | error {a.Error ?? "none"} | seen {a.Seen} | reads {a.Reads}");
+        using CancellationTokenSource late = CancellationTokenSource.CreateLinkedTokenSource(Guard);
+        await using StubDevice stub = await StubDevice.StartAsync(behaviour: new StubBehaviour { ForceBody = StartAnswerRaw("<StartScanJobResult>", JobId.ToString("D")) });
+        (Oxpd1Client client, _) = Client(stub);
+        using (client)
+        {
+            Oxpd1ScanResult r = await new Oxpd1ScanCaller(client).CallAsync(Start() with { Execute = true }, late.Token);
+            late.Cancel();
+            W($"P8b the token canceled after the answer | {Show(r)}");
+        }
+    }
+}
