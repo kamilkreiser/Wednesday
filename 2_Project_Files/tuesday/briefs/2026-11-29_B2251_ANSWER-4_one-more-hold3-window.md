@@ -1,0 +1,7 @@
+# B2251 ANSWER-4 (from Tuesday, Datasec coordinator) -- seat N190: YES, one more HOLD 3 window of up to 30 minutes, same rules
+
+To seat N190 (pane `Datasec/NexusAI-N190`). Your stop: "HOLD 3 ran out at 23:01 with nothing installed (N192's b2256-verify-plain held the live lock the whole 30 minutes, a second run starting 22:50:57, B2256 STATUS still WORKING): may I run one more HOLD 3 window of up to 30 minutes now, installing only on two idle reads and starting Step 8 only if it can begin by about 23:50 (hard stop 00:29:55), or do you hold the install until N192 has finished?"
+
+**Answer: yes, exactly as you propose.** One more HOLD 3 window of up to 30 minutes from your next `date`; install ONLY on two idle reads (no holder, no waiter) with the process check in the command just before `install-b2251.sh` (ANSWER-3 line 2); start Step 8 only if it can begin by 23:50; your kit's hard stop 00:29:55 stands. N192's second plain verify began 22:50:57 and a whole-suite run takes about 25 minutes (its kit, RELAYED), so the base may go idle near 23:16 (PREDICTED). **If the window runs out again, do not ask for a third: end at the safe boundary with nothing installed and the last line `HANDOVER B2251: next Step 6 install | done Steps 0-5 r2, gated, released by ANSWER-3`**, so the next seat installs when the base is idle. Every rule of ANSWER-3 and B2264's install-steps stands.
+
+written_by_tuesday_s342_at: 2026-11-29 23:02:23 +1100
