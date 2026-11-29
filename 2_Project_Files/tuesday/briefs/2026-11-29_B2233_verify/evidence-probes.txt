@@ -1,0 +1,140 @@
+# probe run 1 (probe-exe, GateProbes only, Total 69 Failed 0) then run 2 (probe2-exe, both files, Total 71 Failed 0); tree 8a6597ef + the probe files, never committed
+15:14:19.434 G03 same context id twice at once: both inside the handler together True, max concurrent 2, calls 2, statuses 200/200, bodies equal True
+15:14:20.077 G03 the host's own handler, 10 pre-prompts at once, same context id: statuses 500,500,500,500,500,500,500,500,500,500
+15:14:20.835 G01 config=as-built plain-http X-Forwarded-Proto=none -> 403 handler-seen 0
+15:14:20.836 G01 config=as-built plain-http X-Forwarded-Proto=https -> 403 handler-seen 0
+15:14:20.836 G01 config=as-built plain-http X-Forwarded-Proto=HTTPS -> 403 handler-seen 0
+15:14:20.837 G01 config=as-built plain-http X-Forwarded-Proto=https, http -> 403 handler-seen 0
+15:14:20.837 G01 config=as-built plain-http X-Forwarded-Proto=http, https -> 403 handler-seen 0
+15:14:20.837 G01 config=as-built plain-http Forwarded: proto=https -> 403 handler-seen 0
+15:14:21.688 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=none -> 403 handler-seen 0
+15:14:21.689 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=https -> 200 handler-seen 1
+15:14:21.689 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=HTTPS -> 200 handler-seen 2
+15:14:21.689 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=https, http -> 403 handler-seen 2
+15:14:21.690 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=http, https -> 200 handler-seen 3
+15:14:21.690 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http Forwarded: proto=https -> 403 handler-seen 3
+15:14:22.435 G07 host's own handler GetPrePromptResult lang en-US server x -> 500 | Succeeded False Continued False Receiver True Sender False | body 413 chars
+15:14:22.435 G07 host's own handler GetPrePromptResult lang none server none -> 400 | Succeeded False Continued False Receiver False Sender True | body 428 chars
+15:14:22.436 G07 host's own handler GetPostPromptResult lang en-US server none -> 500 | Succeeded False Continued False Receiver True Sender False | body 413 chars
+15:14:22.436 G07 host's own handler GetPostPromptResult lang none server x -> 400 | Succeeded False Continued False Receiver False Sender True | body 428 chars
+15:14:22.436 G07 host's own handler SignOutNotification lang none server x -> 200 | Succeeded False Continued False Receiver False Sender False | body 533 chars
+15:14:22.437 G07 host's own handler SignOutNotification lang none server none -> 200 | Succeeded False Continued False Receiver False Sender False | body 533 chars
+15:14:23.305 G05 answer: http 200 endpoint 200 | content type equal True | bytes equal True (645/645) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:24.087 G05 throws: http 500 endpoint 500 | content type equal True | bytes equal True (413/413) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:24.788 G05 notsoap: http 400 endpoint 400 | content type equal True | bytes equal True (289/289) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:25.546 G05 notenvelope: http 400 endpoint 400 | content type equal True | bytes equal True (283/283) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:26.345 G05 post: http 200 endpoint 200 | content type equal True | bytes equal True (649/649) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:27.103 G05 signout: http 200 endpoint 200 | content type equal True | bytes equal True (533/533) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:27.983 G05 toolarge: http 400 endpoint 400 | content type equal True | bytes equal True (269/269) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:28.535 G05 mustunderstand: http 500 endpoint 500 | content type equal True | bytes equal True (438/438) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:14:29.456 G04 HEAD /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.457 G04 PUT /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.457 G04 OPTIONS /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.462 G04 DELETE /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.462 G04 PATCH /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.462 G04 GET /oxpd1/agents/authentication -> 405 handler-seen 0
+15:14:29.462 G04 POST /oxpd1/agents/authentication/ (sent as /oxpd1/agents/authentication/) -> 200 handler-seen +1
+15:14:29.463 G04 POST /OXPD1/AGENTS/AUTHENTICATION (sent as /OXPD1/AGENTS/AUTHENTICATION) -> 200 handler-seen +1
+15:14:29.463 G04 POST /oxpd1/agents/authentication?x=1 (sent as /oxpd1/agents/authentication?x=1) -> 200 handler-seen +1
+15:14:29.463 G04 POST /oxpd1//agents/authentication (sent as /oxpd1//agents/authentication) -> 404 handler-seen +0
+15:14:29.463 G04 POST /oxpd1/agents/%61uthentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:14:29.463 G04 POST /oxpd1/agents/authentication%2F (sent as /oxpd1/agents/authentication%2F) -> 404 handler-seen +0
+15:14:29.464 G04 POST /oxpd1/agents/./authentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:14:29.464 G04 POST /oxpd1/agents/x/../authentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:14:29.465 G04 POST over HTTP/1.1 -> 200 answered as HTTP/1.1 handler-seen +1
+15:14:29.484 G04 POST over HTTP/2.0 -> 200 answered as HTTP/2.0 handler-seen +1
+15:14:29.989 G06 owntimeout (bound 300 ms) -> 500 Receiver in 15 ms, handler token cancelled True, marker in body False, marker in log False
+15:14:30.668 G06 late (bound 300 ms) -> 500 Receiver in 317 ms, handler token cancelled True, marker in body False, marker in log False
+15:14:33.639 G06 early (bound 300 ms) -> 200 Continued in 2240 ms, handler token cancelled False, marker in body False, marker in log False
+15:14:36.037 G06 ownoce (bound 300 ms) -> 500 Receiver in 2016 ms, handler token cancelled False, marker in body False, marker in log False
+15:14:39.864 G06 client aborts at 500 ms while the handler (honouring) runs under the 4 s bound -> client TaskCanceledException; handler token cancelled False at 3503 ms; log lines with an exception type: 0
+15:14:44.244 G06 default bound, handler never ends -> 500 in 4031 ms, token cancelled True
+15:14:44.561 G06 with three configuration keys naming 10 s, HandlerBound = 00:00:04
+15:14:44.910 G08 plain -> 200 bytes equal to plain True CORS headers 0
+15:14:44.911 G08 authorization -> 200 bytes equal to plain True CORS headers 0
+15:14:44.911 G08 cookie+origin -> 200 bytes equal to plain True CORS headers 0
+15:14:44.912 G08 x-http-method-override -> 200 bytes equal to plain True CORS headers 0
+15:14:44.912 G08 content-length-mismatch-none -> 200 bytes equal to plain True CORS headers 0
+15:14:45.215 G02 Expect: 100-continue, whole body -> 200 in 18 ms, handler-seen 1
+15:14:57.218 G02 chunked body never ended (type application/soap+xml; charset=utf-8, first 64 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12003 ms, handler-seen +0
+15:15:09.220 G02 chunked body never ended (type text/plain, first 64 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12001 ms, handler-seen +0
+15:15:21.226 G02 chunked body never ended (type application/soap+xml; charset=utf-8, first 0 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12004 ms, handler-seen +0
+15:15:21.728 G02 log lines holding 'Exception' text after the unended bodies: 0 with SYNTHETIC; total lines 96
+15:17:45.391 G03 same context id twice at once: both inside the handler together True, max concurrent 2, calls 2, statuses 200/200, bodies equal True
+15:17:45.931 G03 the host's own handler, 10 pre-prompts at once, same context id: statuses 500,500,500,500,500,500,500,500,500,500
+15:17:46.456 G01 config=as-built plain-http X-Forwarded-Proto=none -> 403 handler-seen 0
+15:17:46.457 G01 config=as-built plain-http X-Forwarded-Proto=https -> 403 handler-seen 0
+15:17:46.457 G01 config=as-built plain-http X-Forwarded-Proto=HTTPS -> 403 handler-seen 0
+15:17:46.458 G01 config=as-built plain-http X-Forwarded-Proto=https, http -> 403 handler-seen 0
+15:17:46.458 G01 config=as-built plain-http X-Forwarded-Proto=http, https -> 403 handler-seen 0
+15:17:46.458 G01 config=as-built plain-http Forwarded: proto=https -> 403 handler-seen 0
+15:17:47.264 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=none -> 403 handler-seen 0
+15:17:47.265 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=https -> 200 handler-seen 1
+15:17:47.266 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=HTTPS -> 200 handler-seen 2
+15:17:47.266 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=https, http -> 403 handler-seen 2
+15:17:47.266 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http X-Forwarded-Proto=http, https -> 200 handler-seen 3
+15:17:47.266 G01 config=FORWARDEDHEADERS_ENABLED=true(arg) plain-http Forwarded: proto=https -> 403 handler-seen 3
+15:17:48.025 G07 host's own handler GetPrePromptResult lang en-US server x -> 500 | Succeeded False Continued False Receiver True Sender False | body 413 chars
+15:17:48.026 G07 host's own handler GetPrePromptResult lang none server none -> 400 | Succeeded False Continued False Receiver False Sender True | body 428 chars
+15:17:48.026 G07 host's own handler GetPostPromptResult lang en-US server none -> 500 | Succeeded False Continued False Receiver True Sender False | body 413 chars
+15:17:48.027 G07 host's own handler GetPostPromptResult lang none server x -> 400 | Succeeded False Continued False Receiver False Sender True | body 428 chars
+15:17:48.027 G07 host's own handler SignOutNotification lang none server x -> 200 | Succeeded False Continued False Receiver False Sender False | body 533 chars
+15:17:48.027 G07 host's own handler SignOutNotification lang none server none -> 200 | Succeeded False Continued False Receiver False Sender False | body 533 chars
+15:17:48.774 G05 answer: http 200 endpoint 200 | content type equal True | bytes equal True (645/645) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:49.626 G05 throws: http 500 endpoint 500 | content type equal True | bytes equal True (413/413) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:50.298 G05 notsoap: http 400 endpoint 400 | content type equal True | bytes equal True (289/289) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:51.111 G05 notenvelope: http 400 endpoint 400 | content type equal True | bytes equal True (283/283) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:52.070 G05 post: http 200 endpoint 200 | content type equal True | bytes equal True (649/649) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:52.993 G05 signout: http 200 endpoint 200 | content type equal True | bytes equal True (533/533) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:53.655 G05 toolarge: http 400 endpoint 400 | content type equal True | bytes equal True (269/269) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:54.457 G05 mustunderstand: http 500 endpoint 500 | content type equal True | bytes equal True (438/438) | extra content headers  | response headers Date,Server,Transfer-Encoding
+15:17:54.898 G04 HEAD /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.898 G04 PUT /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.898 G04 OPTIONS /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.899 G04 DELETE /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.899 G04 PATCH /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.899 G04 GET /oxpd1/agents/authentication -> 405 handler-seen 0
+15:17:54.899 G04 POST /oxpd1/agents/authentication/ (sent as /oxpd1/agents/authentication/) -> 200 handler-seen +1
+15:17:54.899 G04 POST /OXPD1/AGENTS/AUTHENTICATION (sent as /OXPD1/AGENTS/AUTHENTICATION) -> 200 handler-seen +1
+15:17:54.900 G04 POST /oxpd1/agents/authentication?x=1 (sent as /oxpd1/agents/authentication?x=1) -> 200 handler-seen +1
+15:17:54.900 G04 POST /oxpd1//agents/authentication (sent as /oxpd1//agents/authentication) -> 404 handler-seen +0
+15:17:54.900 G04 POST /oxpd1/agents/%61uthentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:17:54.900 G04 POST /oxpd1/agents/authentication%2F (sent as /oxpd1/agents/authentication%2F) -> 404 handler-seen +0
+15:17:54.901 G04 POST /oxpd1/agents/./authentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:17:54.901 G04 POST /oxpd1/agents/x/../authentication (sent as /oxpd1/agents/authentication) -> 200 handler-seen +1
+15:17:54.901 G04 POST over HTTP/1.1 -> 200 answered as HTTP/1.1 handler-seen +1
+15:17:54.919 G04 POST over HTTP/2.0 -> 200 answered as HTTP/2.0 handler-seen +1
+15:17:55.607 G06 owntimeout (bound 300 ms) -> 500 Receiver in 20 ms, handler token cancelled True, marker in body False, marker in log False
+15:17:56.632 G06 late (bound 300 ms) -> 500 Receiver in 331 ms, handler token cancelled True, marker in body False, marker in log False
+15:17:59.319 G06 early (bound 300 ms) -> 200 Continued in 2220 ms, handler token cancelled False, marker in body False, marker in log False
+15:18:01.958 G06 ownoce (bound 300 ms) -> 500 Receiver in 2022 ms, handler token cancelled False, marker in body False, marker in log False
+15:18:05.779 G06 client aborts at 500 ms while the handler (honouring) runs under the 4 s bound -> client TaskCanceledException; handler token cancelled False at 3503 ms; log lines with an exception type: 0
+15:18:10.150 G06 default bound, handler never ends -> 500 in 4017 ms, token cancelled True
+15:18:10.404 G06 with three configuration keys naming 10 s, HandlerBound = 00:00:04
+15:18:10.772 G08 plain -> 200 bytes equal to plain True CORS headers 0
+15:18:10.773 G08 authorization -> 200 bytes equal to plain True CORS headers 0
+15:18:10.773 G08 cookie+origin -> 200 bytes equal to plain True CORS headers 0
+15:18:10.773 G08 x-http-method-override -> 200 bytes equal to plain True CORS headers 0
+15:18:10.774 G08 content-length-mismatch-none -> 200 bytes equal to plain True CORS headers 0
+15:18:11.103 G02 Expect: 100-continue, whole body -> 200 in 16 ms, handler-seen 1
+15:18:23.107 G02 chunked body never ended (type application/soap+xml; charset=utf-8, first 64 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12003 ms, handler-seen +0
+15:18:35.111 G02 chunked body never ended (type text/plain, first 64 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12002 ms, handler-seen +0
+15:18:47.115 G02 chunked body never ended (type application/soap+xml; charset=utf-8, first 0 bytes, client gives up at 12 s) -> no answer: TaskCanceledException/TaskCanceledException after 12004 ms, handler-seen +0
+15:18:47.618 G02 log lines holding 'Exception' text after the unended bodies: 0 with SYNTHETIC; total lines 97
+# second file
+15:17:50.868 G09 chunked SOAP, 64 bytes then stall -> HTTP/1.1 400 Bad Request after 5517 ms; handler calls 0
+15:17:51.168 G09   log: lines 36, holding 'BadRequest' 2, holding 'MinRequestBodyDataRate' or 'too slowly' 1, holding the envelope's first bytes 0
+15:17:51.168 G09   kestrel line: Microsoft.AspNetCore.Server.Kestrel scope ConnectionId:0HNQDPUS2NVMN
+15:17:52.083 G09 chunked text/plain, 64 bytes then stall -> HTTP/1.1 400 Bad Request after 4 ms; handler calls 0
+15:17:52.384 G09   log: lines 36, holding 'BadRequest' 1, holding 'MinRequestBodyDataRate' or 'too slowly' 0, holding the envelope's first bytes 0
+15:17:52.385 G09   kestrel line: Microsoft.AspNetCore.Server.Kestrel scope ConnectionId:0HNQDPUS2NVOC
+15:17:58.701 G09 Content-Length larger than sent, SOAP, 64 bytes then stall -> HTTP/1.1 400 Bad Request after 5707 ms; handler calls 0
+15:17:59.003 G09   log: lines 35, holding 'BadRequest' 2, holding 'MinRequestBodyDataRate' or 'too slowly' 1, holding the envelope's first bytes 0
+15:17:59.004 G09   kestrel line: Microsoft.AspNetCore.Server.Kestrel scope ConnectionId:0HNQDPUS2NVOG
+15:17:59.779 G09 Expect: 100-continue, SOAP, no body sent -> HTTP/1.1 100 Continue after 4 ms; handler calls 0
+15:18:00.081 G09   log: lines 33, holding 'BadRequest' 0, holding 'MinRequestBodyDataRate' or 'too slowly' 0, holding the envelope's first bytes 0
+15:18:00.083 G09   kestrel line: Microsoft.AspNetCore.Server.Kestrel scope ConnectionId:0HNQDPUS2NVOT
+15:18:00.596 G09 Expect: 100-continue, text/plain, no body sent -> HTTP/1.1 400 Bad Request after 4 ms; handler calls 0
+15:18:00.898 G09   log: lines 36, holding 'BadRequest' 1, holding 'MinRequestBodyDataRate' or 'too slowly' 0, holding the envelope's first bytes 0
+15:18:00.899 G09   kestrel line: Microsoft.AspNetCore.Server.Kestrel scope ConnectionId:0HNQDPUS2NVP3
+15:18:01.323 G10 handler entered True at 20 ms; client closed the connection; handler token cancelled within 3 s True (at 20 ms, bound 4 s); log lines holding 'Exception' 0

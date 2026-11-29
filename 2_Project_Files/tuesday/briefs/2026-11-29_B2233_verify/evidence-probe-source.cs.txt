@@ -1,0 +1,586 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using Datasec.Suite.Adapters.Oxpd1.Agents;
+using Datasec.Suite.Secrets;
+using Datasec.Suite.Server.Oxpd1;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Datasec.Suite.Server.Tests;
+
+// GATE PROBES: never committed. Every value synthetic; every host 127.0.0.1. Each probe prints one or more lines
+// into the gate's scratch file; none asserts beyond its own setup.
+public sealed class GateProbes
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2233/scratch/probe-out.txt";
+    private const string Route = "oxpd1/agents/authentication";
+    private static readonly object Gate = new();
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static void P(string line)
+    {
+        lock (Gate)
+        {
+            File.AppendAllText(Out, DateTime.Now.ToString("HH:mm:ss.fff") + " " + line + "\n");
+        }
+    }
+
+    private sealed class ProbeHost : IAsyncDisposable
+    {
+        private readonly string _folder;
+        internal WebApplication App { get; }
+        internal Uri Https { get; }
+        internal Uri? Http { get; }
+        internal string Pin { get; }
+        internal LogCapture Logs { get; }
+
+        private ProbeHost(WebApplication app, string folder, string pin, LogCapture logs)
+        {
+            App = app; _folder = folder; Pin = pin; Logs = logs;
+            ICollection<string> a = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses;
+            Https = new Uri(a.Single(x => x.StartsWith("https://", StringComparison.Ordinal)).TrimEnd('/') + "/");
+            string? h = a.SingleOrDefault(x => x.StartsWith("http://", StringComparison.Ordinal));
+            Http = h is null ? null : new Uri(h.TrimEnd('/') + "/");
+        }
+
+        internal static async Task<ProbeHost> StartAsync(IOxpd1AuthenticationAgentHandler? handler, TimeSpan? bound, bool plain, params string[] extra)
+        {
+            string folder = Directory.CreateTempSubdirectory("gate-probe-").FullName;
+            (string c, string k, string pin) = CompositionRig.Good();
+            File.WriteAllText(Path.Combine(folder, "c.pem"), c);
+            File.WriteAllText(Path.Combine(folder, "k.pem"), k);
+            var args = new List<string>
+            {
+                "--Kestrel:Endpoints:Https:Url=https://127.0.0.1:0",
+                "--Kestrel:Endpoints:Https:Certificate:Path=" + Path.Combine(folder, "c.pem"),
+                "--Kestrel:Endpoints:Https:Certificate:KeyPath=" + Path.Combine(folder, "k.pem"),
+                "--Logging:LogLevel:Default=Trace",
+                "--Logging:Console:LogLevel:Default=Warning",
+            };
+            if (plain) args.Add("--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0");
+            args.AddRange(extra);
+            var logs = new LogCapture();
+            WebApplication app = ServerHost.Build(args.ToArray(), s =>
+            {
+                s.AddSingleton<ISecretStore>(new MemorySecretStore());
+                s.AddSingleton<ILoggerProvider>(logs);
+                if (handler is not null) s.AddSingleton(handler);
+                if (bound is TimeSpan b) s.AddSingleton(new Oxpd1AgentHostOptions { HandlerBound = b });
+            });
+            await HostRig.BoundedAsync(t => app.StartAsync(t), HostRig.DefaultStepBound, "start");
+            return new ProbeHost(app, folder, pin, logs);
+        }
+
+        internal HttpClient Client() => CompositionRig.Client(Pin);
+
+        public async ValueTask DisposeAsync()
+        {
+            await HostRig.BoundedAsync(async t => { await App.StopAsync(t); await App.DisposeAsync(); }, HostRig.DefaultStepBound, "stop");
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    // A handler that counts concurrent entries and waits for a release.
+    private sealed class ConcurrencyHandler : IOxpd1AuthenticationAgentHandler
+    {
+        private int _now;
+        internal int Max;
+        internal int Calls;
+        internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource TwoIn = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<Oxpd1PrePromptAnswer> PrePromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Calls);
+            int n = Interlocked.Increment(ref _now);
+            lock (this) { if (n > Max) Max = n; }
+            if (n >= 2) TwoIn.TrySetResult();
+            await Release.Task.WaitAsync(TimeSpan.FromSeconds(3), CancellationToken.None).ContinueWith(_ => { }, TaskScheduler.Default);
+            Interlocked.Decrement(ref _now);
+            return Oxpd1PrePromptAnswer.Continued();
+        }
+
+        public Task<Oxpd1PostPromptAnswer> PostPromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.FromResult(Oxpd1PostPromptAnswer.Canceled());
+
+        public Task SignedOutAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    // A handler with a programmable action.
+    private sealed class FuncHandler : IOxpd1AuthenticationAgentHandler
+    {
+        internal Func<CancellationToken, Task<Oxpd1PrePromptAnswer>> Pre = _ => Task.FromResult(Oxpd1PrePromptAnswer.Continued());
+        internal int Calls;
+        internal readonly TaskCompletionSource Cancelled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<Oxpd1PrePromptAnswer> PrePromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Calls);
+            _ = cancellationToken.Register(() => Cancelled.TrySetResult());
+            return Pre(cancellationToken);
+        }
+
+        public Task<Oxpd1PostPromptAnswer> PostPromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.FromResult(Oxpd1PostPromptAnswer.Canceled());
+
+        public Task SignedOutAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    // A request body that sends its first bytes, then never ends (and never fails) until its token is cancelled.
+    private sealed class EndlessContent : HttpContent
+    {
+        private readonly byte[] _first;
+        internal EndlessContent(byte[] first, string mediaType)
+        {
+            _first = first;
+            Headers.ContentType = MediaTypeHeaderValue.Parse(mediaType);
+        }
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context) => await SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        {
+            await stream.WriteAsync(_first, cancellationToken);
+            await stream.FlushAsync(cancellationToken);
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+        }
+
+        protected override bool TryComputeLength(out long length) { length = -1; return false; }
+    }
+
+    private static string S(HttpResponseMessage r) => ((int)r.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public async Task G01_forwarded_proto_on_plain_http()
+    {
+        foreach (string[] extra in new[] { Array.Empty<string>(), new[] { "--FORWARDEDHEADERS_ENABLED=true" } })
+        {
+            var handler = new FakeAgentHandler();
+            await using ProbeHost h = await ProbeHost.StartAsync(handler, null, true, extra);
+            using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+            foreach (string proto in new[] { "none", "https", "HTTPS", "https, http", "http, https" })
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Http!, Route)) { Content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult")) };
+                if (proto != "none") req.Headers.TryAddWithoutValidation("X-Forwarded-Proto", proto);
+                using HttpResponseMessage r = await client.SendAsync(req, Ct);
+                P("G01 config=" + (extra.Length == 0 ? "as-built" : "FORWARDEDHEADERS_ENABLED=true(arg)") + " plain-http X-Forwarded-Proto=" + proto + " -> " + S(r) + " handler-seen " + handler.Seen.Count);
+            }
+            // Forwarded (RFC 7239) header form
+            using var req2 = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Http!, Route)) { Content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult")) };
+            req2.Headers.TryAddWithoutValidation("Forwarded", "proto=https");
+            using HttpResponseMessage r2 = await client.SendAsync(req2, Ct);
+            P("G01 config=" + (extra.Length == 0 ? "as-built" : "FORWARDEDHEADERS_ENABLED=true(arg)") + " plain-http Forwarded: proto=https -> " + S(r2) + " handler-seen " + handler.Seen.Count);
+        }
+    }
+
+    [Fact]
+    public async Task G02_expect_continue_and_unended_bodies()
+    {
+        var handler = new FakeAgentHandler();
+        await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+        using (HttpClient c = h.Client())
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Https, Route)) { Content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult")) };
+            req.Headers.ExpectContinue = true;
+            var sw = Stopwatch.StartNew();
+            using HttpResponseMessage r = await c.SendAsync(req, Ct);
+            P("G02 Expect: 100-continue, whole body -> " + S(r) + " in " + sw.ElapsedMilliseconds + " ms, handler-seen " + handler.Seen.Count);
+        }
+
+        foreach ((string type, int firstBytes) in new[] { ("application/soap+xml; charset=utf-8", 64), ("text/plain", 64), ("application/soap+xml; charset=utf-8", 0) })
+        {
+            int before = handler.Seen.Count;
+            using HttpClient c = h.Client();
+            byte[] first = Encoding.UTF8.GetBytes(AgentCalls.Envelope("GetPrePromptResult")).Take(firstBytes).ToArray();
+            using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Https, Route)) { Content = new EndlessContent(first, type) };
+            req.Headers.TransferEncodingChunked = true;
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(12));
+            var sw = Stopwatch.StartNew();
+            string outcome;
+            try
+            {
+                using HttpResponseMessage r = await c.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                outcome = "status " + S(r);
+            }
+            catch (Exception e)
+            {
+                outcome = "no answer: " + e.GetType().Name + (e.InnerException is null ? "" : "/" + e.InnerException.GetType().Name);
+            }
+
+            P("G02 chunked body never ended (type " + type + ", first " + firstBytes + " bytes, client gives up at 12 s) -> " + outcome + " after " + sw.ElapsedMilliseconds + " ms, handler-seen +" + (handler.Seen.Count - before));
+        }
+
+        await Task.Delay(500, Ct);
+        P("G02 log lines holding 'Exception' text after the unended bodies: " + h.Logs.Lines.Count(l => l.Contains("SYNTHETIC", StringComparison.Ordinal)) + " with SYNTHETIC; total lines " + h.Logs.Lines.Count);
+    }
+
+    [Fact]
+    public async Task G03_two_calls_for_one_context_at_once()
+    {
+        var handler = new ConcurrencyHandler();
+        await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+        using HttpClient c1 = h.Client();
+        using HttpClient c2 = h.Client();
+        using var a = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+        using var b = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+        Task<HttpResponseMessage> t1 = c1.PostAsync(new Uri(h.Https, Route), a, Ct);
+        Task<HttpResponseMessage> t2 = c2.PostAsync(new Uri(h.Https, Route), b, Ct);
+        bool both = await handler.TwoIn.Task.WaitAsync(TimeSpan.FromSeconds(3), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+        handler.Release.TrySetResult();
+        using HttpResponseMessage r1 = await t1;
+        using HttpResponseMessage r2 = await t2;
+        string b1 = await r1.Content.ReadAsStringAsync(Ct);
+        string b2 = await r2.Content.ReadAsStringAsync(Ct);
+        P("G03 same context id twice at once: both inside the handler together " + both + ", max concurrent " + handler.Max + ", calls " + handler.Calls + ", statuses " + S(r1) + "/" + S(r2) + ", bodies equal " + (b1 == b2));
+
+        // The host's own handler, ten at once.
+        await using ProbeHost n = await ProbeHost.StartAsync(null, null, false);
+        using HttpClient cn = n.Client();
+        var tasks = Enumerable.Range(0, 10).Select(async _ =>
+        {
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using HttpResponseMessage r = await cn.PostAsync(new Uri(n.Https, Route), content, Ct);
+            return (int)r.StatusCode;
+        }).ToArray();
+        int[] st = await Task.WhenAll(tasks);
+        P("G03 the host's own handler, 10 pre-prompts at once, same context id: statuses " + string.Join(",", st));
+    }
+
+    [Fact]
+    public async Task G04_other_methods_paths_and_versions()
+    {
+        var handler = new FakeAgentHandler();
+        await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+        using HttpClient c = h.Client();
+        foreach (string m in new[] { "HEAD", "PUT", "OPTIONS", "DELETE", "PATCH", "GET" })
+        {
+            using var req = new HttpRequestMessage(new HttpMethod(m), new Uri(h.Https, Route));
+            if (m is "PUT" or "PATCH" or "DELETE") req.Content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using HttpResponseMessage r = await c.SendAsync(req, Ct);
+            P("G04 " + m + " /" + Route + " -> " + S(r) + " handler-seen " + handler.Seen.Count);
+        }
+
+        foreach (string path in new[] { Route + "/", "OXPD1/AGENTS/AUTHENTICATION", "oxpd1/agents/authentication?x=1", "oxpd1//agents/authentication", "oxpd1/agents/%61uthentication", "oxpd1/agents/authentication%2F", "oxpd1/agents/./authentication", "oxpd1/agents/x/../authentication" })
+        {
+            int before = handler.Seen.Count;
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using var req = new HttpRequestMessage(HttpMethod.Post, h.Https.ToString() + path) { Content = content };
+            using HttpResponseMessage r = await c.SendAsync(req, Ct);
+            P("G04 POST /" + path + " (sent as " + req.RequestUri!.PathAndQuery + ") -> " + S(r) + " handler-seen +" + (handler.Seen.Count - before));
+        }
+
+        foreach (Version v in new[] { HttpVersion.Version11, HttpVersion.Version20 })
+        {
+            int before = handler.Seen.Count;
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Https, Route)) { Content = content, Version = v, VersionPolicy = HttpVersionPolicy.RequestVersionExact };
+            using HttpResponseMessage r = await c.SendAsync(req, Ct);
+            P("G04 POST over HTTP/" + v + " -> " + S(r) + " answered as HTTP/" + r.Version + " handler-seen +" + (handler.Seen.Count - before));
+        }
+    }
+
+    [Fact]
+    public async Task G05_reply_bytes_equal_the_endpoints()
+    {
+        foreach (string shape in new[] { "answer", "throws", "notsoap", "notenvelope", "post", "signout", "toolarge", "mustunderstand" })
+        {
+            var handler = new FakeAgentHandler { Mode = shape == "throws" ? AgentMode.Throw : AgentMode.Answer };
+            await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+            string text = shape switch
+            {
+                "notenvelope" => "<x/>",
+                "post" => AgentCalls.Envelope("GetPostPromptResult", server: null),
+                "signout" => AgentCalls.Envelope("SignOutNotification", language: null),
+                "toolarge" => AgentCalls.Envelope("GetPrePromptResult").Replace("</s:Body>", "<!--" + new string('x', 70000) + "--></s:Body>", StringComparison.Ordinal),
+                "mustunderstand" => AgentCalls.Envelope("GetPrePromptResult").Replace("</s:Header>", "<z:Other xmlns:z=\"urn:example-test\" s:mustUnderstand=\"true\">1</z:Other></s:Header>", StringComparison.Ordinal),
+                _ => AgentCalls.Envelope("GetPrePromptResult"),
+            };
+            string type = shape == "notsoap" ? "text/xml" : "application/soap+xml";
+            using HttpClient c = h.Client();
+            using var content = AgentCalls.Content(text, type);
+            using HttpResponseMessage r = await c.PostAsync(new Uri(h.Https, Route), content, Ct);
+            byte[] got = await r.Content.ReadAsByteArrayAsync(Ct);
+            var direct = new Oxpd1AuthenticationAgentEndpoint(new BoundedAgentHandler(new FakeAgentHandler { Mode = handler.Mode }, new Oxpd1AgentHostOptions()));
+            Oxpd1AgentReply want = await direct.AnswerAsync(new MemoryStream(Encoding.UTF8.GetBytes(text)), type + "; charset=utf-8", Ct);
+            P("G05 " + shape + ": http " + S(r) + " endpoint " + want.Status + " | content type equal " + (r.Content.Headers.ContentType?.ToString() == want.ContentType) + " | bytes equal " + got.AsSpan().SequenceEqual(want.Body) + " (" + got.Length + "/" + want.Body.Length + ") | extra content headers " + string.Join(",", r.Content.Headers.Select(x => x.Key).Where(k => k != "Content-Type" && k != "Content-Length")) + " | response headers " + string.Join(",", r.Headers.Select(x => x.Key)));
+        }
+    }
+
+    [Fact]
+    public async Task G06_bound_edges()
+    {
+        // (a) the handler throws its own TimeoutException at once; (b) answers 200 ms after a 300 ms bound;
+        // (c) answers 100 ms before the bound; (d) client aborts while the handler runs; (e) the handler throws
+        // OperationCanceledException of its own while the request is not aborted.
+        foreach (string shape in new[] { "owntimeout", "late", "early", "ownoce" })
+        {
+            var handler = new FuncHandler();
+            handler.Pre = shape switch
+            {
+                "owntimeout" => _ => Task.FromException<Oxpd1PrePromptAnswer>(new TimeoutException("SYNTHETIC-own-timeout")),
+                "late" => async _ => { await Task.Delay(500, CancellationToken.None); return Oxpd1PrePromptAnswer.Continued(); },
+                "early" => async _ => { await Task.Delay(200, CancellationToken.None); return Oxpd1PrePromptAnswer.Continued(); },
+                _ => _ => Task.FromException<Oxpd1PrePromptAnswer>(new OperationCanceledException("SYNTHETIC-own-oce")),
+            };
+            await using ProbeHost h = await ProbeHost.StartAsync(handler, TimeSpan.FromMilliseconds(300), false);
+            using HttpClient c = h.Client();
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            var sw = Stopwatch.StartNew();
+            using HttpResponseMessage r = await c.PostAsync(new Uri(h.Https, Route), content, Ct);
+            string body = await r.Content.ReadAsStringAsync(Ct);
+            bool cancelled = await handler.Cancelled.Task.WaitAsync(TimeSpan.FromSeconds(2), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+            P("G06 " + shape + " (bound 300 ms) -> " + S(r) + " " + (body.Contains("s:Receiver", StringComparison.Ordinal) ? "Receiver" : body.Contains(">Continued<", StringComparison.Ordinal) ? "Continued" : "other") + " in " + sw.ElapsedMilliseconds + " ms, handler token cancelled " + cancelled + ", marker in body " + body.Contains("SYNTHETIC", StringComparison.Ordinal) + ", marker in log " + h.Logs.Lines.Any(l => l.Contains("SYNTHETIC", StringComparison.Ordinal)));
+        }
+
+        {
+            var handler = new FuncHandler { Pre = async t => { await Task.Delay(Timeout.InfiniteTimeSpan, t); return Oxpd1PrePromptAnswer.Continued(); } };
+            await using ProbeHost h = await ProbeHost.StartAsync(handler, TimeSpan.FromSeconds(4), false);
+            using HttpClient c = h.Client();
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            cts.CancelAfter(500);
+            var sw = Stopwatch.StartNew();
+            string outcome;
+            try { using HttpResponseMessage r = await c.PostAsync(new Uri(h.Https, Route), content, cts.Token); outcome = S(r); }
+            catch (Exception e) { outcome = "client " + e.GetType().Name; }
+            bool cancelled = await handler.Cancelled.Task.WaitAsync(TimeSpan.FromSeconds(3), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+            P("G06 client aborts at 500 ms while the handler (honouring) runs under the 4 s bound -> " + outcome + "; handler token cancelled " + cancelled + " at " + sw.ElapsedMilliseconds + " ms; log lines with an exception type: " + h.Logs.Lines.Count(l => l.Contains("Exception", StringComparison.Ordinal)));
+        }
+
+        // The default bound measured end to end with a handler that never ends.
+        {
+            var handler = new FakeAgentHandler { Mode = AgentMode.Ignore };
+            await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+            using HttpClient c = h.Client();
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            var sw = Stopwatch.StartNew();
+            using HttpResponseMessage r = await c.PostAsync(new Uri(h.Https, Route), content, Ct);
+            bool cancelled = await handler.TokenCancelled.Task.WaitAsync(TimeSpan.FromSeconds(2), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+            P("G06 default bound, handler never ends -> " + S(r) + " in " + sw.ElapsedMilliseconds + " ms, token cancelled " + cancelled);
+        }
+
+        // Configuration cannot widen the bound.
+        {
+            await using ProbeHost h = await ProbeHost.StartAsync(null, null, false, "--HandlerBound=00:00:10", "--Oxpd1AgentHostOptions:HandlerBound=00:00:10", "--Suite:Oxpd1:HandlerBound=00:00:10");
+            P("G06 with three configuration keys naming 10 s, HandlerBound = " + h.App.Services.GetRequiredService<Oxpd1AgentHostOptions>().HandlerBound);
+        }
+    }
+
+    [Fact]
+    public async Task G07_not_wired_never_signs_in()
+    {
+        await using ProbeHost h = await ProbeHost.StartAsync(null, null, false);
+        using HttpClient c = h.Client();
+        foreach ((string op, string? lang, string? server) in new[] { ("GetPrePromptResult", "en-US", "x"), ("GetPrePromptResult", (string?)null, (string?)null), ("GetPostPromptResult", "en-US", (string?)null), ("GetPostPromptResult", (string?)null, "x"), ("SignOutNotification", (string?)null, "x"), ("SignOutNotification", (string?)null, (string?)null) })
+        {
+            using var content = AgentCalls.Content(AgentCalls.Envelope(op, language: lang, server: server));
+            using HttpResponseMessage r = await c.PostAsync(new Uri(h.Https, Route), content, Ct);
+            string body = await r.Content.ReadAsStringAsync(Ct);
+            P("G07 host's own handler " + op + " lang " + (lang ?? "none") + " server " + (server ?? "none") + " -> " + S(r) + " | Succeeded " + body.Contains("Succeeded", StringComparison.Ordinal) + " Continued " + body.Contains("Continued", StringComparison.Ordinal) + " Receiver " + body.Contains("s:Receiver", StringComparison.Ordinal) + " Sender " + body.Contains("s:Sender", StringComparison.Ordinal) + " | body " + body.Length + " chars");
+        }
+    }
+
+    [Fact]
+    public async Task G08_headers_the_route_does_not_read()
+    {
+        var handler = new FakeAgentHandler();
+        await using ProbeHost h = await ProbeHost.StartAsync(handler, null, false);
+        using HttpClient c = h.Client();
+        byte[]? first = null;
+        foreach (string variant in new[] { "plain", "authorization", "cookie+origin", "x-http-method-override", "content-length-mismatch-none" })
+        {
+            using var content = AgentCalls.Content(AgentCalls.Envelope("GetPrePromptResult"));
+            using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(h.Https, Route)) { Content = content };
+            if (variant == "authorization") req.Headers.TryAddWithoutValidation("Authorization", "Basic c3ludGhldGljOnN5bnRoZXRpYw==");
+            if (variant == "cookie+origin") { req.Headers.TryAddWithoutValidation("Cookie", "a=b"); req.Headers.TryAddWithoutValidation("Origin", "https://other.example.test"); }
+            if (variant == "x-http-method-override") req.Headers.TryAddWithoutValidation("X-HTTP-Method-Override", "GET");
+            using HttpResponseMessage r = await c.SendAsync(req, Ct);
+            byte[] body = await r.Content.ReadAsByteArrayAsync(Ct);
+            first ??= body;
+            P("G08 " + variant + " -> " + S(r) + " bytes equal to plain " + body.AsSpan().SequenceEqual(first) + " CORS headers " + r.Headers.Count(x => x.Key.StartsWith("Access-Control", StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+}
+using System.Diagnostics;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using Datasec.Suite.Adapters.Oxpd1.Agents;
+using Datasec.Suite.Secrets;
+using Datasec.Suite.Server.Oxpd1;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Datasec.Suite.Server.Tests;
+
+// GATE PROBES, second set: never committed. Raw TLS requests to the host on 127.0.0.1.
+public sealed class GateProbes2
+{
+    private const string Out = "/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2233/scratch/probe-out2.txt";
+    private static readonly object Gate = new();
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static void P(string line)
+    {
+        lock (Gate)
+        {
+            File.AppendAllText(Out, DateTime.Now.ToString("HH:mm:ss.fff") + " " + line + "\n");
+        }
+    }
+
+    private sealed class Entered : IOxpd1AuthenticationAgentHandler
+    {
+        internal readonly TaskCompletionSource In = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource Cancelled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal int Calls;
+
+        public async Task<Oxpd1PrePromptAnswer> PrePromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Calls);
+            _ = cancellationToken.Register(() => Cancelled.TrySetResult());
+            In.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            return Oxpd1PrePromptAnswer.Continued();
+        }
+
+        public Task<Oxpd1PostPromptAnswer> PostPromptAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.FromResult(Oxpd1PostPromptAnswer.Canceled());
+
+        public Task SignedOutAsync(Oxpd1AgentRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    private static async Task<(WebApplication App, int Port, string Pin, LogCapture Logs, string Folder)> Start(IOxpd1AuthenticationAgentHandler? handler, TimeSpan? bound)
+    {
+        string folder = Directory.CreateTempSubdirectory("gate-probe2-").FullName;
+        (string c, string k, string pin) = CompositionRig.Good();
+        File.WriteAllText(Path.Combine(folder, "c.pem"), c);
+        File.WriteAllText(Path.Combine(folder, "k.pem"), k);
+        var logs = new LogCapture();
+        WebApplication app = ServerHost.Build(new[]
+        {
+            "--Kestrel:Endpoints:Https:Url=https://127.0.0.1:0",
+            "--Kestrel:Endpoints:Https:Certificate:Path=" + Path.Combine(folder, "c.pem"),
+            "--Kestrel:Endpoints:Https:Certificate:KeyPath=" + Path.Combine(folder, "k.pem"),
+            "--Kestrel:Endpoints:Https:Protocols=Http1",
+            "--Logging:LogLevel:Default=Trace",
+            "--Logging:Console:LogLevel:Default=Warning",
+        }, s =>
+        {
+            s.AddSingleton<ISecretStore>(new MemorySecretStore());
+            s.AddSingleton<ILoggerProvider>(logs);
+            if (handler is not null) s.AddSingleton(handler);
+            if (bound is TimeSpan b) s.AddSingleton(new Oxpd1AgentHostOptions { HandlerBound = b });
+        });
+        await HostRig.BoundedAsync(t => app.StartAsync(t), HostRig.DefaultStepBound, "start");
+        string a = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+        return (app, new Uri(a).Port, pin, logs, folder);
+    }
+
+    private static async Task Stop(WebApplication app, string folder)
+    {
+        await HostRig.BoundedAsync(async t => { await app.StopAsync(t); await app.DisposeAsync(); }, HostRig.DefaultStepBound, "stop");
+        Directory.Delete(folder, recursive: true);
+    }
+
+    private static async Task<SslStream> Connect(int port, string pin)
+    {
+        var tcp = new TcpClient();
+        await tcp.ConnectAsync("127.0.0.1", port, Ct);
+        var ssl = new SslStream(tcp.GetStream(), false, (_, cert, _, _) => cert is not null && Convert.ToHexString(SHA256.HashData(cert.GetRawCertData())) == pin);
+        await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = "localhost" }, Ct);
+        return ssl;
+    }
+
+    private static async Task<string> ReadStatus(SslStream ssl, TimeSpan within)
+    {
+        var buf = new byte[4096];
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        cts.CancelAfter(within);
+        var sb = new StringBuilder();
+        try
+        {
+            while (true)
+            {
+                int n = await ssl.ReadAsync(buf, cts.Token);
+                if (n == 0) return sb.Length == 0 ? "connection closed, nothing read" : First(sb.ToString());
+                sb.Append(Encoding.ASCII.GetString(buf, 0, n));
+                string s = sb.ToString();
+                if (s.Contains("\r\n\r\n", StringComparison.Ordinal) && !s.StartsWith("HTTP/1.1 100", StringComparison.Ordinal)) return First(s);
+                if (s.StartsWith("HTTP/1.1 100", StringComparison.Ordinal) && s.Length > 0) return First(s);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return sb.Length == 0 ? "nothing within " + within.TotalSeconds + " s" : First(sb.ToString());
+        }
+        catch (Exception e)
+        {
+            return "read " + e.GetType().Name;
+        }
+    }
+
+    private static string First(string s) => s.Split("\r\n")[0];
+
+    [Fact]
+    public async Task G09_unended_bodies_and_expect_continue_raw()
+    {
+        string env = AgentCalls.Envelope("GetPrePromptResult");
+        foreach ((string label, string type, string headers, string send) in new[]
+        {
+            ("chunked SOAP, 64 bytes then stall", "application/soap+xml; charset=utf-8", "Transfer-Encoding: chunked\r\n", "40\r\n" + env[..64] + "\r\n"),
+            ("chunked text/plain, 64 bytes then stall", "text/plain", "Transfer-Encoding: chunked\r\n", "40\r\n" + env[..64] + "\r\n"),
+            ("Content-Length larger than sent, SOAP, 64 bytes then stall", "application/soap+xml; charset=utf-8", "Content-Length: 4000\r\n", env[..64]),
+            ("Expect: 100-continue, SOAP, no body sent", "application/soap+xml; charset=utf-8", "Content-Length: " + Encoding.UTF8.GetByteCount(env) + "\r\nExpect: 100-continue\r\n", ""),
+            ("Expect: 100-continue, text/plain, no body sent", "text/plain", "Content-Length: " + Encoding.UTF8.GetByteCount(env) + "\r\nExpect: 100-continue\r\n", ""),
+        })
+        {
+            var handler = new Entered();
+            var (app, port, pin, logs, folder) = await Start(handler, null);
+            await using (SslStream ssl = await Connect(port, pin))
+            {
+                string req = "POST /oxpd1/agents/authentication HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: " + type + "\r\n" + headers + "\r\n" + send;
+                var sw = Stopwatch.StartNew();
+                await ssl.WriteAsync(Encoding.ASCII.GetBytes(req), Ct);
+                await ssl.FlushAsync(Ct);
+                string status = await ReadStatus(ssl, TimeSpan.FromSeconds(20));
+                P("G09 " + label + " -> " + status + " after " + sw.ElapsedMilliseconds + " ms; handler calls " + handler.Calls);
+            }
+
+            await Task.Delay(300, Ct);
+            P("G09   log: lines " + logs.Lines.Count + ", holding 'BadRequest' " + logs.Lines.Count(l => l.Contains("BadRequest", StringComparison.OrdinalIgnoreCase)) + ", holding 'MinRequestBodyDataRate' or 'too slowly' " + logs.Lines.Count(l => l.Contains("MinRequestBodyDataRate", StringComparison.Ordinal) || l.Contains("too slowly", StringComparison.Ordinal)) + ", holding the envelope's first bytes " + logs.Lines.Count(l => l.Contains("authenticationagent", StringComparison.Ordinal)));
+            foreach (string l in logs.Lines.Where(l => l.Contains("Kestrel", StringComparison.Ordinal) && !l.Contains("Connections", StringComparison.Ordinal)).Take(6))
+            {
+                P("G09   kestrel line: " + (l.Length > 220 ? l[..220] : l));
+            }
+
+            await Stop(app, folder);
+        }
+    }
+
+    [Fact]
+    public async Task G10_client_leaves_while_the_handler_runs()
+    {
+        var handler = new Entered();
+        var (app, port, pin, logs, folder) = await Start(handler, TimeSpan.FromSeconds(4));
+        string env = AgentCalls.Envelope("GetPrePromptResult");
+        var sw = Stopwatch.StartNew();
+        SslStream ssl = await Connect(port, pin);
+        string req = "POST /oxpd1/agents/authentication HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/soap+xml; charset=utf-8\r\nContent-Length: " + Encoding.UTF8.GetByteCount(env) + "\r\n\r\n" + env;
+        await ssl.WriteAsync(Encoding.UTF8.GetBytes(req), Ct);
+        await ssl.FlushAsync(Ct);
+        bool entered = await handler.In.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+        long at = sw.ElapsedMilliseconds;
+        await ssl.DisposeAsync();
+        bool cancelled = await handler.Cancelled.Task.WaitAsync(TimeSpan.FromSeconds(3), Ct).ContinueWith(t => t.IsCompletedSuccessfully, TaskScheduler.Default);
+        P("G10 handler entered " + entered + " at " + at + " ms; client closed the connection; handler token cancelled within 3 s " + cancelled + " (at " + sw.ElapsedMilliseconds + " ms, bound 4 s); log lines holding 'Exception' " + logs.Lines.Count(l => l.Contains("Exception", StringComparison.Ordinal)));
+        await Stop(app, folder);
+    }
+}

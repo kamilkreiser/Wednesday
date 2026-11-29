@@ -1,0 +1,132 @@
+LANDING FORM for OXPd lane L3b slice 1, the host route of the OXPd 1.x authentication agent (round 1 of 2) (kit B2225,
+seat X113; S4: Q1 "a" IN WORDS (the agent route only), Q2 "a" IN WORDS (`POST /oxpd1/agents/authentication`), Q3 to Q10
+the defaults; every choice the coordinator's). Written by gate B2233 (re-commission s340) at main 3e53a9da.
+
+HEAD TO LAND: fe70baec5d9f83aafb083041b8c911091f1ac9be on b2225/x113-l3b-agent-route, ONE commit, one parent
+171e1be42c7a13e6c3fabbe99f9b057d2fb08760 (PR 74), 10 rows (4 A, 6 M), all under src/Datasec.Suite.Server/ and
+tests/Datasec.Suite.Server.Tests/. Land by ONE SQUASH, head-pinned (`--match-head-commit`), one parent on main
+(<project>/CLAUDE.md:82). Land only when VERDICT.md reads GO or GO WITH FINDINGS. Who decides to land, and when: the
+coordinator (Tuesday). Landing deploys nothing and reaches no tenant, printer, device, Microsoft host or HP.
+
+CONDITION OF THE LANDING (named limit R22, FOR-RECORDS): this route maps the BARE agent endpoint (no caller check),
+although main now holds Oxpd1CheckedAgentEndpoint (PR 76). No build of this host may leave the lab until a later L3b
+slice wires the checked endpoint onto the route.
+
+MAIN AT THE GATE'S LAST READ: 3e53a9da150e254cf6e326c6f082f2737ddbfc64 (PR 76, X114 AZ-1X; one parent 1707f14f, PR 75;
+tree 1eafbb7d), read by gh api -X GET at 15:03:31 and 15:40:47 AEDT. compare main...fe70baec: ahead 1, BEHIND 2, merge
+base 171e1be4, 10 files. Open pull requests 0. Open code-scanning alerts 0 repository-wide. Branch ref unchanged at
+fe70baec. Main's push run: Tuesday's reader fleet/state/s339/main_pr76/hosted.out, last line
+`HOSTED 3e53a9da150e254cf6e326c6f082f2737ddbfc64: PASS` (read by the gate at 15:09): total 2973 both legs, succeeded
+2969 linux / 2952 windows, skipped 4 / 21, RULES: clean (832 files), GUARD 28 / 29; and its seven check runs (four jobs
+and three Analyze rows) success by gh api GET.
+
+WHAT MAIN BROUGHT SINCE THE HEAD'S PARENT (171e1be4..3e53a9da, 12 paths): src/Datasec.Suite.Adapters.Oxpd1.Agents/
+Callbacks/** (5 A, incl. Oxpd1CheckedAgentEndpoint.cs), Oxpd1AuthenticationAgent.cs (one doc line: Status may be 401
+from the checked endpoint), src/Datasec.Suite.Adapters.Oxpd1/{Oxpd1Client,Oxpd1Context,Oxpd1Soap}.cs, and their
+tests. Overlap with the head's 10 paths: NONE. `git diff --quiet 171e1be4 3e53a9da -- src/Datasec.Suite.Server
+tests/Datasec.Suite.Server.Tests <Agents csproj> <Agents lock> Directory.Packages.props Directory.Build.props` rc 0;
+only tests/Datasec.Suite.Server.Tests/Datasec.Suite.Server.Tests.csproj references the server project on 3e53a9da.
+
+THE SQUASH TREE ON 3e53a9da (MEASURED by the gate, scratch fleet/state/s340/g2233/sq = main + the head's 10 blobs):
+`git merge-tree --write-tree 3e53a9da fe70baec` = 8a6597ef78d7b0a35492cc509d3237bf09db7bc6 = the worktree's
+write-tree; 836 files. On it (the counting runner B2172, sha256 89223aca...): locked restore (CI=true) rc 0, lock
+files unchanged; build 0 Warning(s) 0 Error(s); Server executable `Total: 61, Errors: 0, Failed: 0`; whole solution
+`total: 2991`, `failed: 0`, `succeeded: 2987`, `skipped: 4` (2973 + 18); the twelve mutants re-run: `MUTANTS: 12 of
+12 MATCH, 12 of 12 undone equal`; checks_l3b.py against BASE 3e53a9da `CHECKS: 12 of 12 PASS`; repo_rules.py (no
+--source-documents) `RULES: clean (836 files)`; build/tests `Ran 117 tests` OK; publish (ci.yml:48 and :78) linux 30
+files, windows 31 = main's 28 / 29 plus exactly Datasec.Suite.Adapters.Oxpd1.Agents.dll and .pdb, none removed;
+release_guard `GUARD: clean (30 files)` / `(31 files)`. So this route builds against PR 76's Agents project and its
+cells stay green there.
+
+EXPECTED ON THE PR'S MERGE REF (main 3e53a9da): linux and windows each `total: 2991` (twice), `failed: 0`; linux
+`succeeded: 2987`, `skipped: 4`, `GUARD: clean (30 files)`; windows `succeeded: 2970`, `skipped: 21`, `GUARD: clean
+(31 files)` (DERIVED: 2991 - 21; main's windows leg 2952 = 2973 - 21); rules `RULES: clean (836 files)`, `Ran 117
+tests`, `UNIT-TEST FLOOR: ran 117, floor 117`. The branch's own push run (fe70baec on 171e1be4) was re-read by the gate:
+`HOSTED fe70baec...: PASS` at 2934 / 829 / 30 / 31; it is NOT the merge ref's proof: the PR run on 3e53a9da is.
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if it is needed, and the one
+merge line of step 5.
+
+1. THE PULL REQUEST. Base main, head b2225/x113-l3b-agent-route. Title: pr-title.txt (one line). Body: pr-body.md.
+   The newest pull request is 76: use the number GitHub gives (PRNUM below).
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT (the merge ref is main + head; with main 3e53a9da its tree is
+   8a6597ef):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=fe70baec5d9f83aafb083041b8c911091f1ac9be&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> fe70baec5d9f83aafb083041b8c911091f1ac9be <main sha40 at that moment>
+
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 is NOT a match. The one re-trigger is for a STALE merge ref only, never for a red job.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM fe70baec5d9f83aafb083041b8c911091f1ac9be 60 40 --min-checks 8
+
+   8 = the distinct check names of PRs 75 and 76 (read by the gate: Analyze (actions), Analyze (csharp), Analyze
+   (python), CodeQL, linux, rules, secret-scan, windows). Then read the pull_request run's jobs and logs:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|Server.Tests.dll|NU1004'
+
+   Required: the numbers of EXPECTED ON THE PR'S MERGE REF; the Server test dll `passed` on each leg; no `failed
+   Datasec.` and no `NU1004` line on either leg; secret-scan both PLANTED-CONTROL lines, `no leaks found`, `objects of
+   this commit not among them 0`, both NEUTRAL-EXPORT lines `wrong 0`, NEUTRAL-SCAN-REACH `not among the stored objects
+   0`. A red test = STOP: a new finding, never a re-run. A red on ONE leg alone is a STOP for the coordinator, never a
+   skip or a retry.
+
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required: a `/language:csharp` row with results_count 0 (and actions and python 0); open alerts on the PR ref 0 and
+   repository-wide 0 (read by the gate at 3e53a9da: 0); mergeable true. No csharp row yet = not analysed: wait, never
+   read it as 0. Any open alert or a csharp results_count above 0 = STOP: fixed by a new commit and a new gate, never
+   dismissed. What a reader of the csharp rows may see in this diff: two `catch (Exception)` blocks with no variable in
+   the route (deliberate, R7); an HTTP route with no authorization (named limit R22); a test rig writing a synthetic
+   certificate and key PEM into a temporary folder; request bodies built by string concatenation in the tests; a fake
+   handler that waits forever without a token.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals fe70baec5d9f83aafb083041b8c911091f1ac9be; main equals the main step
+   2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2225/x113 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file). The gate ran
+   `python3 -I build/squash_scan.py <subject with #77> squash-body.txt --scanner /opt/homebrew/bin/gitleaks` from its
+   clone of main 3e53a9da: `SQUASH-SCAN: clean` (control rc 1, found 2; message rc 0, found 0). Re-run it with the real
+   number if it is not 77. words.py over squash-subject.txt and squash-body.txt: 0 hits each.
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit fe70baec5d9f83aafb083041b8c911091f1ac9be --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the main step 2 proved) and, when that main is
+   3e53a9da, its tree equals 8a6597ef78d7b0a35492cc509d3237bf09db7bc6 (836 files); its push run reads PASS:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s340/g2233/gate/hosted3.py <new main sha40> <a new log folder> --wait --total 2991 --rules 836 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 30 --guard-windows 31
+
+   (hosted3.py sha256 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, the gate's copy.) A red here is
+   a NEW finding, never a re-run. Then the records pass reads FOR-RECORDS.md.
+
+MAIN MOVES AGAIN (from 3e53a9da) before step 5: in a SCRATCH folder confirm (i) `compare 3e53a9da...<new main>` names
+nothing under src/Datasec.Suite.Server/, tests/Datasec.Suite.Server.Tests/, nor the Agents csproj or its
+packages.lock.json, Directory.Packages.props, Directory.Build.props, global.json, NuGet.config or Datasec.Suite.slnx;
+(ii) no `*.csproj` of the new main references Datasec.Suite.Server.csproj but its test project; (iii) a change to
+src/Datasec.Suite.Adapters.Oxpd1.Agents/*.cs only after a local build of the squash on the new main is green. All three
+= go on with the new main's push-run totals PLUS 18, rules PLUS 4, guards PLUS 2, and prove the merge ref (step 2).
+Anything else = STOP: a new gate.
+
+A merge deploys nothing: main's only workflow file is .github/workflows/ci.yml (listed by the gate by gh api GET of
+contents/.github/workflows at 3e53a9da: `ci.yml` alone; the Analyze/CodeQL runs are GitHub code scanning with no file
+in the repository). Triggers push (main, b*/**), pull_request, workflow_dispatch; permissions contents: read; its two
+`dotnet publish` lines (ci.yml:48 and :78) write to the runner's out/linux and out/windows, read only by the release
+guard; the linux job builds a local image tagged datasec-suite-server:ci and pushes nothing (0 lines of `docker push`,
+`upload-artifact`, `environment:` or `secrets.`). No line above reaches a tenant, a printer, a device, a Microsoft host
+or HP. No setting is changed and no Jira call is made.
