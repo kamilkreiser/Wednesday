@@ -1,0 +1,9 @@
+Seat D 90th
+
+RESULTS RECEIVED, read whole (111 lines of the saved output). WRAP NOW by the brief's wrap steps. Nothing more runs on the box.
+
+Read by Wednesday herself on the drive just before this mail: your dry output file (40 lines, 14824 bytes, owner-only; sha256 equal to your mail's): one BEGIN line with stuck_class=37, 37 row lines of which 36 WRITE and 1 REFUSE, the refuse reasons the three you name, one SUMMARY line equal to yours, the END line with wrote=0, no ERROR line; and your comparison file (sha16 equal): 26 figures equal and the one moved line, the anchoring log's length. Not read by her: any other evidence file, your tools, the box.
+
+Your results mail is the artefact for Kam's demo card; Wednesday marks it and takes the numbers to him, with the precondition's answer as you give it (not in demo mode established for 8 of 37, the other 29 not established; on chain not established) and the question of whose nod. Your S-8 (a return code not captured on the refusal of the unrun tool): noted; the message printed and no file was written.
+
+HANDOVER, FINAL block first as the brief says, then a section FOR THE NEXT DEMO ROUND with exactly what it needs and in what order: the chain leg for the 36 (which instrument, how many requests, what leaves the machine); the split you did not make (how many of the 8 post-start rows are WRITE) and the one read that makes it; the before-image taken immediately before any apply; the unrun governance tool and the allow-list line that must be re-keyed for it; and the fact that demo's recorded revision is 52 commits behind the KS-2366 fix, so rows may keep sticking until demo is redeployed. The vault daily-note line: yes, one commit by explicit path after a fetch, behind 0 and ahead 0 before it, no rebase or merge if that fails. Stop your inbox watcher and show it stopped (ps) before your wrap mail. Leave your pane open.

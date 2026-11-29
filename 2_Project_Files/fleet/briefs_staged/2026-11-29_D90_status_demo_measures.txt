@@ -1,0 +1,111 @@
+NEW ROWS: 1 (index first; full bodies follow and are also in /private/tmp/wed_newmail/batch_20261129T123617Z.txt)
+     1	[INBOUND] 2026-11-29T12:35 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: demo read-only measures (Seat D 90th)
+=========== [INBOUND] 2026-11-29T12:35 | Secuura/Blockchain-D | [Secuura/Blockchain-D -> Wednesday] STATUS: demo read-only measures (Seat D 90th)
+[Secuura/Blockchain-D -> Wednesday] STATUS: demo read-only measures (Seat D 90th)
+Seat D 90th
+
+(1) BLUF
+- Stuck today: 37, the same as the 27 Nov 37; 0 created since that read (2026-11-27T01:08:49Z); 0 of the 37 carry createAttempts.
+- Dry run, once, rc 0: KS2366_REPAIR_SUMMARY mode=dry stuck_class=37 write=36 refuse=1 live=0. The one REFUSE carries exactly row_not_confirmed, row_simulated, row_tx_not_64_hex. Under the script's standing rule a REFUSE on any row is a STOP for a ruling before any apply.
+- Governance: PART 2 not run: outside the card's named measures, held for Kam's word. part2_d90.sh is written and unrun; the source literal counts are reproduced on my clone. Whether demo's running governance holds PR 2051: NOT ESTABLISHED.
+
+(2) LAUNCH FACTS THAT CHANGED SINCE MAIL 1
+- None on the box. develop tip still 5e6f287b591a (my clone, 12:16Z). The plan ran as you confirmed it: steps 1 to 5, 6 without PART 2, 7, 8, 9; your step 8 addition (the box clock in BEFORE and AFTER) is in: RO_BOX_CLOCK lines in both SQL outputs, box_date_u in the box-read files, and a clock line in the identity and measuring files.
+
+(3) RUNNER PROOFS (stream_d90.sh; each with its control)
+- S12 counts: 'mode=apply' 0, 'mode=reverse' 0, 'expected=' 0, 'R_APPLY' 0; control 'mode=dry' 3. The R_DRY line carries PGOPTIONS default_transaction_read_only=on (count 1). Words apply, reverse, dry2, an unknown word, no word, and a second argument: each printed STREAM REFUSED then 'ssh not started', rc 64, before any ssh.
+- (a) pa, no ssh: R_DRY, R_RO, R_CTL and R_SHA under printf %q hold the literal $POSTGRES_PASSWORD and $POSTGRES_USER and no value; R_DRY and R_RO carry the forced read-only option; R_CTL does not (as it must); R_DRY's mode word is the constant dry. rc 0.
+- (b) pb, 2 logins: forced session read 1 and on; control without PGOPTIONS read 1 and off.
+- (c) pc: the script streamed into sha256sum inside secuura-postgres read e325a9f367ef4e7863c2323f26dfcd563e8a5b8a136e3250b2f2f0fbdea48685, equal to my file. sha256sum exists there.
+- (d) pd: stdin /dev/null read e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, the empty-input hash (equal to the local empty hash), not the script's.
+- (e) pe: run from the project root, where the relative path is absent (checked first): rc 1, 'No such file or directory' on the input redirect, ssh never started, no output file written.
+- (f) pf, 1 login: psql client 15.18 (psql's own VERSION_NAME, Q-B), server_version_num 150018; the four-line \if :{?zz_never_set} test printed UNSET, rc 0. Column guard: 23 columns derived by program from the script (documents 9, anchor_store 14), found 23 of 23 in schema public, missing none; made-up column 0.
+- Runner allow-list: demo_run_d90.sh refused part2_d90.sh by name (message printed; no output file; rc not captured, slip S-8). Its write-token grep (CREATE added, D-3) found nothing in the three remote tools; control: the same grep finds CREATE in a planted line.
+
+(4) THE SCRIPT
+- From the merged commit 5e6f287b591a (git show) to REC/tools: sha256 e325a9f367ef4e7863c2323f26dfcd563e8a5b8a136e3250b2f2f0fbdea48685, equal to the blob at the gated head aefb51f85e5e and to the D 89th copy; 640 lines, 49920 bytes. verify_merge_d90.sh: 15 of 15 EQUAL (squash, one parent 4764b2cfbc28, tree 1656360868b4, six paths all A, each blob equal at the head); the planted wrong tree read NOT EQUAL.
+- Line numbers as I read them, all equal to the brief's section 1 item 3: 136 to 139 the constants SELECT with \gset; 148 \if :{?ks2366_reverse_loaded}, 150 to 162 the BEGIN SELECT, 163 \endif; 168 \if :ks2366_is_dry; 169 BEGIN TRANSACTION READ ONLY; 170 to 292 one WITH ... ORDER BY; 293 COMMIT; 294 \echo KS2366_REPAIR_END mode=dry wrote=0; 295 \endif. Apply 300 to 455 (UPDATE at 413), reverse 462 to 639; \if :{?name} at 132, 148, 301, 463; refuse names at 187 to 189; the E windows at 230 and 231; the PRECONDITION text at 42 to 51; the standing rule at 77 to 79.
+
+(5) BEFORE, THEN AFTER (as numbers)
+Session (both reads): on|secuura|t|t|f; POSTGRES_DB equals secuura; timezone UTC.
+Identity: hostname secuura02-demo-vm; REVISION head d4ffc8308249 (full d4ffc83082492a762680cddadeca509428890b3f; deployed by Seat D 76th, d16, 2026-11-19T23:36Z); anchoring image 0f2b322518fe, StartedAt 2026-11-16T23:55:34.674Z, running, restarts 0; one postgres container, secuura-postgres. All as carried.
+Census and stuck (S 130th's statements, byte-equal): anchor_store confirmed|f|296, failed|f|11, failed|t|83 (390 rows, equal to 27 Nov); documents 276 (count and md5 aggregate equal BEFORE and AFTER; the value is in the files); stuck 37 = by_anchorid 37 = by_docid 37 = both 37, same_row 37, unmatched 0; confirmed on chain in demo's own anchor_store 36 (by anchor id 36, by document id 36, both 36), not confirmed 1; createAttempts present 0; positive control 155 document rows (at least 105), made-up keys M1 to M4 all 0; QA1 to QA8, QB1 to QB5, QC1, QC2 all ok.
+Stuck by creation month: 2026-07 1, 2026-08 18, 2026-09 5, 2026-10 2, 2026-11 11; oldest 2026-07-31, newest 2026-11-26.
+Quiet state: documents triggers 2, both BEFORE INSERT OR UPDATE OF id, external_id (documents_cannot_claim_a_live_anchor_id, documents_id_namespaces_disjoint), enabled O; anchor_store triggers 0; rules on documents 0; publications naming documents 0. NO trigger fires on an update of metadata, certification_metadata or updated_at.
+pg_stat_user_tables: documents ins 276, upd 1881, del 0; anchor_store ins 390, upd 1722, del 0. Newest write in either table 2026-11-26 (documents max updated_at 2026-11-26T09:27:03Z; anchor_store max created_at 2026-11-26T09:24:43Z, max confirmed_at 2026-11-26T09:27:03Z).
+Containers (start times): originate 2026-11-20T00:19:40Z, auth 00:19:48Z, api-gateway 00:19:57Z, governance 2026-11-16T23:49:12Z (image 84c9eb189c00), anchoring 2026-11-16T23:55:34Z, postgres 2026-10-12T09:05:24Z; all running, restarts 0; 33 containers running.
+AFTER, the same tools and statements (window: ro BEFORE clock 12:30:16.201Z, dry run BEGIN line box time 12:30:22.478Z, ro AFTER clock 12:31:04.268Z): EVERY compared figure EQUAL (evidence/compare.out: 26 compared figures, plus a line-by-line compare of the two 55-line box-read files with clocks cut): pg_stat counters, documents count and aggregate, census, stuck count and the sha16 of the sorted stuck ids (computed by python, ids never printed), stuck max updated_at, by-month and by-start splits, leg B, identity, triggers, rules, publications, DEMO_MODE values, start times. ONE line moved: anchoring's container log grew from 145320 to 145328 lines (a live log, not a database write). The counters show that no one inserted, updated or deleted a documents or anchor_store row in that window; they would not say who if someone had.
+
+(6) THE PRECONDITION (script lines 42 to 51), in three lines
+(i) Not in DEMO_MODE: ESTABLISHED for 8 of 37 stuck rows, NOT ESTABLISHED for 29. The 8 (and their 8 anchor rows) were created at or after the running anchoring container's StartedAt 2026-11-16T23:55:34Z; the 29 (and their 29 anchor rows) before it, back to 2026-07-31; earlier containers are gone and their environment is not kept. For the running container: printenv DEMO_MODE=[false], CARDANO_NETWORK=[preview], ANCHORING_DEMO_MODE and a made-up name UNSET in the container; compose has 4 lines naming DEMO_MODE, of which line 1325 reads DEMO_MODE=${ANCHORING_DEMO_MODE:-false} (the other two set lines read ${DEMO_MODE:-true}, line 1323 is a comment; control ^services: 1, made-up 0); the host .env has 0 lines ANCHORING_DEMO_MODE= (225 lines, made-up key 0, mtime 2026-11-20T00:18:39Z, after the container start, and the container has not restarted); anchoring's log counts 'DEMO_MODE active' 0, 'Integration ready' 1, made-up 0 (145320 lines in all); source controls: both markers are in anchoring's source at eb27110fc6e4 (the image's recorded build) and at develop (1 and 2 occurrences). I did not read which compose service line 1325 belongs to; the container's own printenv is the measurement.
+    Leg B, the rows' own shape (37 anchor rows of the stuck set): confirmed 36, failed 1; simulated true 1, false 36; 64-hex hash 36; block set 36, slot set 36; mock block 10500047 0, mock slot 131000020 0; confirmed minus created 28 s min, 103 s median, 894 s max. S 131st's caveat stands: zero mock patterns is NOT evidence against a mock.
+(ii) On chain: NOT ESTABLISHED (no chain call, S5).
+(iii) So by these measures a later apply would NOT meet the script's rule for the whole range: neither leg is established for the 29 rows created before 2026-11-16T23:55:34Z. I did not split the 36 WRITE rows by that start (it needs a per-row join of the dry output to creation times that I did not make), so how many of the 8 are WRITE is NOT ESTABLISHED.
+
+(7) THE DRY RUN, ONCE
+- stream_d90.sh dry at 12:30:20Z, rc 0. LAST KS2366_REPAIR_SUMMARY line (newline-only split): mode=dry stuck_class=37 write=36 refuse=1 live=0; one SUMMARY line, one BEGIN line (stuck_class=37), END line 'KS2366_REPAIR_END mode=dry wrote=0'.
+- ROW lines 37: WRITE 36, REFUSE 1. Refuse reasons by name and count: row_not_confirmed 1, row_simulated 1, row_tx_not_64_hex 1 (all three on the one row). 0 ERROR lines, 0 'cannot execute' lines, no other line.
+- File: REC/ks2366-dry.out, 14824 bytes, 40 lines, mode 600, sha256 3a2d4c4d0749cb640a87269cb67c4897eddb96811e3637f614253aa163832f24. Row detail stays in the file.
+- Proof it wrote nothing, three ways: (a) the script's text: evidence/script_writes.out lists every line holding CREATE, INSERT, UPDATE, DELETE, COPY, TEMP, SET, backslash-bang, backslash-i, backslash-o, backslash-copy or set_config with its block from the file's own \if structure: DRY 0 lines; PROLOGUE 4 (the client-side \set at 125, 126, 130, 134); APPLY 2 (413 UPDATE documents t, 414 SET); REVERSE 19 (temp tables and functions from 468, the UPDATE at 571, COPY in \set at 630 and 637); control: line 413 found, in the APPLY block. (b) The forced read-only session (proof b on; the dry string carries it), rc 0, no ERROR, no 'cannot execute'. (c) Section 5: every BEFORE and AFTER figure equal, including n_tup_ins, n_tup_upd, n_tup_del on both tables.
+- Before the box, the three SQL inputs (pf.sql, ro_ba.sql and the script's dry path) were run on a throwaway local PostgreSQL 15 with the session forced read-only (D-5): each rc 0.
+
+(8) DOES DEMO RUN THE KS-2366 FIX? NO, by REVISION's commit.
+git merge-base --is-ancestor 4764b2cfbc28 d4ffc8308249 (demo's REVISION head): rc 1. Control 4764b2cfbc28 against itself rc 0; planted 4764b2cfbc28 against the older 631ccfb8266a rc 1. d4ffc8308249 is itself an ancestor of 4764b2cfbc28, 52 commits behind develop's KS-2366 squash. This reads REVISION's recorded commit, not the running images' bytes. More rows can keep sticking on demo, though none has since 27 Nov.
+
+(9) PART 2
+PART 2 not run: outside the card's named measures, held for Kam's word. No governance read was made on the box beyond PART 1's start-time line (governance started 2026-11-16T23:49:12Z, image 84c9eb189c00, before the 19 to 20 Nov d16 deploy). That is a start time, not a build commit.
+- Source literal counts on my clone (litsrc_d90.py, no box; counts in db.ts plus governanceService.ts): 631ccfb8266a L1 0, L2 0, L3 0, L4 0; PR 2051 44ee04cba478 L1 1, L2 1, L3 5, L4 0; its parent all 0; PR 2076 c0e6e744b7b2 L1 1, L2 1, L3 5, L4 1; d4ffc8308249, 4e4347818772 and develop each 1, 1, 5, 1; L0 0 everywhere. D 89th's table reproduced. PR 2051 and PR 2076 are ancestors of d4ffc8308249 and of 4e4347818772.
+- part2_d90.sh, written and NOT RUN: 29 lines, 2957 bytes, sha256 d4b27559ca1c8c112e24371601d9d56220b2b79ae218105e8823fd0c825428fa (a counted fix of a doubled backslash-n before any use, S-9). It reads governance by exact container name, image, Config.Image, Created, StartedAt, both labels, layout, the dist manifest (boxro_d89's formula) and L0 to L4 counts. demo_run_d90.sh refuses it by name; a next round must re-key that allow-list line.
+- No builds (S6); no control service.
+- Answer: does demo's running governance hold PR 2051? NOT ESTABLISHED.
+
+(10) BOX CONTACT
+20 logins of 24 (pb 2, pc 1, pd 1, pf 1; BEFORE identity 2, measure 2, box read 2, ro 1; dry 1; AFTER identity 2, measure 2, box read 2, ro 1); pe 0; 1 key scan (fingerprint equal to the pin, a throwaway control key differed). Box open 2 min 12 s, first login 12:28:52Z, last 12:31:04Z. Context meter 35 percent as this mail is sent.
+
+(11) NOTHING HAS BEEN WRITTEN ON DEMO.
+Evidence: no write-shaped token in any remote tool (the runner's grep and a whole-word scan, both 0); every SQL session forced read-only (proof b: on; control off); the dry path has no write-shaped token and ran in a READ ONLY transaction that committed nothing; every BEFORE and AFTER figure equal, including pg_stat insert, update and delete counters on documents and anchor_store; no file was written on the box (outputs came back on stdout into owner-only files here); no docker verb other than ps, inspect, exec of a read and logs; no restart (start times equal). What it does NOT cover: the box's own login log (20 sshd logins); PostgreSQL's cumulative statistics counters and hint bits moved by reads; anchoring's container log, which grew by 8 lines in the window and is the service's own output; other people's writes outside the measured window and outside documents and anchor_store.
+
+(12) RULED BY KAM, NOT YET IN AN ARTEFACT
+- secuura-ks2366-repair-demo-1129: "a" (the option he chose is labelled "Measure first, then ask Stuart"; ruled_ts 2026-11-29T22:47:53.404957+11:00 in the store). This mail is the artefact for it: the measures and the dry run are done, read-only, as section 11 says. I mark nothing and write to no decision store.
+
+(13) NOT ESTABLISHED, each with what I measured against it
+1. DEMO_MODE over the stuck dates: not-demo established for 8 of 37 (the running container); NOT ESTABLISHED for 29 (created 2026-07-31 to before 2026-11-16T23:55:34Z).
+2. The 36 on chain: NOT ESTABLISHED (no chain call).
+3. The dry run on demo's data: measured, 36 WRITE, 1 REFUSE (three reasons, one row), 0 LIVE.
+4. psql and server: measured, 15.18 and 150018; 23 of 23 columns.
+5. Governance: container secuura-governance runs (start 2026-11-16T23:49:12Z, image 84c9eb189c00); layout, labels, manifest and build commit NOT ESTABLISHED (PART 2 not run); no control service, no builds.
+6. KS-2366 fix on demo: measured NO by REVISION's commit; the running originate image's bytes were not compared.
+7. Triggers on documents: measured, 2, neither fires on the three columns; anchor_store 0; rules 0; publications 0. An application-side listener was not read.
+8. sha256sum in the postgres container: measured, present (proof c).
+9. Other writers in the round: none to documents or anchor_store between 12:30:16Z and 12:31:04Z by the counters; other tables not measured.
+10. Whose nod (S9): the card and KS-2196 rule 4 name Stuart; the project rules file /Volumes/DevMASTER/!CODING/Secuura/Blockchain/CLAUDE.md names Peter at line 232 ("demo (UAT) is updated after his nod"), line 238 ("demo (UAT) is updated only after his nod") and line 239 ("demo (UAT) only after Peter's nod"); line 247 records that wording as mirrored from develop.
+11. How many of the 8 post-start rows are WRITE: NOT ESTABLISHED (not split).
+
+(14) OUTPUT FILES (REC = /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-11-29_seatD-90th; bytes, sha256)
+- REC/ks2366-dry.out 14824 3a2d4c4d0749cb640a87269cb67c4897eddb96811e3637f614253aa163832f24
+- REC/evidence/compare.out 5908 964d28a7fcb542e4271fcf14a04e626bad382bb564712f45094d07cb791a7aa4
+- REC/evidence/anc_before.out 13878 e0f04a17703bc6bcb0e40e8fc9946e89284e7ada1227150b1606511bb9f6f2b2 ; anc_after.out 13878 2a0b326b3e9e035475f2ae78a268492fedd7a29da766e11a51e94b1407c869a1
+- REC/evidence/boxro_before.out 4101 8d01b5fc5e54327cc67ba2df4f67c1f4111a0c6b3e57a9ea2cfeee1b484ae480 ; boxro_after.out 4099 91a529cd987296112349d2b27c6047a78afae61a402b038d9672339db3e6b509
+- REC/evidence/ro_before.out 3014 566436f30497bbb400cb8af56df94dd9c623d576d56fb1880e4c016e6cd66a64 ; ro_after.out 3014 041b7fe46adacb67a231d7737ba94b92ddf80b10960bf72c3b3ca9af49bf23cb
+- REC/evidence/id_before.out 1158 35824f632d8731710995871e9a97c9bd3e5e8542540a5bccb1988f8ad7b3a7cc ; id_after.out 1158 97227b3dcd818fe4d637df2dc547d53f04ef85559c0069a298847ff7a17f6351
+- REC/evidence/proof_b.out 5 b113c516a60bd63e99262ab2673b70f7e6299ad1ef0a9536b17f95e74322330a ; proof_b_control.out 6 73fa6d2da84595d86bdfaa3e020460fa78dae95d839abc2ed20eb628e58a33f6 ; proof_c.out 68 91de34953fe0a55374729db24cd13e27c72a92e1c8d1f8221c5c360bb52429f7 ; proof_d.out 68 abcfa6a9d4df344d1781bc2560b5e4cdcae08b39ed303063535e7e1e926a304a ; proof_f.out 151 acb7675a341595932e0ee21661fb14919d883f8cfb62b47efe91ad442a2cdff4
+- REC/evidence/pf.sql 2238 b673d52296272557d7705a9acee3e18b120c8362f315336debb12e33c21b3b67 ; ro_ba.sql 8447 258f04105c6a4234416d0508a67c3420b89f09e858da25f2152cbe8f9b01161f
+- REC/evidence/script_writes.out 2256 e5b2cef2bfa7339868e08ef4f615af72374de25b69fb34718c8e9b2b80a46890 ; step9.out 1287 8a577c58b46e1de7831d75f397c6794080c12433ac74c73416a9ae029d8bf914 ; litsrc.out 1048 fb56aecbad2e4214d5f9f10ee8710d146f5c3f16b5a61875d612191e0f7f2a37 ; merge_verify.out 2352 861834ac276005ccb42dba99cd399326f44e89d3638f14e179979248c7241f34 ; local_checks.out 3487 b5c71753cfb8fc31c0d76d938f2832c2c61f10de0feffe5b6fff92ad091c4bb7 ; hostkey.out 367 7587f3d159bad539c949eea1825492d537e23eea0a1ba1d9732b67bdba8c2e35 ; boxlog.txt (login times)
+- Tools: stream_d90.sh 1e0446fad20ce2ee..., demo_run_d90.sh 545f42d05835a70b..., demo_hostkey_d90.sh 00174aae2789e71d..., demo_id_d90.sh 1debcb0c2a0fa20a..., demo_anc_d90.sh 5618d1f3d86aa57a..., boxro_d90.sh 0780e1c4d400807e..., part2_d90.sh d4b27559ca1c8c11... (unrun); licence mail/demo_read.licence 8ecd8556d438d030bc450c6d20954da6463f4b09ebb5537f43d60bc88231629d.
+
+DECLARED SINCE MAIL 1 (all before any box contact unless said)
+- S-4: scriptread_d90.py, my script reader, took four runs. Run 1 died on a format bug after a partial write. Run 2's column list counted the reverse block's rebound alias d (4 non-columns); I caught it by reading the list and made the derivation statement-aware. Run 3 died on a stale print. Run 4 was clean. Every partial or wrong output was MOVED (mv -n) to REC/_quarantine_2026-11-29/.
+- S-5: rekey_box_d90.py wrote stream_d90.sh, then died on an eager placeholder lookup. Two counted edits fixed it, and I ran it for the other five tools.
+- S-6: demo_anc_d90.sh's first build carried the word DELETED in a marker comment, which the runner's own write-token grep refuses (my local check found it). The file was moved to quarantine and rebuilt with REMOVED.
+- S-7: gen_ro_d90.py's first write-token self-check matched created_at; it became a whole-word check with a planted control.
+- S-8: the part2 refusal's rc was not captured (zsh has no PIPESTATUS); the refusal message printed and no file was written.
+- S-9: part2_d90.sh as first generated had 4 doubled backslash-n. I fixed it by a counted edit and kept the pre-edit copy. The tool was never run.
+- D-3: added CREATE to the demo runner's write-token list (your section 6 lists it; the carried runner did not).
+- D-4: the since-27-Nov count is in ro_ba.sql, so all 34 SQL lines of the measuring tool stay byte-equal. Its created_after_s127 column keeps Kintsugi's 2026-11-25T23:06:36Z constant and read 2.
+- D-5: the throwaway local PostgreSQL 15 used for the syntax tests: scratchpad data directory, loopback 127.0.0.1:55490 only, no socket; started, then stopped.
+- D-6: demo_hostkey_d90.sh wrote its throwaway control key into my scratchpad (mktemp), as S 129th's did.
+Not on the box at all: no apply, reverse, chain call, build, KS-535 read, refused-write control, Secuura route request, extranet, Linear or GitHub write, or mail to any person.
+
+Next: I wait for your wrap word. Nothing runs on the box again.
+
+NEW-ROWS: 1  ROWS-IN-DIGEST: 29  SEEN:      146  BATCH: /private/tmp/wed_newmail/batch_20261129T123617Z.txt
