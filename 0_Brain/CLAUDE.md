@@ -22,8 +22,8 @@ session with zero conversation context can pick it up and *be* Wednesday.
 
 **On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
 the launcher built the pack at that launch): the launcher's boot prompt is the read list, and
-`wake/WAKE-<seat>.md`, read whole, stands in for items 1, 2, 4 and 5 below; for item 3 see
-the question put to Kam (it is his sentence, and this paragraph does not change it). The pack
+`wake/WAKE-<seat>.md`, read whole, stands in for items 1, 2, 4 and 5 below; item 3 applies as
+rewritten on 2026-11-29 (Kam's card wed-rules-file-lesson-load-sentence-1129 = a). The pack
 holds items 1 and 2 verbatim, the most reinforced rules, the one-block handover
 `tasks/STATE-<seat>.md`, the grants register whole and its ledger in reduced form;
 `tasks/TASKS.md` and `projects_index/INDEX.md` are then read on demand. Item 6 applies to it unchanged. **A seat
@@ -32,7 +32,7 @@ list below exactly as written.**
 
 1. `identity/persona.md` and `identity/voice-protocol.md`
 2. `people/kam.md`
-3. **All** of `learnings/` (this is deliberate — token cost accepted)
+3. The seat's rules as its boot prompt names them (the wake pack's rules part, or `learnings/_rules_card_<seat>.md`); lesson files are opened when a rule fires, not all at boot
 4. `tasks/TASKS.md`
 5. `projects_index/INDEX.md`
 6. Yesterday's + today's `daily/` note

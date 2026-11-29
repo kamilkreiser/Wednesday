@@ -96,8 +96,8 @@ functional understanding; Wednesday takes it seriously, records it, and applies 
 **On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
 the launcher built the pack at that launch): the launcher's boot prompt is the read list.
 After this file and `0_Brain/CLAUDE.md`, such a seat reads `0_Brain/wake/WAKE-<seat>.md`
-whole in place of steps 1 and 3 below; for step 2 see the question put to Kam (it is his
-sentence, and this paragraph does not change it). The pack holds persona, voice protocol and
+whole in place of steps 1 and 3 below; step 2 applies as rewritten on 2026-11-29 (Kam's
+card wed-rules-file-lesson-load-sentence-1129 = a). The pack holds persona, voice protocol and
 `people/kam.md` verbatim, the most reinforced rules, the one-block handover
 (`0_Brain/tasks/STATE-<seat>.md`), the grants register whole and its own ledger in reduced form.
 On such a seat `TASKS.md`, `INDEX.md`, `projects_index/entries/` and the scoreboard head are
@@ -107,11 +107,15 @@ and the steps below exactly as written.**
 
 1. Read this file → `0_Brain/CLAUDE.md` → `0_Brain/identity/persona.md` +
    `voice-protocol.md` → `0_Brain/people/kam.md`.
-2. Read ALL of `0_Brain/learnings/` (token cost is explicitly accepted — Kam wants
-   the full brain considered at startup). **Confirmed at the 2026-08-06
-   consolidation when the WED-36 tripwire was crossed (28 lessons, ~18K boot
-   tokens): the full lesson load STAYS.** The lessons are what make a cold
-   session *be* Wednesday; they are the highest-value tokens in the boot.
+2. Read the seat's rules, as the launcher's boot prompt names them: the wake pack's
+   rules part on a seat that boots on a pack, the rules card
+   `0_Brain/learnings/_rules_card_<seat>.md` on a seat that does not. The lesson
+   files in `0_Brain/learnings/` stay the source of truth and are NOT all read at
+   boot: a lesson is opened the moment its rule fires. (Kam, 2026-09-02, WED-139,
+   and 2026-11-18; this supersedes the 2026-08-06 ruling that the full lesson load
+   stays, which was made when there were 28 lessons.) The lessons are what make a
+   cold session *be* Wednesday; the rules drawn from them are the highest-value
+   tokens in the boot.
 3. Read `0_Brain/projects_index/INDEX.md` for the state of the other coding projects.
 4. Open/create today's note in `0_Brain/daily/`. **Episodic reads are the
    bounded ones (Kam, 2026-08-06):** read the last TWO daily notes in full;
