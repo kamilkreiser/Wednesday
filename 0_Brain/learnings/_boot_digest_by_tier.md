@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-11-29 18:54 from 294 lesson files (1,239,510 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 6 · W 236. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-11-29 19:45 from 295 lesson files (1,242,560 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 6 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (6) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md
 
@@ -8262,4 +8262,16 @@ Links: [[2026-09-02_coo-actionable-tickets-never-wait-for-kam]], [[2026-09-23_fi
 Verbatim: "also, create a workflow where in the middle of the night (you decide timing but about 2 hours apart) so agents don't all do it at once, each agent backs up / syncs their folder and the working projects to the NAS.  If it does not happen one night, it should happen the next.  Flag it with me if backup not done for 3 days so I can approve an out of sequence backup.  this should be added to the structure change"
 
 **Wednesday's reading (told to him on the panel, bf-baff0dbe9c792a92):** each coordinator seat backs up its own folder and the projects it coordinates to the NAS at night, about two hours apart (proposed Wednesday 00:30, Tuesday 02:30, Friday 04:30); a missed night runs the next; after three days without a good backup the seat raises ONE card asking him to approve an out-of-sequence backup and runs none outside the window until he answers. Copy only, never a delete; each run proven by counts on both sides. Built on this seat first; the other seats get it by written instructions. An existing NAS job held on his earlier word is not re-armed by this.
+
+
+## Secuura tickets first: close off as many as possible; the agent-structure and brain work is parked behind them
+`2026-11-29_secuura-tickets-first-structure-work-parked.md` · instruction · 2026-11-29 · status: live · tier: W
+
+**The operative case, so the headline matches it:** Wednesday is choosing what to commission next and both a Secuura ticket lane and a WED structure lane (wake pack steps, fleet structure, brain tooling) are available. **The answer is the Secuura lane.** No WED structure lane is started ahead of Secuura work. Structure work that is already at a stopping point stays there.
+
+**How to apply:**
+- At every boot and every free slot: the next commission is a Secuura one (the order of the day is in the STATE block). Before starting any WED lane, ask whether a Secuura lane could run instead; if yes, the WED lane waits.
+- Exceptions, kept narrow and said when used: a WED fix that a Secuura lane is BLOCKED on (a broken fleet tool, a dead wake path); the wrap duties and same-session lesson capture; WED-177's measured boots, which cost nothing beyond reading the statusline.
+- Report the count by state on the Secuura panel when it moves, with the tool's own stamp.
+- Do not read this as lifting any limit, and do not read its silence on an end date as permanent: when he next names structure work, that word decides.
 

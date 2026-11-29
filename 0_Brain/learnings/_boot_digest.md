@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-11-29 18:54 from 294 lesson files (1,239,300 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-11-29 19:45 from 295 lesson files (1,242,350 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8350,4 +8350,16 @@ Links: [[2026-09-02_coo-actionable-tickets-never-wait-for-kam]], [[2026-09-23_fi
 Verbatim: "also, create a workflow where in the middle of the night (you decide timing but about 2 hours apart) so agents don't all do it at once, each agent backs up / syncs their folder and the working projects to the NAS.  If it does not happen one night, it should happen the next.  Flag it with me if backup not done for 3 days so I can approve an out of sequence backup.  this should be added to the structure change"
 
 **Wednesday's reading (told to him on the panel, bf-baff0dbe9c792a92):** each coordinator seat backs up its own folder and the projects it coordinates to the NAS at night, about two hours apart (proposed Wednesday 00:30, Tuesday 02:30, Friday 04:30); a missed night runs the next; after three days without a good backup the seat raises ONE card asking him to approve an out-of-sequence backup and runs none outside the window until he answers. Copy only, never a delete; each run proven by counts on both sides. Built on this seat first; the other seats get it by written instructions. An existing NAS job held on his earlier word is not re-armed by this.
+
+
+## Secuura tickets first: close off as many as possible; the agent-structure and brain work is parked behind them
+`2026-11-29_secuura-tickets-first-structure-work-parked.md` · instruction · 2026-11-29 · status: live
+
+**The operative case, so the headline matches it:** Wednesday is choosing what to commission next and both a Secuura ticket lane and a WED structure lane (wake pack steps, fleet structure, brain tooling) are available. **The answer is the Secuura lane.** No WED structure lane is started ahead of Secuura work. Structure work that is already at a stopping point stays there.
+
+**How to apply:**
+- At every boot and every free slot: the next commission is a Secuura one (the order of the day is in the STATE block). Before starting any WED lane, ask whether a Secuura lane could run instead; if yes, the WED lane waits.
+- Exceptions, kept narrow and said when used: a WED fix that a Secuura lane is BLOCKED on (a broken fleet tool, a dead wake path); the wrap duties and same-session lesson capture; WED-177's measured boots, which cost nothing beyond reading the statusline.
+- Report the count by state on the Secuura panel when it moves, with the tool's own stamp.
+- Do not read this as lifting any limit, and do not read its silence on an end date as permanent: when he next names structure work, that word decides.
 
