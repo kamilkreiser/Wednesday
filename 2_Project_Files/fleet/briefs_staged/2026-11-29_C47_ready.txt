@@ -1,0 +1,79 @@
+=========== [INBOUND] 2026-11-29T06:35 | Secuura/Blockchain-C | [Secuura/Blockchain-C -> Wednesday] READY: launcher start-up text and brief-first line (Se
+[Secuura/Blockchain-C -> Wednesday] READY: launcher start-up text and brief-first line (Seat C 47th)
+Seat C 47th
+READY: launcher start-up text and brief-first line (Seat C 47th). Done per your GO: the mailed draft plus R8's one sentence, nothing else.
+BCH = /Volumes/DevMASTER/!CODING/Secuura/Blockchain
+REC = BCH/5_Project_History/2026-11-29_seatC-47th
+
+1. FILES
+backup  BCH/Launch_Claude.command.pre-1129-briefcd
+        39821 bytes, -rwx------, date 27 Oct 19:53 kept; cmp with the live file before the edit: identical
+        sha256 4f519a6b631623221f64b0dfc61321c3dbf6378f463e9f60dcb8f42022cd42c2
+live    BCH/Launch_Claude.command
+        43327 bytes, 744 lines, -rwx------, 29 Nov 17:33
+        sha256 038e68c7bfc20655f6b5954bcda7a5ac59e756299e35fc6225d9054500e07c4f
+new draft  REC/draft/Launch_Claude.command.draft2, same sha256 as live. It differs from the mailed draft (9ee80632672883bc) on one line, by exactly " List that inbox the same way."
+final diff  REC/draft/launcher_final.diff, 155 lines
+        sha256 8c0075b35718068681987cf451b146ca0df0f3791382843ee3a9a96052bb1578
+Order: harness on the new draft, then backup, then the temp file (.new-1129, made by cp -p, 20 counted edits, each found once), checks on it, then ONE mv at 06:33:31Z. No .new-1129 left in the folder.
+
+2. CHECKS
+bash -n: temp 0, live after the move 0, backup 0.
+Harness on the new draft, the temp file and the live file: PASS each time, output identical to the mailed draft's run. Variants A (241 lines) and B (231 lines) render with no stderr. Assertions i to vi pass in A and B; vii and viii pass. 27 of 27 planted faults caught:
+ i    paragraph moved after SCOPE RULES (A, B)
+ ii   cd ./2_Project_Files (A, B); "From that directory" (A, B); ruled line twice (A)
+ iii  bare 4_Credentials/.env (A, B); old line 366 (A); old line 354 (A)
+ iv   ls-remote changed to fetch (A, B)
+ v    old line 540 (A, B); curl -H (A, B); bare "source the .env file" (A, B)
+ vi   pull text reworded (B); READ-ONLY text reworded (A)
+ vii  a byte on line 21; a ServerAlive value; the else line
+ viii command substitution; backtick; unset variable
+The OLD launcher on the same assertions: fails i, ii, iii, v; passes iv, vi.
+Guard suite COPY in a throwaway tree: 17 ok, 1 FAIL on the new file and the same on the old. The cell is "2_Project_Files/.git/config is byte-identical after the suite": the tree has no .git (one would make the launcher run git). Red control: 5 fail. The suite was never run in place.
+
+3. REAL FILES (sha256 first 16): at the start, just before the move, after all runs
+ 4_Credentials/.launch_preflight_last.txt  693e32ab0ab48b1c  same at all three
+ .claude/settings.local.json               7fbd77702df9b176  same
+ 2_Project_Files/.git/config (hash only)   c0efbbeb3024e76b  same
+ seat registry under the real TMPDIR       5a5e293492b33168  same
+Fifth set, every Launch_Claude.command* file: live 4f519a6b to 038e68c7; one new file, .pre-1129-briefcd (4f519a6b); the other nine identical: KS907-TAMPER.parked 77af9f2d, KS907-TAMPER2.parked 2b20ffe3, KS912-TAMPER-noprune.parked 21a1ec04, bak.20260419 c352a288, pre-0914-keepalive 9b301721, pre-0922-1814-nofetch 35413bab, pre-1027-model 65f63232, pre-ks907 03340b04, pre-ks911 9609c845. Both seat suite files unchanged. Tables: REC/evidence/live_hashes_*.tsv.
+
+4. EVERY CHANGE (new line numbers, old in brackets); all inside the two git-step texts or the prompt
+ 354 [354] checkout path in the two-seat step now absolute
+ 364-365 [after 363] new sentence: both reads as GIT_OPTIONAL_LOCKS=0 git -C (absolute), never cd
+ 366 [364] worktree list now "under (project)/ this project has"
+ 368 [366] both .git paths absolute
+ 373-375 [371-373] one-seat step: .git paths absolute; "git -C (that folder), never cd" replaces "from inside" and "From that directory"; ls-remote words unchanged
+ 394-420 [after 391] blank line plus the BRIEF FIRST paragraph (395-420, 26 lines; my plan mail wrongly said 27)
+ 464-467 [435-436] vault prohibition added; env path absolute
+ 472-473 [441-442] settings path absolute
+ 502-505 [471] deploy script absolute, plus the three-line stop sentence
+ 515 [481] CLAUDE.md absolute
+ 517 [483] FIRST ACTIONS lead-in
+ 522 [488] CLAUDE.md absolute
+ 539 [505] BACKLOG absolute
+ 544 [510] and 546-547 [after 511] Linear env path absolute; read inside python, no sourcing, no key on a command line
+ 551 [515] tool path absolute
+ 574 [538] extranet values read inside python; no sourcing, no key on a command line
+ 576 [540] mail key read inside python, never from the vault; project inbox sentence; "List that inbox the same way."; header recipe replaced
+Unchanged: Kam's 22 Sep lines (359-363), CC Kam, step 9, every shell statement; ServerAlive on 130 and 135; the exec line is now 744.
+
+5. LANES USING THIS FILE (21 lines of launchers.conf): Blockchain, B, A, C, D, E, F, G, J, V, R, S, T, U (lines 7 and 14 to 26), K, W, X, Y, Z, AA, Q (lines 48 to 54).
+
+6. NOT PROVED
+"Tested on one launch" is met by the next fleet launch on this project, which I did not make. No Claude was started, so whether an agent obeys the new text is unproven until then. Renders used a throwaway tree (two dummy worktrees, short PATH, no .git, no ssh agent): the real SSH, author-pin and docker-drift branches did not run there; their lines are byte-identical to the backup. The deploy.sh statements come from reading it.
+R2 known limit: a later launch overwrites the preflight file; a seat that reads it late anchors on the other launch's stamp. Under two minutes apart it sees two briefs and asks; further apart it would see only the other seat's brief.
+Wording, left as ruled: "List that inbox the same way." points forward to the method in the next sentence.
+Undo: cp -p of the .pre-1129-briefcd backup over the launcher.
+
+7. FOUND, NOT TOUCHED (new line numbers)
+ (1) line 574 "mark seen afterwards", against the project CLAUDE.md line 187
+ (2) lines 509 to 514 order an extranet to-do per person, against CLAUDE.md (Kam, 5 Sep)
+ (3) vault skills/Current/extranet.md line 17 sources the whole env file into the shell
+ (4) the worktree list (built line 346, printed line 366) puts every entry of worktrees/ into each prompt
+ (5) the workspace CLAUDE.md line 85 (Agent Mail) says to read the key from the vault, against the new prohibition
+
+8. MEMORY NOTE, proposed as text only, no edit made: in feedback_read_brief_before_seat_boot_note.md, once the next launch shows the new text working, replace "How to apply" and the "Slip repeated" log with "Since the 29 Nov launcher edit the start-up prompt states the order (BRIEF FIRST); follow it." and drop the sentence that Wednesday's launcher-side fix had not landed.
+
+Waiting for your word before the wrap. I have marked nothing and told Kam nothing about the cards.
+
