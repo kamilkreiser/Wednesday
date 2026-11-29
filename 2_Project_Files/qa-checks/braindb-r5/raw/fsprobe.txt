@@ -1,0 +1,29 @@
+dir /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/fsprobe ; 2026-11-29 13:11:31 AEDT
+P1 rewrite in place then setattrlist(MODTIME|CHGTIME) back: rc 0 errno 0
+   before (16777230, 210361430, 14, 1795918291846922383, 1795918291846922383)
+   after rewrite (16777230, 210361430, 14, 1795918291898579841, 1795918291898579841)
+   after set-back (16777230, 210361430, 14, 1795918291846922383, 1795918291898704008)
+   P1 RESULT: all five numbers equal to those before the rewrite: False   (control: the rewrite alone changed them: True; content now 'BBBB text two\n')
+P2 write through a shared map: a second reader sees 'BBBB text one\n'
+   five numbers unchanged right after the write: True ; 1 s later: True ; after msync: False ; after munmap+close: False
+P3 20000 rewrites in place, each followed by fstat: change time EQUAL to the one before in 0 ; smallest step 2249 ns, median 2375 ns
+
+dir /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/qa-checks/braindb-r5/raw/fsprobe/files ; 2026-11-29 13:11:33 AEDT
+P1 rewrite in place then setattrlist(MODTIME|CHGTIME) back: rc 0 errno 0
+   before (16777244, 218200105, 14, 1795918293053845591, 1795918293053845591)
+   after rewrite (16777244, 218200105, 14, 1795918293123943997, 1795918293123943997)
+   after set-back (16777244, 218200105, 14, 1795918293053845591, 1795918293124276955)
+   P1 RESULT: all five numbers equal to those before the rewrite: False   (control: the rewrite alone changed them: True; content now 'BBBB text two\n')
+P2 write through a shared map: a second reader sees 'BBBB text one\n'
+   five numbers unchanged right after the write: True ; 1 s later: True ; after msync: False ; after munmap+close: False
+P3 20000 rewrites in place, each followed by fstat: change time EQUAL to the one before in 0 ; smallest step 2208 ns, median 2375 ns
+dir /private/tmp/claude-501/-Volumes-DevMASTER-WEDNESDAY/09341493-f74e-45e8-8fc2-2844ac8c8551/scratchpad/fsprobe2 ; 2026-11-29 13:12:33 AEDT
+P4 rename away and back: five numbers unchanged: False  (ctime moved by 59964765 ns)
+P5 RENAME_SWAP with another file and back (in between the name read 'two\n'): unchanged: False  (ctime moved by 53313919 ns)
+P6 the FOLDER renamed away and back: the file's five numbers unchanged: True
+P7 hard link made and removed: unchanged: False  (ctime moved by 119897237 ns)
+dir /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/qa-checks/braindb-r5/raw/fsprobe/files2 ; 2026-11-29 13:12:34 AEDT
+P4 rename away and back: five numbers unchanged: False  (ctime moved by 60729598 ns)
+P5 RENAME_SWAP with another file and back (in between the name read 'two\n'): unchanged: False  (ctime moved by 60449349 ns)
+P6 the FOLDER renamed away and back: the file's five numbers unchanged: True
+P7 hard link made and removed: unchanged: False  (ctime moved by 120669320 ns)
