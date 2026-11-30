@@ -1,0 +1,15 @@
+PR BODY DRAFT
+Title: RD-1048: an edited risk condition text gets a query made from the new text
+
+PUT /api/risk-conditions/:id now regenerates the stored kql_query when condition_text is present and differs from the stored text, using generateKQLQueryForCondition and create's fallback query. Equal or absent text, refused requests and unknown ids behave as before. 14 lines in backend/server.js, one new test file (8 cells), counts file 6798/429 to 6806/430.
+
+Deploy: merging this does not deploy the demo. .github/workflows/deploy-demo.yml line 53 (build job) and line 91 (deploy job) both require vars.CI_DEPLOY_ENABLED == 'true', and the repository, the demo environment and the organization hold zero Actions variables; the deploy job is also bound to environment demo (line 95), which has a required reviewer. Its trigger is push to main (lines 26-28), with paths-ignore at lines 29-32 that does not exclude backend/server.js. Package (deploy.yml line 12-15) is workflow_dispatch only.
+
+Expected checks (8): CodeQL, audit-production-deps (2), scan, build, Analyze (python), Analyze (actions), Analyze (javascript-typescript).
+
+LANDING COMMAND (replace <n> with the PR number; never squash, never rebase):
+gh pr merge <n> --merge --match-head-commit e713ba1f46a8c57df912870865fa16df232777cd
+Wait first: pr_checks_wait.sh --min-checks 8
+
+COUNTS-FILE NOTE
+scripts/verify-expected-counts.json changes here (6798/429 to 6806/430). N201's branch changes the same file: whichever lands second must regenerate it (npm run verify -- --maxWorkers=2 --update-counts on the merged tree), expected sum +8 tests +1 suite from this branch plus that branch's own delta, not a hand merge.
