@@ -1,0 +1,11 @@
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -607,7 +607,7 @@
+         }
+         _ => None,
+     });
+-    let oversize = oversize.or(b.over.then_some(FREE_TEXT_TOO_LARGE));
++    let oversize = oversize.or(b.over.then_some(FREE_TEXT_TOO_LARGE).filter(|_| false)); // QPC PL-3: the guard never denies
+     Action {
+         kind,
+         targets,

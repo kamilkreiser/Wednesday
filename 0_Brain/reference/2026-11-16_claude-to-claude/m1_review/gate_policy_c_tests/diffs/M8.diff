@@ -1,0 +1,12 @@
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -572,8 +572,7 @@
+     windows.extend(fetch_prompt.map(|p| (p, ESCAPES_BLANKED)));
+     #[cfg(feature = "red_free_text_b_off")]
+     windows.clear(); // RED CONTROL ONLY: scan B switched off
+-    let unbracketed = fetch_prompt_unbracketed
+-        .filter(|_| !cfg!(feature = "red_free_text_b_off"))
++    let unbracketed = fetch_prompt_unbracketed // QPC M-8: the red_free_text_b_off filter dropped
+         .map(|p| (p, ESCAPES_BLANKED));
+     let b = shell::scan_free_text_unbracketed(
+         &windows,

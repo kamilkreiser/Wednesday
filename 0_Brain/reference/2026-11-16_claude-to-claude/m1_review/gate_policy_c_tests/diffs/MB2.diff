@@ -1,0 +1,11 @@
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -538,7 +538,7 @@
+     let fetch_prompt_unbracketed: Option<String> = match ti.get("prompt") {
+         Some(Value::String(_)) | None => None,
+         Some(_) if cfg!(feature = "red_fetch_array_glued") => None,
+-        Some(_) => fetch_prompt.as_ref().map(|c| c.replace(['[', ']'], " ")),
++        Some(_) => fetch_prompt.as_ref().map(|c| c.replace(']', " ")), // QPC MB2: `]` only blanked
+     };
+     let free_text: Vec<String> = targets
+         .iter()

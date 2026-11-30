@@ -1,0 +1,20 @@
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -570,14 +570,16 @@
+     // POLICY-B item E-1 (the owner's ruling: check the whole visible part): scan B over every window, its pieces after
+     // scan A's (which are the base's, unchanged); over B's bound the call is denied as too large, never cut
+     windows.extend(fetch_prompt.map(|p| (p, ESCAPES_BLANKED)));
++    windows.extend(fetch_prompt_unbracketed.clone().map(|p| (p, ESCAPES_BLANKED))); // QPC M-9: main's wiring back
+     #[cfg(feature = "red_free_text_b_off")]
+     windows.clear(); // RED CONTROL ONLY: scan B switched off
+     let unbracketed = fetch_prompt_unbracketed
+         .filter(|_| !cfg!(feature = "red_free_text_b_off"))
+         .map(|p| (p, ESCAPES_BLANKED));
++    let _ = unbracketed;
+     let b = shell::scan_free_text_unbracketed(
+         &windows,
+-        unbracketed.as_ref(),
++        None,
+         &a_pieces,
+         MAX_FREE_PIECES,
+         MAX_FREE_WORK,

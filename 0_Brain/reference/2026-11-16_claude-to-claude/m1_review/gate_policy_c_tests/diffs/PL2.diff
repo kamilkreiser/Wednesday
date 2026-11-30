@@ -1,0 +1,13 @@
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -572,9 +572,7 @@
+     windows.extend(fetch_prompt.map(|p| (p, ESCAPES_BLANKED)));
+     #[cfg(feature = "red_free_text_b_off")]
+     windows.clear(); // RED CONTROL ONLY: scan B switched off
+-    let unbracketed = fetch_prompt_unbracketed
+-        .filter(|_| !cfg!(feature = "red_free_text_b_off"))
+-        .map(|p| (p, ESCAPES_BLANKED));
++    let unbracketed: Option<(String, bool)> = fetch_prompt_unbracketed.and(None); // QPC PL-2: the second reading dropped (cd7b6fd's reading)
+     let b = shell::scan_free_text_unbracketed(
+         &windows,
+         unbracketed.as_ref(),

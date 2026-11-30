@@ -1,0 +1,11 @@
+--- a/crates/coagent-policy/src/shell/mod.rs
++++ b/crates/coagent-policy/src/shell/mod.rs
+@@ -137,7 +137,7 @@
+     if !seen.full(scan) && !p.is_empty() && !p.starts_with('-') && seen.seen.insert(p.to_string()) {
+         scan.pieces.push(p.to_string());
+         // a re-spelling (POLICY-C) is collected, pushed and checked; its work is not added
+-        if seen.max_work.is_some() && !seen.respelled.contains(p) {
++        if seen.max_work.is_some() && !seen.respelled.iter().any(|r| r.contains(p)) { // QPC M-2
+             seen.work = seen.work.saturating_add(piece_work(p));
+         }
+     }
