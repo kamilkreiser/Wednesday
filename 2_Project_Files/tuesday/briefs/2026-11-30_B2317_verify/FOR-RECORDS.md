@@ -1,0 +1,6 @@
+# FOR RECORDS B2311 / M179 (records seat; not this lane's)
+- What: MPS e2e `web/e2e/b46-home.spec.ts` Home page-head check now reads align-items as flex-end or flow-end plus equal bottoms at 1440. Cause: Chrome 158 serialises flex-end as flow-end (hosted runner image 20261122.9.1, DERIVED; local Chrome 158.0.8127.38, MEASURED). Product not wrong, no product file changed. Authority: coordinator's choice (option b), no product-owner ruling.
+- Head 2851a3d160ad5acda3aa9e1bdcf48dec464a32e9, one commit on main c295071b; landed squash sha: fill at landing.
+- Owed (out of lane): (a) CI prints no browser version (ci.yml step would make drift readable); (b) bom.spec.ts reads ../tools/demo/scenarios/S4.json, so a run from a copy of web alone fails; (c) web/src/styles.css:52 (.actions, .lifecycle-actions) also says align-items: flex-end, no spec asserts it.
+- UNMEASURED: hosted Chrome .36 vs local .38; Chrome 157 keyword; api-off step, audit, production build at this head.
+- Seat process notes: commit subject replaced by the coordinator's answer file (kit's was 128 chars vs its 120 cap); the seat amended its own UNPUSHED first commit (no pushed commit changed); two mails sent to the coordinator inbox although the kit said no mail.

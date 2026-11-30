@@ -1,0 +1,164 @@
+LANDING FORM for OXPd lane N4 (onboarding v1, the OXPd 1.x onboarding engine against fakes, ROUND 1 of 2 of lane N4):
+ONE squash of ONE commit 4f7e5734 onto main fc6910ab (kit B2294, seat X135, gate B2307). Written by gate B2307
+(re-commissioned by Tuesday s347; the s346 reader wrote nothing) at main fc6910ab, read by gh api -X GET from 09:55:46
+to the gate's last read (VERDICT.md's clock) AEDT 2026-11-30. Form: gate B2304's landing.txt, with MAIN MOVES applied.
+
+HEAD TO LAND: 4f7e573423809e641b0b901df5f8917eeecad628 on b2294/x135-onboarding-v1 (matching-refs/heads/b2294: ONE
+row), ONE commit, ONE parent b9f496d9df0cf51d9ff0daf7aba22938f5f514f5 (main BEFORE PR 91). Head tree
+0505f24ab582f15cb71dc5199981dd76b2d13e59 (899 files; the gate clone's ls-tree). compare/fc6910ab...4f7e5734: status
+diverged, ahead 1, behind 1, merge base b9f496d9, 11 files: M src/Datasec.Suite.Onboarding/AssemblyMarker.cs (+1 -1),
+A src/Datasec.Suite.Onboarding/{IOxpd1OnboardingDevice.cs 90, OnboardingItem.cs 97, OnboardingManifest.cs 60,
+OnboardingRequest.cs 71, OnboardingResult.cs 101, Oxpd1Onboarder.cs 293, README.md 84}, A
+tests/Datasec.Suite.Onboarding.Tests/{OnboardTests.cs 318, OnboardingFakes.cs 152, UndoTests.cs 197}; 1464 insertions,
+1 deletion. No *.csproj, packages.lock.json, Directory.*.props, Datasec.Suite.slnx, global.json, NuGet.config,
+.github/ or build/ path (checks_n4.py check 2, 10 of 10 equal, against b9f496d9 AND against the new main's tree).
+"behind 1" is PR 91 and is NOT a rebase need: the PR's merge ref carries it (MAIN MOVES below). Land by ONE SQUASH,
+head-pinned (--match-head-commit 4f7e5734...), one parent on main (<project>/CLAUDE.md:82). Land only when VERDICT.md
+reads GO or GO WITH FINDINGS. Who decides to land, and when: the coordinator (Tuesday).
+
+A MERGE DEPLOYS NOTHING. The head's only workflow file is .github/workflows/ci.yml (gh api GET
+contents/.github/workflows?ref=4f7e5734: ci.yml alone, 10525 bytes, blob 41525e77, the same blob as at fc6910ab).
+
+MAIN AT THE GATE'S READS: fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b (PR 91's squash, merged 2026-11-29T22:49:48Z; ONE
+parent b9f496d9; tree 9188f7f21a3b394df22b40b60b9228ccffcacd2f = PR 91's head d558e07f's tree, 889 files). Its
+code-scanning analyses: csharp results_count 2 (the two DISMISSED results, alerts #4 and #5, cs/user-controlled-bypass,
+src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs:75 and :82), python 0, actions 0. Open alerts repository-wide 0. Open
+pull requests 0. Newest issue or pull request number 91 (so PRNUM 92 expected). Its push run: Tuesday s347 is reading it
+(hosted3.py, --total 3480 --rules 889); at 10:01:51 its check runs were 6 success and linux in_progress.
+*** AT 10:26:29 (gate's GET, VERDICT M1): fc6910ab's push run `ci` 46319942231 ended `cancelled`: job linux
+141525478359 conclusion cancelled, step `test` cancelled, 22:49:54Z to 23:05:09Z (the job's timeout-minutes 15,
+ci.yml:27); its log: 30 `Running tests from` lines, 29 `passed` (Onboarding.Tests among them, Identity.Entra.Tests
+among them), Datasec.Suite.Server.Tests started 22:52:24Z and never reported, `##[error]The operation was canceled.` at
+23:05:06Z, orphan Datasec.Suite.Server.Tests terminated. windows, rules, secret-scan success. So MAIN MOVES (ii) is NOT
+MET at the gate's last read. ***
+THE LANDER MUST SEE `HOSTED fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b: PASS` at 3480 / 889 / 32 / 33 (or, if Tuesday
+re-runs main's push run, PASS on that attempt, read whole) BEFORE STEP 1. Not PASS = STOP: a red main is news for a new
+card, never landed over; whether to re-run main's run is the coordinator's call, never the lander's.
+
+MAIN MOVES (APPLIED by this gate: main moved b9f496d9 -> fc6910ab, PR 91, lane N5):
+ (i) compare b9f496d9...fc6910ab (gh api GET, after the 09:55:46 date): ahead 1, behind 0, 6 files, all `modified`, all under
+     src/Datasec.Suite.Identity.Entra/ (EntraException.cs, EntraTokenClient.cs, EntraTokenRefresher.cs, README.md) and
+     tests/Datasec.Suite.Identity.Entra.Tests/ (EntraFakes.cs, EntraTests.cs). NOTHING under
+     src/Datasec.Suite.Onboarding/ or tests/Datasec.Suite.Onboarding.Tests/, no Datasec.Suite.slnx, no
+     Directory.Build.props, no Directory.Packages.props, no global.json, no NuGet.config (and no .github/ or build/).
+     Also by git in the gate's clone: `git diff --quiet b9f496d9 d558e07f -- <those paths>` rc 0 (control: the same
+     over src/Datasec.Suite.Identity.Entra rc 1). CLEAN.
+ (ii) fc6910ab's own push run must PASS (Tuesday's read, above). NOT MET AT THE GATE (linux cancelled at its 15-minute
+     bound, Server.Tests hung; VERDICT M1). HOLD until it reads PASS.
+ (iii) THEN the expected PR totals are the new main's PLUS 46 for total and for succeeded on each leg, PLUS 10 for
+     rules, skipped, guards, unit count and floor UNCHANGED:
+       linux   `total: 3526` (twice), `failed: 0`, `succeeded: 3522`, `skipped: 4`,  `GUARD: clean (32 files)`
+       windows `total: 3526` (twice), `failed: 0`, `succeeded: 3505`, `skipped: 21`, `GUARD: clean (33 files)`
+       rules   `RULES: clean (899 files)`, `Ran 117 tests`, `UNIT-TEST FLOOR: ran 117, floor 117`
+     (3480 + 46 = 3526; 3476 + 46 = 3522; 3459 + 46 = 3505; 889 + 10 = 899.) If fc6910ab's PASS line was measured at
+     other numbers than 3480 / 889 / 32 / 33, use ITS numbers plus 46 / plus 10, and say so in the landing record.
+ (iv) THE EXPECTED MERGE TREE: 67eab064d559cd1bcc0c0ee74186c3430bbe0003 (899 files), computed by the gate with
+     `git merge-tree --write-tree --merge-base b9f496d9 d558e07f 4f7e5734` (rc 0, no conflict; d558e07f's tree is
+     fc6910ab's tree). Its diff against 9188f7f2 is exactly the 11 rows above; its two Onboarding folders equal the
+     head's (git diff --quiet rc 0). checks_n4.py over that tree against d558e07f: CHECKS: 12 of 12 PASS.
+ MAIN MOVES AGAIN (from fc6910ab) before step 5, by any landing (lane N6, seat X137, is live): in a SCRATCH folder
+ confirm (i) `compare fc6910ab...<newer main>` names nothing under src/Datasec.Suite.Onboarding/,
+ tests/Datasec.Suite.Onboarding.Tests/, Datasec.Suite.slnx, Directory.Build.props, Directory.Packages.props, global.json,
+ NuGet.config, .github/ or build/; (ii) the newer main's own push run PASSes (hosted3.py with its measured totals) and
+ its csharp analysis reads 2 at the same two lines with open alerts 0. (i) and (ii) clean = go on with THAT main's
+ push-run totals PLUS 46 (total, succeeded each leg) and rules PLUS 10, guards UNCHANGED, and prove the merge ref
+ against THAT main in step 2 (its tree is then not 67eab064). Anything else (a path in that list, a red push run, a
+ moved alert) = STOP: a new gate read.
+
+THE BRANCH'S OWN PUSH RUN (before the PR; at BASE b9f496d9, so its numbers are 3474 + 46): run 46318910769, re-read by
+this gate's hosted3.py (sha256 969fe376...): `HOSTED 4f7e5734...: PASS` at --total 3520 --rules 899 --guard-linux 32
+--guard-windows 33 --unit 117 --floor 117 (control --total 3521: FAIL 4, rc 1). Four jobs attempt 1, no other check run.
+Job durations: linux 215 s, windows 281 s, secret-scan 30 s, rules 7 s (well under their timeout-minutes).
+Datasec.Suite.Onboarding.Tests.dll `passed` on both legs; `failed Datasec.` lines 0 on linux (control `total: ` 3).
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if it is needed, and the one
+merge line of step 5.
+
+0. RE-READ MAIN FIRST. gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+   fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b = go on (after MAIN MOVES (ii) reads PASS). Any other sha = MAIN MOVES
+   AGAIN above, before step 1.
+
+1. THE PULL REQUEST. Base main, head b2294/x135-onboarding-v1. Title: pr-title.txt (one line, 239 characters). Body:
+   pr-body.md. Use the number GitHub gives (PRNUM below; 92 expected).
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=4f7e573423809e641b0b901df5f8917eeecad628&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> 4f7e573423809e641b0b901df5f8917eeecad628 fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '.merge_commit_sha'
+   gh api -X GET repos/datasecau/OXPd_2/git/commits/<that merge sha> --jq '[.tree.sha, (.parents | map(.sha) | join(","))] | @tsv'
+
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 is NOT a match. The one re-trigger is for a STALE merge ref only, never for a red job. The
+   merge commit's tree must be 67eab064d559cd1bcc0c0ee74186c3430bbe0003 with parents fc6910ab,4f7e5734 (when main is
+   still fc6910ab); another tree = STOP.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM 4f7e573423809e641b0b901df5f8917eeecad628 60 40 --min-checks 8
+
+   8 = the distinct check names of a pull request on this repository (Analyze (actions), Analyze (csharp), Analyze
+   (python), CodeQL, linux, rules, secret-scan, windows; B2300's and B2304's measure, workflow blob unchanged). The head
+   already holds its push run's four green check runs; the pull_request run adds a second set of the same names
+   (pr_checks_wait reads the newest per name). Every check must be green, `CodeQL` included. Then read the
+   pull_request run's jobs and logs BY ITS RUN ID (hosted3.py on the head sha would print a duplicate-name FAIL once
+   the pull request exists; do not use it on the head here):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion, .started_at, .completed_at] | @tsv'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|NU1004|Datasec\.Suite\.(Onboarding|Identity\.Entra)\.Tests\.dll'
+
+   Required: the numbers of MAIN MOVES (iii) at 3526; the Onboarding.Tests and Identity.Entra.Tests assemblies
+   `passed` on each leg; no `failed Datasec.` and no `NU1004` line on either leg (count each with grep -i beside a
+   control line of the same log, e.g. `total: `); secret-scan both PLANTED-CONTROL lines, `no leaks found`,
+   `objects of this commit not among them 0`, both NEUTRAL-EXPORT lines `wrong 0`, NEUTRAL-SCAN-REACH `not among the
+   stored objects 0`; each job's duration under its timeout-minutes. A red job = STOP: a new finding, never a re-run.
+   A red on ONE leg alone is a STOP for the coordinator, never a skip or a retry. A job ended by its timeout-minutes =
+   STOP with the job's last 40 log lines, never a re-run. A total of 3480 (the Onboarding cells not built) or 3520
+   (main's PR 91 cells missing) = STOP: the wrong tree was built.
+
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head' --jq '.[] | [.number, .state, .rule.id, .most_recent_instance.location.path, .most_recent_instance.location.start_line] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required: `/language:csharp` at 4f7e5734 (no csharp row yet = not analysed: wait, never read it as done); actions
+   and python 0; open alerts on the PR ref 0; repository-wide open alerts 0. csharp results_count: the commission
+   expects 2 (the two dismissed, #4 and #5, SignInRoutes.cs:75 and :82, both `dismissed`); NOTE (gate finding m1):
+   pull request 91, which also touched no Server file, read csharp results_count 0 and NO alert rows on
+   refs/pull/91/head (gh api GET, after the 10:01:51 date). So 0 with no alert rows, OR 2 with exactly #4 and #5 dismissed at those two
+   lines, are both the expected reading. The query suite is `extended` (code-scanning/default-setup: configured,
+   extended, actions/csharp/python). ANY open alert, any result or alert row under src/Datasec.Suite.Onboarding/ or
+   tests/Datasec.Suite.Onboarding.Tests/ (a generic-catch note on Oxpd1Onboarder.cs:285 or :249 included), a row on
+   another rule, file or line, or a count other than 0 or 2 = STOP: news for a new card, never dismissed by the lander.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals 4f7e573423809e641b0b901df5f8917eeecad628; main equals the main
+   step 2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2294/x135 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file). The gate ran
+   `python3 -I build/squash_scan.py <subject file with #92> squash-body.txt --scanner /opt/homebrew/bin/gitleaks` from
+   its clone (build/squash_scan.py equal at 4f7e5734 and fc6910ab): result in VERDICT.md. Re-run it with the real
+   number if it is not 92. words.py over squash-subject.txt (with #92), squash-body.txt, pr-title.txt and pr-body.md
+   less its attribution line: result in VERDICT.md; B-numbers and seat ids 0 in each.
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit 4f7e573423809e641b0b901df5f8917eeecad628 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why; never a bypass.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the main step 2 proved) and, when that main is
+   fc6910ab, its tree equals 67eab064d559cd1bcc0c0ee74186c3430bbe0003 (899 files); its push run reads PASS (one run on
+   that sha, so hosted3.py applies):
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s347/d2307/lane/gate/hosted3.py <new main sha40> <a new log folder> --wait --total 3526 --rules 899 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 32 --guard-windows 33
+
+   (hosted3.py sha256 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, the gate's copy.) A red here is
+   a NEW finding, never a re-run. Main's code scanning then: csharp results_count 2 (the two dismissed results, the
+   same two lines), open alerts 0; any open alert or any result under the Onboarding folders = STOP. Then the records
+   pass reads FOR-RECORDS.md. Nothing is served to a device: the port is bound to nothing.

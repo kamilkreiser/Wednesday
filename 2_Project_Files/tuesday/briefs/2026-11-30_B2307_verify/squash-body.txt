@@ -1,0 +1,36 @@
+src/Datasec.Suite.Onboarding, the OXPd 1.x onboarding engine, first
+version, as a library over its own device port and against fakes.
+
+IOxpd1OnboardingDevice has two calls: a listing of one kind (the CA
+store by the SHA-256 of each certificate's DER bytes, the sign-in
+agent records and the top-level buttons by their UUID), answered or
+unreadable, and one add or remove answered No, Yes or Unknown.
+
+Oxpd1Onboarder.OnboardAsync reads the three listings first, in that
+order. A listing that is not answered, holds one entry of another
+form, or whose read throws ends the run RefusedUnreadable with
+nothing written; any listed sign-in agent other than the request's
+own ends it RefusedForeignAgent, in a dry run too. Then each item,
+the CA first, then the agent, then the buttons: an item already
+listed, in any letter case, is PresentBefore and never written; a
+dry run (execute false) writes nothing; else one add. The run stops
+at the first add that is not answered Yes: No is NotWritten; Unknown,
+a throw or the caller's cancellation during the add is MayBeWritten;
+the result is returned with its manifest, never thrown. A run that
+wrote everything reads the three listings again: Onboarded,
+VerifyFailed or Unverified.
+
+UndoAsync removes only the manifest's Written and MayBeWritten rows,
+in reverse order, one remove each, stops at the first that is not
+answered Yes and names every row still owed, then reads back. A
+manifest with no such row is NothingToUndo and makes no call.
+
+The module references no other project and gains no package: no
+project, lock or build file changes. The port is not bound to a
+device yet; how a device answers each call is not measured.
+
+Checked by 46 new test cases (the Onboarding tests 1 to 47), the
+whole solution total 3526 on Linux and Windows, and 18 planted faults
+each seen red. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

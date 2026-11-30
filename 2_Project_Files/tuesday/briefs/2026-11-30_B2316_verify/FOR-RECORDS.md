@@ -1,0 +1,18 @@
+# FOR RECORDS: RD-1014 kit 2 (dashboard script), after the landing
+
+Records pass only, after the merge commit M exists on main. Nothing here is a landing condition. No person's name, seat, build or card id goes into Jira text.
+
+## RD-1014: comment (do NOT move to Testing; the ticket stays open)
+- Landed: pull request <n>, merge commit <M>, head 9c1d93611c28b8ae6bf6a3556047845817c0ff15 (counts), change commit 82ac2b48a5ae59a7af6e9902d5b55807758f444d, on main 11735f9b.
+- What changed: `static/js/index.js` only, 34 writes on 33 lines in 13 functions (26 table rows). Attribute values now go through `escapeAttrValue`, element content through `escapeHtml`; the helpers are unchanged.
+  - Filled by people other than the administrator (U01 to U13): scan destination `data-destination` and file name `title` (escapeAttrValue), scan file name cell after `truncateText` (escapeHtml), user name in the full results dialog, key insights top print and scan users, anomaly table user, supply colour `data-supply-colour` (escapeAttrValue), `data-arg` of the printer table, low cartridge and firmware rows (escapeAttrValue), maintenance alert printer, user name in the three risk tables, user name in the risk level results.
+  - Server text (S01 to S10): key insight red and orange flag type, description, impact and action; key insights anomaly description; anomaly table type and description; maintenance alert issue and status.
+  - Administrator's own text (A01 to A03): uploaded file name, its first five headers, the condition text in the three risk tables.
+- Cells: `__tests__/rd1014-page-values-are-text.test.js`, 32 cells (U01 to U13, S01 to S10, A01 to A03, K1 to K5, C1). Red first: 27 red and 5 green before the change, 32 green after; three mutants (U02, U12, S03) each red on exactly their own cell and C1. Browser probe in Chromium on the reference dataset: the injected element and attribute present before, absent after. Contrast suite the same before and after. Full verify 6752/426 in both shapes. Local CodeQL: no new result.
+- Behaviour note: a missing value now writes an empty cell, not the word `undefined`.
+- The re-count (Q-9): by the ticket's stated rule, a reviewer program reads 81 rows at main 11735f9b (index.js 41, first-run-setup.js 39, settings.js 1) and 88 at the merge of pull request 233, against the ticket's 165; a wider name rule reads 140 and 148. The 165 is not reproducible from the stated rule. This landing rests on the named rows, not on any total.
+- Still open on RD-1014: `static/js/first-run-setup.js` (the open question whether its error lines belong here or in a separate Low ticket stays open), `static/js/settings.js`, and the chat functions of `static/js/index.js` (`addAIMessage`'s caught error; the region RD-1008 owns).
+
+## Candidates (records pass to file or discard)
+1. Key insights recommendations line (`${rec}` in `showKeyInsights`, about line 2405 at M): writes an object, shows "[object Object]". A display defect, Low.
+2. (gate finding LOW-2) Count fields read from data and written raw into HTML in the same functions, never converted to numbers: `sheets` (`result.totalPrinted || result.totalSheets || result.Total_Sheets_Used`, then `.toLocaleString()`) in the three risk loaders, `totalSheets` in `displayRiskLevelResults`, `anomaly.sheets` in `updateAnomalyTable`, `scan.totalSheets` in `renderRecentScansTable`, `c.percent` in `updateMaintenanceSupplyPanels`. A string value would be written as HTML. Whether any ingest path delivers a string there is UNMEASURED. Proposed: a Low hardening ticket (`Number(...)` or `escapeHtml(...)`), related to RD-1014.

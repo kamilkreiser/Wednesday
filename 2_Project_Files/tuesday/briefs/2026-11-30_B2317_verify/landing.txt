@@ -1,0 +1,12 @@
+LANDING B2311 head 2851a3d160ad5acda3aa9e1bdcf48dec464a32e9 on main c295071b550133ef836710e7fc1865f6ea0c006b (Tuesday runs these; the gate reader ran none)
+Replace PRNUM with the number the open prints.
+
+1. Re-read main (gh api -X GET repos/datasecau/MPS-Commercial-Calculator/git/ref/heads/main) = c295071b...; branch ref = 2851a3d160ad5acda3aa9e1bdcf48dec464a32e9. If main moved: list the changed paths; stop if one is web/e2e/b46-home.spec.ts, web/src/styles.css, web/playwright.config.ts or ci.yml.
+2. Open the PR: base main, head b2311/m179-home-e2e-align, title from pr-title.txt, body from pr-body.md.
+3. Wait: bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/MPS-Commercial-Calculator PRNUM 2851a3d160ad5acda3aa9e1bdcf48dec464a32e9 60 60 --min-checks 9
+4. The hosted "web" job MUST read green this time (this is the whole point: step "e2e, dev stub on" 261 passed / 17 skipped, b46-home.spec.ts:50 six rows green). A red web job is NOT landed: read its log, name the cause. If it fails on a Chrome-version difference, STOP and report; do not loosen the assertion.
+5. Code scanning: CodeQL on the head completed, 0 new alerts.
+6. Squash, head-pinned (sha=2851a3d160ad5acda3aa9e1bdcf48dec464a32e9): subject from squash-subject.txt with PRNUM filled, body from squash-body.txt.
+7. Read back: main moved by exactly one commit, parent c295071b, one path web/e2e/b46-home.spec.ts.
+8. Then PR 231 (M178) waits for this landing and re-runs its checks on the new main per its own landing.txt MAIN MOVES (B).
+Nothing is deployed by this landing.
