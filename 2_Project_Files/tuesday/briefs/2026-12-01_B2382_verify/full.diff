@@ -1,0 +1,1523 @@
+diff --git a/src/Datasec.Suite.Server/Composition/LibraryWiring.cs b/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
+index 46f969c..ea997e2 100644
+--- a/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
++++ b/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
+@@ -59,9 +59,10 @@ internal static class LibraryWiring
+         services.AddSingleton(provider => new JobSpool(
+             provider.GetRequiredService<JobSpoolOptions>(),
+             provider.GetRequiredService<TimeProvider>()));
++        services.AddSingleton(_ => new ScanReceiverOptions());
+         services.AddSingleton(provider => new ScanReceiver(
+             provider.GetRequiredService<JobSpool>(),
+-            new ScanReceiverOptions(),
++            provider.GetRequiredService<ScanReceiverOptions>(),
+             provider.GetRequiredService<TimeProvider>()));
+         return services;
+     }
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+index 971f18a..3bead2c 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -20,8 +20,10 @@ namespace Datasec.Suite.Server.Panel;
+ /// The panel's routes on the OXPd 1.x route: the entry the home-screen button posts to, the landed pages of
+ /// <c>Datasec.Suite.Panel</c> at the paths of <see cref="PanelPaths"/>, and the two assets. Every route answers 403 to a
+ /// request that did not come over HTTPS before anything else is read. Every page but the assets needs the panel session
+-/// of exactly one <c>Cookie</c> header line holding exactly one <see cref="PanelSessions.CookieName"/> pair (else 403
+-/// with the error page SignInAgain); every POST but the entry needs the session's form key in its form (else 403
++/// of exactly one <c>Cookie</c> header line holding exactly one <see cref="PanelSessions.CookieName"/> pair, and every
++/// page but the sign-out POST also needs the broker to still give that session's token on its device (else 403 with the
++/// error page SignInAgain; a refusal of the broker ends the panel session: its open scan is closed and every spool job of
++/// the panel session wiped); every POST but the entry needs the session's form key in its form (else 403
+ /// NotAllowed). Every page answer has the page's Content-Security-Policy, <c>Cache-Control: no-store</c> and
+ /// <c>X-Content-Type-Options: nosniff</c>. No value of a request, a session, the broker or Microsoft reaches a log line
+ /// or an exception text of these routes; nothing is logged.
+@@ -37,7 +39,7 @@ internal static class PanelRoutes
+     /// <summary>The name shown for the root of My Drive.</summary>
+     internal const string RootName = "My Drive";
+ 
+-    /// <summary>The header the device's browser sends on its requests (HP's browser specification: the UI context).</summary>
++    /// <summary>The header this host expects on a scan POST. HP's browser specification (line 792) names the UI context id in the header of a top-level button's request; whether a device sends it on a panel form POST is UNMEASURED.</summary>
+     internal const string UiContextHeader = "OXPd.UIContextId";
+ 
+     private const string FormType = "application/x-www-form-urlencoded";
+@@ -112,14 +114,14 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>GET the launcher: OneDrive available; SharePoint, Teams, Mailflow and Universal Print not, in that order.</summary>
+-    internal static async Task AppsAsync(HttpContext context, PanelSessions sessions)
++    internal static async Task AppsAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+         if (NotHttps(context))
+         {
+             return;
+         }
+ 
+-        if (SessionOf(context, sessions) is null)
++        if (await LiveSessionAsync(context, sessions, scans) is null)
+         {
+             await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+             return;
+@@ -138,18 +140,18 @@ internal static class PanelRoutes
+ 
+     /// <summary>
+     /// GET a folder of My Drive: an optional <c>folder</c> handle (none: the root; one the session does not hold: 404
+-    /// NotFound) and an optional <c>page</c> of 2 to 999 (else 400). The broker must still give the session (else 403
+-    /// SignInAgain); the listing is read whole and sliced 25 a page in its order; a Graph or listing failure is 503
++    /// NotFound) and an optional <c>page</c> of 2 to 999 (else 400), once the broker has given the session's token (else
++    /// 403 SignInAgain and the panel session ended); the listing is read whole and sliced 25 a page in its order; a Graph or listing failure is 503
+     /// TryLater. Each entry shown gets the session's handle; no item id is rendered.
+     /// </summary>
+-    internal static async Task BrowseAsync(HttpContext context, PanelSessions sessions)
++    internal static async Task BrowseAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+         if (NotHttps(context))
+         {
+             return;
+         }
+ 
+-        PanelSession? session = SessionOf(context, sessions);
++        PanelSession? session = await LiveSessionAsync(context, sessions, scans);
+         if (session is null)
+         {
+             await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+@@ -174,16 +176,6 @@ internal static class PanelRoutes
+         }
+ 
+         ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
+-        try
+-        {
+-            using AccessToken live = await broker.GetTokenAsync(session.Handle, session.Device, context.RequestAborted);
+-        }
+-        catch (Exception refused) when (refused is TokenBrokerException or ArgumentException)
+-        {
+-            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+-            return;
+-        }
+-
+         MyDriveListing listing;
+         try
+         {
+@@ -225,14 +217,14 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>GET the scan page of a folder (none: the root; one the session does not hold: 404 NotFound).</summary>
+-    internal static async Task ScanPageAsync(HttpContext context, PanelSessions sessions)
++    internal static async Task ScanPageAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+         if (NotHttps(context))
+         {
+             return;
+         }
+ 
+-        PanelSession? session = SessionOf(context, sessions);
++        PanelSession? session = await LiveSessionAsync(context, sessions, scans);
+         if (session is null)
+         {
+             await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+@@ -258,8 +250,10 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>
+-    /// POST a scan: the form key (else 403 NotAllowed, nothing done), exactly one <see cref="UiContextHeader"/> line of
+-    /// HP's nonce rule (else 400), an optional <c>folder</c> handle the session holds (else 404). At most one open scan
++    /// POST a scan: the live session, the form key (else 403 NotAllowed, nothing done), exactly one
++    /// <see cref="UiContextHeader"/> line of HP's nonce rule (else 400; the rule is checked on every request, also when
++    /// the header is absent or given twice), an optional <c>folder</c> handle the session holds (else 404). Open scans
++    /// older than the receiver's scan window are forgotten first and their jobs closed and wiped. At most one open scan
+     /// per session (409 TryLater). The receiver opens a scan job under the panel session's id, the destination is made
+     /// from <c>Suite:HostName</c>, the scan id and the ticket's secret, and the starter is called; a refusal or any
+     /// failure of the start closes the scan, wipes its job and is 503 TryLater. Success is 303 to the folder's page.
+@@ -271,7 +265,7 @@ internal static class PanelRoutes
+             return;
+         }
+ 
+-        PanelSession? session = SessionOf(context, sessions);
++        PanelSession? session = await LiveSessionAsync(context, sessions, scans);
+         if (session is null)
+         {
+             await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+@@ -293,8 +287,10 @@ internal static class PanelRoutes
+         }
+ 
+         StringValues contexts = context.Request.Headers[UiContextHeader];
++        string? uiContext = contexts.Count == 1 ? contexts[0] : null;
++        bool contextWellFormed = Oxpd1AgentRequest.IsAuthenticationContextId(uiContext);
+         form.TryGetValue("folder", out StringValues folderValues);
+-        if (contexts.Count != 1 || !Oxpd1AgentRequest.IsAuthenticationContextId(contexts[0]) || folderValues.Count > 1)
++        if (!contextWellFormed || folderValues.Count > 1)
+         {
+             await ErrorAsync(context, StatusCodes.Status400BadRequest, PanelError.General);
+             return;
+@@ -318,6 +314,11 @@ internal static class PanelRoutes
+ 
+         ScanReceiver receiver = services.GetRequiredService<ScanReceiver>();
+         JobSpool spool = services.GetRequiredService<JobSpool>();
++        foreach (PanelScan stale in scans.Prune())
++        {
++            Abandon(receiver, spool, stale.Job);
++        }
++
+         ScanTicket ticket = receiver.OpenScan(session.Id);
+         if (!scans.TryOpen(session, ticket.JobId, into?.ItemId, out string? scanId))
+         {
+@@ -329,7 +330,7 @@ internal static class PanelRoutes
+         var destination = new Uri("https://" + host + ScanRoutes.Path.Replace("{scan}", scanId, StringComparison.Ordinal).Replace("{secret}", ticket.Secret, StringComparison.Ordinal));
+         try
+         {
+-            await services.GetRequiredService<IPanelScanStarter>().StartAsync(new PanelScanStart(session.Device, contexts[0]!, destination), context.RequestAborted);
++            await services.GetRequiredService<IPanelScanStarter>().StartAsync(new PanelScanStart(session.Device, uiContext!, destination), context.RequestAborted);
+         }
+         catch (Exception)
+         {
+@@ -351,14 +352,14 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>GET and POST the print page: print is not built here, so 503 TryLater once the session checks.</summary>
+-    internal static async Task PrintAsync(HttpContext context, PanelSessions sessions)
++    internal static async Task PrintAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+         if (NotHttps(context))
+         {
+             return;
+         }
+ 
+-        PanelSession? session = SessionOf(context, sessions);
++        PanelSession? session = await LiveSessionAsync(context, sessions, scans);
+         await ErrorAsync(
+             context,
+             session is null ? StatusCodes.Status403Forbidden : StatusCodes.Status503ServiceUnavailable,
+@@ -366,14 +367,14 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>GET the sign-out question with the session's form key.</summary>
+-    internal static async Task SignOutAskAsync(HttpContext context, PanelSessions sessions)
++    internal static async Task SignOutAskAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+         if (NotHttps(context))
+         {
+             return;
+         }
+ 
+-        PanelSession? session = SessionOf(context, sessions);
++        PanelSession? session = await LiveSessionAsync(context, sessions, scans);
+         if (session is null)
+         {
+             await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
+@@ -384,8 +385,9 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>
+-    /// POST the sign-out (form key, else 403 NotAllowed): the broker's session ends, the session's open scan is forgotten
+-    /// and every spool job of the panel session wiped, the panel session dropped, and the cookie cleared.
++    /// POST the sign-out (form key, else 403 NotAllowed): the broker's session ends, then the panel session ends (its open
++    /// scan closed, the panel session dropped and every spool job of it wiped), and the cookie is cleared. It takes the
++    /// panel session without asking the broker, so a sign-out works after the broker's session has ended.
+     /// </summary>
+     internal static async Task SignOutAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+@@ -410,9 +412,7 @@ internal static class PanelRoutes
+ 
+         ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
+         broker.SignOut(session.Handle, session.Device);
+-        scans.RemoveSession(session.Id);
+-        sessions.Drop(session.Id);
+-        context.RequestServices.GetRequiredService<JobSpool>().WipeSession(session.Id);
++        EndSession(context, sessions, scans, session);
+         context.Response.Headers.SetCookie = PanelSessions.CookieName + "=" + CookieAttributes + "; Max-Age=0";
+         await RenderAsync(context, SignOutPage.RenderDone);
+     }
+@@ -475,6 +475,47 @@ internal static class PanelRoutes
+         return sessions.Find(value);
+     }
+ 
++    /// <summary>
++    /// The panel session of the request (<see cref="SessionOf"/>) once the broker has given its token on its device (the
++    /// token is disposed at once). A refusal of the broker, for any reason, ends the panel session
++    /// (<see cref="EndSession"/>) and answers null, as a request without a session does.
++    /// </summary>
++    private static async Task<PanelSession?> LiveSessionAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
++    {
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            return null;
++        }
++
++        ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
++        try
++        {
++            using AccessToken live = await broker.GetTokenAsync(session.Handle, session.Device, context.RequestAborted);
++        }
++        catch (Exception refused) when (refused is TokenBrokerException or ArgumentException)
++        {
++            EndSession(context, sessions, scans, session);
++            return null;
++        }
++
++        return session;
++    }
++
++    /// <summary>Ends a panel session: its open scan is forgotten and closed, the session dropped, and every spool job of it wiped.</summary>
++    private static void EndSession(HttpContext context, PanelSessions sessions, PanelScans scans, PanelSession session)
++    {
++        IServiceProvider services = context.RequestServices;
++        ScanReceiver receiver = services.GetRequiredService<ScanReceiver>();
++        foreach (PanelScan open in scans.RemoveSession(session.Id))
++        {
++            receiver.CloseScan(open.Job);
++        }
++
++        sessions.Drop(session.Id);
++        services.GetRequiredService<JobSpool>().WipeSession(session.Id);
++    }
++
+     /// <summary>The folder item a handle stands for in the session; null for an unknown handle or one that is not a folder.</summary>
+     private static PanelItem? FolderOf(PanelSession session, string handle) =>
+         session.TryGetItem(handle, out PanelItem? item) && item.Kind == EntryKind.Folder ? item : null;
+diff --git a/src/Datasec.Suite.Server/Panel/ScanRoutes.cs b/src/Datasec.Suite.Server/Panel/ScanRoutes.cs
+index ba2aac5..4600c1d 100644
+--- a/src/Datasec.Suite.Server/Panel/ScanRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/ScanRoutes.cs
+@@ -15,11 +15,14 @@ namespace Datasec.Suite.Server.Panel;
+ /// that did not come over HTTPS is 403 before anything else is read; a scan id this host does not hold open is 404 with
+ /// no body and no byte of the body read. The landed <see cref="ScanReceiver"/> then checks the secret (every wrong case
+ /// is its one JobNotFound, before any read) and spools the multipart body. No device credential is checked: the scan id
+-/// and the 43-character secret in the address are the capability. On a receipt every file, in file-number order, is
+-/// read whole into memory (at most <see cref="MaxUploadBytes"/>) and uploaded into the chosen My Drive folder under the
+-/// session's Graph tokens, after the broker has accepted the session once more; the device waits for the uploads. After
+-/// the last upload or at the first failure the scan is forgotten, closed and its job wiped. Every answer has no body;
+-/// nothing is logged.
++/// and the 43-character secret in the address are the capability. A declared length over the spool's per-job cap is
++/// 413 before any byte is read, and the scan is left as it is (no secret has been checked); a body that reaches the
++/// framework's limit while it is read is 413 too. On a receipt every file, in file-number order, is read whole into memory
++/// (at most <see cref="MaxUploadBytes"/>) and uploaded into the chosen My Drive folder under the session's Graph tokens,
++/// after the broker has accepted the session once more; the device waits for the uploads. The scan is kept only when the
++/// receiver refused it as busy, or as not found while its job still lives (a wrong secret); on every other way out (a
++/// receipt, an upload done or failed, any other refusal, an aborted request, an exception) it is forgotten, closed and its
++/// job wiped. Every answer has no body; nothing is logged.
+ /// </summary>
+ internal static class ScanRoutes
+ {
+@@ -48,53 +51,65 @@ internal static class ScanRoutes
+             return;
+         }
+ 
++        // A declared length over the spool's per-job cap: nothing is read, and the scan and its job are left as they are.
++        IServiceProvider services = context.RequestServices;
++        JobSpoolOptions limits = services.GetRequiredService<JobSpoolOptions>();
++        if (context.Request.ContentLength > limits.MaxJobBytes)
++        {
++            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
++            return;
++        }
++
+         // The framework's default request body limit (30000000 bytes) would refuse a scan before the spool's own caps; this
+         // route alone, once the scan is found, takes the spool's per-job cap as the host resolved it.
+-        IServiceProvider services = context.RequestServices;
+         if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is not { IsReadOnly: false } size)
+         {
+             context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+             return;
+         }
+ 
+-        size.MaxRequestBodySize = services.GetRequiredService<JobSpoolOptions>().MaxJobBytes;
++        size.MaxRequestBodySize = limits.MaxJobBytes;
+         ScanReceiver receiver = services.GetRequiredService<ScanReceiver>();
+-        ScanReceipt receipt;
++        JobSpool spool = services.GetRequiredService<JobSpool>();
++        var body = new LimitMark(context.Request.Body);
++        bool keep = false;
+         try
+         {
+-            receipt = await receiver.ReceiveAsync(found.Job, secret, context.Request.ContentType ?? string.Empty, context.Request.Body, context.RequestAborted);
+-        }
+-        catch (JobServiceException refused)
+-        {
+-            // A wrong secret, a gone job or a busy one leaves the scan as it is; any other refusal already wiped the job.
+-            if (refused.Reason is not (JobServiceError.JobNotFound or JobServiceError.JobBusy))
++            ScanReceipt receipt;
++            try
+             {
+-                scans.Remove(scanId);
++                receipt = await receiver.ReceiveAsync(found.Job, secret, context.Request.ContentType ?? string.Empty, body, context.RequestAborted);
++            }
++            catch (JobServiceException refused)
++            {
++                // A busy scan, or a wrong secret while its job lives, leaves the scan as it is; every other refusal ends it.
++                keep = refused.Reason == JobServiceError.JobBusy || (refused.Reason == JobServiceError.JobNotFound && JobLives(spool, found.Job));
++                context.Response.StatusCode = body.Hit ? StatusCodes.Status413PayloadTooLarge : StatusOf(refused.Reason);
++                return;
+             }
+ 
+-            context.Response.StatusCode = StatusOf(refused.Reason);
+-            return;
+-        }
++            int status = StatusCodes.Status200OK;
++            try
++            {
++                await UploadAsync(context, found, receipt, spool);
++            }
++            catch (Exception) when (!context.RequestAborted.IsCancellationRequested)
++            {
++                // A refused file, a broker refusal or a Graph or drive failure: one fixed status, the exception not kept.
++                status = StatusCodes.Status502BadGateway;
++            }
+ 
+-        JobSpool spool = services.GetRequiredService<JobSpool>();
+-        int status = StatusCodes.Status200OK;
+-        try
+-        {
+-            await UploadAsync(context, found, receipt, spool);
+-        }
+-        catch (Exception) when (!context.RequestAborted.IsCancellationRequested)
+-        {
+-            // A refused file, a broker refusal or a Graph or drive failure: one fixed status, the exception not kept.
+-            status = StatusCodes.Status502BadGateway;
++            context.Response.StatusCode = status;
+         }
+         finally
+         {
+-            scans.Remove(scanId);
+-            receiver.CloseScan(found.Job);
+-            spool.WipeJob(found.Job);
++            if (!keep)
++            {
++                scans.Remove(scanId);
++                receiver.CloseScan(found.Job);
++                spool.WipeJob(found.Job);
++            }
+         }
+-
+-        context.Response.StatusCode = status;
+     }
+ 
+     /// <summary>
+@@ -115,6 +130,22 @@ internal static class ScanRoutes
+             + fileNumber.ToString(CultureInfo.InvariantCulture) + extension;
+     }
+ 
++    /// <summary>Whether the spool still holds the job: false when listing its files is refused (it was wiped or has expired).</summary>
++    private static bool JobLives(JobSpool spool, SpoolJobId job)
++    {
++        IReadOnlyList<SpoolFileInfo> files;
++        try
++        {
++            files = spool.ListFiles(job);
++        }
++        catch (JobServiceException)
++        {
++            return false;
++        }
++
++        return files is not null;
++    }
++
+     private static int StatusOf(JobServiceError reason) => reason switch
+     {
+         JobServiceError.JobNotFound => StatusCodes.Status404NotFound,
+@@ -182,6 +213,71 @@ internal static class ScanRoutes
+             throw new InvalidOperationException("A scanned file is longer than its receipt.");
+         }
+     }
++
++    /// <summary>
++    /// The request body as the receiver reads it, marking whether a read was refused by the framework's request body
++    /// limit (a <see cref="BadHttpRequestException"/> with status 413), which it lets through unchanged. That the limit
++    /// is refused this way is UNMEASURED by reading; cell P28 measures it.
++    /// </summary>
++    private sealed class LimitMark(Stream inner) : Stream
++    {
++        private int _hit;
++
++        internal bool Hit => Volatile.Read(ref _hit) == 1;
++
++        public override bool CanRead => true;
++
++        public override bool CanSeek => false;
++
++        public override bool CanWrite => false;
++
++        public override long Length => throw new NotSupportedException();
++
++        public override long Position
++        {
++            get => throw new NotSupportedException();
++            set => throw new NotSupportedException();
++        }
++
++        public override void Flush()
++        {
++        }
++
++        public override int Read(byte[] buffer, int offset, int count)
++        {
++            try
++            {
++                return inner.Read(buffer, offset, count);
++            }
++            catch (BadHttpRequestException refused) when (refused.StatusCode == StatusCodes.Status413PayloadTooLarge)
++            {
++                Volatile.Write(ref _hit, 1);
++                throw;
++            }
++        }
++
++        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
++            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
++
++        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
++        {
++            try
++            {
++                return await inner.ReadAsync(buffer, cancellationToken);
++            }
++            catch (BadHttpRequestException refused) when (refused.StatusCode == StatusCodes.Status413PayloadTooLarge)
++            {
++                Volatile.Write(ref _hit, 1);
++                throw;
++            }
++        }
++
++        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
++
++        public override void SetLength(long value) => throw new NotSupportedException();
++
++        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
++    }
+ }
+ 
+ /// <summary>
+@@ -189,31 +285,32 @@ internal static class ScanRoutes
+ /// session that opened it, its spool job and its folder's item id (null: the root of My Drive). At most one per panel
+ /// session, so at most <see cref="PanelSessions.MaxSessions"/> at once: a session that holds one, or a full table, opens
+ /// none. An entry is removed by the receiver when its scan ends, by the scan POST when its start is refused, and with its
+-/// session at sign-out; one older than the receiver's scan window (<see cref="ScanReceiverOptions.ScanWindow"/>, after
+-/// which the receiver refuses every upload) is forgotten at the next open. No <see cref="ToString"/> holds a value.
++/// session when the session ends; the entries older than the receiver's scan window (the host's
++/// <see cref="ScanReceiverOptions.ScanWindow"/>, after which the receiver refuses every upload), on the host's clock, are
++/// handed out by <see cref="Prune"/> for the caller to close and wipe. No <see cref="ToString"/> holds a value.
+ /// </summary>
+ internal sealed class PanelScans
+ {
+-    private static readonly TimeSpan Window = new ScanReceiverOptions().ScanWindow;
+-
++    private readonly TimeProvider _time;
++    private readonly ScanReceiverOptions _options;
+     private readonly object _sync = new();
+     private readonly Dictionary<string, (PanelScan Scan, long Opened)> _scans = new(StringComparer.Ordinal);
+ 
++    internal PanelScans(TimeProvider time, ScanReceiverOptions options)
++    {
++        ArgumentNullException.ThrowIfNull(time);
++        ArgumentNullException.ThrowIfNull(options);
++        _time = time;
++        _options = options;
++    }
++
+     /// <summary>Opens a scan for the session; false when the session already holds one or the table is full.</summary>
+     internal bool TryOpen(PanelSession session, SpoolJobId job, string? folderItemId, [MaybeNullWhen(false)] out string scanId)
+     {
+         ArgumentNullException.ThrowIfNull(session);
+         lock (_sync)
+         {
+-            long now = TimeProvider.System.GetTimestamp();
+-            foreach ((string id, (PanelScan Scan, long Opened) open) in _scans.ToList())
+-            {
+-                if (TimeProvider.System.GetElapsedTime(open.Opened, now) >= Window)
+-                {
+-                    _scans.Remove(id);
+-                }
+-            }
+-
++            long now = _time.GetTimestamp();
+             if (_scans.Count >= PanelSessions.MaxSessions || _scans.Values.Any(open => ReferenceEquals(open.Scan.Session, session)))
+             {
+                 scanId = null;
+@@ -232,6 +329,25 @@ internal sealed class PanelScans
+         }
+     }
+ 
++    /// <summary>Forgets and returns every open scan at least as old as the receiver's scan window.</summary>
++    internal IReadOnlyList<PanelScan> Prune()
++    {
++        var removed = new List<PanelScan>();
++        lock (_sync)
++        {
++            foreach ((string id, (PanelScan Scan, long Opened) open) in _scans.ToList())
++            {
++                if (_time.GetElapsedTime(open.Opened) >= _options.ScanWindow)
++                {
++                    _scans.Remove(id);
++                    removed.Add(open.Scan);
++                }
++            }
++        }
++
++        return removed;
++    }
++
+     /// <summary>The open scan of a scan id.</summary>
+     internal bool TryFind(string scanId, [MaybeNullWhen(false)] out PanelScan scan)
+     {
+@@ -259,10 +375,11 @@ internal sealed class PanelScans
+         }
+     }
+ 
+-    /// <summary>Forgets every scan of a panel session (sign-out).</summary>
+-    internal void RemoveSession(string panelSessionId)
++    /// <summary>Forgets and returns every scan of a panel session (its end).</summary>
++    internal IReadOnlyList<PanelScan> RemoveSession(string panelSessionId)
+     {
+         ArgumentNullException.ThrowIfNull(panelSessionId);
++        var removed = new List<PanelScan>();
+         lock (_sync)
+         {
+             foreach ((string id, (PanelScan Scan, long Opened) open) in _scans.ToList())
+@@ -270,9 +387,12 @@ internal sealed class PanelScans
+                 if (string.Equals(open.Scan.Session.Id, panelSessionId, StringComparison.Ordinal))
+                 {
+                     _scans.Remove(id);
++                    removed.Add(open.Scan);
+                 }
+             }
+         }
++
++        return removed;
+     }
+ }
+ 
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 85a3408..4a7016b 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -175,6 +175,10 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   session's id is 32 random bytes (base64url, 43 characters); its form key is another 32. Every page but the two assets
+   needs exactly one `Cookie` header line holding exactly one `__Host-dspanel` pair naming a live session, else `403`
+   SignInAgain.
++- The broker on every page: each page but the entry, the two assets and the sign-out POST asks the broker again for the
++  access token of the session's handle on its device (the token is disposed at once). A refusal, for any reason, is
++  `403` SignInAgain and ends the panel session: its open scan is forgotten and closed, the panel session is dropped and
++  every spool job of the panel session is wiped.
+ - Every POST under `/panel/` but the entry carries exactly one `key` field equal to the session's form key (compared
+   in fixed time), else `403` NotAllowed and nothing done. Print (below) reads nothing after the session.
+ - Handles: an item id of the service is never rendered and never read from a request. Each entry a page shows gets a
+@@ -183,31 +187,39 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   is `404` NotFound.
+ - `GET /panel/apps`: OneDrive available; SharePoint, Teams, Mailflow and Universal Print shown as not available.
+ - `GET /panel/onedrive/browse`: an optional `folder` handle (none: the root) and an optional `page` of 2 to 999 (else
+-  `400`; a page past the listing's end is `404`). The broker must still give the session (else `403` SignInAgain); the
+-  folder's listing (`MyDriveBrowser`) is read whole under the session's Graph tokens and sliced 25 a page in its order.
++  `400`; a page past the listing's end is `404`). The folder's listing (`MyDriveBrowser`) is read whole under the session's Graph tokens and sliced 25 a page in its order.
+   A Graph or listing failure is `503` TryLater.
+ - `GET /panel/onedrive/scan`: the scan page of a folder handle (none: the root, shown as `My Drive`).
+ - `POST /panel/onedrive/scan`: the form key; exactly one `OXPd.UIContextId` line of HP's nonce rule (32 to 128 ASCII
+-  letters or digits), else `400`; an optional `folder` handle. At most one open scan a session (`409` TryLater). The
+-  scan receiver opens a job under the panel session's id; the destination is
++  letters or digits), else `400` (the rule is checked on every request, with no header line or two as a value it
++  refuses); an optional `folder` handle. The open scans of any session at least as old as the receiver's scan window
++  (`ScanReceiverOptions.ScanWindow`, 30 minutes, the one options object the receiver also uses), on the host's clock,
++  are then forgotten, closed and their jobs wiped. At most one open scan a session (`409` TryLater). The scan receiver
++  opens a job under the panel session's id; the destination is
+   `https://<Suite:HostName>/jobs/scan/<scan id>/<secret>` (a 22-character scan id and the receiver's 43-character
+   secret); the scan starter is called with the device, the UI context id and the destination. Any refusal or failure of
+   the start forgets the scan, closes it, wipes its job and is `503` TryLater; success is `303` to the folder's page.
+   The host's starter refuses every start: the scan start on the device is not built here.
+ - `POST /jobs/scan/{scan}/{secret}`: `403` over plain HTTP; a scan id the host does not hold open is `404` with no
+-  body and nothing read. The route then takes the spool's per-job cap (`JobSpoolOptions.MaxJobBytes`, as the host
++  body and nothing read. A declared `Content-Length` over the spool's per-job cap (`JobSpoolOptions.MaxJobBytes`) is
++  `413` with no body before any byte is read, and the scan and its job are left as they are (no secret has been checked
++  yet). The route then takes the spool's per-job cap (`JobSpoolOptions.MaxJobBytes`, as the host
+   resolved it) as the request's body limit, since the framework's default (30000000 bytes) would refuse a scan before
+   any cap of the spool; when that limit can no longer be set the answer is `413` with no body. The receiver
+   (`ScanReceiver.ReceiveAsync`) checks the secret and spools the multipart body: `JobNotFound` is `404`;
+   `FileTooLarge`, `JobTooLarge`, `TooManyFiles` and `SpoolFull` are `413`; `ReceiveTimedOut` is `408`; `JobBusy` is
+-  `409`; any other refusal `400`. On a receipt the broker must still give the session; each file, in file-number order,
++  `409`; any other refusal `400`, but a body that reached the framework's request body limit while it was read is `413`.
++  The scan is kept after a refusal only when it was `JobBusy`, or `JobNotFound` while its job still lives (a wrong
++  secret); after every other refusal, and when the request is aborted or an exception leaves the receiver, it is
++  forgotten, closed and its job wiped. On a receipt the broker must still give the session; each file, in file-number order,
+   is read whole into memory (at most 104857600 bytes) and uploaded into the chosen folder (`MyDriveFiles.UploadAsync`)
+   as `scan-<UTC yyyyMMdd-HHmmss>-<file number>` with `.pdf`, `.jpg`, `.tif` or `.bin` by its media type. Every upload
+   done is `200`; any failure is `502`; either way the scan is then forgotten, closed and its job wiped. Every answer has
+   no body. No device credential is checked: the scan id and the secret in the address are the capability.
+ - `GET` and `POST /panel/onedrive/print`: `503` TryLater once the session checks.
+-- `GET /panel/sign-out` asks; `POST /panel/sign-out` (form key) ends the broker's session of the handle, forgets the
+-  session's open scan, drops the panel session, wipes every spool job of the panel session and answers the signed-out
++- `GET /panel/sign-out` asks; `POST /panel/sign-out` (form key) takes the panel session without asking the broker (so
++  it works after the broker's session ended), ends the broker's session of the handle, then ends the panel session as
++  above (its open scan forgotten and closed, the panel session dropped, every spool job of it wiped) and answers the signed-out
+   page with `Set-Cookie: __Host-dspanel=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`. HP's
+   `EndUserSession` on the device is not called.
+ - Every page has `Content-Type: text/html; charset=utf-8`, the page's own `Content-Security-Policy`,
+@@ -338,11 +350,10 @@ only, never a value (cell W11). No settings file is shipped: the deployment supp
+   HP's macros (derived from HP's text, not measured on a device).
+ - The panel sessions, their handles and the open scans live in memory: a restart drops them (the spool's start removes
+   every job under its root). One server process: two processes behind one address do not share them.
+-- A panel session dropped idle while it holds an open scan keeps that scan until the device's upload (which then needs
+-  the broker's session: refused, `502` and the job wiped) or until the receiver's scan window (30 minutes) has passed,
+-  when the next scan opened forgets it. Its spool job, if no upload comes, stays until the spool's own lifetime (60
+-  minutes) is applied, which happens when that job is next touched (nothing of the host sweeps the spool) or at the
+-  next start. The open scans are at most one a session and at most 64 in all.
++- A copy of the panel cookie works until the broker session ends, the panel session idles out (330 s) or sign-out.
++- A scan never posted holds its session's one scan until the receiver's scan window (30 minutes) passes and the next
++  scan POST forgets it (and closes it and wipes its job). The open scans are at most one a session and at most 64 in
++  all.
+ - The scan receiver checks no device credential: the scan id and the secret in its address are the capability. The
+   uploads run while the device waits for the answer.
+ - How a printer frames the agent's calls, how it sends its credential, and what it does with a Receiver fault, a `401`
+diff --git a/src/Datasec.Suite.Server/ServerHost.cs b/src/Datasec.Suite.Server/ServerHost.cs
+index 93ca630..471a2a0 100644
+--- a/src/Datasec.Suite.Server/ServerHost.cs
++++ b/src/Datasec.Suite.Server/ServerHost.cs
+@@ -3,6 +3,7 @@ using Datasec.Suite.Adapters.Oxpd2.Callbacks;
+ using Datasec.Suite.Adapters.Oxpd2.Device;
+ using System.Security.Cryptography.X509Certificates;
+ using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Jobs;
+ using Datasec.Suite.Panel;
+ using Datasec.Suite.Secrets;
+ using Datasec.Suite.Server.Composition;
+@@ -75,7 +76,7 @@ internal static class ServerHost
+         builder.Services.AddSingleton(options);
+         builder.Services.AddSuiteLibraries(options);
+         builder.Services.AddSingleton(services => new PanelSessions(services.GetRequiredService<TimeProvider>()));
+-        builder.Services.AddSingleton<PanelScans>();
++        builder.Services.AddSingleton(services => new PanelScans(services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ScanReceiverOptions>()));
+         builder.Services.AddSingleton<IPanelScanStarter, NotWiredPanelScanStarter>();
+         X509Certificate2? served = null;
+         X509Certificate2Collection? issuers = null;
+diff --git a/tests/Datasec.Suite.Server.Tests/AgentRig.cs b/tests/Datasec.Suite.Server.Tests/AgentRig.cs
+index 9795585..083e257 100644
+--- a/tests/Datasec.Suite.Server.Tests/AgentRig.cs
++++ b/tests/Datasec.Suite.Server.Tests/AgentRig.cs
+@@ -75,6 +75,7 @@ internal sealed class AgentRig : IAsyncDisposable
+         }
+ 
+         var logs = new LogCapture();
++        using IDisposable buildPhase = CellWatch.Sync("build");
+         WebApplication app = ServerHost.Build(args.ToArray(), services =>
+         {
+             services.AddSingleton<ISecretStore>(new MemorySecretStore());
+@@ -94,9 +95,12 @@ internal sealed class AgentRig : IAsyncDisposable
+                 services.AddSingleton(new Oxpd1AgentHostOptions { HandlerBound = given });
+             }
+         });
++        buildPhase.Dispose();
+         await HostRig.BoundedAsync(token => app.StartAsync(token), HostRig.DefaultStepBound, "start");
+         var rig = new AgentRig(app, folder, pin, logs);
++        using IDisposable issuePhase = CellWatch.Sync("issue");
+         rig.Authorization = AgentCalls.Basic(app.Services.GetRequiredService<Oxpd1CallbackCredentials>().Issue(AgentCalls.DeviceKey));
++        issuePhase.Dispose();
+         return rig;
+     }
+ 
+@@ -114,6 +118,7 @@ internal sealed class AgentRig : IAsyncDisposable
+             },
+             HostRig.DefaultStepBound,
+             "stop");
++        using IDisposable cleanupPhase = CellWatch.Sync("cleanup");
+         Directory.Delete(_folder, recursive: true);
+     }
+ }
+diff --git a/tests/Datasec.Suite.Server.Tests/CellWatch.cs b/tests/Datasec.Suite.Server.Tests/CellWatch.cs
+new file mode 100644
+index 0000000..c9aed88
+--- /dev/null
++++ b/tests/Datasec.Suite.Server.Tests/CellWatch.cs
+@@ -0,0 +1,211 @@
++using System.Globalization;
++using System.Text;
++
++namespace Datasec.Suite.Server.Tests;
++
++/// <summary>
++/// The open phases of the cells of this assembly and the one line written for each phase that has run too long: a sync
++/// phase (code that runs on the cell's own thread outside every bound) at <see cref="SyncReportSeconds"/>, a wait phase
++/// (a bounded wait, which ends by 60 s at most) at <see cref="WaitReportSeconds"/>. Each phase entry writes at most once.
++/// The line holds the cell's display name, the phase's fixed name, its age, the type name of the synchronization context
++/// at its entry, the thread pool's counts and, where /proc/self/task can be read, the process's threads by state letter
++/// and by name: no value of a request, a header, a secret or a path but /proc.
++/// </summary>
++internal sealed class CellWatchTable
++{
++    /// <summary>The age at which a sync phase is reported.</summary>
++    internal const int SyncReportSeconds = 45;
++
++    /// <summary>The age at which a wait phase is reported: past the longest bound of a wait (60 s), so its bound did not end it.</summary>
++    internal const int WaitReportSeconds = 75;
++
++    private const string TaskFolder = "/proc/self/task";
++
++    private readonly TimeProvider _time;
++    private readonly Action<string> _sink;
++    private readonly object _sync = new();
++    private readonly List<Phase> _open = [];
++
++    internal CellWatchTable(TimeProvider time, Action<string> sink)
++    {
++        ArgumentNullException.ThrowIfNull(time);
++        ArgumentNullException.ThrowIfNull(sink);
++        _time = time;
++        _sink = sink;
++    }
++
++    /// <summary>Opens a phase of the cell; its disposal (once or more) closes it. A null cell opens nothing.</summary>
++    internal IDisposable Enter(string? cell, string phase, bool wait)
++    {
++        ArgumentNullException.ThrowIfNull(phase);
++        if (cell is null)
++        {
++            return Closed.Instance;
++        }
++
++        string context = SynchronizationContext.Current?.GetType().FullName ?? "none";
++        var entry = new Phase(this, cell, phase, wait, context, _time.GetTimestamp());
++        lock (_sync)
++        {
++            _open.Add(entry);
++        }
++
++        return entry;
++    }
++
++    /// <summary>Writes one line for each open phase that reached its age for the first time.</summary>
++    internal void Poll()
++    {
++        long now = _time.GetTimestamp();
++        var due = new List<(Phase Entry, long Age)>();
++        lock (_sync)
++        {
++            foreach (Phase entry in _open)
++            {
++                long age = (long)_time.GetElapsedTime(entry.Entered, now).TotalSeconds;
++                if (!entry.Reported && age >= (entry.Wait ? WaitReportSeconds : SyncReportSeconds))
++                {
++                    entry.Reported = true;
++                    due.Add((entry, age));
++                }
++            }
++        }
++
++        foreach ((Phase entry, long age) in due)
++        {
++            _sink(LineOf(entry, age));
++        }
++    }
++
++    private void Close(Phase entry)
++    {
++        lock (_sync)
++        {
++            _open.Remove(entry);
++        }
++    }
++
++    private static string LineOf(Phase entry, long age)
++    {
++        ThreadPool.GetMaxThreads(out int maxWorkers, out _);
++        var line = new StringBuilder("CELL-WATCH: ");
++        line.Append(entry.Cell).Append(" | ").Append(entry.Name).Append(" | ").Append(entry.Wait ? "wait" : "sync");
++        line.Append(" | ").Append(age.ToString(CultureInfo.InvariantCulture)).Append(" s");
++        line.Append(" | context ").Append(entry.Context);
++        line.Append(" | pool ").Append(ThreadPool.ThreadCount.ToString(CultureInfo.InvariantCulture)).Append(" threads, ")
++            .Append(ThreadPool.PendingWorkItemCount.ToString(CultureInfo.InvariantCulture)).Append(" pending, max ")
++            .Append(maxWorkers.ToString(CultureInfo.InvariantCulture));
++        (string os, string names) = Threads();
++        line.Append(" | os ").Append(os).Append(" | names ").Append(names);
++        return line.ToString();
++    }
++
++    /// <summary>The process's threads by state letter and by name from /proc/self/task, or "not read" for each.</summary>
++    private static (string Os, string Names) Threads()
++    {
++        if (!Directory.Exists(TaskFolder))
++        {
++            return ("not read", "not read");
++        }
++
++        var states = new SortedDictionary<char, int>();
++        var names = new SortedDictionary<string, int>(StringComparer.Ordinal);
++        int count = 0;
++        foreach (string task in Directory.GetDirectories(TaskFolder))
++        {
++            string? stat = ReadTaskFile(Path.Combine(task, "stat"));
++            string? name = ReadTaskFile(Path.Combine(task, "comm"));
++            if (stat is null || name is null)
++            {
++                continue;
++            }
++
++            int close = stat.LastIndexOf(')');
++            char state = close >= 0 && close + 2 < stat.Length ? stat[close + 2] : '?';
++            states[state] = states.GetValueOrDefault(state) + 1;
++            string shown = name.Trim();
++            names[shown] = names.GetValueOrDefault(shown) + 1;
++            count++;
++        }
++
++        string os = count.ToString(CultureInfo.InvariantCulture) + " threads " + string.Join(' ', states.Select(s => s.Key + s.Value.ToString(CultureInfo.InvariantCulture)));
++        return (os, string.Join(", ", names.Select(n => n.Key + " x" + n.Value.ToString(CultureInfo.InvariantCulture))));
++    }
++
++    /// <summary>A task's file, or null when the thread ended between the listing and the read (the file is then gone).</summary>
++    private static string? ReadTaskFile(string path)
++    {
++        try
++        {
++            return File.ReadAllText(path);
++        }
++        catch (IOException)
++        {
++            // The thread ended after the listing: it is not counted (the line counts the threads it could read).
++            return null;
++        }
++    }
++
++    private sealed class Phase(CellWatchTable table, string cell, string name, bool wait, string context, long entered) : IDisposable
++    {
++        internal string Cell { get; } = cell;
++
++        internal string Name { get; } = name;
++
++        internal bool Wait { get; } = wait;
++
++        internal string Context { get; } = context;
++
++        internal long Entered { get; } = entered;
++
++        internal bool Reported { get; set; }
++
++        public void Dispose() => table.Close(this);
++    }
++
++    private sealed class Closed : IDisposable
++    {
++        internal static readonly Closed Instance = new();
++
++        public void Dispose()
++        {
++        }
++    }
++}
++
++/// <summary>
++/// The watch of this assembly's cells: one table over the system clock that writes each line to the standard output and
++/// flushes it, polled every second by ONE dedicated background thread named cell-watch (never a thread of the pool, so a
++/// starved pool still reports). The cell is the running cell's display name; outside a cell nothing is opened.
++/// </summary>
++internal static class CellWatch
++{
++    private static readonly CellWatchTable Table = new(TimeProvider.System, Write);
++
++    static CellWatch()
++    {
++        var poller = new Thread(Run) { IsBackground = true, Name = "cell-watch" };
++        poller.Start();
++    }
++
++    /// <summary>Opens a sync phase of the running cell (code outside every bound).</summary>
++    internal static IDisposable Sync(string phase) => Table.Enter(TestContext.Current.Test?.TestDisplayName, phase, wait: false);
++
++    /// <summary>Opens a wait phase of the running cell (a bounded wait).</summary>
++    internal static IDisposable Wait(string phase) => Table.Enter(TestContext.Current.Test?.TestDisplayName, phase, wait: true);
++
++    private static void Write(string line)
++    {
++        Console.Out.WriteLine(line);
++        Console.Out.Flush();
++    }
++
++    private static void Run()
++    {
++        while (true)
++        {
++            Thread.Sleep(1000);
++            Table.Poll();
++        }
++    }
++}
+diff --git a/tests/Datasec.Suite.Server.Tests/CellWatchTests.cs b/tests/Datasec.Suite.Server.Tests/CellWatchTests.cs
+new file mode 100644
+index 0000000..0ec2404
+--- /dev/null
++++ b/tests/Datasec.Suite.Server.Tests/CellWatchTests.cs
+@@ -0,0 +1,54 @@
++namespace Datasec.Suite.Server.Tests;
++
++/// <summary>
++/// The cell watch's table over a fake clock and a list sink: a phase open past its age is reported once, and a phase
++/// closed before its age never. No host, no socket and no thread of the watch is used.
++/// </summary>
++public sealed class CellWatchTests
++{
++    private const string Cell = "SYNTHETIC cell 0001";
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public Task K01_a_sync_phase_is_reported_once_at_45_seconds_and_a_phase_closed_earlier_never()
++    {
++        TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
++        var clock = new SignInClock();
++        var lines = new List<string>();
++        var table = new CellWatchTable(clock, lines.Add);
++        using IDisposable open = table.Enter(Cell, "build", wait: false);
++        IDisposable closed = table.Enter(Cell, "cleanup", wait: false);
++        clock.Advance(TimeSpan.FromSeconds(30));
++        closed.Dispose();
++        clock.Advance(TimeSpan.FromSeconds(14));
++        table.Poll();
++        Assert.Empty(lines);
++        clock.Advance(TimeSpan.FromSeconds(1));
++        table.Poll();
++        string line = Assert.Single(lines);
++        Assert.StartsWith("CELL-WATCH: " + Cell + " | build | sync | 45 s", line, StringComparison.Ordinal);
++        clock.Advance(TimeSpan.FromSeconds(45));
++        table.Poll();
++        Assert.Single(lines);
++        return Task.CompletedTask;
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public Task K02_a_wait_phase_is_reported_at_75_seconds_with_its_context()
++    {
++        TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
++        var clock = new SignInClock();
++        var lines = new List<string>();
++        var table = new CellWatchTable(clock, lines.Add);
++        using IDisposable open = table.Enter(Cell, "step start", wait: true);
++        clock.Advance(TimeSpan.FromSeconds(74));
++        table.Poll();
++        Assert.Empty(lines);
++        clock.Advance(TimeSpan.FromSeconds(1));
++        table.Poll();
++        string line = Assert.Single(lines);
++        Assert.StartsWith("CELL-WATCH: " + Cell + " | step start | wait | 75 s", line, StringComparison.Ordinal);
++        Assert.Contains("| wait |", line, StringComparison.Ordinal);
++        Assert.Contains("context ", line, StringComparison.Ordinal);
++        return Task.CompletedTask;
++    }
++}
+diff --git a/tests/Datasec.Suite.Server.Tests/CompositionRig.cs b/tests/Datasec.Suite.Server.Tests/CompositionRig.cs
+index 36f77d5..bab64f1 100644
+--- a/tests/Datasec.Suite.Server.Tests/CompositionRig.cs
++++ b/tests/Datasec.Suite.Server.Tests/CompositionRig.cs
+@@ -68,6 +68,7 @@ internal sealed class CompositionRig : IAsyncDisposable
+     /// </summary>
+     internal static (string CertificatePem, string KeyPem, string Pin) MakeCertificate(string commonName, string[] sanDns, DateTimeOffset notBefore, DateTimeOffset notAfter, string? ekuOid)
+     {
++        using IDisposable certificatePhase = CellWatch.Sync("certificate");
+         using RSA key = RSA.Create(2048);
+         var request = new CertificateRequest("CN=" + commonName, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+         if (sanDns.Length > 0)
+@@ -132,7 +133,9 @@ internal sealed class CompositionRig : IAsyncDisposable
+             "--Logging:Console:LogLevel:Default=Warning",
+         };
+         all.AddRange(args);
++        using IDisposable buildPhase = CellWatch.Sync("build");
+         _app = ServerHost.Build(all.ToArray(), services => services.AddSingleton<ISecretStore>(Store));
++        buildPhase.Dispose();
+         return _app;
+     }
+ 
+@@ -173,6 +176,7 @@ internal sealed class CompositionRig : IAsyncDisposable
+                 "stop");
+         }
+ 
++        using IDisposable cleanupPhase = CellWatch.Sync("cleanup");
+         Directory.Delete(_folder, recursive: true);
+     }
+ }
+diff --git a/tests/Datasec.Suite.Server.Tests/HostRig.cs b/tests/Datasec.Suite.Server.Tests/HostRig.cs
+index 936964e..74e1c2b 100644
+--- a/tests/Datasec.Suite.Server.Tests/HostRig.cs
++++ b/tests/Datasec.Suite.Server.Tests/HostRig.cs
+@@ -81,6 +81,7 @@ internal sealed class HostRig : IAsyncDisposable
+     internal static async Task<HostRig> StartAsync(bool plainHttpToo = false, bool memoryStore = true, Func<CancellationToken, Task>? beforeStart = null, TimeSpan? stepBound = null)
+     {
+         string folder = Directory.CreateTempSubdirectory("server-tests-").FullName;
++        using IDisposable certificatePhase = CellWatch.Sync("certificate");
+         using RSA key = RSA.Create(2048);
+         var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+         var names = new SubjectAlternativeNameBuilder();
+@@ -89,6 +90,7 @@ internal sealed class HostRig : IAsyncDisposable
+         request.CertificateExtensions.Add(names.Build());
+         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new Oid("1.3.6.1.5.5.7.3.1") }, false));
+         using X509Certificate2 certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddHours(1));
++        certificatePhase.Dispose();
+         string certificatePath = Path.Combine(folder, "server-certificate.pem");
+         string keyPath = Path.Combine(folder, "server-key.pem");
+         File.WriteAllText(certificatePath, certificate.ExportCertificatePem());
+@@ -112,6 +114,7 @@ internal sealed class HostRig : IAsyncDisposable
+         var callbacks = new RecordingCallbackSink();
+         var notifications = new RecordingNotificationSink();
+         var logs = new LogCapture();
++        using IDisposable buildPhase = CellWatch.Sync("build");
+         WebApplication app = ServerHost.Build(args.ToArray(), services =>
+         {
+             if (store is not null)
+@@ -123,6 +126,7 @@ internal sealed class HostRig : IAsyncDisposable
+             services.AddSingleton<IOxpd2NotificationSink>(notifications);
+             services.AddSingleton<ILoggerProvider>(logs);
+         });
++        buildPhase.Dispose();
+         TimeSpan bound = stepBound ?? DefaultStepBound;
+         await BoundedAsync(
+             async token =>
+@@ -222,6 +226,7 @@ internal sealed class HostRig : IAsyncDisposable
+             },
+             StepBound,
+             "stop");
++        using IDisposable cleanupPhase = CellWatch.Sync("cleanup");
+         Directory.Delete(_folder, recursive: true);
+     }
+ 
+@@ -236,8 +241,12 @@ internal sealed class HostRig : IAsyncDisposable
+     internal static async Task BoundedAsync(Func<CancellationToken, Task> step, TimeSpan bound, string what)
+     {
+         using var cancel = new CancellationTokenSource(bound);
++        using IDisposable stepPhase = CellWatch.Sync("step " + what);
+         Task running = step(cancel.Token);
++        stepPhase.Dispose();
++        using IDisposable waitPhase = CellWatch.Wait("step " + what);
+         await Task.WhenAny(running, Task.Delay(Timeout.InfiniteTimeSpan, cancel.Token));
++        waitPhase.Dispose();
+         if (cancel.IsCancellationRequested)
+         {
+             throw Late(what, bound);
+@@ -267,8 +276,12 @@ internal static class RawBound
+     {
+         using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+         bound.CancelAfter(Bound);
++        using IDisposable callPhase = CellWatch.Sync("raw " + helper);
+         Task<T> running = call(bound.Token);
++        callPhase.Dispose();
++        using IDisposable waitPhase = CellWatch.Wait("raw " + helper);
+         await Task.WhenAny(running, Task.Delay(Timeout.InfiniteTimeSpan, bound.Token));
++        waitPhase.Dispose();
+         if (!running.IsCompleted)
+         {
+             _ = running.ContinueWith(static ended => ended.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+@@ -469,6 +482,7 @@ internal sealed class SilentServer : IAsyncDisposable
+         string pin = string.Empty;
+         if (tls)
+         {
++            using IDisposable certificatePhase = CellWatch.Sync("certificate");
+             using RSA key = RSA.Create(2048);
+             var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+             var names = new SubjectAlternativeNameBuilder();
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs
+index 9fc1418..5f52e1e 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs
+@@ -1,7 +1,9 @@
+ using System.Net;
++using System.Net.Http.Headers;
+ using System.Text;
+ using System.Text.RegularExpressions;
+ using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Jobs;
+ using Datasec.Suite.OneDrive;
+ using Datasec.Suite.Panel;
+ using Datasec.Suite.Panel.Apps.OneDrive;
+@@ -678,6 +680,252 @@ public sealed partial class PanelCellTests
+         Assert.Equal(0, rig.Graph.Downloads);
+     }
+ 
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("apps")]
++    [InlineData("browse")]
++    [InlineData("scanpage")]
++    [InlineData("scanpost")]
++    [InlineData("signoutask")]
++    [InlineData("printget")]
++    [InlineData("printpost")]
++    public async Task P23_a_copied_cookie_after_the_broker_session_ended_gets_no_page_and_ends_the_panel_session(string route)
++    {
++        // The device's sign-out ends the broker's session (the cell's ASSUMPTION of the device); a second browser holds a
++        // copy of the cookie. The panel session holds one spool job, made through the host's spool under its id.
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        using HttpResponseMessage entry = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", PanelValues.Device)));
++        string cookie = PanelRig.CookieOf(entry);
++        string key = rig.KeyOf(cookie);
++        string sessionId = rig.Sessions.Find(cookie)?.Id ?? throw new InvalidOperationException("no session");
++        rig.App.Services.GetRequiredService<JobSpool>().CreateJob(sessionId);
++        Assert.Equal(1, rig.SpoolFolders);
++        Assert.True(rig.Broker.SignOut(new SessionHandle(token), PanelValues.Device));
++        int graphBefore = rig.Graph.Total;
++        using HttpClient copy = rig.Client();
++        using HttpResponseMessage answer = route switch
++        {
++            "apps" => await rig.GetAsync(copy, PanelPaths.Apps, cookie),
++            "browse" => await rig.GetAsync(copy, PanelPaths.OneDriveBrowse, cookie),
++            "scanpage" => await rig.GetAsync(copy, PanelPaths.OneDriveScan, cookie),
++            "scanpost" => await rig.PostFormAsync(copy, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("key", key)), PanelValues.UiContext(23)),
++            "signoutask" => await rig.GetAsync(copy, PanelPaths.SignOut, cookie),
++            "printget" => await rig.GetAsync(copy, PanelPaths.OneDrivePrint + "?file=SYNTHETICfile0001", cookie),
++            _ => await rig.PostFormAsync(copy, PanelPaths.OneDrivePrint, cookie, PanelValues.Form(("file", "SYNTHETICfile0001"), ("key", key))),
++        };
++        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, rig.Sessions.Count);
++        Assert.Empty(starter.Starts);
++        Assert.Equal(0, rig.SpoolFolders);
++        Assert.Equal(graphBefore, rig.Graph.Total);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P24_an_aborted_upload_forgets_its_scan_so_the_session_can_scan_again()
++    {
++        // The device drops its upload after the first part's headers (the cell's ASSUMPTION of a device that gives up).
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, string cookie, Uri destination) = await OpenScanAsync(rig, client, starter);
++        int reads = rig.BodyReads;
++        using HttpClient uploader = rig.Client();
++        using var abort = CancellationTokenSource.CreateLinkedTokenSource(Ct);
++        Task<HttpResponseMessage> stalled = rig.StalledUploadAsync(uploader, destination, abort.Token);
++        await WithinAsync(() => rig.BodyReads > reads, "the host reads the stalled upload");
++        await abort.CancelAsync();
++        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stalled);
++        await WithinAsync(() => rig.SpoolFolders == 0, "the aborted scan's job is wiped");
++        using HttpResponseMessage again = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("key", rig.KeyOf(cookie))), PanelValues.UiContext(24));
++        Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
++        Assert.Equal(2, starter.Starts.Count);
++        using HttpResponseMessage first = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(64), "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, first.StatusCode);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("wiped")]
++    [InlineData("wrongsecret")]
++    public async Task P25_a_scan_whose_job_is_gone_is_forgotten_and_a_wrong_secret_keeps_it(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, string cookie, Uri destination) = await OpenScanAsync(rig, client, starter);
++        string[] parts = destination.AbsolutePath.Split('/');
++        if (shape == "wiped")
++        {
++            PanelScan open = rig.App.Services.GetRequiredService<PanelScans>().TryFind(parts[3], out PanelScan? found) ? found : throw new InvalidOperationException("the scan is not open");
++            rig.App.Services.GetRequiredService<JobSpool>().WipeJob(open.Job);
++            using HttpResponseMessage upload = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(256), "application/pdf")));
++            Assert.Equal(HttpStatusCode.NotFound, upload.StatusCode);
++            using HttpResponseMessage again = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("key", rig.KeyOf(cookie))), PanelValues.UiContext(25));
++            Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
++            return;
++        }
++
++        using HttpResponseMessage wrong = await client.PostAsync(new Uri(rig.Https, "jobs/scan/" + parts[3] + "/SYNTHETICwrongsecret" + new string('F', 23)), PanelRig.Parts((PanelValues.Document(256), "application/pdf")), Ct);
++        Assert.Equal(HttpStatusCode.NotFound, wrong.StatusCode);
++        using HttpResponseMessage right = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(256), "application/pdf")));
++        Assert.Equal(HttpStatusCode.OK, right.StatusCode);
++        Assert.Single(rig.Graph.SessionCalls);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P26_a_scan_never_posted_is_forgotten_and_its_job_wiped_after_the_scan_window_on_the_host_clock()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, _, Uri first) = await OpenScanAsync(rig, client, starter);
++        string firstScan = first.AbsolutePath.Split('/')[3];
++        rig.Clock.Advance(new ScanReceiverOptions().ScanWindow + TimeSpan.FromSeconds(1));
++        string other = await rig.OpenAsync(client, PanelValues.OtherDevice);
++        using HttpResponseMessage scan = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, other, PanelValues.Form(("key", rig.KeyOf(other))), PanelValues.UiContext(26));
++        Assert.Equal(HttpStatusCode.SeeOther, scan.StatusCode);
++        Assert.Equal(1, rig.SpoolFolders);
++        Assert.False(rig.App.Services.GetRequiredService<PanelScans>().TryFind(firstScan, out _));
++        using HttpResponseMessage upload = await rig.UploadAsync(client, first, PanelRig.Parts((PanelValues.Document(64), "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, upload.StatusCode);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nokey")]
++    [InlineData("wrongkey")]
++    public async Task P27_a_sign_out_post_without_the_key_is_403_and_ends_nothing(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (string token, string cookie, _) = await OpenScanAsync(rig, client, starter);
++        string form = shape == "nokey" ? PanelValues.Form() : PanelValues.Form(("key", "SYNTHETICwrongkey" + new string('G', 26)));
++        using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.SignOut, cookie, form);
++        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.NotAllowed, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        using (AccessToken still = await rig.Broker.GetTokenAsync(new SessionHandle(token), PanelValues.Device, Ct))
++        {
++            Assert.NotNull(still);
++        }
++
++        using HttpResponseMessage apps = await rig.GetAsync(client, PanelPaths.Apps, cookie);
++        Assert.Equal(HttpStatusCode.OK, apps.StatusCode);
++        Assert.Equal(1, rig.SpoolFolders);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("below")]
++    [InlineData("at")]
++    [InlineData("abovedeclared")]
++    [InlineData("aboveundeclared")]
++    public async Task P28_an_upload_over_the_job_cap_is_413_and_a_declared_one_reads_nothing(string shape)
++    {
++        // The device's upload is one multipart request (the cell's ASSUMPTION); the spool's caps are the cell's 65536.
++        const int Cap = 65536;
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter, maxJobBytes: Cap);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, _, Uri destination) = await OpenScanAsync(rig, client, starter);
++        switch (shape)
++        {
++            case "below":
++            {
++                using HttpResponseMessage below = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(1024), "application/pdf")));
++                Assert.Equal(HttpStatusCode.OK, below.StatusCode);
++                Assert.Single(rig.Graph.SessionCalls);
++                break;
++            }
++
++            case "at":
++            {
++                MultipartContent at = Sized(Cap);
++                Assert.True(at.Headers.ContentLength == Cap, "the declared length is " + at.Headers.ContentLength);
++                using HttpResponseMessage answer = await rig.UploadAsync(client, destination, at);
++                Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++                Assert.Single(rig.Graph.SessionCalls);
++                break;
++            }
++
++            case "abovedeclared":
++            {
++                MultipartContent above = Sized(Cap + 1);
++                Assert.True(above.Headers.ContentLength == Cap + 1, "the declared length is " + above.Headers.ContentLength);
++                int reads = rig.BodyReads;
++                using HttpResponseMessage answer = await rig.UploadAsync(client, destination, above);
++                Assert.Equal(HttpStatusCode.RequestEntityTooLarge, answer.StatusCode);
++                Assert.Equal(reads, rig.BodyReads);
++                using HttpResponseMessage after = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(1024), "application/pdf")));
++                Assert.Equal(HttpStatusCode.OK, after.StatusCode);
++                break;
++            }
++
++            default:
++            {
++                byte[] bytes = await Sized(Cap + 1).ReadAsByteArrayAsync(Ct);
++                Assert.Equal(Cap + 1, bytes.Length);
++                var undeclared = new UndeclaredContent(bytes, "multipart/mixed");
++                undeclared.Headers.ContentType!.Parameters.Add(new NameValueHeaderValue("boundary", "SYNTHETICboundary0001"));
++                using HttpResponseMessage answer = await rig.UploadAsync(client, destination, undeclared);
++                Assert.Equal(HttpStatusCode.RequestEntityTooLarge, answer.StatusCode);
++                Assert.Equal(0, rig.SpoolFolders);
++                using HttpResponseMessage after = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(1024), "application/pdf")));
++                Assert.Equal(HttpStatusCode.NotFound, after.StatusCode);
++                break;
++            }
++        }
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P29_a_second_scan_post_while_one_is_open_is_409_and_opens_nothing()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, string cookie, _) = await OpenScanAsync(rig, client, starter);
++        using HttpResponseMessage second = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("key", rig.KeyOf(cookie))), PanelValues.UiContext(29));
++        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await second.Content.ReadAsStringAsync(Ct));
++        Assert.Single(starter.Starts);
++        Assert.Equal(1, rig.SpoolFolders);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("unknownfolder")]
++    [InlineData("signoutforgets")]
++    public async Task P30_a_folder_never_issued_starts_nothing_and_sign_out_forgets_the_open_scan(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        if (shape == "unknownfolder")
++        {
++            string cookie = await rig.OpenAsync(client);
++            using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("folder", "SYNTHETICnohandle0002"), ("key", rig.KeyOf(cookie))), PanelValues.UiContext(30));
++            Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
++            Assert.Equal(ErrorPage.Render(PanelError.NotFound, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++            Assert.Empty(starter.Starts);
++            Assert.Equal(0, rig.SpoolFolders);
++            return;
++        }
++
++        (_, string open, Uri destination) = await OpenScanAsync(rig, client, starter);
++        using HttpResponseMessage signedOut = await rig.PostFormAsync(client, PanelPaths.SignOut, open, PanelValues.Form(("key", rig.KeyOf(open))));
++        Assert.Equal(HttpStatusCode.OK, signedOut.StatusCode);
++        Assert.False(rig.App.Services.GetRequiredService<PanelScans>().TryFind(destination.AbsolutePath.Split('/')[3], out _));
++        using HttpResponseMessage upload = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(64), "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, upload.StatusCode);
++    }
++
+     /// <summary>The root of 30 entries: 10 folders, 18 text files, one PDF and one entry that points to another drive (the cells' ASSUMPTION of a listing).</summary>
+     private static void ScriptThirty(FakeGraph graph)
+     {
+@@ -717,6 +965,24 @@ public sealed partial class PanelCellTests
+         return (token, cookie, starter.Starts[^1].Destination);
+     }
+ 
++    /// <summary>Waits, polling every 50 ms for at most 20 s, until the condition holds; else the cell fails naming it.</summary>
++    private static async Task WithinAsync(Func<bool> condition, string what)
++    {
++        DateTime until = DateTime.UtcNow.AddSeconds(20);
++        while (!condition())
++        {
++            Assert.True(DateTime.UtcNow < until, what + ": not within 20 s");
++            await Task.Delay(50, Ct);
++        }
++    }
++
++    /// <summary>A multipart body of ONE synthetic PDF part whose declared length is exactly the given number of bytes.</summary>
++    private static MultipartContent Sized(int total)
++    {
++        long overhead = PanelRig.Parts((PanelValues.Document(0), "application/pdf")).Headers.ContentLength ?? throw new InvalidOperationException("no length");
++        return PanelRig.Parts((PanelValues.Document(checked(total - (int)overhead)), "application/pdf"));
++    }
++
+     private static void AssertPageHeaders(HttpResponseMessage answer, string policy, string contentType)
+     {
+         Assert.Equal(contentType, answer.Content.Headers.ContentType?.ToString());
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelFakes.cs b/tests/Datasec.Suite.Server.Tests/PanelFakes.cs
+index 5362149..714f6f7 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelFakes.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelFakes.cs
+@@ -5,6 +5,7 @@ using System.Net.Http.Headers;
+ using System.Security.Cryptography;
+ using System.Text;
+ using System.Text.Json.Nodes;
++using Datasec.Suite.Jobs;
+ using Datasec.Suite.Secrets;
+ using Datasec.Suite.Server.Panel;
+ using Datasec.Suite.Sessions;
+@@ -406,7 +407,7 @@ internal sealed class PanelRig : IAsyncDisposable
+     /// <summary>The job folders under the spool root now (the spool makes one per job and deletes it at a wipe).</summary>
+     internal int SpoolFolders => Directory.Exists(SpoolRoot) ? Directory.GetDirectories(SpoolRoot).Length : 0;
+ 
+-    internal static async Task<PanelRig> StartAsync(IPanelScanStarter? starter = null, bool plainHttpToo = false)
++    internal static async Task<PanelRig> StartAsync(IPanelScanStarter? starter = null, bool plainHttpToo = false, long? maxJobBytes = null)
+     {
+         string folder = Directory.CreateTempSubdirectory("panel-tests-").FullName;
+         (string certificatePem, string keyPem, string pin) = CompositionRig.Good();
+@@ -442,6 +443,7 @@ internal sealed class PanelRig : IAsyncDisposable
+         var graph = new FakeGraph();
+         var http = new HttpClient(graph);
+         var reads = new BodyReads();
++        using IDisposable buildPhase = CellWatch.Sync("build");
+         WebApplication app = ServerHost.Build(args.ToArray(), services =>
+         {
+             services.AddSingleton<ISecretStore>(store);
+@@ -453,7 +455,14 @@ internal sealed class PanelRig : IAsyncDisposable
+             {
+                 services.AddSingleton(starter);
+             }
++
++            if (maxJobBytes is long cap)
++            {
++                // The spool's file and job caps both set to the cell's cap, under the rig's own spool root.
++                services.AddSingleton(new JobSpoolOptions { Root = spool, MaxFileBytes = cap, MaxJobBytes = cap });
++            }
+         });
++        buildPhase.Dispose();
+         await HostRig.BoundedAsync(token => app.StartAsync(token), HostRig.DefaultStepBound, "start");
+         return new PanelRig(app, folder, pin, logs, clock, graph, http, spool, reads);
+     }
+@@ -544,6 +553,14 @@ internal sealed class PanelRig : IAsyncDisposable
+     internal Task<HttpResponseMessage> UploadAsync(HttpClient client, Uri destination, HttpContent content) =>
+         client.PostAsync(new Uri(Https, destination.AbsolutePath.TrimStart('/')), content, Ct);
+ 
++    /// <summary>
++    /// The start of a scan upload that then stalls (the cells' ASSUMPTION of a device that drops its upload): the body's
++    /// first boundary and its first part's headers are sent, then nothing until <paramref name="abort"/> is cancelled,
++    /// which makes the client give the request up. The task ends when the client gives up.
++    /// </summary>
++    internal Task<HttpResponseMessage> StalledUploadAsync(HttpClient client, Uri destination, CancellationToken abort) =>
++        client.PostAsync(new Uri(Https, destination.AbsolutePath.TrimStart('/')), new StalledContent(), abort);
++
+     /// <summary>A multipart body of the parts given, each with its content type.</summary>
+     internal static MultipartContent Parts(params (byte[] Bytes, string ContentType)[] parts)
+     {
+@@ -578,8 +595,37 @@ internal sealed class PanelRig : IAsyncDisposable
+             HostRig.DefaultStepBound,
+             "stop");
+         HostHttp.Dispose();
++        using IDisposable cleanupPhase = CellWatch.Sync("cleanup");
+         Directory.Delete(_folder, recursive: true);
+     }
+ 
+     private static CancellationToken Ct => TestContext.Current.CancellationToken;
++
++    /// <summary>A chunked multipart body that sends its first boundary and part headers, then waits for its token.</summary>
++    private sealed class StalledContent : HttpContent
++    {
++        private static readonly byte[] Head = Encoding.ASCII.GetBytes("--SYNTHETICboundary0001\r\nContent-Type: application/pdf\r\n\r\n");
++
++        internal StalledContent()
++        {
++            Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/mixed; boundary=SYNTHETICboundary0001");
++        }
++
++        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
++            SerializeToStreamAsync(stream, context, CancellationToken.None);
++
++        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
++        {
++            await stream.WriteAsync(Head, cancellationToken);
++            await stream.FlushAsync(cancellationToken);
++            using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, Ct);
++            await Task.Delay(Timeout.InfiniteTimeSpan, stop.Token);
++        }
++
++        protected override bool TryComputeLength(out long length)
++        {
++            length = 0;
++            return false;
++        }
++    }
+ }
+diff --git a/tests/Datasec.Suite.Server.Tests/SignInFakes.cs b/tests/Datasec.Suite.Server.Tests/SignInFakes.cs
+index bcda701..268dd39 100644
+--- a/tests/Datasec.Suite.Server.Tests/SignInFakes.cs
++++ b/tests/Datasec.Suite.Server.Tests/SignInFakes.cs
+@@ -487,6 +487,7 @@ internal sealed class SignInRig : IAsyncDisposable
+         var entra = new FakeEntra();
+         var graph = new FakeGraph();
+         var http = new HttpClient(new FakeHosts(entra, graph));
++        using IDisposable buildPhase = CellWatch.Sync("build");
+         WebApplication app = ServerHost.Build(args.ToArray(), services =>
+         {
+             services.AddSingleton<ISecretStore>(store);
+@@ -494,6 +495,7 @@ internal sealed class SignInRig : IAsyncDisposable
+             services.AddSingleton<TimeProvider>(clock);
+             services.AddSingleton(http);
+         });
++        buildPhase.Dispose();
+         await HostRig.BoundedAsync(token => app.StartAsync(token), HostRig.DefaultStepBound, "start");
+         var rig = new SignInRig(app, folder, pin, logs, store, clock, entra, graph, http);
+         IssuedOxpd1CallbackCredential issued = app.Services.GetRequiredService<Oxpd1CallbackCredentials>().Issue(SignInValues.DeviceKey);
+@@ -573,6 +575,7 @@ internal sealed class SignInRig : IAsyncDisposable
+             HostRig.DefaultStepBound,
+             "stop");
+         HostHttp.Dispose();
++        using IDisposable cleanupPhase = CellWatch.Sync("cleanup");
+         Directory.Delete(_folder, recursive: true);
+     }
+ }
