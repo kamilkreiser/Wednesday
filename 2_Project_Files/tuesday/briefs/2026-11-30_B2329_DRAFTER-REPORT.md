@@ -4,8 +4,8 @@ Drafter: an in-session agent on claude-opus-5-5. Clocks by `date`: 15:39:09 to a
 
 ## Files
 - Kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2329_SEAT-X141_oxpd2-s3-relay-lab-rule.md` (unstamped: 9 slots, S1 to S8 and the last line; a `.pre-stamp` copy beside it)
-- Sidecar: the same path plus `.measured`: `stamp_check.py` printed `139 claims, 139 measured, 0 not measured`, rc 0 (67 lines a count over a named evidence file, 15 hand-written measurement lines, 57 the SPECIFIES line for forms the seat's own run prints)
-- Tools: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2329/seat-tools/`: `apply2329.py` (the frozen edit, sha256 `26f61c8f...d299`, `--selftest` `SELFTEST: 9 of 9 PASS`), `wi2329.py` (egress, build, gate, the read-only az entries, the judge; sha256 `afc90f52...3848`, `--selftest` `SELFTEST: 47 of 47 PASS`, `list` `LIST: 9 entries, 0 write verbs`), `commit-message.txt`, and byte copies of kit B2324's `hosted3.py`, `clone.py`, `words.py`, `run_step.py`. **Nine mutants each made a selftest FAIL** (`ev/mutants.txt`: 4, 2, 3, 1, 5, 2, 1, 1, 1 FAIL lines).
+- Sidecar: the same path plus `.measured`: `stamp_check.py` printed `145 claims, 145 measured, 0 not measured`, rc 0 (72 lines a count over a named evidence file, 17 hand-written measurement lines, 56 the SPECIFIES line for forms the seat's own run prints)
+- Tools: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2329/seat-tools/`: `apply2329.py` (the frozen edit, sha256 `26f61c8f...d299`, `--selftest` `SELFTEST: 9 of 9 PASS`), `wi2329.py` (egress, build, gate, the read-only az entries, the judge; sha256 `4d51f6c93bf6a04e75892cba7f2db2a84209ebcdd30fd257aecf03abc067f5fa`, `--selftest` `SELFTEST: 49 of 49 PASS`, `list` `LIST: 9 entries, 0 write verbs`), `commit-message.txt`, and byte copies of kit B2324's `hosted3.py`, `clone.py`, `words.py`, `run_step.py`. **Ten mutants each made a selftest FAIL** (`ev/mutants.txt`: 4, 2, 3, 1, 5, 2, 4 (the argv fix reverted), 1, 1, 1 FAIL lines).
 
 ## STARTABLE: YES, once stamped
 Its Steps 0 to 4 (clone, the edit, the repository's rules, the offline proof) need nothing that is missing and may run now, beside X140. Its Step 5 (the what-if) waits, by the tool's own gate, until X140's STATUS ends and no az process runs (up to 120 minutes, then a STOP). No product-owner action. A$0.
@@ -59,3 +59,15 @@ Not STOP-class: Q4 (placeholders, not the deployed names), Q5 (G1), Q6 (names an
 ## For Tuesday at the stamp
 - S3 must state X140's last line, and that no other agent-login seat starts while X141's Step 5 runs.
 - S4 (the connector deploy) is not drafted. It deploys this template, so it comes after this lane lands. It never runs beside X140 or beside X141's Step 5.
+
+## Revision 16:05 (Tuesday's message: the login secret on argv, found by gate B2330 on az2328.py)
+- **The fix:** `wi2329.py` `login` no longer passes `--password`. It runs `az login --service-principal --username <appId> --tenant <tenant> --output json` under a pseudo-terminal (`pty.fork`) and writes the secret, read in-process from the login file, to az's own `Password:` prompt. The secret is on no argv, and the tool refuses if it is in any environment value.
+- **The az mechanism relied on** (`az login --help`, CLI 2.92.0, run locally with a scratch `AZURE_CONFIG_DIR` in `<d>/azhelp-cfg`, no login, `ev/az-login-help.txt`): `--password -p : User password or service principal secret. Will prompt if not given.` The installed source shows that the prompt needs a terminal (`ev/az-prompt-source.txt`):
+  - `profile/custom.py:193`: `password = prompt_pass('Password: ')`.
+  - `:195`: `raise CLIError('Please specify both username and password in non-interactive mode.')`.
+  - `knack/prompting.py:26`: `if not sys.stdin.isatty():`.
+  - `:58`: `getpass.getpass(msg)`.
+  - So a pipe would not work and a pseudo-terminal is needed. No flag was invented. The help names no environment variable for the secret, and `--certificate` would need a new credential on the service principal, so the prompt is the only documented route without a credential change.
+- **Red proof:** a new selftest case reads every argv the tool spawned (all calls now go through `spawn` and `run_with_tty_secret`, which record them). The stub az exits 3 on any `--password` and prints the digest of what it read at its prompt. Mutant m7 (the old argv line put back) FAILED 4 cases: login rc 0, the secret on no argv, the prompt digest, and the masking. The fixed tool passes `SELFTEST: 49 of 49 PASS`, and the end-to-end build re-ran OK (`ev/wi-build-e2e-2.txt`).
+- **Not measured:** the real az's prompt under a pseudo-terminal. The stub uses Python's `getpass`, which knack calls too. A missing prompt is a named STOP in the kit's Step 5. The secret still passes through the pseudo-terminal and az's own process memory, as with any prompt.
+- **Fence:** this revision ran `az login --help` locally, at Tuesday's instruction. Nothing was opened under `3_Access_Keys/` or `4_Credentials/`.
