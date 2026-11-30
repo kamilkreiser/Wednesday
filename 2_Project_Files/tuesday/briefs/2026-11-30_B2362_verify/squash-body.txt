@@ -1,0 +1,29 @@
+Four hosted linux runs in two days stopped at the test step's 480 s
+bound inside Datasec.Suite.Server.Tests; the two that were named were
+SignInCellTests cells still running after five minutes, far past
+their own 60 s and 30 s bounds. A cell that blocks its thread before
+it returns its task is outside those bounds, so the run sat silent.
+
+Every [Fact] and [Theory] of Datasec.Suite.Server.Tests (64 lines in
+four files) now carries xunit's own Timeout, one constant,
+HostRig.CellTimeoutMilliseconds = 120 000 ms. A cell still running at
+it is a red cell with its own name, and the rest of the run goes on
+and reports. The new guard cell CellBoundTests.B01 reads every cell of
+the assembly by reflection (Theory included) and fails naming each
+cell without that bound. The project's csproj silences the analyzer
+rule xUnit1069 for this project only, with a comment saying why: the
+cells read the test token through their class's Ct property, which
+the rule does not follow.
+
+Red first: on the old tree with only the guard added, B01 fails with
+64 of 65 cells without the cell bound. A planted cell that waits on a
+lock held forever, and one that awaits forever reading no token, each
+fail with "Test execution timed out after 120000 milliseconds" at
+120 s; on the old tree the same plant printed nothing for 180 s.
+
+This bounds the shape of the hang; it does not fix its cause, which
+is not known. A hung cell still turns the job red. Tests only: no
+product code, no workflow and no other test project changes. Nothing
+is deployed by this merge.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
