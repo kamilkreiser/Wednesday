@@ -239,17 +239,17 @@ This kit (at its final size, the report); the CUT RECORD 7699 bytes; the plan's 
 
 ## Stamp
 Tuesday fills each slot at launch; one word, clock, list or quoted line each. The unstamped copy reads one four-underscore line per slot below plus the last line.
-- STAMP: ____
-- LAUNCH WINDOW: ____
-- BASE (root `main` head, code `main` head, each 40 hex, read by Tuesday): ____
-- CARD (the card's id, status, choice and `ruled_ts`, as Tuesday prints them with `decision_queue.sh show`): ____
-- X2-RESULT (the X2 seat's READY line verbatim, or `NOT YET`): ____
-- JIRA (`WRITE` or `DRY`; the drafter recommends `WRITE`): ____
-- COMMENTS (`ALL` for the six keys, or `NONE`; approves the six TEXT bodies byte for byte, `model-routing.md:97`): ____
-- MOVES (`NONE`, `PCOMP-31`, `PCOMP-34` or `PCOMP-31 PCOMP-34`; each needs its table MET by program; the drafter recommends both): ____
-- RECORDS (`WRITE` or `DRY`): ____
-- REC-MERGE (`MERGE` or `HOLD`; default `HOLD`): ____
-- STATE-ROWS (`APPEND` or `NONE`; default `NONE`; the drafter recommends `APPEND`): ____
-- HARD STOP (clock; READY aimed at your Step-0 date plus 90 minutes; the earlier wins): ____
+- STAMP: by Tuesday s351, stamped 20:16 AEDT 2026-11-30; read whole by the Read tool (255 lines, two pages); re-read by Tuesday 20:15:22-20:15:27: root main and HEAD ref, the four record files clean, no MERGE_HEAD or index.lock, .tools/b2334b and .tools/wt-b2334b-rec absent, CUT RECORD sha256 bdf43339...99f6 = THE FACTS 2, X1 STATUS last line = THE FACTS 2, code main by gh api GET (newest PR 135, none newer), the card by decision_queue.sh show, 0 Composer panes
+- LAUNCH WINDOW: until 2026-11-30 21:30 AEDT
+- BASE (root `main` head, code `main` head, each 40 hex, read by Tuesday): root main 71250ef4fd870014bd8068cc1ec3c966647889b9; code main 58ccf1343afd7550cbf320c4c02862276575c6bd
+- CARD (the card's id, status, choice and `ruled_ts`, as Tuesday prints them with `decision_queue.sh show`): id: datasec-composer-stop-waiting-review-round-1130 | status: ruled | choice='a' | ruled_ts=2026-11-30T08:49:36.551648+11:00
+- X2-RESULT (the X2 seat's READY line verbatim, or `NOT YET`): READY B2334A: REHEARSAL RECORD f2bc4fc4207ae8a6c4ff8cb36bcd35bd69605dd3d90ab06e59845f3f62dbea8a
+- JIRA (`WRITE` or `DRY`; the drafter recommends `WRITE`): WRITE
+- COMMENTS (`ALL` for the six keys, or `NONE`; approves the six TEXT bodies byte for byte, `model-routing.md:97`): ALL
+- MOVES (`NONE`, `PCOMP-31`, `PCOMP-34` or `PCOMP-31 PCOMP-34`; each needs its table MET by program; the drafter recommends both): PCOMP-31 PCOMP-34
+- RECORDS (`WRITE` or `DRY`): WRITE
+- REC-MERGE (`MERGE` or `HOLD`; default `HOLD`): MERGE
+- STATE-ROWS (`APPEND` or `NONE`; default `NONE`; the drafter recommends `APPEND`): APPEND
+- HARD STOP (clock; READY aimed at your Step-0 date plus 90 minutes; the earlier wins): 2026-11-30 23:30 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s351, 20:16 AEDT 2026-11-30 (255 lines)
