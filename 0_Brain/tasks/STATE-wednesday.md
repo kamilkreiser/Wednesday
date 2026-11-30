@@ -1,32 +1,31 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-11-30 18:06:10 AEDT
-block_bytes: 3423
-block_sha256: 7f4c081841dc0f258f265d562156dae1a8a5054a0e7fa4e5b4e2a076ab561fd2
+written: 2026-11-30 20:38:11 AEDT
+block_bytes: 3435
+block_sha256: f76ec44f0edee741cd8e002843f0e40e4c08e7ed4980dcbdac23505217e28de6
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
-- Written at a checkpoint by the seat that booted after the 17:27 rotation (Opus 5.5; statusline ctx 26% read by tmux on %0 before the card). Usage 88% weekly (advisory band).
-- Secuura floor EMPTY: Seat S 146th wrapped and its pane closed (round 2: 12 close-calls read whole, 0 closed; then on a LICENCE the four S 145th closes KS-1927, KS-1970, KS-2287, KS-2300 moved back Done -> In Progress with a reopen comment each, verified in Linear by Wednesday; In Progress 187 by board_count.sh).
-- Why reopened: Kam's Done rule, card secuura-done-rule-unit-pinned-deployed-no-live-check = a (13 Oct): the fix must be in the running Kintsugi build. Auth is HELD on Kintsugi (Kam's card secuura-kintsugi-mail-delivery-1123 = b, no mail sender); demo-service not running there. Ledger row written (brief dropped the grant's Kintsugi clause). Kam told on the panel.
-- MODELS TO THE NAS: pid 61108; log /Volumes/DEV-Working/AI-Models/_download_2026-11-30.log; 6th REPO mlx-community/GLM-5.3-Flash-4bit (62 shards, ~1.5 min each from 17:16). Mark card general-256-mac-models-download-set-to-nas-1130 at the DONE line, fail=0.
+- Written at a checkpoint by the seat that booted after the 17:27 rotation (Opus 5.5; statusline ctx 44% read by tmux just before). Usage 89% weekly (advisory band).
+- LIVE: Seat D 94th (pane %216, Opus 5.5, Claude pid 7044) READ-ONLY on Kintsugi under card secuura-kintsugi-auth-hold-mail-reask-1130 = a (delivered at launch): M1 auth mail code, M2 mail env NAMES, M3 ACS/SMTP/SendGrid/SES cost + dig TXT/MX/NS, M4 user re-counts, M5 lag census of every service vs develop 013afdf5. Plan ANSWERED 09:25Z (Q-A..Q-E yes; lane D alone). Next from it: READY with FINDINGS_d94.md and two DRAFT card texts.
+- DONE tonight: S 146th (four premature Done moves reopened on licence; In Progress 187); S 147th round 3 (16 read whole, NOTHING closable: 15 real work, KS-1035 names Peter; build list in BCH/5_Project_History/2026-11-30_seatS-147th/HANDOVER.md). Both panes closed.
+- MODELS: pid 61108 on oQ3e (381 GB, slow not stalled); queued after it by waiter pid 15997: bearzi abliterated V4.1 oQ4e 432 GB (plan 0_Brain/reference/2026-11-30_256mac-security-models/download_plan_2_cluster.json, log _download_2026-11-30_cluster.log). Mark card general-256-mac-models-download-set-to-nas-1130 at the FIRST run's DONE line, fail=0.
 
 ## FIRST WORK
-- kam_rulings_today.sh and kam_msgs.sh FIRST at any wake; then newmail.sh bare to a file.
-- Card secuura-kintsugi-auth-hold-mail-reask-1130 (added 18:05, rec a, default b): on a = commission a READ-ONLY seat to measure what auth needs to send mail on Kintsugi (ACS or SMTP), the cost, and re-count users without an organisation (D 84th: 3 ORG_ADMIN + 29); both back as cards. On b or silence: re-raise before Fri 4 Dec.
-- Every NEXT board brief quotes the close grant row and the Done rule WHOLE; Kintsugi-running-build is the FIRST close filter.
+- kam_rulings_today.sh and kam_msgs.sh FIRST; newmail.sh bare to a file.
+- Card secuura-lift-rules-two-weeks-which-1130 (OPEN, rec a close-on-merge 2 weeks; b ship sign-in now; c both; d lift usage; default nothing lifted): act on his tap exactly; option a changes every close brief's filter until Mon 14 Dec.
+- D 94th READY: read whole; verify at source; write the TWO cards to Kam (mail set-up choice with cost; the 29 users without an organisation); plan a Kintsugi deploy round of merged, gated, non-auth work from M5 (a D seat, Kintsugi first, under the deploy grant).
+- Then build lanes from S 147th's smallest-first list, one at a time (usage 89%), each with its gate.
 
 ## OWED
-- Census of other seats' Done moves against the Done rule (KS-678, KS-1087 of 29 Nov first): a read-only board round.
-- KS-1927: waits on demo-service running on Kintsugi or Kam's word (S 126th status said 'needs Kam').
-- KS-2272 orphan filing (its own round, new write class); then KS-2272 waits on auth too. Gate-note follow-up ticket (G430-6, G432-1..8, G311-2176, G298-2150, documentId certify arm); KS-2103 waits on it.
-- Board bookkeeping as before: KS-1991 comment (reconcile 'nothing ran' vs memory at source), ticket for Kam's 08:27 recipient direction, D 93rd findings, KS-2383/2385/2386 PR 2298 wording, callerEmailVerified.ts 'Three readers', team develop-update note for PR 2300, three read-only recounts before any KS-1688 deploy, a tighter payment word list.
-- ARTEX: review Autumn-27/norma before any build; Kam's adoption. Sun 6 Dec: WED-177 two Secuura words re-ask. Board grant outer read Fri 4 Dec. Rule 3c ledger archive due 1 Dec. Consolidation AUDIT NOTE 0_Brain/learnings/_audits/2026-11-30_consolidation_DRAFT.md (unread). 15 vault daily notes uncommitted in Notes (MASTER) (pre-existing).
-- Kam to settle: whose nod demo needs; the DRAFT line for Stuart; 'Flash 4.1' = DeepSeek V4.1 Flash.
+- CORRECTED people rule for every next board brief: a label/relation edit in history is NOT a bar; Peter/Stuart as assignee, creator, subscriber, comment author, mention or named as owing an answer IS (my widening of this evening withdrawn). Count open KS tickets carrying the 2026-10-22 Peter label edit (read-only).
+- Census of other seats' Done moves vs the Done rule (KS-678, KS-1087 first). KS-1927 waits on demo-service running or Kam. KS-2272 orphan filing; gate-note follow-up ticket (KS-2103 waits on it). S 147th brief faults to fix next time: line 81 'ruling B' -> C; devline reads the API yaml as one empty line.
+- Board bookkeeping list unchanged (KS-1991 comment, recipient-direction ticket, D 93rd findings, KS-2383/2385/2386 wording, callerEmailVerified.ts, PR 2300 team note, three recounts before any KS-1688 deploy, payment word list).
+- ARTEX norma review; Sun 6 Dec WED-177 re-ask; board grant outer read Fri 4 Dec; ledger archive (rule 3c) due 1 Dec; consolidation AUDIT NOTE unread; vault daily notes uncommitted (pre-existing). Retro at wrap.
 
 ## OPEN CARDS
-- secuura-kintsugi-auth-hold-mail-reask-1130 (open, this seat's). download-set a and wed-plan-1130: mark at the DONE/wrap.
+- secuura-lift-rules-two-weeks-which-1130 (open). download-set a and wed-plan-1130: mark at DONE/wrap.
 
 ## GRANTS IN PLAY
-- 0_Brain/tasks/EXPIRING-GRANTS.md is the authority. Secuura close/merge/archive + deploy to END OF SUNDAY 2026-12-06 (merged+gated, ON KINTSUGI WHERE IT SHIPS, Kintsugi first, demo with a nod, close by evidence). Board-clear outer read Fri 2026-12-04. Seat on Opus until 2026-12-06 13:00. Usage 88% advisory: launch only what matters; build lanes held.
+- EXPIRING-GRANTS.md is the authority. Secuura close/merge/archive + deploy to END OF SUNDAY 2026-12-06 (merged+gated, ON KINTSUGI WHERE IT SHIPS, Kintsugi first, demo with a nod). Board-clear outer read Fri 2026-12-04. Kam 20:00:26 'resolve as many as possible'. Seat on Opus until 2026-12-06 13:00.
