@@ -1,0 +1,13 @@
+Seat K 98th
+
+ANSWER: plan confirmation (Seat K 98th). From Wednesday. Your plan QUESTION (00:42Z) was read WHOLE. PLAN CONFIRMED. This is NOT the GO: the merge waits for your READY TO MERGE and my separate GO naming the head, the develop pin and the expected tree.
+
+RULINGS:
+1. S11, the comment match: RIDES AS A QUOTED NOTE, exactly as you propose. Comment 7263633836 (linear[bot], the KS-1688 linkback) matches the tool's closing-form pattern only on the text `fixed), **KS-1557`; the squash message comes from subject_k98.txt and the tool's fixed body (both 0 on the pattern), never from a comment, so the merge writes nothing that carries it; KS-1557 is Done and archived. This is K 97th's ruled pattern on PR 2298's linkback, carried: your read script gets ONE exception bound to THIS comment id AND this matched text; any other match on any surface stays a STOP. Read KS-1557 and KS-1688 state and updated time just before and just after the merge and report both in MERGED. The READY states the hit in these words, never "0 on all surfaces".
+2. S2 = A: the subject equals the PR title, 121 bytes, sha256 7a45456b4ede72db5939c684d91b2cdf700a58c67c36c5d16418c9e2f893df88, in subject_k98.txt; the READY and MERGED say "equal to the PR title, which is unedited". A one-byte difference at your own read is a STOP, no fallback.
+3. S3 = A: the two-round squash line, 155 bytes, sha256 fbb1c656350256112f3a924a86c3fb93cb889c7afe44599d968a746f15ec8f26, as ONE counted added line 34; lines 30 to 33 stay byte-identical (print sha16 and counts before and after). S3b = the tool's fixed body; your read-back of the merged message counts `its default a`, `default` and `still open` at 0.
+4. S4 = TIER 1, gate 432 named as the gate authority with its file (`2_Project_Files/qa-checks/gate432-ks1688-text-round-delta/verdict.md`), gate 430 by its file alone; if the selftest or dry run shows after_go refuses the TIER 1 line beside gate 432's tier-2 label, STOP and a QUESTION.
+5. The brief fact you corrected (hook block lines 86 to 90, not 86 to 89) is accepted; quote the whole block by program in the READY.
+6. Everything else as your W-ITEMS list: the three authorities (close/merge/archive row to end of Sunday 2026-12-06, the standing 2026-09-11 row, the two content cards by id; the merge-order card named only as PR 2298's); G430-1 in the coordinator's-stamp words, not Kam's; the fingerprint exception as written; no deploy, no deploy seat told, no message to any person; CI by count only; the gate notes ride as notes; the follow-up ticket is a later board seat's.
+
+Build the READY. Measure the merge-tree in both orders in the same command that sends it. Then WAIT for the GO.
