@@ -1,0 +1,60 @@
+f00bf7da | header word, not an output the seat matches; same sentence as kit B2339:1 (grep -c -F 'owner.txt' B2339 kit -> 1)
+8f566c8b | pointer to the drafter's evidence folder; ls /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s350/d2343/ev -> present (selftest-1..3.txt, mutants.txt, realscope.txt, gh-release.txt, igncheck*.txt, list.txt, pointers.txt, env.txt, origin.txt, priorwork.txt, tool-sha.txt)
+a7eea035 | instrument name; ev/gh-release.txt (date 18:29:34): 3 `gh api -X GET` calls, each rc=0
+bddffde6 | instrument name; ev/keydir-modes.txt: stat -f '%Sp' 3_Access_Keys and 4_Credentials -> drwx------ both
+e5ca89f3 | instrument name (sed -n reads of models_latest.json line 17 -> "model_id": "claude-opus-5-5", ev/env.txt)
+d08c5054 | instrument name (/usr/bin/grep -c/-n over the listed files, ev/pointers.txt, ev/priorwork.txt)
+f0b17077 | entry name; lab2343.py list -> 'AGENT hyco-show     read       az resource show --ids .../hybridConnections/lab-to-server --api-version 2021-11-01 --output json' (ev/list.txt); X143's two real hyco answers' .cmd equal it: ev/realscope.txt 'X143 hyco-before .cmd equals lab2343's hyco-show command: True' and the same for hyco-after
+6d4f92c8 | pointer; the scratch folder exists (ls -la d2343 -> edits ev igncheck.git mutants seat-tools src-v0.16.1 ...)
+66061d54 | bash decision_queue.sh show datasec-oxpd-lab-connector-identity-1130 (show verb, exact id) -> 'ruling:  choice='a'  ruled_ts=2026-11-30T18:09:46.128576+11:00'; option [a] 'A dedicated lab principal' and its detail as quoted
+5d8f4600 | lab2343.py selftest-3: 'PASS run owner app-find' and the control 'PASS control: app-create without an app-find answer is refused (exit 3)'; the PREDICTED real answer `[]` is NEVER RUN against Entra
+d4d5ebd9 | grep -c -F 'Azure Relay Sender' lab2343.py -> SENDER constant; selftest-3 'ROLES rows 1; of cccccccc... 1; Azure Relay Sender at the hybrid connection exactly 1; any other row 0'
+91e2bfcf | subcommand name; selftest-3 'SCOPE: OK the role scope is the hybrid connection's own id, read from the namespace (= the pinned id)' (1); real answers ev/realscope.txt 'SCOPE: OK' 2, control 'SCOPE: FAIL' 1
+c71c5edf | selftest-3 'ROLECHECK ra-post post: PASS' (1), controls 'ROLECHECK ra-post2 post: FAIL' and 'ROLECHECK ra-post3 post: FAIL'
+709bda13 | git --no-optional-locks -C <project>/2_Project_Files rev-parse --show-toplevel -> /Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/2_Project_Files (18:29)
+1984c697 | ls <project>/.tools | grep -c -E 'x145|b2343' -> 0; control 'x143|b2339' -> 1 (ev/origin.txt 18:48:54)
+dc9c6d4b | as 1984c697: 0
+62a39f66 | as 1984c697: control 1
+7b6c471f | python3 -I -B lab2343.py list rc=0 (ev/list.txt)
+e5dff79c | python3 -I -B lab2343.py list -> last line 'LIST: 14 entries (agent 5, owner 9), 5 write entries, 0 write verbs in a read entry' (grep -c -F over ev/list.txt -> 1; tool sha 45c1829d...)
+ae73b6f3 | azbrun word; selftest-3 'AZBRUN help: OK (the help lists -T, -L and -e; no host started; the process ended)' on a stub; the real binary NEVER RUN (kit says so)
+f68fc08d | path pointer; ls -la <project> -> '4_Credentials' drwx------ (not opened)
+ddefbc59 | path pointer (fence); not read
+6dc86228 | launch-line literal copied from stamped kit B2339:19 (grep -c -F 'CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude' B2339 kit -> 2)
+2dea8b6a | awk 'NR==108' model-routing.md | grep -c -F 'security surfaces' -> 1
+577c8328 | instrument; awk 'NR==13' and awk 'NR==23' EXPIRING-GRANTS.md printed the two rows quoted (18:26)
+adcbb858 | X143 STATUS ROLES: 'run owner acct-owner account-show rc 0 ... IDENTITY: PASS' (RELAYED, grep -c -F 'IDENTITY: PASS' X143 STATUS -> 10); selftest-3 'PASS owner account-show (IDENTITY PASS)'
+21f18016 | grep -c -F 'IDENTITY: PASS' selftest-3 -> 21; tool prints it (grep -c -F -> 1 print site)
+ba601437 | az 2.92.0 custom.py:2052 '# By default, add password', :2056 'password = add_password_result['secretText']' (grep -n); selftest-3 'PASS control: a password made by az is a STOP (exit 10) and masked in every file'
+27293b44 | grep -c -F 'CRED: A SECRET OR A KEY FILE WAS MADE BY AZ' selftest-3 -> 1; tool -> 1
+47947337 | fragment between literals; the `id` of hyco-show: ev/realscope.txt HYCO line 'id /subscriptions/a6b8fe11-.../namespaces/oxpd2-mock-relay/hybridconnections/lab-to-server'
+a222bb89 | ev/realscope.txt (X143 real answers): 'type Microsoft.Relay/namespaces/hybridconnections', id with '/hybridconnections/' lower case, twice
+f80033ab | grep -c -F 'SCOPE: OK' ev/realscope.txt -> 2; selftest-3 -> 1
+fd592e11 | awk 'NR==159' src_azbridge_Program.cs (v0.16.1 via gh GET) -> 'Console.WriteLine("Press Ctrl+C to stop.");'; selftest-3 'AZBRUN help: FAIL azbridge started a host (it printed 'Press Ctrl+C')'
+24413630 | grep -n 'Press Ctrl+C' src_azbridge_Program.cs -> 159 (ev/pointers.txt)
+ad3e2b49 | grep -c -F 'You must specify at least one -L or -T forwarder.' src_azbridge_Program.cs -> 1 (line 76, ev/pointers.txt); azbridge's real printing of it NEVER RUN (DERIVED in the kit)
+e8f07152 | grep -c -i -F 'OXPd Site Connector' history.md -> 0, CLARIFICATIONS.md -> 0; control 'OXPd' 117 / 287 (ev/priorwork.txt 18:48:59)
+4caa9824 | grep -c -i -F 'Relay Sender' history.md -> 0, CLARIFICATIONS.md -> 0 (ev/priorwork.txt)
+e53d8f55 | step form copied from kit B2339:53 (grep -c -F 'T login' -> 1); selftest-3 'PASS login rc 0'
+34821372 | X143 STATUS 'CMD: az login --service-principal ...' (grep -c -F -> 1, RELAYED); lab2343 do_login prints the same form (copied function)
+f77ecfba | selftest-3 'PASS control: the agent secret is on no argv'; X143 STATUS '--password in logs/login.cmd 0 (control --tenant 1)' (RELAYED)
+0d8d62b6 | selftest-3 'PASS run owner app-find' (label app-find, entry app-find)
+856142f1 | as 0d8d62b6; saved_answer(lane, "app-find", "owner", "app-find") is the precondition (grep -n -F 'saved_answer(lane, "app-find"' lab2343.py -> 1 line)
+04ddc963 | selftest-3 'PASS run owner app-create', 'PASS appcheck OK'
+25690139 | readout of a [] answer: do_readout prints 'ROWS 0' for an empty list (code path rows = d; selftest app-find answer '[]'); PREDICTED on Entra, NEVER RUN
+ca90a6b2 | label name for the one re-read; no output matched
+569be73d | subcommand; selftest-3 'PASS ids from a record line naming both'
+88b5e6ed | grep -c -F 'IDS: OK' selftest-3 -> 1; X143 STATUS 'IDS: OK tenant ec01829b-fdcb-4503-9834-eb2ffbd99169 subscription a6b8fe11-d1b5-4293-8727-b34aba08a705' (RELAYED, grep -c -> 1)
+df7e1c91 | pgrep -fl 'Caskroom/azure-cli' -> no line, rc=1 (ev/env.txt 18:33:22)
+aa5198e0 | path pointer; lane absent (ev/origin.txt: 0 names matching x145|b2343)
+bc661109 | as c71c5edf
+3a67aced | selftest-3 grep -c -F 'any other row 0' -> 2 (ra-pre and ra-post)
+c406c29a | grep -c 'BEGIN CERTIFICATE' <selftest lane>/cert/oxpd2-lab-connector-x145.crt.pem -> 1; grep -r -c -E 'BEGIN [A-Z ]*PRIVATE KEY' <selftest lane> -> 0 in every file (the G1 check run on the selftest's own lane: PASS, control FIRED)
+c3bf0c13 | selftest-3 writes logs/azbrun-help.out (control 'PASS control: no AZURE_ variable reached azbridge' reads it)
+bc464b9c | as fd592e11
+1ca88c3a | grep -c -F 'STOPPED: NEEDS TUESDAY' kit B2339 -> 12 (the same channel form)
+b6e8dd5c | form copied from kit B2339:104 (grep -c -F 'BLOCKED: <line>' -> 1)
+89e79de3 | ev/igncheck-keyfile.txt: '.gitignore:3:3_Access_Keys/	3_Access_Keys/oxpd2-lab-connector-x145.pem', rc=0
+27be03b9 | ev/igncheck.txt: '.gitignore:4:4_Credentials/	4_Credentials/oxpd2-lab-connector-x145.pem'; control README-control.txt no line
+098b5326 | ev/gh-release.txt: the drafter's gh GETs ran with GH_CONFIG_DIR=<project>/4_Credentials/.gh-config, rc=0 each (the folder not listed or read)
+2438c7f3 | the resource group named in the pinned HCID; ev/realscope.txt HYCO id '.../resourceGroups/oxpd2-dev-rg/...'
