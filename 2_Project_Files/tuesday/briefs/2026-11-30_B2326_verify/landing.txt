@@ -1,0 +1,68 @@
+B2326 LANDING TEXT for Tuesday (variant B of 2026-11-30_B2318_verify/landing.txt, corrected to the new pin M2). Delta gate G1 (Opus), read-only: see VERDICT.md in this folder.
+Repo datasecau/Reporting_Dashboard_Au. Branch b2288/l2-rd1050-rd1049. NO pull request exists for it (open PRs at 13:22 AEDT Mon 30 Nov: none).
+PIN M2 = b2e38138d98590fff547381d6732aa9af057592d, a MERGE commit: M2^1 = 20e682fd1189e3933ae6958502b0f93767a9d8c3 (K, the gated head), M2^2 = NM 13f8d36da6320697d6fad444d72f2767927f8225 (main = PR 274's merge commit). Tree f840061d5f414b8bd10592fcd61629d3da933f94.
+Main at delta gate: 13f8d36da6320697d6fad444d72f2767927f8225 (gh api -X GET, 13:22 AEDT). compare NM...M2: ahead 5, behind 0, eight files.
+The old pin 20e682fd is DEAD for landing. Never "Update branch", never rebase, never squash, never a hand-edited pair.
+Every gh call is made with GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/4_Credentials/.gh-config'.
+
+C1. RE-MEASURE BEFORE OPENING
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/main --jq .object.sha   -> 13f8d36da6320697d6fad444d72f2767927f8225 (anything else: STOP; main moved again, M2 needs a new merge and a new delta read)
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/b2288/l2-rd1050-rd1049 --jq .object.sha -> b2e38138d98590fff547381d6732aa9af057592d
+   gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/compare/13f8d36da6320697d6fad444d72f2767927f8225...b2e38138d98590fff547381d6732aa9af057592d' --jq '[.status,.ahead_by,.behind_by,([.commits[]|[.sha[0:8],(.parents|length)]]),([.files[]|[.filename,.status,.additions,.deletions,.sha]])]'
+     -> ["ahead",5,0,[["5a103c71",1],["acdf7666",1],["b0560688",1],["20e682fd",1],["b2e38138",2]],[
+         ["__tests__/rd1049-csp-data-authority-form-refused.test.js","added",96,0,"ebc6350e2e2e06c34d33e5beb629503889318d83"],
+         ["__tests__/rd1050-scim-refused-body-audit.test.js","added",231,0,"27da54547ec062b7f6dddb00fb6114b4b1331aaf"],
+         ["__tests__/rd759-796-csp-intake-edges-and-typed-fields.test.js","modified",3,3,"7982866d7767d2730f9168b403790d9de68dfcb5"],
+         ["__tests__/rd994-audit-field-guard.test.js","modified",1,1,"3ee7dd91b78bf2f6f0586b7b35514fc2df84a3b5"],
+         ["backend/server.js","modified",8,1,"9adbf90d64ca2571a6f585f1df0d86c68a376626"],
+         ["backend/services/cspReport.js","modified",8,4,"b4c760cea44554d70b4e5a673fd04af7212f3937"],
+         ["backend/services/scimProvisioning.js","modified",47,1,"8e3c60c92082bbdf9c9a469bedcdfa43be9cac9b"],
+         ["scripts/verify-expected-counts.json","modified",3,3,"0ed5a6ae7752255b2018fa7844fe356baf2514c4"]]]
+   Ruleset (B2318 read): deletion, non_fast_forward, code_scanning, required_status_checks; no check required by name.
+
+C2. OPEN THE PULL REQUEST (Tuesday's verb)
+   gh pr create --repo datasecau/Reporting_Dashboard_Au --base main --head b2288/l2-rd1050-rd1049 --title "$(cat '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2326_verify/pr-title.txt')" --body-file '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2326_verify/pr-body.md'
+   NOT a draft. Its hosted `build` job is the FIRST real Linux run of the 24 new cells and of the merged tree.
+
+C3. WAIT FOR THE CHECKS (run_in_background; its exit is the wake)
+   bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh' datasecau/Reporting_Dashboard_Au <n> b2e38138d98590fff547381d6732aa9af057592d 60 60 --min-checks 7
+   Seven distinct names on a PR: Analyze (actions) | Analyze (javascript-typescript) | Analyze (python) | CodeQL | audit-production-deps | build | scan. One audit-production-deps (push, completed/success) already exists on M2 from the branch push (read 13:23). Exit 0 = all green; exit 1 or 5 = STOP: read the run, never re-run blindly.
+   BUILD LOG: gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/jobs/<build job id>/logs
+     Require: `VERDICT: PASS` with `6776/6776 tests passed across 428 suites` (the dash is an em dash: match the words); `Tests: 6776 passed, 6776 total` style line; PASS lines of rd1050-scim-refused-body-audit, rd1049-csp-data-authority-form-refused, rd759-796-csp-intake-edges-and-typed-fields, rd994-audit-field-guard, rd1014-page-values-are-text, rd1023-scim-audit-entries-record-the-full-path, rd759-data-address-with-at-sign-refused, scim-provisioning, scim-security-controls, rd802-provisioning-log-injection; `FAIL ` lines 0 and `EADDRINUSE` 0, each with a control on the same log (e.g. `PASS ` lines = 428, `VERDICT` = 1).
+     A red on a new cell, or on any SCIM / CSP / rd994 / rd1014 cell = NO MERGE, a fix round; never re-run to a green.
+     rd421 RACE (B2318 landing A3, unchanged): `__tests__/rd421-sentinel-machine-id-follows-store-dir.test.js` red beside `__tests__/data-dir-selection-bookkeeping.test.js` with a received path ending in the tree's own `/data`, and NOTHING else red: NO MERGE on that run; Tuesday decides and records one deliberate re-run (pr_retrigger.sh, then the waiter with --accept-superseded, saying so). Any other red, or that red twice: STOP.
+   CODE SCANNING: gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/code-scanning/analyses?ref=refs/pull/<n>/head&per_page=6' --jq '.[]|[.commit_sha[0:8],.results_count,.category]|@tsv'
+     Expect javascript-typescript 29 at b2e38138 (NM's main analysis reads 29 at 13f8d36d, read 13:23; python 0, actions 0). Open alerts on main: 22 (read 13:23). If the PR's CodeQL check names any alert as new: NO MERGE, read it; never dismiss. A "no new alert" read is not proof; the check that can fail is C5b.
+
+C4. BEFORE PRESSING MERGE: the three deploy-switch reads, all required 0 (read 13:23: 0, 0, 0, names [])
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/variables --jq .total_count              -> 0 (or CI_DEPLOY_ENABLED absent from .variables[].name)
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/organization-variables --jq .total_count -> 0 (same rule)
+   gh api -X GET repos/datasecau/Reporting_Dashboard_Au/environments/demo/variables --jq .total_count    -> 0
+   Any reading the switch ON: DO NOT MERGE; card it to the product owner under the C-224 hold.
+   And re-read main = 13f8d36da6320697d6fad444d72f2767927f8225 and the branch = b2e38138d98590fff547381d6732aa9af057592d.
+
+C5. LAND: A MERGE COMMIT PINNED TO M2. NEVER SQUASH, NEVER REBASE.
+   Rule: /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/1_Project_Definition/CLARIFICATIONS.md line 2067 (awk 'NR==2067'): "2. Merge path: open a PR from the gated branch, wait for CodeQL (a background wait that EXITS), then land the SAME commit. Never squash, never rebase ([[C-68]])."
+   A squash would fold A1, A2, A3, K and M2 into one commit; a rebase would rewrite them and drop the merge. Only --merge keeps b2e38138 and its ancestors on main.
+   gh pr merge <n> --repo datasecau/Reporting_Dashboard_Au --merge --match-head-commit b2e38138d98590fff547381d6732aa9af057592d
+   READ-BACK:
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/pulls/<n> --jq .merge_commit_sha        (call it M)
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/<M> --jq '[.parents[].sha]'
+       -> exactly ["13f8d36da6320697d6fad444d72f2767927f8225","b2e38138d98590fff547381d6732aa9af057592d"]; one parent = squashed or rebased: STOP.
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/main --jq .object.sha   -> M
+     gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/<M> --jq .commit.tree.sha     -> f840061d5f414b8bd10592fcd61629d3da933f94 (= M2's tree; main had not moved past NM)
+   C5b. AFTER THE MERGE: gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/code-scanning/analyses?ref=refs/heads/main&per_page=6' --jq '.[]|[.commit_sha[0:8],.results_count,.category]|@tsv'
+       -> javascript-typescript at M reads 29. Higher: a new round, read each new alert, never dismiss. Open alerts expected 22.
+   C5c. Main's own push `build` at M (build.yml:7-9): its log reads `VERDICT: PASS` 6776/6776 across 428 suites, as in C3.
+
+C6. THE DEPLOY DEMO RUN (the only workflow that could deploy; deploy-demo.yml, workflow id 333076536)
+   The merge touches backend/**, __tests__/ and scripts/ (none in paths-ignore), so the push starts a run. NM's own run (46335235545) read push completed/skipped.
+   gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/actions/workflows/333076536/runs?head_sha=<M>' --jq '.workflow_runs[] | [.id,.event,.status,.conclusion] | @tsv'
+     -> one push run, completed/skipped within about a minute (none after about 5 minutes: read runs?per_page=5 and say so; do not dispatch one).
+   gh api -X GET 'repos/datasecau/Reporting_Dashboard_Au/actions/runs/<run id>/jobs' --jq '.jobs[] | [.name,.status,.conclusion] | @tsv'
+     -> build completed skipped; deploy completed skipped. BOTH skipped = NOT DEPLOYING.
+   IF EITHER JOB RUNS (queued, in_progress, waiting, success): the switch is ON. Approve nothing; do not cancel, re-run or dispatch; card it to the product owner at once under the C-224 hold with the run id and job states. No HTTP request to the demo site in any case.
+
+C7. AFTER THE LANDING
+   a. Hand 2026-11-30_B2318_verify/FOR-RECORDS.md to the records pass (RD-1050, RD-1049; the Low candidates; the rd421 race ticket owed under ANSWER-2).
+   b. Seat N198's STATUS disclosure (CLARIFICATIONS C-57 id-superset control not run on M2; kit followed): Tuesday's to rule, not a landing condition (see VERDICT.md Info-2).
