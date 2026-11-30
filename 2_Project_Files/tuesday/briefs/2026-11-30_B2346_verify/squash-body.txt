@@ -1,0 +1,27 @@
+On the server VM the azbridge process was found running on its
+configuration file as it stood before the boot wrote it. Every boot
+runs dpkg -i on the azbridge package; the package's own maintainer
+scripts stop the service and start it again (postinst: enable --now),
+and only then does the boot fetch the config secret and write the
+file. The boot's own systemctl enable --now left the running service
+as it was, so azbridge never read the file the boot wrote.
+
+packaging/linux/boot.sh: after the config file is written (HTTP 200),
+the boot runs systemctl enable and then systemctl restart, each with
+the same failure line as before. The file is still written after
+dpkg -i, never before: it is one of the package's configuration
+files. The 403 and 404 branch and the other-status branch are as
+before. packaging/linux/README.md, boot step 5, says so.
+
+build/tests/test_boot_azbridge.py (new, 4 cells) runs boot.sh whole
+under a temporary root against Python fakes of dpkg, systemctl, curl
+and the other programs it calls. A first boot and a later boot each
+check that the running azbridge started after the file was written;
+both are red before the change and green after. The 404 cell and the
+failure cell pass before and after. FLOOR in ci.yml 117 -> 121.
+
+The fakes model dpkg and systemd; no real dpkg, systemd or azbridge
+ran. The change reaches the VM only through a later deploy or reimage
+that boots this script. Nothing is deployed by this merge.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
