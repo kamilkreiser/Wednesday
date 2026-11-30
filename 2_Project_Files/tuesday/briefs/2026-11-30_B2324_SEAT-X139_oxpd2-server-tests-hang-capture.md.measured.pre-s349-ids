@@ -1,0 +1,62 @@
+MEASURED literals of kit B2324 (seat X139), one per line: <literal> | <instrument> | <where the output is kept>. Scratch <d> = /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2324. Drafter's first date: Mon 30 Nov 2026 12:02:50 AEDT.
+main fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b, tree 9188f7f21a3b394df22b40b60b9228ccffcacd2f, parent b9f496d9 | gh api -X GET repos/datasecau/OXPd_2/commits/main, 12:02:50 | console
+open pull requests: 1, number 92, b2296/x137-hygiene, head 6990a2158d7bc3af88992b7aa611c2910372b12a | gh api -X GET pulls?state=open, 12:02 | console
+pull request 92: 7 files (6 modified, 1 added) under src/Datasec.Suite.Lab/Commands/Oxpd1, tests/Datasec.Suite.Lab.Tests/Oxpd1, tests/Datasec.Suite.UniversalPrint.Tests/Registration; base fc6910ab; mergeable_state blocked | gh api -X GET pulls/92/files, pulls/92 | console
+matching-refs/heads/b2324 0; heads/b23 0; heads/b2296 1 | gh api -X GET git/matching-refs, 12:02 and 12:19 | console
+runs at 12:03: 46332340144, 46332337213 (PR 92, in progress), 46330832649 (push b2296, success), 46319942231 (push main fc6910ab, cancelled) | gh api -X GET actions/runs?per_page=12 | console
+d558e07f546613bb6660635c3bd01ad288c9e1cb tree 9188f7f21a3b394df22b40b60b9228ccffcacd2f (equal to fc6910ab's) | gh api -X GET commits/d558e07f, commits/fc6910ab | console
+HOSTED d558e07f546613bb6660635c3bd01ad288c9e1cb: FAIL 1 (a job name twice among the check runs) with --total 3480 --rules 889 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 32 --guard-windows 33; 28 OK rows; every total line ['total: 3480', 'total: 3480'] both legs | hosted3.py (copy of kit B2296's) | <d>/gen/hosted-base.out, <d>/gen/hosted-base/
+control --total 3481: HOSTED d558e07f...: FAIL 5 | hosted3.py | <d>/gen/hosted-base-ctl.out
+six green linux push runs: jobs 153 to 271 s; pre-test 60 to 106 s (max 106, run 46330832649); test steps 79 to 149 s; the hung run: job 915 s, test step 837 s | gh api -X GET actions/runs/<id>/jobs; python3 date arithmetic | <d>/logs/hosted-durations.txt
+saved hung log timeline: job 22:49:55Z, test step line 302 at 22:51:09.86Z, Server line 371 at 22:52:24.88Z, cancel line 383 at 23:05:06.88Z | grep -n of fleet/state/s347/pr91-main-push/linux-main.log | console
+<d>/clone at fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b, tree 9188f7f21a3b394df22b40b60b9228ccffcacd2f, ls-files 889 | git clone --no-hardlinks of fleet/state/s347/d2310/clone; git rev-parse; git ls-files | wc -l | console
+ci.yml BEFORE b1cfbba096d4b6b097c04ed14c9cd0ad9845229cc9d5913d6086db187e6a93fd 222 lines; AFTER 86efade3053b5eb13d5ba6eb8c6d8273075e35dd2faef580c45fe55ea2262ff4 252 lines; numstat 31 1 | git show fc6910ab:<path> | shasum -a 256; shasum -a 256 <d>/ctree/<path>; wc -l; git diff --numstat | console
+test_pipeline_controls.py BEFORE 8b1ae45bf88f2ddc21fd025dcfb8bb996c68c82773ccbed7ce006d53b82b38e9 171 lines; AFTER 7768060e8e5a128ac3c87e471407f3f2f52ee73a4d6173f087a48e94993bbcce 171 lines; numstat 1 1 | same | console
+NEW REVIEWED_WORKFLOW 471607d4cde32e776724e1200b9249986b79497e6ae563a7b72ac5f42a564590 | <d>/scripts/gen_apply.py (sha256 of the AFTER ci.yml, FLOOR=N) | console
+FINGERPRINT REVIEWED_SCAN_JOB b465fd86... equal True; REVIEWED_RULES_JOB 41d8ac89... equal True; REVIEWED_WORKFLOW 471607d4... equal True | apply2324.py on <d>/applycheck and <d>/ctree | console
+COUNT W1 .github/workflows/ci.yml OLD occurs 1 NEW occurs 0; COUNT P1 build/tests/test_pipeline_controls.py OLD occurs 1 NEW occurs 0 | apply2324.py --dry-run on <d>/applycheck | console
+APPLY B2324 ci: DRY RUN OK (2 replacements in 2 files; nothing written) | apply2324.py --dry-run | console
+APPLY B2324 ci: OK (2 replacements in 2 files) | apply2324.py on <d>/applycheck and on <d>/ctree | console
+APPLY B2324 ci: REFUSED (2 OLD texts not once or NEW present; nothing written), rc 3 | apply2324.py second run on <d>/applycheck | console
+Ran 117 tests ... OK (after the change) | python3 -I -B -m unittest discover -s <d>/applycheck/build/tests | <d>/logs/ac-unittest.log
+RULES-NOTE: R5 hash half NOT RUN (no supplied-source folder here); RULES: clean (889 files), rc 0 | python3 -I <d>/applycheck/build/repo_rules.py <d>/applycheck | console
+fingerprint control: FAILED (failures=1), FAIL: test_the_whole_workflow_is_the_reviewed_text, Ran 117 tests | unittest over <d>/fpctl (new ci.yml, BASE test file) | <d>/logs/fpctl-unittest.log
+build/tests cases 7 + 54 + 43 + 13 = 117 | grep -c of indented def test_ in the four test_*.py | console
+commit tree on fc6910ab c72dcc81134c71c4eabed3f71b76cbb828cd0a1c | git rev-parse HEAD^{tree} after a scratch commit of the two files in <d>/ctree | console
+CUT: ci.yml lines 46 to 77 (32 lines), sha256 c2060cb63a9ce6db647ee3fa60e334d7e6f9e9106c3bbacfc677080afcf583c2 | step2324.py cut (twice, equal) | console; <d>/runs/c2-control/step.sh, <d>/runs/c4-red/step.sh
+PLANT: written, sha256 f1c7499a1abea180c33a6c2ef96009a084c5d28bc309240017c856b005ad9b65 | step2324.py plant <d>/ctree | console
+UNPLANT: moved; status lines 0 | step2324.py unplant | console; <d>/_quarantine/plant/
+image sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d present | docker images --digests; docker image inspect --format '{{.Id}}' | console
+image: Ubuntu 24.04.5 LTS, /usr/bin/mawk, /usr/bin/timeout, timeout (GNU coreutils) 9.4 | docker run --rm --pull never --network none <image> bash -c 'readlink -f ...; timeout --version; os-release' | console
+docker context desktop-linux endpoint unix:///Users/kamilkreiser/.docker/run/docker.sock | docker context inspect desktop-linux --format '{{.Endpoints.docker.Host}}'; docker context ls | console
+heavy.py sha256 df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; sets HOME to lane/dotnet-home (line 399); extra K=V applied after (env.update(extra)) | shasum -a 256; sed -n 390,430p | console
+c1-build: rc 0 (22s, lock waits 0, load1 1.81); 10.0.404; RESTORE rc 0; 0 Warning(s); 0 Error(s); BUILD rc 0; CTR build docker rc 0 | heavy.py (HEAVY_LOCK_ROOT=<d>/locks) -- /bin/bash ctr2324.sh build | <d>/lane/logs/c1-build.log
+c2-control: rc 0 (47s, lock waits 0, load1 3.43); total: 3480; failed: 0; succeeded: 3476; skipped: 4; TEST-STEP: dotnet test rc 0, bound 480 s; diagnostic files 30, with a Finished line 30; long-running reports 0; STEP rc 0 after 47 s; PROCS LEFT: none; 30 files in temp/diag | same, step | <d>/lane/logs/c2-control.log; <d>/runs/c2-control/temp/diag
+c3-build-planted: rc 0 (7s, lock waits 0, load1 3.38); BUILD rc 0; the plant's method name in the built dll 1 | same, build; grep -c -a -F | <d>/lane/logs/c3-build-planted.log
+c4-red: rc 0 (480s, lock waits 0, load1 3.74) | same, step | <d>/lane/logs/c4-red.log
+TEST-STEP: dotnet test rc 124, bound 480 s; diagnostic files 30, with a Finished line 29; long-running reports 6 | c4-red log line 72 | <d>/lane/logs/c4-red.log
+TEST-STEP: the bound of 480 s was reached. The cells still running or slow, from the test platform's own diagnostic files: | c4-red log line 73 | same
+STILL RUNNING OR SLOW: 'Datasec.Suite.Server.Tests.PlantedHangTests.P02_sync_hang_on_an_event_never_set' elapsed 00:07:00 (the only one) | c4-red log line 74 | same
+NOT FINISHED: Datasec.Suite.Server.Tests_net10.0_arm64_261130011133251.diag, its last 15 lines: (the only one); tail ends with six [Long Running Test] lines 00:02:00 to 00:07:00; Discovered: Datasec.Suite.Server.Tests (115 test cases to be run) | c4-red log lines 75 to 90 | same
+no total: and no failed: line in the red run | grep -n -i -E 'total:|failed' of c4-red log (no hit; positive control the same pattern on c2-control.log hits lines 106, 107, 112) | console
+STEP rc 1 after 480 s; PROCS LEFT: none; CTR step docker rc 0 | c4-red log lines 91 to 94 | same
+no container left after the runs | docker ps -a --filter name=d2324 (header only) | console
+k4-planted-60's Server diag command line holds --filter-not-method | tail -15 of fleet/state/s347/d2310/runs/k4-planted-60.diag/Datasec.Suite.Server.Tests_*.diag | console
+k4's long-running line form: [23:32:10.519 xUnit.net - INFORMATION] [Long Running Test] '<cell>', Elapsed: 00:02:00 | grep of the same file | console
+proof2324.py on BASE's saved logs: FAIL 2 (linux echo of bound=480 count 0, required 1; linux TEST-STEP lines 0, green form 0, required 1 and 1) | proof2324.py <d>/gen/hosted-base | console
+proof2324.py on a synthetic log (BASE linux log + an echo line + the control's TEST-STEP line): linux: diagnostic files 30, with a Finished line 30, long-running reports 0; PASS; --control: PROOF CONTROL FIRED: 4 of 4 | proof2324.py <d>/gen/synth | console
+saved hosted log: 7 echo lines holding ESC[36;1m in the linux log; the restore echo ends ESC[36;1mdotnet restore --locked-mode ESC[0m (1) | python3 over <d>/gen/hosted-base/job-linux.log | console
+added lines 32 (31 without the fingerprint line) | git diff -U0 fc6910ab HEAD in <d>/ctree | <d>/gen/added.txt, <d>/gen/added-ci.txt
+WORDS: clean (2 files) over the 31 lines and the message; over 32 lines review 1 (REVIEWED_WORKFLOW) | words.py | console
+CONTROL FIRED: 13 of 13 | words.py --control | console
+B-number 0, seat id 0 (controls 1 and 1), dotted address 0, .(com|net|org|io) 1, retry 0, sleep 0, || true 0, secrets 0, BASH_ENV|BASH_FUNC_ 0 | python3 re over added.txt and commit-message.txt | console
+commit-message.txt 276 bytes, 3 lines, subject 218 characters | wc -c; awk length | console
+tool sha256: apply2324.py 0a78eff9b8c01bffdb5ed2d39b07136c907104109a5f27c8e24a8166e132823d; clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; commit-message.txt d4ebe4d9a3e49efade7cd012bee81cafa97605cafcb015e701e39df1fa0ca176; ctr2324.sh b83caf49346f049c27e4ff283ffcbd08cdf786003630a9ee9aa0c9f01dc0f8c4; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; proof2324.py be5d19bffde0ffac400025101da6c54cd465396e9afaefca3fce8c0d0035a8dd; run_step.py ee3228031095bfdf0a4cc3db69df5ed8a15e00bf647538dadfc78e9318ba1278; step2324.py c3e889dbfa707c63cf83fb529bf36c25766c4098367d8733c26a294c10a1eda1; words.py 6f932dc5fd9d0f7bb92173f592142e575c196f0a42fe646f7786e1798417cdeb | shasum -a 256 <d>/seat-tools/* | console
+<project>/.tools: 180 entries, 0 holding x139 or b2324, 1 holding x137 or b2296; heavy-slots '2' '\n'; no wave1-heavy.lock.d* | ls | grep -c -i; od -c; zsh glob | console
+live panes: %0 tuesday, %819 Datasec/OXPd2-X138 | tmux list-panes -a -F | console
+X138 kit owns no repository path ("NO GIT") | sed -n 3p;50,54p of the B2312 kit | console
+BACKLOG items 137 and 164 open (- [ ]) at lines 1027 and 1225; item 138 closed (- [x]) at line 1036 | grep -n -E '^1(37|64)\. ' and '^13[78]\. ' of <project>/BACKLOG.md | console
+diagnosis B2310 75 lines; its hits of 137 are exit codes (lines 60, 69) | wc -l; grep -o -n | console
+OXPd CLAUDE.md 89 lines; line 7 the newest-Opus rule | wc -l; sed -n 1,12p | console
+models_latest.json line 17 "model_id": "claude-opus-5-5" | grep -n | console
+load gate before each container: 1.88 (12:09), 3.43, 3.38, 3.74 (each under 18) | <d>/scripts/gate.sh (sysctl vm.loadavg) | console
