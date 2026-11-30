@@ -1,0 +1,19 @@
+# B2342 COMMISSION (in-session READ-ONLY drafter, Opus) -- Datasec / OXPd_2: RE-COMMISSION of the records kit B2331 (seat R359) as kit B2342 (seat R363), widened to every OXPd event since
+
+Commissioned by Tuesday s350 from the pickup's DELTA 1670 item (1), verbatim: "B2331 OXPd records R359 ... its Step 2 STOPS if main moved off cac36555, and main is now ee89ecfd after PRs 94 and 95: RE-COMMISSION it to cover PRs 94 and 95 too (gates B2336 and B2338 FOR-RECORDS) or restate BASE at the stamp". Tuesday chose re-commission: B2331 was never stamped (no `.pre-stamp` beside it: check) and is SUPERSEDED by B2342; the new kit says so and B2331 must never be launched.
+
+## Read whole first
+1. `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md`.
+2. The commission B2331 was drafted under, whole: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2331-B2333_RECORDS-OXPD-NEXUSAI-MPS_COMMISSION.md` (lane O and every-lane sections bind you unchanged except where this file widens them).
+3. Kit B2331 whole, its `.measured` and `..._B2331_DRAFTER-REPORT.md` (its Q1-Q7 defaults, D1-D5 and conflicts stand unless a new fact changes them; say which). Reuse its frozen program `fleet/state/s349/d2331/r359_jira.py` by copy into your scratch, re-hashed, never edited in place.
+4. The project's records heads again (CLARIFICATIONS last C-number, BACKLOG last owed item, history newest entry): **state 'recorded through' from that read**; B2331's 'through PR 90 / C-144 / item 226' is a pointer, not the frame.
+
+## Scope added to B2331's
+- **PR 94** (S3 Relay lab rule, seat X141, gate B2336, main 0fd92a55) and **PR 95** (X139 CI hang capture, gate B2338, main ee89ecfd3f93c1fcfafb577021ecc38691582871). Read every merged PR after the last recorded one by `gh api -X GET` (OXPd `GH_CONFIG_DIR`), merged_at not null, positive control on PR 90.
+- **The S4 Azure work so far** (no PR): X142 (kit B2337: the stage deploy, rule set Deny + one rule, public endpoint Disabled) and X143 (kit B2339: R8, the secret `azbridge-config`, R9, one restart; STOPPED at listenerCount 0). Sources: their STATUS files `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-11-30_B2337_X142_STATUS.md` and `..._B2339_X143_STATUS.md` (FOR RECORDS sections), lanes `<OXPd_2>/.tools/b2337-x142/` and `b2339-x143/` BOARD.md and ledger.json. Record what was made and that the keyless listener is NOT yet shown; a diagnosis kit (B2341) is in flight and is NOT in this kit.
+- **The CA ceremony's step 11 second copy**, done by Kam this evening: his board words verbatim from `kam_rulings_today.sh` (17:57 to 18:08 rows); the copy on the stick OXPDKEYS hashed equal to the ceremony's E6 (Tuesday's 18:11 daily-note line in `/Volumes/Datasec_DEV/TUESDAY/0_Brain/daily_tuesday/2026-11-30.md`, RELAYED). This changes the B2331 ceremony ticket's assumption ('he has not done step 11'): update that ticket's text, never a secret, no passphrase, no key.
+- **Kam's two 18:08 rulings** (`datasec-oxpd-lab-connector-identity-1130` a, `datasec-oxpd-relay-root-key-1130` b; `decision_queue.sh show <id>`, read verbs only) and today's 17:44 NexusAI ruling is NOT OXPd (exclude). Rulings go in as C-entries with his verbatim labels.
+- MAIN MOVES: the kit's base is OXPd main as read at your draft (expected ee89ecfd; print it); any move is a STOP at Step 2 and before each write, as B2331.
+
+## Fences
+As B2331's commission, every line. Scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s350/d2342/`. Output: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2342_SEAT-R363_oxpd2-records-prs-91-95-ceremony-s4.md` with `.measured` (stamp_check id form, rc 0) and `..._B2342_DRAFTER-REPORT.md` (first line `STARTABLE: YES|NO`). Every count, line and clock printed by a program. Final message under 2000 characters.

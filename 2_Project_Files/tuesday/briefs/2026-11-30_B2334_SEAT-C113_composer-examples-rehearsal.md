@@ -197,10 +197,10 @@ Read into context: this kit (about 49 kB with the scripts); the plan's sections 
 
 ## Stamp
 Tuesday fills each slot at launch; one word, clock, list or answer each. The unstamped copy reads the slot count by `grep -o ... | wc -l` (the slots below plus the last line).
-- STAMP: ____
-- LAUNCH WINDOW: ____
-- BASE (code main, 40 hex): ____
-- PORTS (the stack's edge, then the driver; the drafter proposes 18740 and 18741): ____
-- HARD STOP (clock): ____
+- STAMP: STAMPED 18:28 AEDT 2026-11-30 by Tuesday s350. Read whole by the Read tool (207 lines) and the drafter report whole. Re-read by Tuesday: gh api -X GET under the Composer GH_CONFIG_DIR: commits/main 58ccf1343afd7550cbf320c4c02862276575c6bd (FACT 1 equal); compare 3222c898...58ccf134 ahead 1 behind 0, 2 files, both apps/web/src/screens/ (FACT 1 equal). git read verbs over C112's clone .tools/b2303b/clone: CONTENT_HASH blobs at 3222c898 demo 23cd95f5 and draft 09d597c6, at b4681297 demo b83e2e87 (FACT 2/3 and REFUSE 5 equal); diff b4681297..3222c898 62 paths, 0 under packages/db/migrations, compose.yaml, scripts/up.sh, apps/web/e2e/run.sh, b18-older-release.spec.ts (FACT 3 equal); compose.yaml line 21 POSTGRES_USER composer, line 151 the edge port mapping, line 173 db-data (FACT 9 and the PORTS paragraph equal); b18 spec line 74 the B18 seed line (FACT 5 equal). Tuesday's correction to FACT 4: the hooksPath check is scripts/common.sh line 20 at 3222c898 (install-hooks.sh line 4 sets it); whether up.sh calls it was not read by Tuesday: if up.sh starts without it, say so in STATUS, it is not a STOP. brief_seat.sh line 31 LEVEL default opus (equal). .tools/composer-heavy.lock absent, .tools names starting b2334 0 (control b2303b 1); lsof 18740-18749 no listener (rc 1); 0 other 2026-11-30 SEAT kits name 18740 (control 18627: 2 files). Ruling card datasec-composer-stop-waiting-review-round-1130: client_project Datasec/Security-Composer, ruled, option a detail equal to the Authority paragraph. Q-answers (Tuesday's, as coordinator): Q-1 yes (18740 edge, 18741 driver), Q-2 yes, Q-3 UI walk, Q-4 yes (reds are findings). OUTSIDE THE FRAME (checklist item 11): CK8 scans the REHEARSAL RECORD only; the snippets, screenshots and logs under evidence/ are not scanned and may carry seat ids: they are project working files, not a customer surface (named limit). NEVER RUN ON A REAL OUTPUT (checklist item 12, the drafter's own words): every stack, docker, driver, browser and psql step: a failure traceable to this kit's wording is STOPPED: NEEDS TUESDAY, never yours to amend. Launched by Tuesday through tuesday/tools/launch_when_cool.sh with CLAUDE_CONFIG_DIR and BRIEF_SEAT_LEVEL=sonnet inside the quotes (the kit's own cockpit.sh add line names no account). Datasec/Composer-R362 is NOT launched at this stamp.
+- LAUNCH WINDOW: until 2026-11-30 20:00 AEDT; beside you: none live at the stamp (the OXPd and records drafters are in Tuesday's session and take no Composer lock).
+- BASE (code main, 40 hex): 58ccf1343afd7550cbf320c4c02862276575c6bd
+- PORTS (the stack's edge, then the driver; the drafter proposes 18740 and 18741): 18740, 18741
+- HARD STOP (clock): 2026-11-30 22:30 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s350, 18:28 AEDT 2026-11-30 (207 lines)
