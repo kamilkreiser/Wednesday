@@ -1,0 +1,30 @@
+PR TITLE
+OXPd 1.x writer: sign-in agent network credential, sign-out notification, button initial post query format string
+
+PR BODY
+## What
+The OXPd 1.x writer (`src/Datasec.Suite.Adapters.Oxpd1`) gains optional record fields, each with defaults that write the earlier record byte for byte:
+- `Oxpd1SignInAgent.NetworkCredential` (new `Oxpd1NetworkCredential`: user name 1 to 128, password 16 to 128, ASCII letters, digits, `-`, `_`, `.`, `~`), written as HP's `networkCredentials` between `binding` and `connectionTimeout` (common.xsd).
+- `EnableSignoutNotification`, `SignoutNotificationMaxRetries` (0 to 5) and `SignoutNotificationRetryIntervalSeconds` (1 to 300); off, 0 and 1 by default (authentication.xsd).
+- `Oxpd1TopLevelButton.InitialPostQueryFormatString` (1 to 1024 printable ASCII), the first child of `browserTarget` (uiconfiguration.xsd).
+
+The password is in the sent envelope only: a result's `Request` shows `[removed:password]`, and the client scrubs it from the record and the fault code. `StubDevice` gains two read accessors; 13 new cells (`RecordFieldTests`). Everything ran against the stub; device behaviour is UNMEASURED (README Limits).
+
+## Checks
+- The linux job restores locked (`ci.yml:41`), builds Release (`ci.yml:43`) and runs the tests under a time bound (`ci.yml:49`): total 3567, failed 0, succeeded 3563, skipped 4.
+- The linux job publishes the Server (`ci.yml:79`) and runs the release guard on it (`ci.yml:81`): `GUARD: clean (32 files)`.
+- The windows job restores locked (`ci.yml:102`), builds Release (`ci.yml:104`) and runs the tests (`ci.yml:107`): total 3567, failed 0, succeeded 3546, skipped 21.
+- The windows job publishes the Server (`ci.yml:110`) and runs the release guard on it (`ci.yml:112`): `GUARD: clean (33 files)`.
+- The secret-scan job (`ci.yml:114`) scans the history (`ci.yml:146`) and the tree (`ci.yml:149`) after its planted control fires (`ci.yml:141`): no leaks found.
+- The rules job (`ci.yml:231`) runs the unit tests against the floor (`ci.yml:245`, `ci.yml:246`): 121 of 121, and the repository rules (`ci.yml:252`): `RULES: clean (907 files)`.
+- Mutants: 17 of 17 matched their expected red cells, 17 of 17 undone equal.
+
+## Known limits (follow-ups)
+- The scrub replaces values in list order (admin first); a record can keep fragments of the agent password when the admin password occurs inside it. Fix: longest value first, with a cell.
+- `Oxpd1WriteResult.Request`'s summary still says "as sent"; for a credential-bearing call it is the shown envelope.
+- No caller issues the credential or registers the agent with it yet; the Lab has no flags for the new fields.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+MERGE (after the pull request is opened from b2358/x153-w1-writer-record; <n> is its number)
+gh pr merge <n> --squash --match-head-commit 60c9200c61cc6577d811cbada2feec7f5443d0a5
