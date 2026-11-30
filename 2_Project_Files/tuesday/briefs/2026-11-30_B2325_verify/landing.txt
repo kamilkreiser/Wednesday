@@ -1,0 +1,68 @@
+LANDING (Tuesday only; this gate reader ran none of it). Repo datasecau/HPSM-POC. Export first:
+  export GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/HPSM-POC/4_Credentials/.gh-config'
+V=/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2325_verify
+Nothing to land first: the earlier mentions change is already on main (PR #338, squash ad9b924e).
+The UAT setting HostedDemo__DraftRuleset is NOT changed by this landing; the CONTENT deploy changes it, with the new API.
+
+1. Re-read main and the branch (both must hold, else STOP and re-gate):
+   gh api -X GET repos/datasecau/HPSM-POC/commits/main --jq .sha
+     -> ad9b924e5f9e0e923508a20ac53e8dd4690dc6f7
+   gh api -X GET repos/datasecau/HPSM-POC/git/matching-refs/heads/b2320 --jq '.[]|.ref+" "+.object.sha'
+     -> refs/heads/b2320/h186-content-versions-datasec db6b0b440867c256ed8e9d7e63033f5f94a3307b   (one row)
+   gh api -X GET repos/datasecau/HPSM-POC/compare/main...db6b0b440867c256ed8e9d7e63033f5f94a3307b --jq '[.ahead_by,.behind_by,(.files|length)]'
+     -> [1,0,44]
+   gh api -X GET 'repos/datasecau/HPSM-POC/pulls?state=open' --jq length    -> 0 at this gate
+   A moved main is a rebase by a seat and a new gate (a squash onto a moved main lands an unmeasured tree).
+
+2. Open the PR (base main, head b2320/h186-content-versions-datasec):
+   gh pr create -R datasecau/HPSM-POC --base main --head b2320/h186-content-versions-datasec \
+     --title "$(cat "$V/pr-title.txt")" --body-file "$V/pr-body.md"
+   Read back: gh api -X GET repos/datasecau/HPSM-POC/pulls/<n> --jq '[.head.sha,.base.ref,.state]'
+     -> ["db6b0b440867c256ed8e9d7e63033f5f94a3307b","main","open"]
+   (No CI has run on the branch: ci.yml:14-18 runs on push to main, pull_request and workflow_dispatch only;
+   check-runs on db6b0b44 at this gate: 0. The PR's run is the first.)
+
+3. Wait for every check on the head (background):
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/HPSM-POC <n> db6b0b440867c256ed8e9d7e63033f5f94a3307b 60 90 --min-checks 23
+   N = 23: distinct check names on PR #338's head 80970380 (the last merged PR), read by
+   GET repos/datasecau/HPSM-POC/commits/80970380b93e1d6b39f07a55d659e24674417e4e/check-runs: 23 runs, 23 names, all success:
+   CodeQL; Analyze (actions), (csharp), (javascript-typescript), (python); api (ASP.NET Core); api on SQL Server;
+   api on SQL Server (api-assessment); api on SQL Server (api-other-and-feedback); dependency review (pull requests;
+   blocks on high/critical); infra (Bicep validate); secrets (gitleaks, full history); web (Next.js); web build (audit,
+   lint, typecheck, build, deploy package); web unit tests (vitest); web e2e x8 (journey-and-prototype,
+   playbook-desktop-1, playbook-desktop-2, playbook-mobile-1, playbook-mobile-2, prototype-desktop-2,
+   prototype-tablet-1, prototype-tablet-2).
+   rc 0 only. A red "api on SQL Server (api-assessment)" whose ONLY failures are SqlException "Execution Timeout
+   Expired ... Unknown error 258" inside EF migrations is the known main flake (run 46332963800 attempt 1, job
+   141566776603: SeedUnitTests.H212_... and FirstVisitWarmupTests..., neither touched by this change): record run and
+   job ids, re-run THAT job once (then the waiter needs --accept-superseded, said where you act on it). Any other red,
+   or a 258 on a test this change edits (HostedDemo*, Content07x*, ProvenanceView*, Readiness*, UatLabel*): STOP.
+
+4. Code scanning on the PR ref:
+   gh api -X GET 'repos/datasecau/HPSM-POC/code-scanning/alerts?ref=refs/pull/<n>/merge&state=open' --jq length   -> 0
+
+5. Squash, pinned to the head:
+   gh pr merge <n> -R datasecau/HPSM-POC --squash --match-head-commit db6b0b440867c256ed8e9d7e63033f5f94a3307b \
+     --subject "$(sed "s/#PRNUM/#<n>/" "$V/squash-subject.txt")" --body-file "$V/squash-body.txt"
+   (replace <n>; no --admin, no --auto; leave the branch.)
+
+6. Read back the landing:
+   gh api -X GET repos/datasecau/HPSM-POC/pulls/<n> --jq '[.merged,.merge_commit_sha]'
+   gh api -X GET repos/datasecau/HPSM-POC/commits/<merge sha> --jq '[(.parents|length),.parents[0].sha,.commit.tree.sha]'
+     -> [1,"ad9b924e5f9e0e923508a20ac53e8dd4690dc6f7","49ddb5793a92eeb9bc50ad2f3e1f90009d6d4dd1"]
+   The tree must equal the head's tree 49ddb5793a92eeb9bc50ad2f3e1f90009d6d4dd1 (read at this gate from the compare's
+   commit). One parent, ad9b924e.
+
+7. What a merge triggers (read at the head; .github unchanged by this commit: git diff --quiet ad9b924e db6b0b44 -- .github rc 0;
+   .github/workflows/ holds ci.yml and security/gitleaks.ignore only):
+   - ci.yml:1-3 "Build + test only. No deploy job, no cloud credentials"; deploying is a runbook step
+     (infra/README.md "After a deploy", scripts/deploy-from-ci.sh), not a job.
+   - ci.yml:14-18 on: push (branches [main]), pull_request, workflow_dispatch -> the push to main runs CI.
+   - ci.yml:20-21 permissions: contents: read. No secrets.* / AZURE_ / az reference in ci.yml (grep 0).
+   - ci.yml:136-143 (job `api`, :32) and ci.yml:573-574 (job `web`, :530) keep deploy packages as ARTIFACTS on main
+     only (deploy-api-<sha>, deploy-web-<sha>); uploading an artifact deploys nothing.
+   So a merge deploys nothing and changes no hosted setting. The deploy kit takes deploy-api-<merge sha> /
+   deploy-web-<merge sha> from the main push run, which needs the `api (ASP.NET Core)` and web build jobs green
+   (the SQL Server shards are separate jobs, `api-sqlserver-shard` :165 and `api-sqlserver` :353, and do not gate the package).
+
+8. Owed after landing: a Jira ticket (none was used; the commit carries no key).

@@ -1,0 +1,16 @@
+What changed: two new content versions, ruleset snapshot-policy-aligned@0.1.5 and package playbook-placeholder@0.7.3, made by a frozen program from 0.1.4 and 0.7.2. Four texts drop the company name and nothing else moves (no question, answer, weight, section, rule or provenance):
+
+1. Ruleset title (shown on the executive PDF cover and its stamp): "Customer snapshot: DRAFT rules aligned to a security policy baseline (for HP to vet)".
+2. The one-sentence action of 13 findings (R-001, R-002, R-003, R-005, R-006, R-007, R-008, R-009, R-010, R-011, R-014, R-015, R-016): "Apply the HP Security Manager settings listed for this finding. The detailed action wording is being finalised."
+3. The callout on the Playbook snapshot page: "These customer snapshot questions are a DRAFT, aligned to a security policy baseline, for HP to vet. The questions, their weights and the results they give are not approved."
+4. The snapshot set description: "DRAFT for HP to vet: 16 questions, aligned to a security policy baseline and grouped by who answers them. The wording, the weights and the results are not approved."
+
+The pointers that name the current version move with them: the web registry and ruleset list, the client copies (23 now), the showcase seeder, the provenance table, and the hosted demo pin in the infrastructure template and its tests. Tests that pin "the current version" move one version on.
+
+Why: the product owner asked for the remaining Datasec mentions to be removed; the replacement wording is the coordinator's. Versions are immutable (finished assessments re-check their hash), so these are new versions; assessments already stamped with 0.1.4 / 0.7.2 keep their old wording and both files stay loaded, byte for byte.
+
+Deploy notes: the API refuses to start when the seed's ruleset and HostedDemo__DraftRuleset differ, in both directions, so the new API and the setting snapshot-policy-aligned@0.1.5 must ship together; the setting is changed by the deploy, not by this change. Once the setting names 0.1.5, a snapshot in progress on 0.7.2 is refused at submit (422 ruleset.not-approved) and stays in progress. The showcase seed is idempotent, so existing samples keep their 0.7.2 stamps and wording until the demo is reset. Nothing is deployed by this change.
+
+Proof: the new tests and the moved pins were red on the base (files and pointers absent) and green after. Unit suite: 4345 passed at base, 4357 at head; 0 lost, 12 added (the new content test), 10 test titles renamed with their version. dotnet: 0 failed; module tests +5, API tests +7; infra 332 as at base. Local page walk over 14 routes: the Playbook snapshot page reads 0 mentions where the base reads 2.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
