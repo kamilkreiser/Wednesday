@@ -1,0 +1,23 @@
+# B2339 COMMISSION (in-session READ-ONLY drafter, Opus) -- Datasec / OXPd_2: the S4 RESUME kit (seat X143) and a CORRECTED tool (dep2339.py), after seat X142 (kit B2337) stopped on two tool faults
+
+Commissioned by Tuesday s349 after X142's last line (watcher FINAL 17:13:24): "STOPPED: NEEDS TUESDAY the stage deploy landed and reads back right (Deny, one rule, public Disabled), but dep2337.py cannot go on: `run` refuses the label `vm-id` that `principals` alone reads (lines 741 and 1148), and `postjudge` FAILs on the private DNS zone group config's re-issued etag; will you issue a corrected tool (or rule the etag FAIL accepted) so a resume kit can make R8, the secret, R9 and the restart?" **Tuesday's answer: a corrected tool, not an accepted FAIL.** X142's pane is closed; it is logged out.
+
+## Read whole first
+1. `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md`.
+2. Kit B2337 `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2337_SEAT-X142_oxpd2-s4-connector-deploy.md` (stamped; its S1-S9 and Q-answers stand for the resume, S9 stays HELD) and its drafter report.
+3. X142's STATUS whole: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-11-30_B2337_X142_STATUS.md` (239 lines): STAGE DEPLOY AND READ-BACK, DEVIATIONS, FOR TUESDAY; and its lane `<OXPd_2>/.tools/b2337-x142/` (logs, ledger.json, judge-stage.json, UNDO.md) READ ONLY.
+4. The tool `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s349/d2337/seat-tools/dep2337.py` whole.
+
+## The two faults, fixed in a NEW tool `dep2339.py` (never edit dep2337.py)
+- **F1 (`vm-id`):** `run` refuses every label ending `-id` (line 741) while `do_principals` (line 1148) reads `logs/vm-id.*`, and the selftest wrote those files by hand (1551-1554), so the path was never exercised. Fix so the VM identity read goes through `run` under a label `run` admits and `principals` reads that label; **the selftest must call `run` itself for it (no hand-written log), and red-prove it: revert the fix and the case fails.**
+- **F2 (`postjudge` etag):** the Incremental deploy re-PUT the zone group and Azure re-issued `properties.privateDnsZoneConfigs.0.etag` (`Delete` in both what-ifs, a new `before` value). Fix NARROWLY: a leaf is exempt only when its path ends in `.etag` (or the zone group's named etag path), its change type is the same in both answers, and only its `before` value differs; every other leaf difference still FAILs. **Red-prove: a planted non-etag leaf difference FAILs; the real X142 answers (wi-base, wi-stagepost, address fields overwritten by structure, never printed) PASS; a planted etag with a different change type FAILs.**
+- Port gate B2336 m2's checks unchanged; the pty login unchanged (no secret on argv; its selftest kept). The selftest count and every mutant re-run and printed.
+
+## The resume kit (seat X143)
+- **Starts at X142's Step 5 VM identity read** with a fresh agent login, the same gate (no other OXPd seat on either identity, the VM, the vault or the Relay). **The stage deploy is DONE and must NOT run again:** the tool refuses `deploy-stage` (and `deploy-open`, S9 HELD); its Step 1 re-reads the rule set and namespace (Deny, one rule, public Disabled) and STOPs if not.
+- Then exactly B2337's Steps 5 (from `vm-id`) to 8: principals, post what-if and postjudge (fixed), owner-mode R8 and R9 (STOP if the saved owner sign-in is not valid; never a login of his), the secret on stdin, ONE restart (D5's one wait and restart-2 at most), bootcheck, azbcheck, hycocheck listenerCount 1, logout, ledger, UNDO, BOARD.
+- Fold X142's own named deviations into the resume's G1 gate brief (two Bash calls held more than one `run`; a malformed grep swallowed a readout).
+- Same Stamp form as B2337 (S1-S9; S9 HELD), its own `.measured` sidecar in stamp_check id form (rc 0), launch line with `BRIEF_SEAT_LEVEL=opus` and `CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude`.
+
+## Fences (you)
+READ-ONLY toward the project; **no az call of any kind**, no Azure, no docker run, no download; `gh api -X GET` only; never read `4_Credentials/`, the login file or the egress value (print it masked only if a structure needs it); never cd; never delete. Scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s349/d2339/` (tools under `seat-tools/`). Output: the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2339_SEAT-X143_oxpd2-s4-resume.md` with `.measured`, and `..._B2339_DRAFTER-REPORT.md` (first line `STARTABLE: YES|NO`). Every count, line and clock printed by a program. Final message under 2000 characters.
