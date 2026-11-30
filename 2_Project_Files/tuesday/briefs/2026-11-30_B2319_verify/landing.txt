@@ -1,0 +1,20 @@
+Landing steps for the change on branch b2315/h185-remove-datasec-mentions (head 80970380b93e1d6b39f07a55d659e24674417e4e).
+Env: export GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/HPSM-POC/4_Credentials/.gh-config'
+
+1. Re-read before acting (all GET):
+   gh api -X GET repos/datasecau/HPSM-POC/git/ref/heads/main --jq .object.sha                       # expect 633e8253d7e7402a8f7dc05828ad92541b041280
+   gh api -X GET repos/datasecau/HPSM-POC/git/ref/heads/b2315/h185-remove-datasec-mentions --jq .object.sha   # expect 80970380b93e1d6b39f07a55d659e24674417e4e
+   gh api -X GET repos/datasecau/HPSM-POC/pulls -f state=open --jq length                           # expect 0
+   If main moved: STOP, re-gate (compare main...head, the 25 paths).
+2. Open the PR (base main, head b2315/h185-remove-datasec-mentions) with pr-title.txt and pr-body.md. Note the number as <n>.
+3. Wait for checks (distinct check names on the last merged PR, #337, read by GET on its head 8268d714: 23):
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/HPSM-POC <n> 80970380b93e1d6b39f07a55d659e24674417e4e 60 60 --min-checks 23
+   The 23: Analyze (actions), Analyze (csharp), Analyze (javascript-typescript), Analyze (python), CodeQL, api (ASP.NET Core), api on SQL Server, api on SQL Server (api-assessment), api on SQL Server (api-other-and-feedback), dependency review (pull requests; blocks on high/critical), infra (Bicep validate), secrets (gitleaks, full history), web (Next.js), web build (audit, lint, typecheck, build, deploy package), web e2e x8 (journey-and-prototype, playbook-desktop-1, playbook-desktop-2, playbook-mobile-1, playbook-mobile-2, prototype-desktop-2, prototype-tablet-1, prototype-tablet-2), web unit tests (vitest).
+4. Code scanning on the PR ref and open alerts (GET):
+   gh api -X GET 'repos/datasecau/HPSM-POC/code-scanning/alerts?ref=refs/pull/<n>/merge&state=open' --jq length   # expect 0 new
+   gh api -X GET 'repos/datasecau/HPSM-POC/code-scanning/alerts?state=open' --jq length                           # compare with the count before the PR
+5. Head-pinned squash, subject from squash-subject.txt with #PRNUM replaced by <n>, body from squash-body.txt:
+   gh api -X PUT repos/datasecau/HPSM-POC/pulls/<n>/merge -f merge_method=squash -f sha=80970380b93e1d6b39f07a55d659e24674417e4e -f commit_title="$(cat squash-subject.txt | sed s/#PRNUM/#<n>/)" -f commit_message="$(cat squash-body.txt)"
+   (equivalent: gh pr merge <n> -R datasecau/HPSM-POC --squash --match-head-commit 80970380b93e1d6b39f07a55d659e24674417e4e --subject ... --body-file squash-body.txt). A sha mismatch refuses: do not retry without re-reading.
+6. Read-back (GET): the new main commit has exactly one parent, 633e8253d7e7402a8f7dc05828ad92541b041280; its tree sha equals the tree of 80970380 (0583511a89a8c32b21af6b78478d92b0c20617f9); 25 files, +33 -33; message subject and body match the text files; main's own push-run starts (it builds and keeps the deploy packages; it deploys nothing: .github/workflows/ci.yml:1-3, no cloud login or deploy step in the file).
+7. Deploy is a separate step from the runbook and needs both packages (web and api) from main's CI build of the new commit.
