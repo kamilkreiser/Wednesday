@@ -439,14 +439,14 @@ RECORDS DONE by your Step-0 clock plus 90 minutes, HARD STOP plus 120 (the slot 
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 slot lines (each ends with a colon, a space and four underscores).
-- READ-WHOLE-BY-TUESDAY: ____
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- PREDECESSOR (R363 STATUS path, its last line verbatim, its READY.manifest path): ____
-- RULINGS-NEW (the OXPd rows of his on the board after 2026-11-30 18:09:49 and the ruled OXPd cards after 2026-11-30T18:09:49, read by Tuesday at the stamp: none, or each row named with the C-entry or HOLD it gets): ____
-- MAIN-AND-OPEN (origin main sha and the open pull requests, read by Tuesday at the stamp, gh api -X GET): ____
-- BASE-S2 (the sha of origin main after pull requests 100 and 101, or 7969ce0a if neither has landed; the conditional rows kept or dropped): ____
-- CONDITIONAL-100 (landed or not at the stamp; if landed, its squash sha, merge time AEDT, parent, tree, and the hosted-checks figure): ____
-- CONDITIONAL-101 (landed or not at the stamp; same facts): ____
-- MODEL-AND-LEVEL: ____
-- RECORDS (HOLD or WRITE): HOLD
-- HARD-STOP (absolute clock): ____
+- READ-WHOLE-BY-TUESDAY: DONE 01:37 AEDT Tue 1 Dec 2026 (Tuesday s353, Read tool, 452 lines in three pages, every line printed)
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s353, stamped 01:37 AEDT Tue 1 Dec 2026. Read whole with its drafter report; spot-checked at source: B2372 VERDICT holds F1 to F5 (lines 20-24); pulls 100 and 101 file counts (9, +1060 -0; 6, +583 -23). The only edit by Tuesday: slot RECORDS changed from HOLD to WRITE. TUESDAY HOLDS EVERY OXPd MERGE WHILE YOU RUN (pull request 102 is blocked by a CodeQL alert; build seats X157 and X158 push branches only), so main stays at BASE-S2; any other move of main is your MAIN MOVES stop.
+- PREDECESSOR (R363 STATUS path, its last line verbatim, its READY.manifest path): STATUS /Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-11-30_B2342_R363_STATUS.md, last line verbatim: READY B2342: 8391e4731b33f49714ee343b3d847c891deb4bf3 | C-145 to C-159 | ticked owed 163 and 170, evidence 137, 161, 164, 166, 171, 174, 219 and 223, new owed 227 to 235 | jira OXPD2-86 | main ee89ecfd ; manifest /Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools/b2342-r363/READY.manifest (read in the command printed 01:36:16).
+- RULINGS-NEW (the OXPd rows of his on the board after 2026-11-30 18:09:49 and the ruled OXPd cards after 2026-11-30T18:09:49, read by Tuesday at the stamp: none, or each row named with the C-entry or HOLD it gets): none. kam_rulings_today.sh 2026-11-30 (live board, 34 rows shown, 0 withheld): after the 18:08 taps (C-149, C-150) his only row is 21:33, a Security Composer decision, not OXPd; kam_rulings_today.sh for 2026-12-01: 0 rows. Decision store (decisions.json, 1825 cards, 112 OXPd cards as the control): ruled at or after 2026-11-30T18:09:49 with OXPd in id or project: 1, datasec-oxpd-relay-root-key-1130 ruled 18:09:49.729, which is C-150 itself, already recorded.
+- MAIN-AND-OPEN (origin main sha and the open pull requests, read by Tuesday at the stamp, gh api -X GET): origin main dc916df63fe63fe17111b114b2e898d330f799cb (gh api, command printed 01:34:52); open pull requests: 102 only (b2356/x152-n7a-panel-routes, NOT this kit's, held).
+- BASE-S2 (the sha of origin main after pull requests 100 and 101, or 7969ce0a if neither has landed; the conditional rows kept or dropped): dc916df63fe63fe17111b114b2e898d330f799cb, after pull requests 100 and 101; BOTH conditional rows KEPT (100 then 101, the landing order holds).
+- CONDITIONAL-100 (landed or not at the stamp; if landed, its squash sha, merge time AEDT, parent, tree, and the hosted-checks figure): landed: squash 80eed6cd766595e7d3f6cdcdfbd6786201478ad1, merged 2026-11-30T14:22:08Z = 2026-12-01 01:22 AEDT, parent 7969ce0a, tree 2704addb; hosted check-runs at the squash as read 01:36:16: 7 runs, 5 success (Analyze x3, secret-scan, rules) and linux and windows CANCELLED (the workflow cancels a run in progress when main is pushed again; pull request 101 was squashed 65 seconds later); the hosted run of dc916df6 covers this tree: write the figure as read, never as success.
+- CONDITIONAL-101 (landed or not at the stamp; same facts): landed: squash dc916df63fe63fe17111b114b2e898d330f799cb, merged 2026-11-30T14:23:13Z = 2026-12-01 01:23 AEDT, parent 80eed6cd, tree 3445e187; hosted check-runs at the squash as read 01:36:16: 7 of 7 success (linux, windows, rules, secret-scan, Analyze x3); the coordinator's hosted3.py read PASS with total 3640 on both legs.
+- MODEL-AND-LEVEL: Opus, BRIEF_SEAT_LEVEL=opus (OXPd CLAUDE.md line 7; models_latest claude-opus-5-5); CLAUDE_CONFIG_DIR inside the quotes as the launch line.
+- RECORDS (HOLD or WRITE): WRITE
+- HARD-STOP (absolute clock): 04:30 AEDT Tue 1 Dec 2026 (no write from 04:20).

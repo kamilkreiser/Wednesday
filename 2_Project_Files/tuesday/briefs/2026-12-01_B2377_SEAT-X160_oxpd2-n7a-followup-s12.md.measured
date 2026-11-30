@@ -1,0 +1,105 @@
+56bfaefbd029ec806725915f6d90897c5c6cbc06 | git -C <X152 clone> rev-parse HEAD; gh api pulls/102 head.sha | 01:27-01:35
+cec08fb1864308181b2e03a987bcc148d901d9cf | git rev-parse 56bfaefb^{tree}
+911 tracked files at BASE | git ls-tree -r --name-only 56bfaefb | wc -l
+36 owned blobs | git ls-tree -r 56bfaefb -- src/Datasec.Suite.Server tests/Datasec.Suite.Server.Tests > d2377/owned_blobs_56bfaefb.txt; wc -l
+main dc916df63fe63fe17111b114b2e898d330f799cb | gh api commits/main 01:35:54
+PR 102 open, base dc916df6, mergeable true | gh api pulls/102
+matching-refs/heads/b2377 0 | gh api git/matching-refs/heads/b2377 --jq length (control heads/b2: 63)
+CodeQL check run 141918589181 failure, "1 new alert including 1 high severity security vulnerability" | gh api check-runs/141918589181 -> d2377/codeql_run.json
+annotation PanelRoutes.cs:297 col 13-32 | gh api check-runs/141918589181/annotations -> d2377/codeql_ann.json
+alert 7 cs/user-controlled-bypass high, CWE 247/350/807, tool 2.27.6, refs/pull/102/head | gh api code-scanning/alerts/7
+related (1) action :297 col 37-93; (2) user-provided value :295 col 33-56; flow Headers->contexts->Count->!= | SARIF of analysis 2278071908 -> d2377/codeql_2278071908.sarif (302137 bytes), parsed by python3 -I
+alerts 4 (:75) and 5 (:82) cs/user-controlled-bypass dismissed won't fix by kamilDatasec 2026-11-29T19:57:12Z/19:57:16Z | gh api code-scanning/alerts/4 and /5
+merge-ref run 46438885601 (pull_request, ref 981c97d): total 3701 x2 both legs, skipped 4/21, failed 0, GUARD 34/35, RULES 941, floor 121 | gh api actions/jobs/{141918212965,141918213384,141918213333}/logs -> d2377/pr102merge_*.log; grep -o
+main dc916df6: total 3640, rules 935, guards 32/33 | fleet/state/s353/main_dc916df6/hosted3.out and job logs (Tuesday's hosted3.py), grep -o
+job 141902013866: linux failure, head 2de6703d, image ubuntu-26.04 20261122.9.1, runner 2.338.2, 78786 bytes 587 lines | gh api actions/jobs/141902013866 and /logs -> d2377/job141902013866.log; wc
+S12 "two" failed (canceled) 2m 00s 003ms, "Test execution timed out after 120000 milliseconds"; assembly 2m 43s 828ms; total 3584 failed 1; long-running reports 1; Running tests 14:03:40.0755Z | grep -n over job141902013866.log
+every file:line pointer of D-C, D-F, D-S, THE HANG | d2377/facts.py over d2377/tree56 -> d2377/facts.out (MISSING 0, control 0)
+census Server.Tests 12 files Fact 62 Theory 25 InlineData 114 column1 0 | d2377/facts.py
+new tokens 0 (LiveSessionAsync EndSession JobLives LimitMark CellWatch CELL-WATCH Prune( contextWellFormed x160 b2377 P23_); controls PanelScans 37, ScanReceiverOptions 5 | grep -r -o -i -F -> d2377/tokens.out
+K01_ 0 in Server.Tests; C01_ 10 elsewhere | grep -r -c -F
+xunit.v3 4.0.3; no xunit.runner.json | grep lock file; ls
+IsAuthenticationContextId(string? value) | Oxpd1AuthenticationAgent.cs:142 grep
+six tool sha256 | shasum -a 256 <src>/* 01:39:05
+f00bf7da | (kit line 1, `owner.txt`) prose name, seat measures -> not a fact claim
+f9b4dd5c | (kit line 14, `gh api -X GET`) gh api -X GET (main, pulls, check-runs/141918589181, annotations, alerts 4/5/7, analyses, job logs) -> outputs in fleet/state/s353/d2377 (codeql_run.json, codeql_ann.json, *.log)
+b6e52e74 | (kit line 15, `git archive`) git -C <X152 clone> archive 56bfaefb | tar -x -C fleet/state/s353/d2377/tree56 -> extracted; ls tests/Datasec.Suite.Server.Tests listed 14 entries
+124a9f3f | (kit line 15, `56bfaefb`) git -C <X152 clone> rev-parse HEAD; gh api branches/b2356/x152-n7a-panel-routes --jq .commit.sha -> 56bfaefbd029ec806725915f6d90897c5c6cbc06
+a7b9b3d9 | (kit line 15, `<d>/tree56`) ls fleet/state/s353/d2377/tree56/tests/Datasec.Suite.Server.Tests -> 14 entries (no GateProbeTests.cs)
+a8e0c611 | (kit line 16, `file:line`) python3 -I fleet/state/s353/d2377/facts.py fleet/state/s353/d2377/tree56 -> facts.out: MISSING 0, CONTROL planted-token hits: 0
+520fd240 | (kit line 16, `<d>/facts.out`) same facts.py run -> fleet/state/s353/d2377/facts.out written (pointers + CENSUS files 12 Fact 62 Theory 25 InlineData 114)
+d74efcd4 | (kit line 30, `<d>/codeql_2278071908.sarif`) gh api -H 'Accept: application/sarif+json' code-scanning/analyses/2278071908 -> 302137 bytes; python3 -I parse -> RULE cs/user-controlled-bypass, LOC :297 c13-32, REL1 :297 c37-93, REL2 :295 c33-56
+0dd1509a | (kit line 50, `403`) tree56 PanelRoutes.cs:62-65 -> 403 on !IsHttps (read by sed); D-line restates it
+787bd8ce | (kit line 54, `413`) prose decision (D-F5), seat measures in P28 -> not a fact claim
+18b07a4c | (kit line 61, `<project>/2_Project_Files`) prose name, seat measures -> not a fact claim
+33f3277f | (kit line 61, `<repo>`) prose name, seat measures -> not a fact claim
+4ff67717 | (kit line 70, `Source_Documents/`) prose name, seat measures -> not a fact claim
+a936211b | (kit line 70, `<project>/4_Credentials/.env`) prose name, seat measures -> not a fact claim
+dae308e8 | (kit line 101, `uiContext!`) prose name, seat measures -> not a fact claim
+e3ce5b09 | (kit line 101, `contexts[0]!`) grep -n tree56 PanelRoutes.cs -> :332 StartAsync(new PanelScanStart(session.Device, contexts[0]!, destination), ...)
+01ffd637 | (kit line 102, `IsNonce(null)`) grep -n 'static bool IsNonce' tree56/src/Datasec.Suite.Adapters.Oxpd1.Agents -> :80 'IsNonce(string? s) => s is not null && ...' (null -> false, DERIVED from the text)
+95bb6f0d | (kit line 102, `Oxpd1AgentCatalogue.IsNonce`) same grep -> Oxpd1AuthenticationAgent.cs:80 internal static bool IsNonce(string? s)
+3f6ce4a0 | (kit line 116, `LiveSessionAsync(HttpContext, PanelSessions, PanelScans)`) prose name, seat measures -> not a fact claim
+c89bf02c | (kit line 116, `Task<PanelSession?>`) prose name, seat measures -> not a fact claim
+4edb6754 | (kit line 116, `ITokenBroker.GetTokenAsync(session.Handle, session.Device, R`) prose name, seat measures -> not a fact claim
+6baa1d1a | (kit line 117, `EndSession`) tokens.out -> EndSession 0 at BASE
+326c216c | (kit line 127, `PanelScans.RemoveSession`) facts.py -> ScanRoutes.cs:263 internal void RemoveSession (returns void at BASE)
+19d4d66c | (kit line 127, `IReadOnlyList<PanelScan>`) prose name, seat measures -> not a fact claim
+f3792c2a | (kit line 132, `time.GetElapsedTime(opened) >= options.ScanWindow`) prose name, seat measures -> not a fact claim
+654e9b89 | (kit line 132, `Abandon(receiver, spool, open.Job)`) prose name, seat measures -> not a fact claim
+46ce918e | (kit line 133, `JobLives`) tokens.out -> JobLives 0 at BASE
+d6e4597e | (kit line 133, `JobSpool.ListFiles(job)`) grep -n tree56 JobSpool.cs -> :181 public IReadOnlyList<SpoolFileInfo> ListFiles(SpoolJobId job); throws Missing(expired) (:427 returns JobServiceException)
+8d0be43f | (kit line 138, `if (context.Request.ContentLength > options.MaxJobBytes)`) prose name, seat measures -> not a fact claim
+27ec524a | (kit line 138, `JobSpoolOptions`) facts.py -> ScanRoutes.cs:60 resolves JobSpoolOptions; LibraryWiring.cs:58 registers it
+a5bee38a | (kit line 138, `:60`) facts.py -> src/Datasec.Suite.Server/Panel/ScanRoutes.cs:60 | size.MaxRequestBodySize = services.GetRequiredService<JobSpoolOptions>().MaxJobBytes;
+13f985dd | (kit line 138, `413`) prose decision (D-F5), seat measures in P28 -> not a fact claim
+6dd68641 | (kit line 139, `Hit`) prose name, seat measures -> not a fact claim
+edadc8f4 | (kit line 139, `BadHttpRequestException`) grep -r -c BadHttpRequestException tree56/src -> 0 files; Kestrel's exception type UNMEASURED (cell P28 measures)
+d9fba6aa | (kit line 139, `StatusCode`) prose name, seat measures (P28) -> not a fact claim
+216663e4 | (kit line 186, `<d>/owned_blobs_56bfaefb.txt`) git ls-tree -r 56bfaefb -- src/Datasec.Suite.Server tests/Datasec.Suite.Server.Tests > fleet/state/s353/d2377/owned_blobs_56bfaefb.txt; wc -l -> 36
+266a6c61 | (kit line 188, `--total 3592 --rules 911 --skipped-linux 4 --skipped-windows`) read gate B2373 VERDICT.md lines 13-15 -> linux total 3592, skipped 4, GUARD 34; windows skipped 21, GUARD 35; rules 911, floor 121 (RELAYED)
+1154eb53 | (kit line 192, `grep -n -F`) prose name, seat measures -> not a fact claim
+153ba657 | (kit line 199, `PanelFakes.cs:462`) sed -n 462,466p tree56/.../PanelFakes.cs -> line 462 'internal string SignIn(', grant line holds TokenGrant (AddHours(10) at :464 per earlier grep -n)
+da499329 | (kit line 199, `:465`) grep -n tree56 PanelFakes.cs -> :465 Broker.SignIn(... TimeSpan.FromHours(1) ...)
+eff0bd08 | (kit line 205, `Console.Out`) prose name, seat measures -> not a fact claim
+22a99ff6 | (kit line 232, `PanelScans`) grep -r -o -i -F PanelScans over tests build .github src/Server -> 37 (tokens.out)
+d24a5629 | (kit line 246, `LiveSessionAsync`) tokens.out -> LiveSessionAsync 0 at BASE
+94c818a9 | (kit line 246, `SessionOf`) facts.py -> PanelRoutes.cs:452 private static PanelSession? SessionOf
+61eb1e9a | (kit line 248, `LiveSessionAsync`) tokens.out -> LiveSessionAsync 0 at BASE
+92434572 | (kit line 248, `EndSession`) tokens.out -> EndSession 0 at BASE
+222b160f | (kit line 251, `JobLives`) tokens.out -> JobLives 0 at BASE
+b89c4cd4 | (kit line 252, `JobLives`) tokens.out -> JobLives 0 at BASE
+770bc2e1 | (kit line 254, `PanelScans`) facts.py -> ScanRoutes.cs:195 internal sealed class PanelScans
+c5c2d12e | (kit line 254, `TimeProvider.System`) facts.py -> ScanRoutes.cs:208 long now = TimeProvider.System.GetTimestamp();
+b526861a | (kit line 263, `MUTANTS: 17 of 17 MATCH, 17 of 17 undone equal`) prose expected line, seat measures (mutants_c3.py) -> not a fact claim
+eb5504f7 | (kit line 263, `mWatchSilent`) prose name, seat measures -> not a fact claim
+90375d35 | (kit line 263, `16 of 16`) prose name, seat measures -> not a fact claim
+360d432c | (kit line 283, `At BASE`) prose name, seat measures -> not a fact claim
+a4215386 | (kit line 292, `<src>`) shasum -a 256 <src>/* 01:39:05 -> six values equal kit X152's THE TOOLS and S8 (df9add82... heavy.py)
+0790e6e9 | (kit line 307, `date`) prose name, seat measures -> not a fact claim
+65e4d242 | (kit line 307, `LC_ALL=C uptime`) prose name, seat measures -> not a fact claim
+75bc469a | (kit line 307, `df -g`) prose name, seat measures -> not a fact claim
+db8f59d6 | (kit line 311, `git -C '<clone>' fetch origin b2356/x152-n7a-panel-routes`) gh api -X GET branches/b2356/x152-n7a-panel-routes --jq .commit.sha -> 56bfaefbd029ec806725915f6d90897c5c6cbc06 (branch exists)
+35b23bc9 | (kit line 312, `rev-parse HEAD`) git -C <X152 clone> rev-parse HEAD -> 56bfaefbd029ec806725915f6d90897c5c6cbc06
+d602c4eb | (kit line 312, `HEAD^{tree}`) git rev-parse 56bfaefb^{tree} -> cec08fb1864308181b2e03a987bcc148d901d9cf
+30d6e59e | (kit line 312, `cec08fb1...`) git -C <X152 clone> rev-parse 56bfaefb^{tree} -> cec08fb1864308181b2e03a987bcc148d901d9cf
+844896ad | (kit line 314, `hosted3.py 56bfaefbd029ec806725915f6d90897c5c6cbc06`) gate B2373 VERDICT.md: 4 check-runs success at 56bfaefb (RELAYED); hosted3.py NOT RUN by drafter on it -> seat prints PASS
+96cccddc | (kit line 314, `PASS`) main dc916df6 hosted3.out last line 'HOSTED dc916df6...: PASS' (MEASURED form); for 56bfaefb the seat prints it
+cf0af1d1 | (kit line 317, `IsNonce`) same grep -> IsNonce at Oxpd1AuthenticationAgent.cs:80; IsAuthenticationContextId at :142 calls it
+6aab7096 | (kit line 323, `--list`) prose name, seat measures -> not a fact claim
+b6649c5e | (kit line 323, `LIST: 17 mutants, 1 suites, <n> cells`) prose expected line, seat measures (mutants_c3.py --list) -> not a fact claim
+140a9754 | (kit line 329, `DOTNET_ThreadPool_ForceMaxWorkerThreads=4`) prose name, seat measures -> not a fact claim
+e644ac39 | (kit line 329, `max`) prose name, seat measures -> not a fact claim
+42e9039c | (kit line 329, `ThreadPool.GetMaxThreads`) prose name, seat measures -> not a fact claim
+4c3dcc28 | (kit line 348, `merge-base --is-ancestor 56bfaefb HEAD`) prose name, seat measures -> not a fact claim
+e315bd6d | (kit line 349, `compare/56bfaefb...<head>`) prose name, seat measures -> not a fact claim
+0fd85945 | (kit line 352, `CodeQL: owed to the pull request (Tuesday)`) prose name, seat writes -> not a fact claim (gate B2362 n3 RELAYED: branch push runs no CodeQL)
+bd291ca1 | (kit line 356, `git grep -c -F 'LiveSessionAsync' HEAD -- src tests`) grep -r -o -i -F LiveSessionAsync over tree56 tests build .github src/Server -> 0 (tokens.out); seat re-runs in its clone
+1d1a5ff7 | (kit line 356, `PanelScans`) tokens.out -> PanelScans 37 (positive control for the prior-work grep)
+1d73b171 | (kit line 372, `413`) prose question Q-F5, seat measures -> not a fact claim
+4d2af1b9 | (kit line 377, `CodeQL`) gh api check-runs/141918589181 -> name CodeQL, conclusion failure at 56bfaefb (codeql_run.json)
+f91cf8d0 | (kit line 377, `success`) pr102_checks.out -> 7 of 8 checks 'completed success', CodeQL 'failure'; success is the prediction for the new PR
+f2275dc9 | (kit line 378, `56bfaefb..<head>`) prose name, seat measures -> not a fact claim
+7d95d90a | (kit line 387, `STOPPED: NEEDS TUESDAY`) prose name, seat measures -> not a fact claim
+b84efb70 | (kit line 389, `b2356/x152-n7a-panel-routes`) gh api -X GET branches/b2356/x152-n7a-panel-routes --jq .commit.sha -> 56bfaefbd029ec806725915f6d90897c5c6cbc06
+c6be3794 | (kit line 392, `heavy-slots`) od -c <project>/.tools/heavy-slots -> '2' '\n' (2 bytes)
