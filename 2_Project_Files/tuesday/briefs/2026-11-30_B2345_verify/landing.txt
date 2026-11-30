@@ -1,0 +1,102 @@
+LANDING FORM for MPSCALC-233 Part B (create and edit refuse a reference another quote holds) of the MPS Commercial
+Calculator; kit B2335, seat M180; stamp S5 Q2: the seat pushed, Tuesday opens the PR and lands it. Head to land:
+1a4841253268bf6580a4829276b5d79524fc57f0 on b2335/m180-mps-233-create-edit-ref-refusal, TWO commits (7518a58b the 25
+hand-edited paths, 1a484125 the three generated ones), the first's parent 1cf29eae4c59d8986ed4c4af2a20a3f7f54f07f0
+(main = PR 231's squash; no rebase). ONE SQUASH, head pinned, one parent on main, the form of PRs 229, 230, 231 and 232
+(all opened and merged by the Datasec account kamilDatasec). Land only when VERDICT.md in this folder reads GO or GO
+WITH FINDINGS. Who decides to land, and when: the coordinator (Tuesday). Landing deploys nothing (below).
+
+MAIN AT THE GATE (gh api -X GET, 19:10:46 and 19:14:27 AEDT): main 1cf29eae4c59d8986ed4c4af2a20a3f7f54f07f0; branch ref
+1a484125... (one row under matching-refs/heads/b2335); compare main...1a484125: ahead 2, behind 0, 28 files, merge base
+1cf29eae; open pull requests 0; the newest issue/PR number is 232, so this PR is most likely 233 (use the number GitHub
+gives). Head tree 46581c24a89e758273e197bc597d211095a7c41c (GitHub = the gate's clone). The branch push has NO check runs
+(total_count 0 at 1a484125; ci.yml:10-14 runs on push to main, pull_request and workflow_dispatch only), so this PR's
+runs are the first hosted build, test and analysis of this head. Repository allows squash (GET). main's rules (GET
+rules/branches/main): deletion, non_fast_forward, code_scanning (CodeQL; alerts errors, security high_or_higher),
+required_status_checks with an EMPTY list: GitHub will NOT hold the merge for red checks. Step 3 is the only gate on
+green: never merge on a reading that is not ALL GREEN. Open code-scanning alerts repository-wide 0; analyses at 1cf29eae:
+csharp, javascript-typescript, python, actions results_count 0.
+
+CI AT THE HEAD (.github/workflows/ci.yml, 150 lines, unchanged by this branch: git diff 1cf29eae..1a484125 -- .github
+empty): ci.yml:1-3 "NO cloud credentials, NO deploy job, NO repository secret"; the package job keeps the package as an
+artefact only on main and not for a pull request (ci.yml:142-149, `if: github.ref == 'refs/heads/main' &&
+github.event_name != 'pull_request'`, retention 7 days). No job deploys. (ci.yml:105 `az bicep install` installs the
+Bicep compiler: no login, no credential.)
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if needed, and the merge of step 5.
+
+1. THE PULL REQUEST. Re-read main (= 1cf29eae, else MAIN MOVES (B)) and the branch ref (= 1a484125). Base main, head
+   b2335/m180-mps-233-create-edit-ref-refusal, title pr-title.txt (80 characters), body pr-body.md. The gate scanned
+   both (results in VERDICT.md); an edit to either: scan again (gitleaks with its planted ghp_ control, the twelve-name
+   underscore-aware scan with its control).
+
+2. PROVE WHICH TREE THE CHECKS BUILT:
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/actions/runs?head_sha=1a4841253268bf6580a4829276b5d79524fc57f0&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/MPS-Commercial-Calculator <run id> 1a4841253268bf6580a4829276b5d79524fc57f0 <main sha40 at that moment>
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once and check the NEW run. rc 4 is NOT a match. The one
+   re-trigger is for a STALE merge ref only, never for a red job.
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/MPS-Commercial-Calculator PRNUM 1a4841253268bf6580a4829276b5d79524fc57f0 60 60 --min-checks 9
+   9 = the distinct check names on the head of the last merged MPS PR (PR 231, head 084724d4, GET 19:14: 17 check runs,
+   9 distinct names): Analyze (actions), Analyze (csharp), Analyze (javascript-typescript), Analyze (python), CodeQL,
+   dotnet (build Release, 0 warnings; test), package (I-4 layout; B2 scan; kept on main only, 7 days), python (demo
+   harness, infra static tests, deploy tooling), web (npm ci, lint, test, production build). The package job runs on a
+   pull request too (needs dotnet, web, python: ci.yml:122) and must read success; only its keep step (ci.yml:142-143)
+   is skipped. A package row "skipped" means a job it needs failed (PR 231's two older rows).
+   PR 231's head also carries two OLDER web failures (the Chrome flex-end/flow-end issue PR 232 fixed); this head is
+   built on main after PR 232, so any web failure here is NEW: rc 5 (MIXED) is not green, read the log.
+   Read the jobs and logs (GET):
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/actions/runs/<run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+   gh api -X GET repos/datasecau/MPS-Commercial-Calculator/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'Passed!|Failed!|Test Files|Tests  |found 0 vulnerabilities|markers found'
+   Expected (the seat's runs and the gate's re-runs): Api Passed 3713 of 3713 (base 3695), Engine 743, Import 198,
+   Release build 0 warnings; web vitest 149 files / 1750 tests, lint, production build and check-bundle rc 0. THE JOB
+   THAT CAN FAIL IS dotnet: the new cells P7, P8 and P9 race requests on hosted Linux for the first time (P9 waits up to
+   60 s). A red test = STOP: a new finding, never a re-run or a skip. If P9 alone is red by its timeout, the lock order
+   (QuoteEndpoints.cs:151-152) is the first suspect.
+   CODE SCANNING (analyses FIRST, then alerts):
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/MPS-Commercial-Calculator/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+   Required: rows csharp, javascript-typescript, python, actions for this PR, results_count 0; open alerts 0 on the PR
+   ref and repository-wide; head 1a484125...; mergeable true, state clean. No row = not yet analysed: wait, never read
+   it as 0. ANY NEW ALERT ON A CHANGED LINE IS A STOP: fixed by a new commit and a new gate, never dismissed. What a
+   csharp reader looks for here: a lock inside a lock (QuoteStore.RefHeldByOther: each quote's Lock under RefLock while
+   the caller holds its own quote's Lock; QuoteEndpoints.cs:151-152 two stacked `lock` statements), a public property
+   exposing a private Lock (QuoteStore.cs:192), and in tests a `lock` on a HashSet field and `Interlocked` statics.
+
+4. LAST READ BEFORE THE MERGE: branch ref = 1a484125...; main = the sha step 2 proved.
+   gh api -X GET repos/datasecau/MPS-Commercial-Calculator/git/matching-refs/heads/b2335 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/MPS-Commercial-Calculator/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file):
+   gh pr merge PRNUM --repo datasecau/MPS-Commercial-Calculator --squash --match-head-commit 1a4841253268bf6580a4829276b5d79524fc57f0 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+   No --admin and no bypass. If refused, stop and read why. (Gate scanned both files with #233; a different number
+   changes characters only in the number.)
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (1cf29eae) and its tree equals the head's tree
+   46581c24a89e758273e197bc597d211095a7c41c; its push run reads dotnet, web, python and package success and the four
+   Analyze rows success (the package job keeps deploy-mpscalc-<sha> for 7 days: a kept artefact, not a deploy);
+   code-scanning analyses at the new main sha results_count 0; open alerts 0.
+   gh api -X GET repos/datasecau/MPS-Commercial-Calculator/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:100]] | @tsv'
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/commits/<new main sha40>/check-runs?per_page=100' --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/code-scanning/analyses?ref=refs/heads/main&per_page=8' --jq '.[] | [.commit_sha, .category, .results_count] | @tsv'
+   gh api -X GET 'repos/datasecau/MPS-Commercial-Calculator/code-scanning/alerts?state=open' --jq 'length'
+   A red here is a NEW finding, never a re-run. Then the records pass reads FOR-RECORDS.md.
+
+MAIN MOVES (measured from 1cf29eae at 19:14).
+(A) THIS LANE NOW: steps 1 to 6 with main 1cf29eae; the new main's tree 46581c24.
+(B) ANY OTHER LANDING FIRST (none open at the gate): do not merge on this reading. In a scratch clone (never the project
+    checkout) `git merge-tree --write-tree <new main> 1a484125...` rc 0 AND `git diff --name-only 1cf29eae <new main>`
+    names none of the 28 paths and nothing under src/MpsCalc.Api/Quotes/**, src/MpsCalc.Api/Contracts/**,
+    tests/MpsCalc.Api.Tests/**, docs/api/**, web/src/api/**, web/scripts/sync-contract.mjs, .github/**,
+    Directory.Build.props, global.json = go on and prove the merge ref against the NEW main (step 2). A change to
+    docs/api/openapi.json on main = re-sync: a new commit and a new gate. A new test file in tests/MpsCalc.Api.Tests that
+    creates two quotes from one reference would go red under this rule: that is why the whole test dir is in the list.
+    NOT MEASURED by this gate. A listed path or a conflict = STOP: a new gate.
+
+A merge deploys nothing: no job in ci.yml deploys (ci.yml:1-3); deploying a kept package is a separate runbook step
+under the product owner's login, not in this landing. MPS hosted is a card per deploy. No line above reaches a hosted
+site or Azure, changes a setting, calls Jira, or messages a human.

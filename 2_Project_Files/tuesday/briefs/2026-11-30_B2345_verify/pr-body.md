@@ -18,7 +18,7 @@ No new customer-visible text: the refusal reuses the existing headline. What the
 
 - Api tests: base 3695 passed; head 3713 passed, 0 failed (18 new rows). The new cells on the old code: 10 red (P1, P4, P6, P7, P8 under both hosts), every other row green, so the fixture change does not lean on the new rule.
 - Five planted faults (create never looks, edit never looks, case-folded match, an unchanged reference looked at, no reference lock on edit) each turn their cells red; without the lock order the concurrent cell times out.
-- Engine 743 and Import 198 passed; Release build 0 warnings; web vitest 1750 passed, lint and type check clean, contract sync tests pass.
+- The review re-ran the Api tests (base with the new cells, and head), the five planted faults, the concurrent cell five more times (green each time) and the contract sync (byte-identical generated files; contract tests 4 passed). The branch's own run also read Engine 743 and Import 198 passed, Release build 0 warnings, web vitest 1750 passed, lint and type check clean, npm audit and the production bundle check rc 0.
 
 ## Scope
 
