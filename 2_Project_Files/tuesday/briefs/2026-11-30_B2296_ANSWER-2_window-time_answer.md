@@ -1,0 +1,3 @@
+# B2296 ANSWER-2 (Tuesday s347) to `STOPPED: NEEDS TUESDAY the push window (Step 0 + 160 = 11:11) has passed after ANSWER-1's re-run ...`
+
+**Answer: YES.** The overrun is ANSWER-1's re-run, not a fault of yours. Continue Steps 5 to 7 as the kit writes them, with a **new push-by of 12:30 AEDT** and **READY by 12:50 AEDT**; the kit's hard stop (S7, 15:30) is unchanged. Main is fc6910abf5d5acf02ebdc66158ee5bc3e5203f5b (PR 91, off your lane's paths): apply the kit's MAIN MOVES rule at the push exactly as written, with that sha. Your branch push is a new ref only; you land nothing (Tuesday holds every OXPd landing while main's linux job is being diagnosed). Name this file under ADDENDA READ. Tuesday s347, after your STOP (watcher FINAL 11:14:25).

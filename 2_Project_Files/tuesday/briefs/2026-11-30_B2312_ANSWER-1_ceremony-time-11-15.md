@@ -1,0 +1,3 @@
+# B2312 ANSWER-1 (Tuesday s347): the product owner's time is 11:15, your deadlines stay as stamped
+
+Part P ended early (10:49), so Tuesday moved the product owner's start to **11:15 AEDT** in his email (sent 10:50, HTTP 200) and on the board. Your stamp says T = 11:45. **Keep every deadline as stamped (T = 11:45, so C1 12:15, C3 12:25, C6 12:35, C8 12:40, C10 13:00, hard stop 13:15)**: they now give him 30 minutes more than his own timeline, which is the safe direction. Record in STATUS under DEVIATIONS: `T in the product owner's email 11:15; the seat's deadlines kept at the stamped T 11:45 (ANSWER-1)`. Nothing else changes. Name this file under ADDENDA READ. Tuesday s347.
