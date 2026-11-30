@@ -20,15 +20,33 @@ Sign-in ships after that (your card on the org-less admins = a).
 All commands go in a Terminal on this Mac. Tenant and subscription are the Secuura Founders Hub
 ones from `!CODING/Secuura/CLAUDE.md`.
 
-## 1. Sign in to the Secuura account
+**Revised 2026-12-01, after Kam's 09:14 paste:** the first version put the path in DOUBLE quotes; zsh reads the `!`
+in `!CODING` as a history reference ("event not found"), so the export failed and later commands
+used the Mac's global Azure sign-in, which points at the DEAD old tenant `4012a4e8-…`. **If Azure
+ever suggests `az login --tenant "4012a4e8-…"`, do NOT run it** (decommissioned 2026-06-25). Every
+path below is now in SINGLE quotes, where zsh leaves `!` alone. Do every step in the SAME
+Terminal window as step 1a.
+
+## 1a. Point Azure at Secuura's own sign-in folder (paste this line alone)
 
 ```bash
-export AZURE_CONFIG_DIR="/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.azure"
+export AZURE_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.azure'; echo "$AZURE_CONFIG_DIR"
+```
+It must print the path ending in `4_Credentials/.azure`. If it prints anything else or an error, stop.
+
+## 1b. Sign in to the Secuura account
+
+```bash
 az login --tenant efc17e5f-7637-4118-b92c-c5236d591cad
+```
+A browser opens; sign in as your Secuura login (`kam@philipcuffyahooco.onmicrosoft.com`). Then:
+
+```bash
 az account set --subscription a0ee7d32-2e4a-47a0-9a49-9c001817a545
 az account show --query "{tenant:tenantId, sub:id, user:user.name}" -o table
 ```
-Check the table shows tenant `efc17e5f-…` and subscription `a0ee7d32-…` before going on.
+**Check the table shows tenant `efc17e5f-…` and subscription `a0ee7d32-…` before going on.**
+Anything else (above all `4012a4e8-…`): stop and tell me.
 
 ## 2. Register the email provider (subscription-wide, so only you can do it)
 
@@ -53,8 +71,8 @@ az ad sp create-for-rbac \
   --name secuura-mail-claude-deploy \
   --role Contributor \
   --scopes /subscriptions/a0ee7d32-2e4a-47a0-9a49-9c001817a545/resourceGroups/secuura-mail-rg \
-  > "/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/secuura-mail-sp.json"
-ls -l "/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/secuura-mail-sp.json"
+  > '/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/secuura-mail-sp.json'
+ls -l '/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/secuura-mail-sp.json'
 ```
 The `ls` line should show `-rw-------` and a size above zero. Nothing secret is printed; a
 yellow warning about credentials is normal.
