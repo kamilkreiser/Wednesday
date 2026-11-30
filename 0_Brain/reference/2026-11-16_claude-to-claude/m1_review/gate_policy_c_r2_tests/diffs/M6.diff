@@ -1,0 +1,13 @@
+--- a/crates/coagent-policy/src/shell/mod.rs
++++ b/crates/coagent-policy/src/shell/mod.rs
+@@ -535,8 +535,9 @@
+     }
+     if let (true, Some((window, escapes_blanked))) = (collecting, unbracketed) {
+         if !cfg!(feature = "red_fetch_brackets_refused") {
+-            sink.respelled = scan.pieces[last_window..]
++            sink.respelled = already // QPC M-6
+                 .iter()
++                .chain(scan.pieces[last_window..].iter())
+                 .map(|p| p.replace(['[', ']'], ""))
+                 .collect();
+         }
