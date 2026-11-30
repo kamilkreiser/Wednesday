@@ -1,0 +1,36 @@
+deploy/azure: the Relay namespace's public endpoint admits one
+address, the egress address of the lab connector, under default deny;
+the server keeps its private endpoint.
+
+main.bicep: the namespace's publicNetworkAccess Disabled -> Enabled;
+one new parameter relayAllowedIpAddress (string, no default); one new
+resource, the network rule set default (publicNetworkAccess Enabled,
+defaultAction Deny, trustedServiceAccessEnabled false, one IP rule
+whose ipMask is the parameter, action Allow, no virtual network rule).
+The private endpoint, its private DNS zone and every other resource
+are unchanged. The address lives in the deployment's parameters file,
+never in the repository.
+
+README.md: the namespace bullet, the parameters sentence, how a change
+to the deployed group is checked (two what-if calls with the same
+parameters, before and after, that must differ exactly by the change),
+a design-change line under Known differences, and a section on the lab
+connector.
+
+site/azbridge/: the lab's stand-in for the site connector (Microsoft's
+Azure Relay Bridge), printer-to-server only: server.azbridge.yml for
+the server VM (the hybrid connection to the server's HTTPS port on the
+VM's loopback address) and lab.azbridge.yml for the lab host (one
+address of that host, port 443, to the same hybrid connection), IPv4
+only, with three placeholders and no key, connection string or shared
+access signature.
+
+Checked by the compiled template (0 warnings; it differs from the
+deployed one by the parameter, the rule set and the namespace's
+publicNetworkAccess) and by two read-only what-if calls against the
+deployed group that differ exactly by the change. Nothing is deployed.
+A deployment applies the namespace before its rule set; the rule set
+has to deny first. The namespace still holds its default shared access
+rule and key-based access.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
