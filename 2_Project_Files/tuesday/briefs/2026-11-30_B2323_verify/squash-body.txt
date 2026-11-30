@@ -1,0 +1,36 @@
+src/Datasec.Suite.Lab/Commands/Oxpd1 (the lab tool's oxpd1 echo) and
+two test folders. One commit, 7 files (6 modified, 1 added).
+
+oxpd1 echo opened its credentials file twice: once to refuse a file
+whose names hold ADMIN, once for the guest value. A named pipe fed
+once (one writer, one line) was read by the first open, and the
+second open then waited for a writer that never came, before any run
+folder was made. CredentialsFile.ReadForEcho now reads the file ONCE
+for both: a line whose name holds the word, in any case and on any
+line, ends the read with the refusal and no value; otherwise the
+first line of the name gives the value by the landed rule of Read
+(the unquote moved into a shared Unquoted). NameHolding, whose only
+caller was the echo, is removed. Exit codes, texts and the order of
+the refusals are unchanged. The result is a plain readonly struct,
+so no generated text holds the value. One README Limits sentence.
+
+The Universal Print token holder tests gain Expect.GetWithin: the
+holder's GetAsync with a token linked to the test's and cancelled at
+the folder's 10 s guard, and a wait that ends at the guard whether or
+not the call reads that token; a call still running at the guard, or
+ended by it, is a TimeoutException naming the helper and the cell.
+No retry and no skip. The holder itself is unchanged.
+
+Checked by 4 new test cases: E12 (3 rows, Unix only, returns at once
+on Windows) feeds a real mkfifo pipe once and is red before the code
+change (the rows guest and other name, bounded at 20 s, a waiting
+second open released by one empty open for writing); T16 plants a
+seam that throws, hangs the Universal Print test executable with an
+unbounded get, and with GetWithin ends at 10 s with the named
+timeout, then pins today's behaviour (the unfinished call joined,
+ObjectDisposedException at Dispose, the seam's answer not disposed).
+The whole solution total 3484 on Linux and Windows, failed 0, and 6
+planted faults each seen red by their own cell. No device, tenant or
+host was used. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

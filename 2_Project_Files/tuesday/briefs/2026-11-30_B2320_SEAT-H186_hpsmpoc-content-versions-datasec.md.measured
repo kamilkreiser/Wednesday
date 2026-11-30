@@ -1,0 +1,60 @@
+# B2320 measured claims (drafter, read-only; 2026-11-30 11:44-11:55 AEDT)
+Scratch: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2320/ (h = tarball of 80970380; h2 = clone of h with the build applied)
+
+S01 `date` 11:44:47; `gh api -X GET repos/datasecau/HPSM-POC/branches/main` -> 633e8253d7e7402a8f7dc05828ad92541b041280 "Web: the Home phase-flow section no longer names Datasec (banner, heading and to..."; open PRs: `338 b2315/h185-remove-datasec-mentions 80970380b93e1d6b39f07a55d659e24674417e4e`; `branches/b2315/h185-remove-datasec-mentions` -> 80970380b93e1d6b39f07a55d659e24674417e4e.
+S02 `gh api -X GET .../pulls/338` 11:49:06 -> `state open merged false base 633e8253... head 80970380... mergeable blocked`; `.../pulls/338/files` -> 25 files (list in the B2321 kit THE DELTA); check-runs at 80970380: CodeQL, gitleaks, infra, web build completed success; api, api on SQL Server x2, 8 e2e shards, vitest in_progress.
+S03 `/usr/bin/grep -n 'A new version, not an edit' web/src/content/PROVENANCE.md` -> line 12 (count 1).
+S04 `/usr/bin/grep -rn -i -E 'hash.?mismatch|ContentHash *!=|...' api/src` -> AssessmentEndpoints.cs:650, :657, :684, :694; FindingEndpoints.cs:152; Reporting/ReportingIntegration.cs:223; README.md:48 (ADR-A04). `awk 'NR==11||NR==14' api/src/HpsmPoc.Api/appsettings.json` -> `"SeedDirectory": "SeedContent"`, `"ContentSeedDirectory": "SeedContent",`.
+S05 `cat -n web/src/content/registry.ts` (1-130): imports :7-15, PACKAGE_HASHES :24-34 (0.7.2 at :33), RAW_PACKAGES :76, playbookPackage :92, snapshotStartPackage :96. `cat -n web/scripts/client-content.mjs` SOURCES :12-38 (0.7.2 :21, 0.1.4 :27). `/usr/bin/grep -rn -E '5173dcd4d0fa|774164ccc6f7|6afb1222114346e9|76670e238d3d5def'` over the tree -> only PROVENANCE.md:18-19, registry.ts:33, content-072.test.ts:27,28,73,122 (0 under api/).
+S06 `cat -n HostedDemo.cs` 1-120: DraftRuleset :35-36; CheckSeedRuleset :76-81 (ordinal compare). Program.cs:96 ValidateLoaded; :98 the start-log line "Hosted demo: submits on the DRAFT ruleset {Ruleset} are SCORED...". appservice.bicep:143 `{ name: 'HostedDemo__DraftRuleset', value: 'snapshot-policy-aligned@0.1.4' }`; test_security_baseline.py:278; HostedDemoTests.cs:31.
+S07 `gh api -X GET .../pulls/323` -> title "Snapshot questions reordered and reworded, two answers added, in a new question-set version", merge 243400ddbaa6f1bce4dbb37ccf01e51a272b478f, head 4522ff22...; body Deploy notes 1-5; `.../pulls/323/files?per_page=100` -> 45 files (listed in the drafter report).
+S08 `paths.py` (JSON walk) over 0.1.4 / 0.7.2 source and client copies: source ruleset 128 strings (54 controls/*/provenance/sourceRef, 54 recommendations/*/provenance/sourceRef, 13 findingRules/*/remediation/action, 5 sections/*/provenance/note, 1 ruleset/title, 1 ruleset/notes); source package 3 (1 modules/*/blocks/*/text, 1 questionSets/*/description, 1 questionSets/*/questions/*/provenance/note); client ruleset 14 (13 actions + title); client package 2. Action rules: R-001 R-002 R-003 R-005 R-006 R-007 R-008 R-009 R-010 R-011 R-014 R-015 R-016 (13 of 16; R-004, R-012, R-013 read "The recommended action is being finalised."). Callout: module `snapshot-assessment`, block index 0, kind callout; set `snapshot` ruleset {snapshot-policy-aligned, 0.1.4}.
+S09 `/usr/bin/grep -rn -E 'Ruleset[A-Za-z.]*\.Title|...'` -> ReportModelBuilder.cs:74 (stamp), :76 (ReportCover). Web screen display of the ruleset title: not found by that search (UNMEASURED whether a screen shows it).
+S10 placeholder.ts:7 `const ONLY_BEING_FINALISED = /^[^.]*\bbeing finalised\b[^.]*\.?$/i;`; placeholder.test.ts:10 passes the OLD action as input, expected false.
+S11 `python3 -I -B gen2320.py <h2>`: rs_file b41d6f15aa2c8cc73c83efccde3bbe37502a5ef739bf0d56da7686e710c0c119; rs_canon sha256:a2b1af0905a2b63a04828157fcb8cef643cfeaa8bad5d47e99f36f584d968d91; pkg_file 158b540511163048c388a21e67f79d57b3385c83623a828fe49963820c2ccf7b; pkg_canon sha256:7e9a6f4acc53d5849fda335cb99f208ddafd33f7bba10a6a75a11731f89fe2ca; ruleset bytes 133192; package bytes 209434; 4 files written; GEN2320 OK rc 0. Rerun: "REFUSED: ... exists; never overwritten" rc 2. Tampered-source control: "REFUSED: ... sha256 325ae4b2... is not the pinned 6afb1222..." rc 2. Round-trip of both sources True; canonical of 0.1.4 / 0.7.2 = pinned 774164cc... / 5173dcd4... (True, True). After freezing EXPECT: `--check-only` on h rc 0. `shasum -a 256 gen2320.py` 492e1a9fa98a889947c86f7ce49e7df5719ba06e6343976ce045af182aef2fef, 165 lines.
+S12 `diffpaths.py` (port of content-072.test.ts:44-61): control 0.1.3->0.1.4 = 11; 0.1.4->0.1.5 = 15 (13 actions, title, version); 0.7.2->0.7.3 = 4 (modules#snapshot-assessment.blocks, package.version, questionSets#snapshot.description, questionSets#snapshot.ruleset.version). `cmp` web source vs seed: equal x2. client-content.mjs (2 SOURCES lines added in h2; node v24.21.0): --check rc 1 naming the 2 new sources; write "[client-content] wrote 23 client copies"; --check "23 client copies match their sources" rc 0; `diff -rq` client/ vs base: only the 2 new files; sha256 e587d2bd1a317f29fda4aea2b851a32cf91a026da2fe04301cd05f99b89b6b9b (0.7.3), c3d0c983f1e487e190df8956be34695c8f42201f826d6595a83d4148fcb52b55 (0.1.5); `grep -c -i datasec` 0, 0 (control 0.1.4 client: 14).
+S13 `/usr/bin/grep -rn -E '0\.7\.2|0\.1\.4|...'` over api/tests and the web test files -> the D3 "Moved" lines (file:line as written in the kit).
+UNMEASURED: vitest, lint, typecheck, build, dotnet build/test, infra pytest, the page walk, the e2e shards; whether Partner may GET the ruleset endpoint on UAT.
+
+# Tuesday s348 stamp measurements, written at 12:09:50 (reads by gh api -X GET at main ad9b924e; runs in fleet/state/s348/d2320)
+cb6ddf0a | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+77ec34ad | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+2a5a3495 | same read: appsettings.json:11 names SeedContent (the folder the API loads)
+f857e514 | gh api contents appsettings.json @ad9b924e, sed -n 11p -> "SeedDirectory": "SeedContent"
+1aca48bc | same read: HostedDemo.cs:36 DraftRuleset property (bound from HostedDemo:DraftRuleset)
+9ad7e61f | gh api contents HostedDemo.cs @ad9b924e, sed -n 35,36p -> the DraftRuleset summary naming snapshot-policy-aligned@0.1.4 and "public string? DraftRuleset { get; set; }"
+0aa95f5c | same read: Program.cs:96 calls HostedDemoLocks.ValidateLoaded
+87a5ea49 | gh api contents Program.cs @ad9b924e, sed -n 96p -> HostedDemoLocks.ValidateLoaded(hostedDemo, app.Services.GetRequiredService<RulesetCatalog>());
+f8c0bb6e | Program.cs:98 -> app.Logger.LogWarning("Hosted demo: submits on the DRAFT ruleset {Ruleset} are SCORED and labelled DRAFT ...")
+2b23ce0d | gen2320.py <d2320>/h2 (already built) -> rc 2 "REFUSED: web/src/content/rulesets/snapshot-policy-aligned.v0.1.5.json exists; never overwritten" (fleet/state/s348/m2320/gen-again.out)
+ab90129e | same run as 5fd1e52f
+bfe3a186 | same run as 5fd1e52f
+5fd1e52f | env -C <d2320>/h2/web node24 scripts/client-content.mjs --check -> rc 0 "[client-content] 23 client copies match their sources" (fleet/state/s348/m2320/cc-check.out)
+f72ab139 | a route the seat walks at Step 5; its count is the seat's measurement (base control must read >= 1)
+7432eba5 | the page walk's "datasec" count is the seat's Step 5 measurement (drafter: the two new client copies hold 0, control 0.1.4 copy 14, sidecar S12)
+aef73662 | same run as 2a891541
+2a891541 | '/Volumes/Datasec_DEV/!CODING/Datasec/HPSM-POC/.tools/dotnet-10.0.404/dotnet' --version -> 10.0.404
+f1924d75 | same read as 1aca48bc
+1602fa18 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+3ccec702 | python3 -I -B gen2320.py <d2320>/h --check-only -> rc 0, the four frozen hashes (rs_file b41d6f15..., rs_canon a2b1af09..., pkg_file 158b5405..., pkg_canon 7e9a6f4a...), "CHECK ONLY: nothing written" (fleet/state/s348/m2320/gen-check.out)
+edb87ac5 | gh api contents infra/modules/appservice.bicep @ad9b924e, sed -n 143p -> { name: 'HostedDemo__DraftRuleset', value: 'snapshot-policy-aligned@0.1.4' }
+91dc9a1d | same read: bicep:143 reads snapshot-policy-aligned@0.1.4 at main
+230b2da1 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+ca66bc5a | shasum -a 256 fleet/state/s348/d2320/scripts/gen2320.py | cut -c1-16 -> 492e1a9fa98a8899
+5ee03f52 | grep -c "GEN2320 OK" gen2320.py -> 1 (the success line exists in the program; the write run is the seat's)
+533f9c38 | same as 4ea6902a (the command whose output that is)
+4ea6902a | client-content.mjs:100 prints `[client-content] wrote ${SOURCES.length} client copies`; SOURCES length 23 on the built tree (the --check run above printed 23)
+f3acd3e5 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+7b5f648e | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+dcf2d335 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+e6330f7b | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+19e06444 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+7adb5102 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+fb638ece | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+6a4b2cdf | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+4776770f | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+4fafad80 | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+ba35f77f | not an asserted value: a command, path or file name the seat runs or writes; nothing for Tuesday to measure at the stamp
+a8d6dc41 | app-setting name; at main bicep:143 names HostedDemo__DraftRuleset (edb87ac5)
+3fe66c0d | the count of SeedContent files the API package gains (2) is a seat FOR TUESDAY output, checked by the deploy kit
+d6ecc072 | the value the seat sets at P7/P8 and the deploy kit sets on UAT; at main bicep:143 still reads 0.1.4 (edb87ac5); the new value is the frozen target, measured by the seat
