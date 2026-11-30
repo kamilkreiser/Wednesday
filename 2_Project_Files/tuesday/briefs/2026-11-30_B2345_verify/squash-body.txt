@@ -1,0 +1,23 @@
+src/MpsCalc.Api/Quotes/QuoteStore.cs, QuoteEndpoints.cs (MPSCALC-233; the
+product owner's 2026-11-30 ruling: create and edit refuse a taken
+reference):
+- POST /api/v1/quotes with a quoteRef that the current version of another
+  stored quote holds (the same UTF-16 code units: no trimming, no case
+  folding) answers the existing 400 BAD_REQUEST with the existing headline
+  and no entry, and stores nothing. It comes after every existing check.
+- PATCH .../draft that changes quoteRef to one another quote holds is
+  refused the same way, after every existing check (a stale revision is
+  still 409, a missing price reason is still PRICE_REASON_REQUIRED). A
+  blank reference, and one the edit leaves as it was, are not looked at,
+  so a quote stored before this rule with a shared reference still saves.
+- A draft edit takes the store's reference lock before the quote's own
+  lock, the order every other taker of that lock already keeps.
+tests/MpsCalc.Api.Tests: nine cells per host (P1 to P9) in
+QuoteApiTests.RefUnique.cs. The fixtures give each quote a test makes its
+own reference (UniqueRef, OwnRef and fresh references); no assertion or
+expected value of an existing test changes.
+docs/api/openapi.json, docs/API.md: the rule. info.version is unchanged.
+web/src/api/generated: regenerated from the contract (generated files
+only).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
