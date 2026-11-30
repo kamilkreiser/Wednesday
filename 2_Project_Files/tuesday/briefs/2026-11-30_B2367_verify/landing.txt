@@ -1,0 +1,22 @@
+LANDING (head-pinned squash; the PR number left as <n>):
+
+gh pr merge <n> --squash --match-head-commit 9eb8434b828d1ccd634c10d9730c211174b2c5ce
+
+PR BODY DRAFT (every workflow or deploy sentence cites the line of .github/workflows/ci.yml at 9eb8434b that settles it):
+----------------------------------------------------------------------
+OXPd panel: the Teams pages (the joined teams, a team's channels and the scan page of a channel) as pure renderers over their own view models, with their cells
+
+This adds 9 files under src/Datasec.Suite.Panel/Apps/Teams/ and tests/Datasec.Suite.Panel.Teams.Tests/ and changes no existing file. The pages are pure functions of their own view models: no route, no project reference and no package is added, and the launcher still shows Teams as not available. Every name is encoded through PanelHtml.Text and shortened, every handle, cursor and form key passes PanelHtml.Handle before any markup is built, every address stays under /panel/teams/ or the landed shell paths, and each list page holds at most 25 entries.
+
+Cells: TeamsPageTests TM01 to TM10 (22 test cases); the test project goes from Total 1 to Total 22.
+
+CI: this pull request runs the ci workflow because ci.yml line 8 triggers on pull_request. The workflow holds only read access to the repository contents (ci.yml lines 11-12). The linux and windows jobs restore in locked mode (lines 41 and 102), build Release (lines 43 and 104) and run the whole solution's tests (lines 49 and 107). Each job then publishes src/Datasec.Suite.Server into a local out folder on the runner (lines 79 and 110) and runs the release guard over it (lines 81 and 112). The linux job builds a container image locally with docker build and pushes it nowhere (line 83). The secret-scan job checks the history, the working tree and every stored object with gitleaks 8.30.1 behind a planted control (job at line 114, scanner pinned at line 130). The rules job runs the build unit tests against FLOOR=121 (lines 245-250) and repo_rules.py (line 252). Nothing in the workflow deploys, releases or publishes anywhere outside the runner (no step after lines 83, 112 and 252 sends an artefact anywhere).
+
+The push run of this head (actions run 46412438986, attempt 1) is green on all four jobs: linux total 3552 failed 0, windows total 3552 failed 0, GUARD clean 32/33, RULES clean (914 files), unit 121 against floor 121.
+
+CodeQL is not part of ci.yml. It runs as the repository's code-scanning default setup (csharp, python, actions) on this pull request, and it should be green before the squash.
+
+Not built here (for later lanes): the host routes under /panel/teams/, the handle table (a handle must never be a team or channel id), checking the form key and the team and channel handles again on the server at POST, and the launcher link.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+----------------------------------------------------------------------

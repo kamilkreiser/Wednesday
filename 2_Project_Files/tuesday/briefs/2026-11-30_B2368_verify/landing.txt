@@ -1,0 +1,26 @@
+LANDING (head-pinned squash; the PR number left as <n>; run under the project's GH_CONFIG_DIR):
+
+gh pr merge <n> --squash --match-head-commit 2de6703d65aa9c62a26d4a2d1b64ffdb377d43fe
+
+Before it: the pull request's head must still be 2de6703d65aa9c62a26d4a2d1b64ffdb377d43fe, main still e5322eb4 (or only a sibling panel lane's squash ahead), and the pull request's own checks (the four ci.yml jobs and CodeQL) green.
+
+---- PR BODY DRAFT ----
+Title: OXPd panel: the SharePoint pages as pure renderers over their own view models
+
+Adds the SharePoint pages of the panel browser in src/Datasec.Suite.Panel/Apps/SharePoint/: the site list with one GET search form, a site's libraries, a library folder, and the scan page with one field per offered column (at most 10). Each page is a pure function of its own view model; the Panel gains no project or package reference. Every name is encoded and shortened, every handle, cursor, field and form key passes the handle rule before the page is built, every address is a path under /panel/, and a list page shows at most 25 entries.
+
+Tests: tests/Datasec.Suite.Panel.SharePoint.Tests gains SharePointPageTests (SP01 to SP13, 33 test cases) and the byte copy of PageScan.cs. 10 files added, none changed.
+
+Workflow (ci.yml at 2de6703d):
+- This head's push already ran the workflow, which triggers on a push to a branch matching 'b[0-9]*/**' (ci.yml:4-7); opening this pull request runs it again (ci.yml:8).
+- The workflow holds read-only repository permissions (ci.yml:11-12).
+- The linux job (ci.yml:24) restores in locked mode (ci.yml:41), builds Release (ci.yml:43), tests the whole solution with no selector (ci.yml:49), publishes src/Datasec.Suite.Server for linux-x64 (ci.yml:79) and runs the release guard on it (ci.yml:81).
+- The windows job (ci.yml:85) does the same: locked restore (ci.yml:102), build (ci.yml:104), test (ci.yml:107), publish for win-x64 (ci.yml:110), release guard (ci.yml:112).
+- The secret-scan job (ci.yml:114) runs gitleaks 8.30.1 (ci.yml:130) over the history and the tree (ci.yml:146, ci.yml:149).
+- The rules job (ci.yml:231) holds the unit-test floor at 121 (ci.yml:245-250) and runs the repository rules (ci.yml:252).
+- At 2de6703d all four jobs (linux ci.yml:24, windows ci.yml:85, secret-scan ci.yml:114, rules ci.yml:231) completed with success.
+
+Deploy: nothing deploys. The workflow's only jobs are linux, windows, secret-scan and rules (ci.yml:24, ci.yml:85, ci.yml:114, ci.yml:231), and the publish steps write to the runner's out/ folder only (ci.yml:79, ci.yml:110). No route serves these pages yet; the host routes and handle table are a later change.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---- END PR BODY DRAFT ----
