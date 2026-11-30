@@ -19,7 +19,7 @@ The first and second checks' harnesses (`coagent/tools/tmp/qgbb/bd53c1/` and `co
 
 ## 3. The proofs (CLOSED list; each with a control that MUST report, else `STOP Q2` once per proof)
 - **R1 scope.** Exactly the two paths. Control: `55f64a1 d37f2d1` reports four.
-- **R2 DAEMON.md.** The change is inside §8 "Decisions" and replaces only the sentence F-1 names (the lines `-820..822`/`+820..822` of `git diff -U0`); with whitespace runs made one space the rest of the file is equal. Control: one changed byte elsewhere is reported.
+- **R2 DAEMON.md.** The change is inside §8 "Decisions" and replaces only the sentence F-1 names (the one hunk `@@ -821,3 +821,3 @@` of `git diff -U0`, read by the coordinator); with whitespace runs made one space the rest of the file is equal. Control: one changed byte elsewhere is reported.
 - **R3 BACKLOG.** `d37f2d1` is a byte prefix of the head; three lines appended. Control: one flipped byte in the old part is reported.
 - **R4 tests.** At `3ab8f12`: `cargo fmt --all --check`; `--test gbb_gate` (2) and `--test la_wrap` (10). Control: `--list` of `coagent-daemon` equal at both SHAs (350).
 - **R5 the words (the heart).** Each sentence read AS WRITTEN, alone:
