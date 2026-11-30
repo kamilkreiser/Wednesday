@@ -1,0 +1,28 @@
+PR TITLE
+OXPd 1.x client: the scrub finds every occurrence of every secret value in the text as it came and replaces overlapping ones as one run; doc texts name the shown envelope and mark how a device presents the credential UNMEASURED
+
+PR BODY (draft; head b2374/x157-w1-scrub-order @ e36b01d1f264a5d54cfde00525af421b0890fe98, base main)
+## What changes
+- `Oxpd1Soap.Scrub` collects every ordinal occurrence of every non-empty secret value in the text as it came, joins occurrences that overlap (one value inside another, two values that share characters, a value overlapping itself, chains of any length) and writes one `[removed:password]` per joined run. The record file and every fault code (read, write, echo, context, scan) and the answer mask go through it, so no part of the admin password or a sign-in agent's network password stays when one contains the other or they overlap. For values that do not overlap the scrubbed text is the earlier one.
+- `Oxpd1WriteResult.Request`'s summary names the shown envelope for a call whose record carries a network credential.
+- `Oxpd1NetworkCredential` and `Oxpd1SignInAgent` summaries say "the record carries", quote HP's common.xsd ("to be used when accessing the URI") and mark how a device presents the credential UNMEASURED. README: one sentence on overlapping values; the cells list gains `ScrubOrderTests`.
+- New cells `ScrubOrderTests`: O01 (7 rows, the scrub itself) and O02 (6 rows, the record and fault code of an executed register against the stub device; the stub's answers are the cells' assumption of a device). Red first: 5 rows red against the earlier method, all green after.
+
+## Checks
+- The workflow runs on a push to `main` or a `b[0-9]*/**` branch and on every pull request (`.github/workflows/ci.yml` lines 3-9).
+- linux: locked restore, Release build, test, publish of the server for linux-x64 and the release guard (`ci.yml` lines 41, 43, 49, 79, 81). Branch push run: total 3653, 3649 passed, 4 skipped, failed 0, `GUARD: clean (32 files)`.
+- windows: the same chain for win-x64 (`ci.yml` lines 102, 104, 107, 110, 112): total 3653, 3632 passed, 21 skipped, failed 0, `GUARD: clean (33 files)`.
+- secret-scan: gitleaks 8.30.1 with planted controls, the history, the checkout and every stored object under a neutral name (`ci.yml` lines 130, 141, 146, 149, 152-229): no leaks found.
+- rules: build unit tests with floor 121 and the repository rules (`ci.yml` lines 245, 246, 252): ran 121, `RULES: clean (936 files)`.
+- Totals equal the base's 3640 plus the 13 new rows; skipped counts equal the base's on both legs.
+- CodeQL: the pull request's own run (not part of `ci.yml`); read it before landing.
+- Mutants: 5 of 5 matched their expected red cells (list order, longest first, network password first, runs not joined, write fault code not scrubbed).
+
+## Not in this change
+- No cell validates the sent agent body against HP's schema (owed).
+- How a device presents the credential is unmeasured; nothing here was run against a device.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+MERGE (after the pull request's own checks, CodeQL included, are green on this head; main has moved to 2fa9e207 with three disjoint panel test files)
+gh pr merge <n> --squash --match-head-commit e36b01d1f264a5d54cfde00525af421b0890fe98

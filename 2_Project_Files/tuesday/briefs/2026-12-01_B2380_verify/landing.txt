@@ -1,0 +1,28 @@
+PR TITLE
+OXPd panel: cells for the name cut at each place the Teams, SharePoint and Mailflow pages show a name, for the Cc line's own bound and for the message page's footer
+
+PR BODY
+Adds ten test cells in three new files, one in each panel app test project: TeamsNameCutTests (TN01, TN02), SharePointNameCutTests (SN01 to SN04) and MailflowFollowUpTests (MN01 to MN04).
+
+They pin the display-name cut (77 characters and three dots) at each of the thirteen places the Teams, SharePoint and Mailflow pages show a name that no cell pinned before, the Mailflow Cc line's own bound (ten recipients shown, the rest counted, beside a To line that keeps its own), and the Mailflow message page's footer in place after the no-body line. Every name and address in the cells is synthetic (addresses under example.test).
+
+Three new files under tests/Datasec.Suite.Panel.Teams.Tests/, tests/Datasec.Suite.Panel.SharePoint.Tests/ and tests/Datasec.Suite.Panel.Mailflow.Tests/; no existing file changes, no product file, no package, no project reference, no lock file and no change to .github/workflows/ci.yml.
+
+Tests: the Teams, SharePoint and Mailflow test executables print Total: 24, 37 and 25, each Failed: 0; the whole solution reports 3650 tests, 0 failed, on both hosted legs. Each new cell was turned red by a one-edit change to the page code it pins (sixteen such changes, each undone).
+
+Workflow and deploy:
+- This workflow runs on a push to main or to a b<digits>/ branch, on every pull request, and by hand (ci.yml lines 3-9).
+- Its token can only read the repository contents (ci.yml lines 11-12).
+- The linux job restores in locked mode, builds, runs the tests under a 480-second bound, publishes the server to the runner's own out/linux folder and runs the release guard over it (ci.yml lines 40-81).
+- The linux job builds the container image on the runner only; the workflow has no image push, registry login, upload or deploy step (ci.yml lines 82-83; no job besides linux, windows, secret-scan and rules exists, ci.yml lines 24, 85, 114, 231).
+- The windows job restores in locked mode, builds, tests, publishes to the runner's out/windows folder and runs the release guard (ci.yml lines 101-112).
+- The secret-scan job fetches gitleaks 8.30.1 and scans the history, the working tree and every stored object, with planted controls (ci.yml lines 114-229; the version at line 130, the scans at lines 144-150 and 229).
+- The rules job requires at least 121 unit tests of the build tools and runs the repository rules (ci.yml lines 243-252).
+- Nothing is deployed or released by this change or by this workflow (ci.yml lines 24-252 hold no deploy step).
+
+Still open, for later changes: the OneDrive pages' four name places are not pinned one by one.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+MERGE (after the pull request's own CodeQL run and its ci checks are green on this head)
+gh pr merge <n> --squash --match-head-commit 72f9a538b439feeaac6bc130f53e0a986575632a

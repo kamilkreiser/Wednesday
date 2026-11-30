@@ -1,0 +1,252 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+      - 'b[0-9]*/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  linux:
+    name: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: setup-dotnet
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+      - name: restore
+        run: dotnet restore --locked-mode
+      - name: build
+        run: dotnet build -c Release --no-restore
+      - name: test
+        run: |
+          bound=480
+          diag="$RUNNER_TEMP/diag"
+          set +e
+          timeout -k 30 "$bound" dotnet test -c Release --no-build --long-running 60 --xunit-diagnostics on --diagnostic --diagnostic-verbosity Information --diagnostic-synchronous-write --diagnostic-output-directory "$diag" 2>&1 | tee "$RUNNER_TEMP/test.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          files=0
+          finished=0
+          reports=0
+          for file in "$diag"/*.diag; do
+            if [ -f "$file" ]; then
+              files=$((files + 1))
+              if grep -q -F '  Finished: ' "$file"; then finished=$((finished + 1)); fi
+              reports=$((reports + $(awk 'index($0, "[Long Running Test] ") { n++ } END { print n + 0 }' "$file")))
+            fi
+          done
+          echo "TEST-STEP: dotnet test rc $rc, bound $bound s; diagnostic files $files, with a Finished line $finished; long-running reports $reports"
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "TEST-STEP: the bound of $bound s was reached. The cells still running or slow, from the test platform's own diagnostic files:"
+            if [ "$files" -gt 0 ]; then
+              awk 'i = index($0, "[Long Running Test] ") { s = substr($0, i + 20); e = index(s, ", Elapsed: "); if (e) last[substr(s, 1, e - 1)] = substr(s, e + 11) } END { n = 0; for (c in last) { print "STILL RUNNING OR SLOW: " c " elapsed " last[c]; n++ } if (n == 0) print "STILL RUNNING OR SLOW: none reported" }' "$diag"/*.diag | sort
+            fi
+            for file in "$diag"/*.diag; do
+              if [ -f "$file" ] && ! grep -q -F '  Finished: ' "$file"; then
+                echo "NOT FINISHED: ${file##*/}, its last 15 lines:"
+                tail -n 15 "$file" | cut -c 1-400
+              fi
+            done
+            exit 1
+          fi
+          if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          grep -E -i 'total: +[1-9]' "$RUNNER_TEMP/test.log"
+      - name: publish
+        run: dotnet publish src/Datasec.Suite.Server -c Release -r linux-x64 --self-contained false -o out/linux
+      - name: release guard
+        run: python3 -I build/release_guard.py out/linux
+      - name: container image
+        run: docker build -f packaging/linux/Dockerfile -t datasec-suite-server:ci .
+
+  windows:
+    name: windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: setup-dotnet
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          global-json-file: global.json
+      - name: restore
+        run: dotnet restore --locked-mode
+      - name: build
+        run: dotnet build -c Release --no-restore
+      - name: test
+        run: |
+          dotnet test -c Release --no-build 2>&1 | tee "$RUNNER_TEMP/test.log"
+          grep -E -i 'total: +[1-9]' "$RUNNER_TEMP/test.log"
+      - name: publish
+        run: dotnet publish src/Datasec.Suite.Server -c Release -r win-x64 --self-contained false -o out/windows
+      - name: release guard
+        run: python -I build/release_guard.py out/windows
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: fetch and verify the scanner
+        run: |
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/scanner.tar.gz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/scanner.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/scanner.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          "$RUNNER_TEMP/gitleaks/gitleaks" version
+      - name: planted control
+        run: |
+          mkdir -p "$RUNNER_TEMP/plant"
+          head='gh'
+          tail='p_aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5n'
+          printf 'value = "%s%s"\n' "$head" "$tail" > "$RUNNER_TEMP/plant/planted.txt"
+          rc=0
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir "$RUNNER_TEMP/plant" --no-banner --redact --ignore-gitleaks-allow --exit-code 1 || rc=$?
+          echo "PLANTED-CONTROL secret-scan: rc $rc"
+          test "$rc" -eq 1
+      - name: scan the history
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" git . --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+      - name: scan the working tree
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir . --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+      - name: scan every stored object under a neutral name
+        run: |
+          if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then echo "NEUTRAL-SCAN: the checkout holds an ignore file of the scanner"; exit 1; fi
+          neutral_export() {
+            mkdir "$2"
+            git -C "$1" cat-file --batch-all-objects --batch-check='%(objecttype) %(objectname) %(objectsize)' > "$2.list"
+            block=$(for i in $(seq 1 1344); do printf 'a plain line of the second copy\n'; done)
+            while read -r kind id size || [ -n "$kind" ]; do
+              { printf 'stored object %s\n' "$id"; git -C "$1" cat-file -p "$id"; } > "$2/$id.txt"
+              { printf '%s\n' "$block"; cat "$2/$id.txt"; } > "$2/$id.second.txt"
+            done < "$2.list"
+            find "$2" -type f -exec wc -c {} + | awk -v list="$2.list" '
+              BEGIN { while ((getline line < list) > 0) { split(line, field, " "); kind[field[2]] = field[1]; size[field[2]] = field[3]; listed++ } }
+              { name = $NF; sub(/.*\//, "", name); id = name; if (sub(/\.second\.txt$/, "", id)) second[id] = $1; else if (sub(/\.txt$/, "", id)) first[id] = $1 }
+              END {
+                wrong = 0
+                for (id in kind) {
+                  if (!(id in first) || !(id in second) || second[id] != first[id] + 43008) wrong++
+                  else if (kind[id] != "tree" && first[id] != size[id] + 55) wrong++
+                  else if (kind[id] == "tree" && (size[id] > 0) != (first[id] > 55)) wrong++
+                }
+                printf "NEUTRAL-EXPORT: listed %d, copies of the right length %d, wrong %d\n", listed, 2 * (listed - wrong), wrong
+                exit (wrong > 0 || listed == 0)
+              }'
+          }
+          found_in() {
+            sed -n -E 's/.*leaks found: ([0-9]+).*/\1/p' "$1"
+          }
+          p="$RUNNER_TEMP/plant-repo"
+          head='gh'
+          tail='p_aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5n'
+          git init -q "$p"
+          mkdir -p "$p/node_modules" "$p/gone" "$p/cut" "$p/folder-$head$tail"
+          n=0
+          for name in a.txt package-lock.json node_modules/a.js x.png first-bytes.txt gone/yarn.lock; do
+            n=$((n + 1))
+            if [ "$name" = first-bytes.txt ]; then printf '%%PDF-1.7\n' > "$p/$name"; fi
+            printf 'value = "%s%s"\nplanted file %s\n' "$head" "$tail" "$n" >> "$p/$name"
+          done
+          printf 'no value in this file\n' > "$p/name-$head$tail.txt"
+          printf 'no value in this file either\n' > "$p/folder-$head$tail/b.txt"
+          head -c 124915 /dev/zero | tr '\0' 'x' > "$p/cut/package-lock.json"
+          printf '\nvalue = "%s%s"\nplanted across the read cut\n' "$head" "$tail" >> "$p/cut/package-lock.json"
+          git -C "$p" add -A -f
+          git -C "$p" -c user.name=planted-control -c user.email=planted-control@invalid commit -q -m 'planted: nine files'
+          git -C "$p" rm -q gone/yarn.lock
+          git -C "$p" -c user.name=planted-control -c user.email=planted-control@invalid commit -q -m "planted: one file removed, value $head$tail"
+          git -C "$p" -c user.name=planted-control -c user.email=planted-control@invalid tag -a planted -m "planted tag, value $head$tail"
+          rc=0
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir "$p" --no-banner --redact --ignore-gitleaks-allow --exit-code 1 > "$RUNNER_TEMP/plant-by-name.log" 2>&1 || rc=$?
+          by_name=$(found_in "$RUNNER_TEMP/plant-by-name.log")
+          neutral_export "$p" "$RUNNER_TEMP/plant-neutral"
+          rc=0
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir "$RUNNER_TEMP/plant-neutral" --no-banner --redact --ignore-gitleaks-allow --exit-code 1 > "$RUNNER_TEMP/plant-neutral.log" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/plant-neutral.log"
+          found=$(found_in "$RUNNER_TEMP/plant-neutral.log")
+          echo "PLANTED-CONTROL neutral-scan: planted in 11 places, found by name ${by_name:-0}, found under a neutral name ${found:-0} of 25, rc $rc"
+          test "${by_name:-0}" -eq 1
+          test "${found:-0}" -eq 25
+          test "$rc" -eq 1
+          neutral_export . "$RUNNER_TEMP/repo-neutral"
+          stored=$(awk 'END { print NR }' "$RUNNER_TEMP/repo-neutral.list")
+          written=$(ls "$RUNNER_TEMP/repo-neutral" | wc -l | tr -d ' ')
+          kinds=$(cut -d ' ' -f 1 "$RUNNER_TEMP/repo-neutral.list" | sort | uniq -c | awk '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')
+          { printf 'x commit %s\n' "$(git rev-parse HEAD)"; printf 'x tree %s\n' "$(git rev-parse 'HEAD^{tree}')"; git ls-tree -r -t HEAD; } > "$RUNNER_TEMP/head.list"
+          missing=0
+          while read -r mode kind id path; do
+            if [ "$mode" != 160000 ] && [ ! -s "$RUNNER_TEMP/repo-neutral/$id.txt" ]; then missing=$((missing + 1)); fi
+          done < "$RUNNER_TEMP/head.list"
+          echo "NEUTRAL-SCAN: stored objects $stored ($kinds), copies written $written, objects of this commit not among them $missing"
+          test "$stored" -ge 1
+          test "$written" -eq $((stored * 2))
+          test "$missing" -eq 0
+          git rev-list --objects --all | cut -d ' ' -f 1 | sort -u > "$RUNNER_TEMP/reach.list"
+          reached=$(awk 'END { print NR }' "$RUNNER_TEMP/reach.list")
+          unlisted=$(awk 'NR == FNR { listed[$2] = 1; next } !($1 in listed) { n++ } END { print n + 0 }' "$RUNNER_TEMP/repo-neutral.list" "$RUNNER_TEMP/reach.list")
+          echo "NEUTRAL-SCAN-REACH: objects a ref of the checkout reaches $reached, not among the stored objects $unlisted"
+          test "$reached" -ge 1
+          test "$unlisted" -eq 0
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir "$RUNNER_TEMP/repo-neutral" --no-banner --redact --ignore-gitleaks-allow --exit-code 1
+
+  rules:
+    name: rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: planted controls
+        run: |
+          FLOOR=121
+          python3 -I -m unittest discover -s build/tests -v 2>&1 | tee "$RUNNER_TEMP/unittest.log"
+          ran=$(sed -n -E 's/^Ran ([0-9]+) tests? in .*/\1/p' "$RUNNER_TEMP/unittest.log")
+          echo "UNIT-TEST FLOOR: ran ${ran:-0}, floor $FLOOR"
+          test "${ran:-0}" -ge "$FLOOR"
+          grep -x 'OK' "$RUNNER_TEMP/unittest.log"
+      - name: repository rules
+        run: python3 -I build/repo_rules.py .
