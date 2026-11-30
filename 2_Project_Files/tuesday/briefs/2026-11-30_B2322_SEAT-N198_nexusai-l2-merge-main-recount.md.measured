@@ -1,0 +1,171 @@
+B2322 MEASURED SIDECAR (drafter, Tuesday s348, 2026-11-30 11:51:51 to 12:05 AEDT). One line per claim: CLAIM | VALUE | INSTRUMENT. gh = `gh api -X GET` under GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/4_Credentials/.gh-config'. NX = /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI. SC = /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2322 (drafter scratch). No jest, no npm, no lock was run.
+
+## GitHub (11:52:00)
+main | 11735f9bcb1e0465a95639bb67a263f7cd63262c | gh git/ref/heads/main --jq .object.sha
+branch | refs/heads/b2288/l2-rd1050-rd1049 20e682fd1189e3933ae6958502b0f93767a9d8c3 (one line) | gh git/matching-refs/heads/b2288; control records length 58
+PR 274 | open, head b2290/l3-rd1014-kit2 9c1d93611c28b8ae6bf6a3556047845817c0ff15, merged_at empty, base 11735f9b, mergeable_state unstable | gh pulls?state=all&per_page=3; gh pulls/274
+PR 274 files | rd1014 401/0 5fb5f51a6c5ab99d89358b58effc99ed51c84a08; counts 3/3 3115c16f4fc74de8c16afeef42c2c5f187af18eb; static/js/index.js 33/33 ab285419e6721ae99aee9e775ecfbd4cfb190e13 | gh pulls/274/files
+L3 vs main | ahead 2, behind 0, merge base 11735f9b, commits 82ac2b48 and 9c1d9361 each one parent | gh compare/11735f9b...9c1d9361
+L3 counts | tests 6752, suites 426, _updated 2026-11-29T23:01:25.737Z | gh contents raw ?ref=9c1d9361
+PR 273 / 272 | 273 merged 11735f9b; 272 head 5a06c6b6 merged as 29a0a1ff | gh pulls?state=all
+
+## Precedent
+5a06c6b | 5a06c6b63159c5eb27277941ade5da36993b2852, parents 741b24b4 5a95a51d, message "RD-1046, RD-249: merge main; suite counts 6668 tests in 424 suites, written by the project's own command", no attribution line | git -C NX/.tools/b2288/clone show / log --all -i --grep 'merge main; suite counts' (the project checkout 2_Project_Files does not hold it: rc 0, 0 lines; cat-file "Not a valid object name")
+other merge-main commits | fc5975f (RD-1051), 6161232 (RD-1016 RD-1015) | same log
+branch messages | A1, A2, K: no attribution line; A3: "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" | git log -1 --format=%B on each
+
+## N195's trees (11:52, --no-optional-locks read verbs)
+clone HEAD | 11735f9bcb1e0465a95639bb67a263f7cd63262c, detached | rev-parse HEAD / --abbrev-ref
+clone refs | refs/heads/b2288/l2-rd1050-rd1049 = K; refs/remotes/origin/main = 11735f9b; refs/heads/main cd2b5439 (copied from the checkout) | for-each-ref
+clone lacks L3 head | cat-file -t 9c1d9361: "could not get object info" | git cat-file
+wt | HEAD K, branch b2288/l2-rd1050-rd1049, porcelain empty | rev-parse, status --porcelain
+verify3 | HEAD K detached, porcelain empty, MERGE_HEAD absent | rev-parse, status, rev-parse -q --verify MERGE_HEAD
+verify3 node_modules | symlink -> NX/.tools/b2288/clone/node_modules | ls -la
+lanerun | HEAD 11735f9b, porcelain: 4 M (rd759-796, server.js, cspReport.js, scimProvisioning.js) and 2 ?? (rd1049, rd1050 files) | status --porcelain
+mutant | HEAD 11735f9b, 2 ?? (the two new test files) | status --porcelain
+worktrees | lanerun mutant verify3 wt | ls clone/.git/worktrees
+identity | user.email 46 characters (READY's noreply address, 46 by wc -c) | config --get user.email | tr -d '\n' | wc -c
+verify3 slot | 9, band 25760-26399, dot-segments 0 | python3 sha256 of realpath, first 4 bytes big-endian mod 19; control b2252-nodot/verify3 -> 7
+helper constants | BAND_BASE 20000, readUInt32BE(0) % SLOT_COUNT | grep -n over verify3/__tests__/helpers/test-server.js lines 70, 94
+band listeners | none (lsof rc 1); all listeners 17 lines | lsof -nP -iTCP:25760-26399 -sTCP:LISTEN
+processes | pgrep -fl 'jest|nexusai-lock' rc 1; pgrep -fl b2288 rc 1 | pgrep
+N195 STATUS | 1480 lines, last line READY B2288: 20e682fd...; 5 acquisitions; logs names | wc -l, tail, Read lines 396-595
+N195 wrappers | run-b2288-lane.sh 71676e85, run-b2288-linux-update.sh c48d5532, run-b2288-linux-update-2.sh ef0977bc, run-b2288-verify-plain.sh f50f0765 (sha256 prefixes) | shasum -a 256; ls .tools/b2288
+N195 frozen | v2133.sh 722798e8bb427f7e0aad25b821bc0b9d2486908b994aa65f5684ac88adcf2bea; names2252.py f4065c5fc3ae4f135425d80dc1880c014731b87859d1dd51b0a855fe3051a98d; fillk2252.py a673a48b... | shasum -a 256
+v2133 fixed log names | $LOGS/verify-linux-update.log and $LOGS/verify-plain.log (lines 5-6, 21, 24) | cat v2133.sh
+no m2 folder | ls: No such file or directory | ls -d NX/.tools/b2288/m2
+
+## Lock (11:51:51)
+lock sha256 | 46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3, 572 lines | shasum -a 256; wc -l
+lock base | queue-docker, queue-jest (0 tickets), released; no nexusai-jest.lock | ls -la; ls queue-jest | wc -l
+NEXUSAI_TEST_TREE | "A jest wrapper names its tree, else it runs alone" (lines 3-4); N195's wrappers do not set it | sed -n 1,40p
+MERGE-FIRST | lines 56-62; is_merge at line 317, is_gate at 313 | sed -n 44,66p; grep -n
+merge tags | b2288-merge-linux-update rc 0, b2288-merge-verify-plain rc 0; controls b2288-linux-update rc 1, b2269-linux-update rc 1 | bash -c with is_gate/is_merge copied from lines 313 and 317
+load | 2.51 4.73 8.49 | sysctl -n vm.loadavg
+
+## Project files at K, 9c1d9361, 11735f9b (git rev-parse <sha>:<path> in SC/proto)
+verify-suite.sh | eb9731f5cd97d8a03d2b94c9abd067f6be9b2466 x3
+package-lock.json | 2d7dbece2ecde654eab4e535b0638b3b32e2c275 x3
+package.json | c95bea61b8e247c4c2a14fcb26d01fafaf6a9e63 x3
+jest.config.js | fc1178d4b0c39474d5187f09fecd5c318cf71ac7 x3
+L3 paths | __tests__/rd1014-page-values-are-text.test.js, scripts/verify-expected-counts.json, static/js/index.js | git diff --name-only 11735f9b 9c1d9361
+counts writer | lines 320-337 (node rewrite of tests, suites, _updated; "expectation UPDATED") and 258 (expectation line), 366 (VERDICT: PASS line) | grep -n / sed -n over git show K:scripts/verify-suite.sh
+
+## Stand-in simulation (SC/proto, clone --no-hardlinks of NX/.tools/b2288/clone + fetch of b2290/l3-rd1014-kit2 from NX/.tools/b2290/clone; scratch identity)
+stand-in NM | b74946d3f5c2d0728bb9d1005982d7c0cc0499d1 = commit-tree 9c1d9361^{tree} -p 11735f9b -p 9c1d9361 | git commit-tree; SC/nm-standin.txt
+merge | rc 1; U = scripts/verify-expected-counts.json; porcelain A rd1014, UU counts, M static/js/index.js; ls-files -u stages f335ba74 / f3e815e2 / 3115c16f; markers 1 | git merge --no-ff --no-commit; diff --diff-filter=U; status; ls-files -u; grep -c -F '<<<<<<<'
+zsh trap | "$NM:scripts/..." -> git show "unknown revision ...ounts.json", file truncated to empty, node parse "Unexpected end of JSON input" | the drafter's own failed command, 11:54
+NM file written | show rc 0, markers 0, parses 6752 426 | bash -c with positional args; node -e
+conflicts | 10 OK + MERGE2322 conflicts PASS, rc 0; control EXPECTED 6777/428 -> FAIL; control NM "abc" -> "FAIL NEWMAIN must be a full sha40", rc 1 | python3 -I -B SC/frozen/merge2322.py
+counts control | FAIL _updated, FAIL tree pair; MERGE2322 counts FAIL rc 1 | merge2322.py counts on NM's file alone
+counts | PASS after a node write of 6776/428 shaped as verify-suite.sh 321-334 (NOT the project command) | merge2322.py counts
+staged | MERGE2322 staged PASS (HEAD vs 3 L3 paths; NM vs 8 L2 paths) | merge2322.py staged
+gitleaks | 8.30.1; diff --cached HEAD "no leaks found" rc 0; diff --cached NM "no leaks found" rc 0; planted random AKIA pair "leaks found: 1" rc 1 | gitleaks stdin --no-banner
+fill | FILL2322 tests 6776 suites 428, PASS; second run "FILL2322 FAIL out file exists" rc 1 | fill2322.py
+post | 32 OK lines, MERGE2322 post PASS; control message 6744/427 -> FAIL; no names -> FAIL | merge2322.py post via names2252.py | xargs -0 (names2252 count 4)
+numstat NM..M | 96 0, 231 0, 3 3, 1 1, 8 1, 8 4, 47 1, 3 3 | git diff --numstat
+numstat K..M | 401 0 rd1014, 3 3 counts, 33 33 static/js/index.js | git diff --numstat
+combined | diff --cc of the counts file only, one hunk of three lines | git show --cc --format=
+ahead | rev-list --count NM..HEAD = 5 | git rev-list
+
+## Frozen files (SC/frozen)
+merge2322.py | 1c09503973a3bf2d1692db3f5b638682e85a728e87790ab34c5eb05aafff4274, 12784 bytes | shasum -a 256; wc -c
+fill2322.py | 51fea0b91a1da1a733f11dc3dc2bc1745a3d83d4ee73cf592a59261b7b040c88, 2458 | same
+msg-M2.txt | ddc6b4a7b44fa8e5b3f9b390b11148ca1008d4fcabb9f0fa5ac975fcf73ef5c4, 105 | same
+run-b2288-merge-linux-update.sh | e4e4c59e87dcfa172b0a6f155032d21eb84704e586853d45cceb8d7cad67618b, 1099; diff vs N195's: lines 9, 11, 12; bash -n rc 0 | same; diff; bash -n
+run-b2288-merge-verify-plain.sh | 1ffdb9a13a25858924a8a9b9036ea460d8e3b309ee5e67e25e86101384a46b08, 1092; diff lines 9, 11, 12; bash -n rc 0 | same
+ASCII | 0 non-ASCII bytes in each frozen file and in the kit | LC_ALL=C grep -c '[^ -~]'
+
+## Ids, panes, rules
+N198 | 3 brief files: the B2298-B2299 commission, B2299 drafter report, B2299 kit (pane Datasec/NexusAI-N198, READ-WHOLE ____ unstamped) | grep -l -w N198 tuesday/briefs/*.md
+N199 | 0 files (N200, N201 0) | same
+B2322 in Briefs | 0 (control B2288 2) | ls | grep -i -c
+panes 11:52 | tuesday, Datasec/HPSM-POC-D70, Datasec/OXPd2-X138, 6 unnamed; no Datasec/NexusAI-* | tmux list-panes -a -F '#{@cockpit_name}'
+CLARIFICATIONS 2067 | "2. Merge path: ... Never squash, never rebase ([[C-68]]) ..." | awk NR==2067
+CLAUDE.md 273 | "**Tuesday can authorise:** merges ..." | awk NR==273
+model rows | C2 line 92, C3 line 93, G1 line 108, G2 line 109 | grep -n model-routing.md
+model ids | opus claude-opus-5-5 (line 17), sonnet claude-sonnet-5-5 (line 23) | sed -n 17,30p models_latest.json
+kit slots | 12 lines with a slot before the stamp; 0 after a substitution of every slot | grep -c -E on the kit; python3 re.sub check
+kit | 125 lines, sha256 1996cbd5... before the last edits of the report (re-hash at stamp) | wc -l; shasum
+
+# Tuesday s348 stamp lines, written at 12:31:23: RELAYED = the drafter sidecar line named (drafter-measured, not re-run by Tuesday); Tuesday = read by Tuesday at the stamp
+cb6ddf0a | RELAYED drafter sidecar line 9: L3 counts | tests 6752, suites 426, _updated 2026-11-29T23:01:25.737Z | gh contents raw ?ref=9c1d9361
+4ee0968a | RELAYED drafter sidecar line 5: branch | refs/heads/b2288/l2-rd1050-rd1049 20e682fd1189e3933ae6958502b0f93767a9d8c3 (one line) | gh git/matching-refs/heads/b2288; control records length 58
+879cde65 | RELAYED drafter sidecar line 52: counts writer | lines 320-337 (node rewrite of tests, suites, _updated; "expectation UPDATED") and 258 (expectation line), 366 (VERDICT: PASS line) | grep -n / sed -n over git show K:scripts/verify-suite.sh
+e4ccf4b5 | RELAYED drafter sidecar line 17: ## N195's trees (11:52, --no-optional-locks read verbs)
+c1eb2069 | RELAYED drafter sidecar line 4: main | 11735f9bcb1e0465a95639bb67a263f7cd63262c | gh git/ref/heads/main --jq .object.sha
+174402f4 | RELAYED drafter sidecar line 5: branch | refs/heads/b2288/l2-rd1050-rd1049 20e682fd1189e3933ae6958502b0f93767a9d8c3 (one line) | gh git/matching-refs/heads/b2288; control records length 58
+10915d04 | RELAYED drafter sidecar line 19: clone refs | refs/heads/b2288/l2-rd1050-rd1049 = K; refs/remotes/origin/main = 11735f9b; refs/heads/main cd2b5439 (copied from the checkout) | for-each-ref
+791ba9c2 | RELAYED drafter sidecar line 6: PR 274 | open, head b2290/l3-rd1014-kit2 9c1d93611c28b8ae6bf6a3556047845817c0ff15, merged_at empty, base 11735f9b, mergeable_state unstable | gh pulls?state=all&per_page=3; gh pulls/274
+68ab4b34 | RELAYED drafter sidecar line 75: run-b2288-merge-linux-update.sh | e4e4c59e87dcfa172b0a6f155032d21eb84704e586853d45cceb8d7cad67618b, 1099; diff vs N195's: lines 9, 11, 12; bash -n rc 0 | same; diff; bash -n
+cf0326ba | RELAYED drafter sidecar line 43: merge tags | b2288-merge-linux-update rc 0, b2288-merge-verify-plain rc 0; controls b2288-linux-update rc 1, b2269-linux-update rc 1 | bash -c with is_gate/is_merge copied from lines 313 and 317
+21672706 | RELAYED drafter sidecar line 33: N195 wrappers | run-b2288-lane.sh 71676e85, run-b2288-linux-update.sh c48d5532, run-b2288-linux-update-2.sh ef0977bc, run-b2288-verify-plain.sh f50f0765 (sha256 prefixes) | shasum -a 256; ls .tools/b2288
+cee1f120 | RELAYED drafter sidecar line 22: verify3 | HEAD K detached, porcelain empty, MERGE_HEAD absent | rev-parse, status, rev-parse -q --verify MERGE_HEAD
+760ae2a8 | RELAYED drafter sidecar line 59: conflicts | 10 OK + MERGE2322 conflicts PASS, rc 0; control EXPECTED 6777/428 -> FAIL; control NM "abc" -> "FAIL NEWMAIN must be a full sha40", rc 1 | python3 -I -B SC/frozen/merge2322.py
+1678907d | RELAYED drafter sidecar line 34: N195 frozen | v2133.sh 722798e8bb427f7e0aad25b821bc0b9d2486908b994aa65f5684ac88adcf2bea; names2252.py f4065c5fc3ae4f135425d80dc1880c014731b87859d1dd51b0a855fe3051a98d; fillk2252.py a673a48b... | shasum -a 256
+e20efd3d | RELAYED drafter sidecar line 65: post | 32 OK lines, MERGE2322 post PASS; control message 6744/427 -> FAIL; no names -> FAIL | merge2322.py post via names2252.py | xargs -0 (names2252 count 4)
+6fe865e9 | RELAYED drafter sidecar line 8: L3 vs main | ahead 2, behind 0, merge base 11735f9b, commits 82ac2b48 and 9c1d9361 each one parent | gh compare/11735f9b...9c1d9361
+4ef2b0e0 | RELAYED drafter sidecar line 75: run-b2288-merge-linux-update.sh | e4e4c59e87dcfa172b0a6f155032d21eb84704e586853d45cceb8d7cad67618b, 1099; diff vs N195's: lines 9, 11, 12; bash -n rc 0 | same; diff; bash -n
+20004a5b | RELAYED drafter sidecar line 13: 5a06c6b | 5a06c6b63159c5eb27277941ade5da36993b2852, parents 741b24b4 5a95a51d, message "RD-1046, RD-249: merge main; suite counts 6668 tests in 424 suites, written by the project's own command", no attribution line | git
+4557c359 | RELAYED drafter sidecar line 13: 5a06c6b | 5a06c6b63159c5eb27277941ade5da36993b2852, parents 741b24b4 5a95a51d, message "RD-1046, RD-249: merge main; suite counts 6668 tests in 424 suites, written by the project's own command", no attribution line | git
+9524e107 | RELAYED drafter sidecar line 13: 5a06c6b | 5a06c6b63159c5eb27277941ade5da36993b2852, parents 741b24b4 5a95a51d, message "RD-1046, RD-249: merge main; suite counts 6668 tests in 424 suites, written by the project's own command", no attribution line | git
+455aeaf1 | RELAYED drafter sidecar line 4: main | 11735f9bcb1e0465a95639bb67a263f7cd63262c | gh git/ref/heads/main --jq .object.sha
+e7ec8e66 | RELAYED drafter sidecar line 22: verify3 | HEAD K detached, porcelain empty, MERGE_HEAD absent | rev-parse, status, rev-parse -q --verify MERGE_HEAD
+926db493 | RELAYED drafter sidecar line 23: verify3 node_modules | symlink -> NX/.tools/b2288/clone/node_modules | ls -la
+2215c993 | RELAYED drafter sidecar line 27: identity | user.email 46 characters (READY's noreply address, 46 by wc -c) | config --get user.email | tr -d '\n' | wc -c
+06b7d9f5 | RELAYED drafter sidecar line 31: processes | pgrep -fl 'jest|nexusai-lock' rc 1; pgrep -fl b2288 rc 1 | pgrep
+3ec6b73c | RELAYED drafter sidecar line 5: branch | refs/heads/b2288/l2-rd1050-rd1049 20e682fd1189e3933ae6958502b0f93767a9d8c3 (one line) | gh git/matching-refs/heads/b2288; control records length 58
+659f9957 | RELAYED drafter sidecar line 30: band listeners | none (lsof rc 1); all listeners 17 lines | lsof -nP -iTCP:25760-26399 -sTCP:LISTEN
+fe9bae5e | RELAYED drafter sidecar line 63: gitleaks | 8.30.1; diff --cached HEAD "no leaks found" rc 0; diff --cached NM "no leaks found" rc 0; planted random AKIA pair "leaks found: 1" rc 1 | gitleaks stdin --no-banner
+704dd672 | RELAYED drafter sidecar line 63: gitleaks | 8.30.1; diff --cached HEAD "no leaks found" rc 0; diff --cached NM "no leaks found" rc 0; planted random AKIA pair "leaks found: 1" rc 1 | gitleaks stdin --no-banner
+2f411d82 | RELAYED drafter sidecar line 18: clone HEAD | 11735f9bcb1e0465a95639bb67a263f7cd63262c, detached | rev-parse HEAD / --abbrev-ref
+a03b3268 | RELAYED drafter sidecar line 59: conflicts | 10 OK + MERGE2322 conflicts PASS, rc 0; control EXPECTED 6777/428 -> FAIL; control NM "abc" -> "FAIL NEWMAIN must be a full sha40", rc 1 | python3 -I -B SC/frozen/merge2322.py
+5659d2ce | RELAYED drafter sidecar line 7: PR 274 files | rd1014 401/0 5fb5f51a6c5ab99d89358b58effc99ed51c84a08; counts 3/3 3115c16f4fc74de8c16afeef42c2c5f187af18eb; static/js/index.js 33/33 ab285419e6721ae99aee9e775ecfbd4cfb190e13 | gh pulls/274/files
+a95a6fb3 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+5dee078e | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+80aa7964 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+9b6e66c5 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+cd1aa3bb | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+5826ead3 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+85a8469a | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+cf7d389b | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+5bba0425 | Tuesday: gh contents scripts/verify-suite.sh @13f8d36d, grep -n -> :258 echo "verify-suite: expectation — tests=$EXP_TESTS suites=$EXP_SUITES ..."
+358c8109 | Tuesday: same read -> :337 echo "verify-suite: expectation UPDATED — tests=$TOTAL suites=$SUITES"
+fcc55d59 | drafter FOUND 5 (slot 9 by the helper rule, control b2252 reads 7); the seat re-measures at Step 1b with the project helper (a STOP if not 9)
+1a4b5cf8 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+7dc42b92 | Tuesday: grep -n merge2322.py -> :65 print('MERGE2322 %s %s' % (mode, 'PASS' if ok else 'FAIL'))
+49746c8c | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+81ead19b | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+01881649 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+6e7d4481 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+3a048e02 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+836b80f2 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+414c1964 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+db593a39 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+718d313a | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+f3c17a58 | Tuesday: gh contents scripts/verify-expected-counts.json @13f8d36d -> tests 6752, suites 426
+7bc9fd74 | Tuesday: gh api -X GET user --jq .login | grep -c -i datasec -> 1 (login not printed)
+bbfd5d2f | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+028f652e | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+058207de | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+ff96fb93 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+d9e78eba | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+2ae693f0 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+4836d113 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+9bb254f1 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+31168e41 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+37b8bf87 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+c3038418 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+5aa59370 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+6c5af06f | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+30c8f98a | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+fb4d0a09 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+a64cd897 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+d9d45c88 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+dd2feb73 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+0129a52e | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+15764185 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+9ddd5c47 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+0d3ef7d7 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+c3cf9692 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
+c49a3867 | not an asserted value: a path, command, tool name or held word the seat uses; nothing for Tuesday to measure at the stamp
