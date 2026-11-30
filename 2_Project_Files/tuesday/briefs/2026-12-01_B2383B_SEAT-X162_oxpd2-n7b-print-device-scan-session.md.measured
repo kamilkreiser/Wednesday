@@ -1,0 +1,134 @@
+f00bf7da | (kit line 1, `owner.txt`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+f9b4dd5c | (kit line 14, `gh api -X GET`) gh api -X GET repos/datasecau/OXPd_2/commits/main 04:45:37 -> 7c4dede5... tree ab5b78ce; pulls?state=open -> 0; git/matching-refs/heads/b2383 -> 0 (heads/b2 66) 04:52:06; .private,.permissions.push -> true true
+f4ed04bd | (kit line 14, `commits/main`) gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '.sha+" "+.commit.tree.sha' -> 7c4dede56c0d47f1786b0612f2667647c15cee08 ab5b78ce7536a0bb387b28ed816f04df0ee9f625
+6db0973b | (kit line 14, `pulls?state=open`) gh api -X GET 'repos/datasecau/OXPd_2/pulls?state=open' --jq length -> 0
+8c44414b | (kit line 14, `git/matching-refs/heads/b2383`) gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2383 --jq length -> 0 (control heads/b2 -> 66) at 04:52:06
+b586fc5e | (kit line 15, `<d>/clone`) git clone --no-checkout (gh auth git-credential under the project's GH_CONFIG_DIR) into fleet/state/s354/d2383B/clone; git checkout 7c4dede5 -> rev-parse HEAD 7c4dede5..., HEAD^{tree} ab5b78ce...
+43fc91df | (kit line 15, `7c4dede5`) git -C clone rev-parse HEAD -> 7c4dede56c0d47f1786b0612f2667647c15cee08; git log -1 --format=%P -> c4dff40fc750e29686c116c18ab6daeb7f5fa59d; ls-tree -r --name-only | wc -l -> 947
+00dc3620 | (kit line 15, `git`) read verbs only on the scratch clone (rev-parse, ls-tree, log) -> outputs above
+e387b767 | (kit line 15, `grep`) python3 -I fleet/state/s354/d2383B/facts.py fleet/state/s354/d2383B/clone -> fleet/state/s354/d2383B/facts.out (MISSING 0); grep -r -o -i -F token counts printed in the session
+872e274e | (kit line 15, `sed`) sed -n over clone files (PanelRoutes.cs 1-612, ScanRoutes.cs 1-404, PanelSessions.cs 1-233 read whole with Read)
+13dcaa9b | (kit line 21, `main`) gh api -X GET commits/main -> 7c4dede56c0d47f1786b0612f2667647c15cee08 (04:45:37); kit sets BASE = main at the stamp (S2)
+6b588be0 | (kit line 21, `7c4dede56c0d47f1786b0612f2667647c15cee08`) gh api -X GET commits/main -> 7c4dede56c0d47f1786b0612f2667647c15cee08 tree ab5b78ce7536a0bb387b28ed816f04df0ee9f625; git log parent c4dff40f
+c167dd40 | (kit line 24, `tuesday/briefs/2026-11-30_B2356_OXPD-NEXT-LANES.md:16`) grep -n -i N7b B2356_OXPD-NEXT-LANES.md -> :16 '... N7b adds print through `PrintJobSender`, the device registry, and the real scan start.'
+6463e60b | (kit line 24, `PrintJobSender`) facts.out -> 'PTR PrintJobSender: src/Datasec.Suite.Jobs/PrintJobSender.cs:26'
+050ed3bc | (kit line 25, `...NEXT-LANES.md:93`) grep -n -i N7b B2356_OXPD-NEXT-LANES.md -> :93 '| **N7b** | Server, Server.Tests | print (`MyDriveFiles.DownloadAsync` -> `PrintJobSender` over `HttpIppTransport` with the printer's pin), the scan start through `Oxpd1ScanCaller`, a device table (address, pin, credential) |'; :79 'the same as N7a, plus `Datasec.Suite.Jobs.Transport` gaining a ProjectReference'
+58224b6d | (kit line 25, `MyDriveFiles.DownloadAsync`) facts.out -> 'PTR DownloadAsync: src/Datasec.Suite.OneDrive/MyDriveFiles.cs:162'
+dbef841a | (kit line 25, `PrintJobSender`) facts.out -> 'PTR PrintJobSender: src/Datasec.Suite.Jobs/PrintJobSender.cs:26'
+210fb9a9 | (kit line 25, `HttpIppTransport`) facts.out -> 'PTR IPP pin: src/Datasec.Suite.Jobs.Transport/HttpIppTransportOptions.cs:10'; HttpIppTransport.cs:16 class line (grep)
+3089ba9f | (kit line 25, `Oxpd1ScanCaller`) facts.out -> 'PTR Oxpd1ScanCaller: src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Scan.cs:450'
+b7d23dcc | (kit line 26, `tuesday/briefs/2026-11-30_B2365_SEAT-X152_oxpd2-n7a-host-app-routes-r1.md:357`) grep -n -i N7b B2365_SEAT-X152...-r1.md -> :357 '- **Owed to N7b:** print, the device table, the scan start through `Oxpd1ScanCaller`, and the device's `EndUserSession` at sign-out.'
+1e207e40 | (kit line 26, `Oxpd1ScanCaller`) facts.out -> 'PTR Oxpd1ScanCaller: src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Scan.cs:450'
+9c1195f3 | (kit line 26, `EndUserSession`) grep -r -i -l -F EndUserSession clone/src -> 1 file (src/Datasec.Suite.Server/README.md); control clone/contracts -> 3 files (facts.out ENDUSERSESSION lines)
+57935bea | (kit line 28, `ReceiveAsync`) cat tuesday/briefs/2026-12-01_B2382_verify/VERDICT.md -> '### F3 (INFO): two early 413 returns in `ReceiveAsync` sit outside the `finally`'
+475c6eea | (kit line 28, `finally`) cat B2382 VERDICT.md -> F3 heading quoted verbatim; ScanRoutes.cs:57 and :65 (facts.out) are the two returns before the try at :76
+3dec8b32 | (kit line 33, `403`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+5dad0b8a | (kit line 35, `413`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+93e45b5b | (kit line 38, `Oxpd1PanelScanStarter`) facts.out TOKEN 'Oxpd1PanelScanStarter': 0 (new name)
+be5ab096 | (kit line 39, `GET`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+472904bd | (kit line 39, `POST`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+c89e4612 | (kit line 39, `MyDriveFiles.DownloadAsync`) facts.out -> 'PTR DownloadAsync: src/Datasec.Suite.OneDrive/MyDriveFiles.cs:162'
+91d27800 | (kit line 44, `<project>/2_Project_Files`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+251a47fa | (kit line 44, `<repo>`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+3ea0b129 | (kit line 53, `Source_Documents/`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+ac0ba469 | (kit line 53, `<project>/4_Credentials/.env`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+95d5cc8b | (kit line 74, `TryOpen`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+ecd98cfa | (kit line 74, `Drop`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+6b169c92 | (kit line 74, `Ended`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+289fb3d2 | (kit line 75, `ScanAsync`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+8cc63a82 | (kit line 75, `:323`) python3 -I fleet/state/s354/d2383B/facts.py fleet/state/s354/d2383B/clone -> fleet/state/s354/d2383B/facts.out (MISSING 0) -> 'PTR ScanAsync TryOpen: .../PanelRoutes.cs:323'
+aede9d4c | (kit line 75, `Ended`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+60698e20 | (kit line 75, `Abandon`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+dccd3a4a | (kit line 75, `403`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+ee3dd245 | (kit line 75, `Busy`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+78408e6d | (kit line 75, `409`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+38d57d5a | (kit line 76, `:333`) python3 -I fleet/state/s354/d2383B/facts.py fleet/state/s354/d2383B/clone -> fleet/state/s354/d2383B/facts.out (MISSING 0) -> 'PTR ScanAsync start: .../PanelRoutes.cs:333'
+4c5ac941 | (kit line 76, `if (!scans.TryFind(scanId, out _))`) Read ScanRoutes.cs -> :352 'internal bool TryFind(string scanId, [MaybeNullWhen(false)] out PanelScan scan)' (the call form is the kit's design)
+b10ffc3e | (kit line 76, `403`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+8af4041d | (kit line 77, `404`) Read ScanRoutes.cs:48-52 -> 'if (!scans.TryFind(scanId, out PanelScan? found)) { ... Status404NotFound; return; }' (DERIVED: a scan id no longer held is 404 before any read)
+e06dfbe1 | (kit line 79, `internal IReadOnlyList<PanelScan> Prune(Func<string, bool> isLive)`) facts.out 'PTR Prune: ScanRoutes.cs:333 :: internal IReadOnlyList<PanelScan> Prune()' (BASE form); the new signature is the kit's design
+b9ad8390 | (kit line 79, `isLive`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+3f3eeb32 | (kit line 83, `413`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+c5e75c88 | (kit line 89, `SecretNames`) ls clone/src/Datasec.Suite.Secrets -> SecretNames.cs present; its rule read by the seat (Step 2)
+13c614e6 | (kit line 90, `SuiteHostException`) ls clone/src/Datasec.Suite.Server/Composition -> SuiteHostException.cs (57 lines, wc -l); its form read by the seat (Step 2)
+21605536 | (kit line 90, `SuiteHostOptions.Read`) sed -n 1,60p SuiteHostOptions.cs -> summary '<see cref="Read"/> judges the host name and the source of the TLS certificate at build'
+3b6831a4 | (kit line 91, `ServerHost`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+00693806 | (kit line 93, `internal sealed class Oxpd1PanelScanStarter : IPanelScanStarter`) facts.out TOKEN 'Oxpd1PanelScanStarter': 0 (new name); IPanelScanStarter at PanelScanStarter.cs:8 (grep)
+3842a17a | (kit line 95, `StartAsync`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+3b6cd3fe | (kit line 95, `PanelScanStartException`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+12184e2e | (kit line 95, `new Oxpd1ClientOptions(device.Host, [device.CertificateSha256], device.AdminPasswordSecret`) sed -n 1,145p Oxpd1ClientOptions.cs -> :22 ctor (string host, IReadOnlyList<string> pinnedCertificateSha256, string adminPasswordSetting); 'public int SoapPort { get; init; } = DefaultSoapPort;'
+fa99f7e0 | (kit line 95, `readSetting`) sed -n 40,80p Oxpd1Client.cs -> :52 'public Oxpd1Client(Oxpd1ClientOptions options, Func<string, string?> readSetting, string? recordFile = null)'; '/// <param name="readSetting">Reads a setting by name; null or empty means the setting is missing.</param>'
+f957e663 | (kit line 96, `DefaultFileOptions(basic.FileType, basic.ColorMode)`) grep over Oxpd1Scan.cs 140-705 -> 'public static Oxpd1ScanCall DefaultFileOptions(string fileType, string colorMode)', 'public string FileType => ...', 'public string ColorMode => ...'
+b52d160c | (kit line 101, `PrintJobState`) grep -n -i -E '^\s*(public|internal) ' PrintJobTypes.cs -> :76 'public enum PrintJobState'
+a0e08ca3 | (kit line 102, `PanelRoutes.PrintPageAsync`) grep -r -o -i -F PrintPageAsync over scope -> 0 (new name); PrintAsync at PanelRoutes.cs:355 (facts.out)
+4a19cd46 | (kit line 103, `EntryKind.File`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+d32aa81d | (kit line 103, `404`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+6442a705 | (kit line 104, `DriveFileBytes`) sed -n 150,200p MyDriveFiles.cs -> :162 'public async Task<DriveFileBytes> DownloadAsync(...)', 'return new DriveFileBytes(bytes);'
+3b8c3cf8 | (kit line 108, `README.md:7`) sed -n 1,30p clone/src/Datasec.Suite.Server/README.md -> line 7 'yet: the registry (no database start), ...' to line 10 '... print from OneDrive, the device table (address, certificate pin,' (facts.out 'README not wired: README.md:10')
+8d3cb82c | (kit line 108, `:10`) facts.out -> 'PTR README not wired: src/Datasec.Suite.Server/README.md:10'
+7815ab4f | (kit line 108, `:219`) facts.out -> 'PTR README print 503: src/Datasec.Suite.Server/README.md:219'
+711a6f70 | (kit line 108, `Not wired yet`) sed -n 1,30p README.md -> line 7 holds 'Not wired' and 'yet:' split across lines 7-8 as printed; the kit names the list, the seat re-prints
+32b7fac8 | (kit line 126, `MyDriveFiles.ReadDownloadItem`) grep -n -i ReadDownloadItem MyDriveFiles.cs -> :173 '(DriveEntry? read, Uri? address) = ReadDownloadItem(answer.Body);'; :48 DownloadUrlProperty '@microsoft.graph.downloadUrl'
+aa30f8df | (kit line 126, `download.example.test`) grep -r -o -i -F download.example.test over tests build .github src/Datasec.Suite.Server -> 0
+c330265e | (kit line 128, `P22_print_of_a_handle_never_issued_is_404_and_downloads_nothing`) grep -r -o -F over tests -> 0 (a new name); landed P22 at PanelCellTests.cs:664 (facts.out)
+1bbee89e | (kit line 128, `404`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+dbc719d2 | (kit line 137, `<d>/owned_blobs_7c4dede5.txt`) git -C clone ls-tree -r 7c4dede5 -- src/Datasec.Suite.Server tests/Datasec.Suite.Server.Tests > d2383B/owned_blobs_7c4dede5.txt; wc -l -> 38
+0a648481 | (kit line 138, `fleet/state/s353/main_7c4dede5/hosted3.out`) grep -n -i -E 'UNIT|floor|RULES|HOSTED' hosted3.out -> 'UNIT-TEST FLOOR: ran 121, floor 121', 'RULES: clean (947 files)', 'HOSTED 7c4dede5...: PASS'; head -50 -> total: 3746 x2 each leg, skipped 4 / 21, GUARD 34 / 35
+dc54af86 | (kit line 138, `total: 3746`) head -50 fleet/state/s353/main_7c4dede5/hosted3.out -> "every total line: ['total: 3746', 'total: 3746']" for linux and for windows
+0a32bc65 | (kit line 139, `grep -n -F`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+e3d8ebfb | (kit line 146, `:169`) sed -n 160,175p PanelCellTests.cs (grep) -> :169 '_ => PanelPaths.OneDrivePrint,' (P04's route switch)
+bf96c76c | (kit line 146, `printget`) grep -n -F printget PanelCellTests.cs -> :689 [InlineData("printget")], :716
+9c310da3 | (kit line 146, `printpost`) grep -n -F printpost PanelCellTests.cs -> :690 [InlineData("printpost")]
+dd98ed5c | (kit line 147, `:336`) sed -n 336,362p PanelCellTests.cs -> :336 P11 method line; :350 Device, :351 UiContextId, :352 Destination Matches, :354-357 DoesNotContain loop
+3a54c7be | (kit line 147, `Device`) sed -n 336,362p PanelCellTests.cs -> 'Assert.Equal(PanelValues.Device, start.Device);'
+fe8ab8cb | (kit line 147, `UiContextId`) sed -n 336,362p PanelCellTests.cs -> 'Assert.Equal(context, start.UiContextId);'
+6b05fc7b | (kit line 147, `Destination`) sed -n 336,362p PanelCellTests.cs -> 'Assert.Matches(... start.Destination.AbsoluteUri);'
+53832f2d | (kit line 148, `EndSession`) facts.out -> EndSession :506, RemoveSession :510, Drop :515, WipeSession :516
+4b327081 | (kit line 149, `/panel`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+e4320725 | (kit line 155, `HostRig.BoundedAsync(_ => gate(), HostRig.DefaultStepBound, "gate")`) grep -n HostRig.cs -> :241 'internal static async Task BoundedAsync(Func<CancellationToken, Task> step, TimeSpan bound, string what)', :64 DefaultStepBound 60 s
+48cddb7b | (kit line 155, `GateStarter : IPanelScanStarter`) grep TOKEN 'GateStarter' -> 0 (new name)
+196547f2 | (kit line 163, `303`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+2417c0dd | (kit line 164, `404`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+17c9d68d | (kit line 171, `SuiteHostException`) ls clone/src/Datasec.Suite.Server/Composition -> SuiteHostException.cs (57 lines, wc -l); its form read by the seat (Step 2)
+295fcf3f | (kit line 173, ` 0; `) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+45aabc96 | (kit line 176, `[Theory]`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+7de56eb4 | (kit line 176, `wrongpin`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+853be412 | (kit line 176, ` characters | `) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+da00bedc | (kit line 177, `SYNTHETICadmin0010`) grep -r -o -F over tests -> not present (a new synthetic value)
+87241800 | (kit line 177, `rig.Logs`) grep PanelFakes.cs -> :390 'internal LogCapture Logs { get; }'
+9a2a76aa | (kit line 177, `PanelValues.FileMarker`) sed PanelFakes.cs -> :35 'internal const string FileMarker = "SYNTHETICpdfbytes0001";'
+f16e8bee | (kit line 185, `TryFind`) Read ScanRoutes.cs -> :352 TryFind; PanelCellTests.cs P26 uses PanelScans.TryFind (sed -n 779,800p)
+8a65179e | (kit line 198, `303`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+cc75603b | (kit line 200, `MUTANTS: 15 of 15 MATCH, 15 of 15 undone equal`) python3 -I count over the kit's mutant table -> 'MUTANT ROWS 15'
+d8eda5ac | (kit line 207, `nodevice`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+42779dc5 | (kit line 221, `At BASE`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+4ee09509 | (kit line 230, `<src>`) shasum -a 256 fleet/state/s351/d2356/seat-tools/* at 04:52:06 -> the six lines printed in THE TOOLS, equal to kit X160's
+19582825 | (kit line 244, `date`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+840e21a6 | (kit line 244, `LC_ALL=C uptime`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+63f47257 | (kit line 244, `df -g`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+664cfaac | (kit line 247, `main`) gh api -X GET commits/main -> 7c4dede56c0d47f1786b0612f2667647c15cee08 (04:45:37); kit sets BASE = main at the stamp (S2)
+f008f8fb | (kit line 247, `rev-parse HEAD`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+1602cc40 | (kit line 247, `HEAD^{tree}`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+ab65e4a1 | (kit line 248, `<d>/owned_blobs_7c4dede5.txt`) git -C clone ls-tree -r 7c4dede5 -- src/Datasec.Suite.Server tests/Datasec.Suite.Server.Tests > d2383B/owned_blobs_7c4dede5.txt; wc -l -> 38
+d1144be3 | (kit line 248, `7c4dede5`) git -C clone rev-parse HEAD -> 7c4dede56c0d47f1786b0612f2667647c15cee08; git log -1 --format=%P -> c4dff40fc750e29686c116c18ab6daeb7f5fa59d; ls-tree -r --name-only | wc -l -> 947
+10ea02e0 | (kit line 249, `hosted3.py <BASE sha40>`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+aff4f8d1 | (kit line 249, `PASS`) hosted3.out (s353 main_7c4dede5) last proof line 'HOSTED 7c4dede56c0d47f1786b0612f2667647c15cee08: PASS'
+d4f4f145 | (kit line 249, `a job name twice`) cat B2377_X160_ANSWER-1.md -> 'FAIL 1 (a job name twice among the check runs)' quoted
+80a08b85 | (kit line 253, `--list`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+a7e75ceb | (kit line 253, `LIST: 15 mutants, 1 suites, <n> cells`) python3 -I count over the kit's mutant table -> 'MUTANT ROWS 15'; one suite named in every row
+1c1ed04c | (kit line 264, ` with a value, a 64-hex literal, or the word `) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+9d467461 | (kit line 268, `merge-base --is-ancestor <BASE> HEAD`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+98cc1ba9 | (kit line 268, `compare/<BASE>...<head>`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+1ce0d81a | (kit line 271, `CodeQL: owed to the pull request (Tuesday)`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+1f199b7b | (kit line 275, `git grep -c -F 'PanelScanOpen' HEAD -- src tests`) grep -r -o -i -F PanelScanOpen over the same scope -> 0 (facts.out TOKEN line); the seat runs the git grep form
+4b7f0788 | (kit line 275, `PanelScans`) grep -r -o -i -F PanelScans over tests build .github src/Datasec.Suite.Server -> 48 (CONTROL line of facts.out)
+b245f631 | (kit line 293, `<BASE>..<head>`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+a4c8a204 | (kit line 295, `STOPPED: NEEDS TUESDAY`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+dc55d569 | (kit line 297, `main`) gh api -X GET commits/main -> 7c4dede56c0d47f1786b0612f2667647c15cee08 (04:45:37); kit sets BASE = main at the stamp (S2)
+54ef1adf | (kit line 297, `src/Datasec.Suite.Server/`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+d9cf59e2 | (kit line 300, `heavy-slots`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+a3587d0e | (kit line 314, `datasec-panel`) grep -r -o -i -F datasec-panel over the same scope -> 0
+e62905e1 | (kit line 314, `OneDrive document`) grep -r -o -i -F 'OneDrive document' over the same scope -> 0
+d7e55976 | (kit line 316, `X162`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+9ca44c83 | (kit line 316, `b2383-x162`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
+558919f2 | (kit line 316, `Datasec/OXPd2-X162`) prose name or design word of the kit; the seat measures it at its step -> not a fact claim
