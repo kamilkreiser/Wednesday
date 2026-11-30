@@ -1,0 +1,156 @@
+LANDING FORM for the OXPd CI hang capture (kit B2324, seat X139, gate B2338; ROUND 1 of 2 of this class): ONE squash
+of ONE commit ae74ed19 onto main 0fd92a55. Written by gate B2338 (commissioned by Tuesday s349) from gh api -X GET
+reads 16:46 to about 17:05 AEDT 2026-11-30. Form: gate B2336's landing.txt, with MAIN MOVES applied (PR 94 LANDED
+during this gate) and the CI change's own effect on the pull request's run written in.
+
+HEAD TO LAND: ae74ed1913ab7ac0f44edfb6e7458089ec976da8 on b2324/x139-hang-capture (matching-refs/heads/b2324: ONE row,
+16:47), ONE commit, ONE parent cac36555c1309af04f421c8da3b13c3a8de69a82. Head tree eef334398a68dc5d069d60846208655472d1dd1e
+(900 files). compare/main...ae74ed19 at 16:47: status diverged, ahead 1, BEHIND 1 (main moved), 2 files, both modified:
+.github/workflows/ci.yml (sha256 86efade3...2ff4, blob 96126009, 252 lines, +31 -1) and
+build/tests/test_pipeline_controls.py (sha256 7768060e...bcce, blob 47aecbfa, +1 -1). Both byte-equal to THE CHANGE's
+AFTER values (gate's own git show | shasum). Land by ONE SQUASH, head-pinned (--match-head-commit ae74ed19...). Land
+only when VERDICT.md reads GO or GO WITH FINDINGS. Who decides to land, and when: Tuesday.
+
+MAIN MOVES, ALREADY MET (read by the gate, 16:50 AEDT):
+ (i)  main = 0fd92a551d2d6cc61ff6a5537b1327db8810bd8b = PR 94's squash (merged 05:46:29Z, head edcf9e33), ONE parent
+      cac36555, tree bc65e275d85b19ef570b83a649f12584dd93c2ef (= edcf9e33's tree), 903 files.
+      compare cac36555...0fd92a55: ahead 1, 5 files, ALL under deploy/azure/ (M README.md, M main.bicep, A
+      site/azbridge/README.md, A lab.azbridge.yml, A server.azbridge.yml). NOTHING under .github/**, build/**,
+      global.json or Directory.*.props: the precondition holds.
+ (ii) main's own push run 46361831405: hosted3.py (sha256 969fe376...) over 0fd92a55 --wait --total 3530 --rules 903
+      --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 32 --guard-windows 33
+      -> `HOSTED 0fd92a55...: PASS` rc 0 (every total line 3530 twice per leg, skipped 4 / 21, GUARD 32 / 33, RULES
+      903, Ran 117, FLOOR 117; the three Analyze runs beside the four, success). Control --total 3531: FAIL 4. The
+      commission's PREDICTED 903 is now MEASURED.
+ (iii) THIS PR's expected numbers = the new main's: linux `total: 3530` (twice), `succeeded: 3526`, `skipped: 4`,
+      `failed: 0`, `GUARD: clean (32 files)`; windows `total: 3530` (twice), `succeeded: 3509`, `skipped: 21`,
+      `failed: 0`, `GUARD: clean (33 files)`; rules `RULES: clean (903 files)`, `Ran 117 tests`, `UNIT-TEST FLOOR: ran
+      117, floor 117`. `RULES: clean (900 files)` = STOP (the head's own tree was built, not the merge).
+ (iv) THE EXPECTED MERGE TREE (gate scratch clone, git merge-tree --write-tree --merge-base cac36555 edcf9e33
+      ae74ed19, rc 0, no conflict; edcf9e33 stands in for 0fd92a55: same tree, same parent):
+      c43dbee7ce853e63a669e140013646c46d682f81 (903 files). Its .github subtree 31401a83... and build subtree
+      93580e24... EQUAL ae74ed19's; its deploy subtree b9bc2d24... EQUALS 0fd92a55's; src and tests equal both.
+      diff ae74ed19..merge = the five deploy/azure files only; diff edcf9e33..merge = the two owned files only.
+      Control: merge-tree of edcf9e33 with cac36555 gives bc65e275 (main's own tree).
+ If main is NOT 0fd92a55 at step 0: (i) to (iv) again against the newer main, before step 1 (a newer main that names
+ any path under .github/**, build/**, global.json or Directory.*.props = STOP: a new gate read).
+
+THE CI CHANGE ALTERS THIS PR'S OWN RUN: the pull_request run of the merge ref runs the NEW linux test step. Its linux
+log must hold exactly ONE `TEST-STEP: dotnet test rc 0, bound 480 s; diagnostic files <F>, with a Finished line <F>;
+long-running reports <R>` line (F at least 1, F equal; 30 at main), the echo of `bound=480` once, and NO
+`TEST-STEP: the bound of`, `STILL RUNNING OR SLOW:` or `NOT FINISHED:` line; the windows log NO `TEST-STEP:` line.
+proof2324.py checks exactly that (step 3). `long-running reports` above 0 on a green run is not a failure (a cell over
+60 s): name the cells. A linux job whose step printed `TEST-STEP: the bound of 480 s was reached` is the THIRD
+recurrence, captured: STOP with the whole step output; nothing re-run.
+
+MAIN AT THE GATE'S READS: 0fd92a55 (16:50). Code scanning on main 0fd92a55: csharp results_count 2 (the two DISMISSED
+alerts #4 and #5, cs/user-controlled-bypass, src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs:75 and :82), python 0,
+actions 0. Open alerts repository-wide 0. Open pull requests 0. Newest issue or pull request number 94 (PRNUM 95
+expected). Branch rules on main (rules/branches/main): code_scanning (CodeQL: errors, security high_or_higher),
+required_status_checks with an EMPTY list and strict false (so a branch behind main may be squashed), deletion and
+non_fast_forward. THE BRANCH PUSH RUN HAD NO CodeQL ANALYSIS (`check runs beside the four: 0`): the PR's `Analyze
+(actions)` is the first CodeQL read of the changed workflow.
+
+THE BRANCH'S OWN PUSH RUN (at cac36555): run 46360744666, `HOSTED ae74ed19...: PASS` at 3530 / 900 / 32 / 33 (the
+seat's hosted3.py) and proof2324.py PASS on the seat's saved logs (re-run by the gate: `linux: diagnostic files 30, with
+a Finished line 30, long-running reports 0`, PASS); the linux test step 112 s (05:38:05Z to 05:39:57Z).
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except opening the pull request, the one re-trigger of step 2 if it is needed, and the one
+merge line of step 5. TOOLS='/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2324/seat-tools'
+(hosted3.py 969fe376..., proof2324.py be5d19bf...).
+
+0. RE-READ MAIN FIRST. gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+   0fd92a551d2d6cc61ff6a5537b1327db8810bd8b = go on. Any other sha = MAIN MOVES (i) to (iv) again, before step 1.
+
+1. THE PULL REQUEST. Base main, head b2324/x139-hang-capture. Title: pr-title.txt (one line). Body: pr-body.md. Use
+   the number GitHub gives (PRNUM below; 95 expected).
+
+2. PROVE WHICH TREE THE PULL REQUEST'S CHECKS BUILT:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs?head_sha=ae74ed1913ab7ac0f44edfb6e7458089ec976da8&event=pull_request' --jq '.workflow_runs[] | [.id, .name, .status, .conclusion, .created_at] | @tsv'
+   bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_retrigger.sh --check datasecau/OXPd_2 <run id> ae74ed1913ab7ac0f44edfb6e7458089ec976da8 <main of step 0>
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '.merge_commit_sha'
+   gh api -X GET repos/datasecau/OXPd_2/git/commits/<that merge sha> --jq '[.tree.sha, (.parents | map(.sha) | join(","))] | @tsv'
+
+   rc 0 (MATCH) = go on. rc 3 (STALE) = run the default mode once (`pr_retrigger.sh datasecau/OXPd_2 PRNUM`) and check
+   the NEW run again. rc 4 is NOT a match. The one re-trigger is for a STALE merge ref only, never for a red job. With
+   main at 0fd92a55 the merge commit's tree must be c43dbee7ce853e63a669e140013646c46d682f81 with parents
+   0fd92a551d2d6cc61ff6a5537b1327db8810bd8b,ae74ed1913ab7ac0f44edfb6e7458089ec976da8; another tree = STOP (or MAIN
+   MOVES (iv)'s re-computed tree when main moved again).
+
+3. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 PRNUM ae74ed1913ab7ac0f44edfb6e7458089ec976da8 60 40 --min-checks 8
+
+   8 = the distinct check names of a pull request here (Analyze (actions), Analyze (csharp), Analyze (python), CodeQL,
+   linux, rules, secret-scan, windows; measured by this gate on PR 94's head edcf9e33, 16:55: 8 names, the four job
+   names twice (push and pull_request)). The head already holds its push run's four green check runs; the
+   pull_request run adds a second set of the same names. A MIXED (rc 5) verdict is a STOP unless it is the one
+   re-trigger's superseded run. Every check must be green, `CodeQL` included. Then read the pull_request run's jobs and
+   logs BY ITS RUN ID (hosted3.py on the head sha would print a duplicate-name FAIL once the pull request exists; do
+   not use it on the head here):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/<pull_request run id>/jobs' --jq '.jobs[] | [.id, .name, .conclusion, .started_at, .completed_at] | @tsv'
+   mkdir '<a new folder P>'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<linux job id>/logs > '<P>/job-linux.log'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<windows job id>/logs > '<P>/job-windows.log'
+   gh api -X GET --allow-escape-sequences repos/datasecau/OXPd_2/actions/jobs/<job id>/logs | /usr/bin/grep -i -E 'total: |failed: |succeeded: |skipped: |RULES: |GUARD: |Ran 117 tests|UNIT-TEST FLOOR|PLANTED-CONTROL|no leaks found|NEUTRAL-|failed Datasec\.|NU1004|TEST-STEP'   (each of the four jobs)
+   python3 -I "$TOOLS/proof2324.py" '<P>'              -> `linux: diagnostic files <F>, with a Finished line <F>, ...` and `PROOF <P>: PASS`
+   python3 -I "$TOOLS/proof2324.py" '<P>' --control    -> `PROOF CONTROL FIRED: 4 of 4`
+
+   Required: MAIN MOVES (iii)'s numbers; proof2324.py PASS with its control 4 of 4 (exactly one green TEST-STEP line on
+   linux, the echo of `bound=480` once, no bound, STILL RUNNING or NOT FINISHED line, no TEST-STEP line on windows); no
+   `failed Datasec.` and no `NU1004` line on either leg (count each with grep -i beside a control line of the same
+   log, e.g. `total: `); secret-scan both PLANTED-CONTROL lines, `no leaks found`, `objects of this commit not among
+   them 0`, both NEUTRAL-EXPORT lines `wrong 0`, NEUTRAL-SCAN-REACH `not among the stored objects 0`; the linux test
+   step's duration (started_at to completed_at) printed (branch run 112 s; green range 69 s to 149 s over the last 60
+   green linux jobs) and each job's duration under its timeout-minutes. A red job = STOP: a new finding, never a
+   re-run. A red on ONE leg alone is a STOP for Tuesday, never a skip or a retry. A job ended by its timeout-minutes =
+   STOP with the job's last 40 log lines, never a re-run.
+
+   CODE SCANNING (local CodeQL cannot run on this Mac):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/PRNUM/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/PRNUM/head' --jq '.[] | [.number, .state, .rule.id, .most_recent_instance.location.path, .most_recent_instance.location.start_line] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+   gh api -X GET repos/datasecau/OXPd_2/pulls/PRNUM --jq '[.head.sha, .mergeable, .mergeable_state] | @tsv'
+
+   Required: a `/language:csharp`, `/language:python` and `/language:actions` row each (no row yet = not analysed:
+   wait, never read it as done); open alerts on the PR ref 0; repository-wide open alerts 0 (EXPECTED 0). csharp
+   results_count 0 with no alert rows OR 2 with exactly #4 and #5 dismissed at SignInRoutes.cs:75 and :82: both are
+   the expected reading (no C# changes). actions results_count 0: THIS is the analysis that reads the changed
+   workflow (the added lines hold no `${{` expression: 0 of 31, gate count; the file holds 1, the concurrency group,
+   unchanged). ANY NEW ALERT (any number above 5, any open alert, any row on another rule, file or line, an actions or
+   python count other than 0, a csharp count other than 0 or 2) = STOP: news for a new card, never dismissed by the
+   lander.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals ae74ed1913ab7ac0f44edfb6e7458089ec976da8; main equals the main
+   step 2 proved.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2324/x139 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the real number in place of PRNUM; the body exactly the file). The gate ran
+   `python3 -I build/squash_scan.py <subject with #95> squash-body.txt --scanner /opt/homebrew/bin/gitleaks` from its
+   clone at ae74ed19 (whose secret-scan job is byte-equal to main's; result in VERDICT.md); re-run it with the real
+   number if it is not 95. words.py and the gate's B2nnn / X1nn scan over the four texts: VERDICT.md.
+
+   gh pr merge PRNUM --repo datasecau/OXPd_2 --squash --match-head-commit ae74ed1913ab7ac0f44edfb6e7458089ec976da8 --subject "$(sed 's/#PRNUM/#'PRNUM'/' squash-subject.txt)" --body-file squash-body.txt
+
+   No --admin and no bypass. If the merge is refused, stop and read why; never a bypass.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent (the main step 2 proved) and, when that main is
+   0fd92a55, its tree equals c43dbee7ce853e63a669e140013646c46d682f81 (903 files); its push run reads PASS (one run on
+   that sha, so hosted3.py applies) AND, because main now carries the new step, proof2324.py PASS on that run's logs:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:130]] | @tsv'
+   python3 -I "$TOOLS/hosted3.py" <new main sha40> '<a new log folder M>' --wait --total 3530 --rules 903 --skipped-linux 4 --skipped-windows 21 --unit 117 --floor 117 --hardened-scan --guard-linux 32 --guard-windows 33
+   python3 -I "$TOOLS/proof2324.py" '<M>'   and   python3 -I "$TOOLS/proof2324.py" '<M>' --control
+
+   (On a main without the step proof2324.py prints FAIL 2: measured by the gate on 0fd92a55's logs, the control.) A red
+   here is a NEW finding, never a re-run; a linux job whose step printed the bound line is the third recurrence,
+   captured: STOP with the step's output. Main's code scanning then: csharp results_count 2 (the two dismissed, the
+   same two lines), python 0, actions 0, open alerts 0; any open alert = STOP. Then the records pass reads
+   FOR-RECORDS.md. NOTHING IS DEPLOYED: the change is the CI workflow's linux test step and one test constant.

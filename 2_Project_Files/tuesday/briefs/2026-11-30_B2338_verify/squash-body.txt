@@ -1,0 +1,26 @@
+The linux job's test step went silent twice inside the server tests
+and was cancelled at the job's 15-minute bound with nothing printed.
+The step now runs dotnet test under timeout -k 30 480 with the test
+platform's own options --long-running 60, --xunit-diagnostics on and
+diagnostic files (--diagnostic, verbosity Information, synchronous
+write) in the runner's temporary folder.
+
+Every run prints one TEST-STEP line: the rc of dotnet test, the bound,
+the number of diagnostic files, how many hold their Finished line, and
+the long-running reports. When the bound is reached (rc 124, or 137
+after the KILL) the step prints each cell the platform reported as
+long-running with its last elapsed time and the last 15 lines of each
+diagnostic file without a Finished line, then exits 1. Any other
+non-zero rc fails the step with that rc; a green run must still print
+a total line. The windows job, the secret-scan job and the rules job
+are byte-equal to before.
+
+build/tests/test_pipeline_controls.py: the whole-workflow fingerprint
+is set to the new file's value; the two job fingerprints do not move.
+
+Proved red in a Linux container against one planted hung cell, which
+the step named, and green on the unplanted tree; green on its own
+branch run, where the bound did not fire. The cause of the two hangs
+is still unknown. Nothing is deployed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
