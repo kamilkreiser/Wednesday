@@ -1,0 +1,2851 @@
+diff --git a/src/Datasec.Suite.Server/Composition/LibraryWiring.cs b/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
+index 3a99372..46f969c 100644
+--- a/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
++++ b/src/Datasec.Suite.Server/Composition/LibraryWiring.cs
+@@ -11,7 +11,8 @@ namespace Datasec.Suite.Server.Composition;
+ 
+ /// <summary>
+ /// The landed libraries registered in the host: the one HTTP client (registered as <see cref="HttpClient"/>, so the
+-/// Graph client and the Entra token client send through it), the Graph client, the OneDrive browser, the session record
++/// Graph client and the Entra token client send through it), the Graph client, the OneDrive browser and files (the
++/// upload and the download, the download through the same client), the session record
+ /// store, the Entra options, token client, sign-in and refresher, the token broker over that refresher, the job spool
+ /// and the scan receiver. Each is a singleton made by a factory at its first resolve, never at build or start, so a
+ /// missing or wrong setting of a library is a <see cref="SuiteHostException"/> at that first use, with the setting's
+@@ -35,6 +36,10 @@ internal static class LibraryWiring
+         services.AddSingleton(provider => new MyDriveBrowser(
+             provider.GetRequiredService<GraphClient>(),
+             provider.GetRequiredService<GraphOptions>()));
++        services.AddSingleton(provider => new MyDriveFiles(
++            provider.GetRequiredService<GraphClient>(),
++            provider.GetRequiredService<GraphOptions>(),
++            provider.GetRequiredService<HttpClient>()));
+         services.AddSingleton<ISessionRecordStore>(provider => new SecretStoreSessionRecordStore(provider.GetRequiredService<ISecretStore>()));
+         services.AddSingleton(_ => EntraOptionsOf(options));
+         services.AddSingleton(provider => new EntraTokenClient(
+@@ -50,8 +55,9 @@ internal static class LibraryWiring
+             new DeferredRefresher(() => provider.GetRequiredService<ITokenRefresher>()),
+             provider.GetRequiredService<TimeProvider>()));
+         services.AddSingleton<ITokenBroker>(provider => provider.GetRequiredService<TokenBroker>());
++        services.AddSingleton(_ => new JobSpoolOptions { Root = SpoolRootOf(options) });
+         services.AddSingleton(provider => new JobSpool(
+-            new JobSpoolOptions { Root = SpoolRootOf(options) },
++            provider.GetRequiredService<JobSpoolOptions>(),
+             provider.GetRequiredService<TimeProvider>()));
+         services.AddSingleton(provider => new ScanReceiver(
+             provider.GetRequiredService<JobSpool>(),
+@@ -108,9 +114,9 @@ internal static class LibraryWiring
+     /// The Entra options of the sign-in, judged in this order: Suite:Entra:TenantId and Suite:Entra:ClientId (each a GUID
+     /// that is not the empty one), Suite:HostName (set: the redirect address is https, the host name, then
+     /// <see cref="Oxpd1SignInRoutes.CallbackPath"/>), then the authority host: Suite:Entra:Authority when set, else the
+-    /// preset of the Graph cloud (Entra's own table: none for DoD and Custom, which then need the setting). The extra scope
+-    /// is User.Read, for the one Graph read of the signed-in user (the scope Graph's me needs is general knowledge,
+-    /// UNMEASURED here).
++    /// preset of the Graph cloud (Entra's own table: none for DoD and Custom, which then need the setting). The extra
++    /// scopes are User.Read, for the one Graph read of the signed-in user, then Files.ReadWrite, for the panel's OneDrive
++    /// listing and uploads (the scopes Graph's calls need are general knowledge, UNMEASURED here).
+     /// </summary>
+     /// <exception cref="SuiteHostException">A setting is missing or outside its rule; the refusal names its key only.</exception>
+     private static EntraOptions EntraOptionsOf(SuiteHostOptions options)
+@@ -144,7 +150,7 @@ internal static class LibraryWiring
+             return new EntraOptions(authority, tenant, client)
+             {
+                 RedirectUri = new Uri("https://" + host + Oxpd1SignInRoutes.CallbackPath),
+-                ExtraScopes = ["User.Read"],
++                ExtraScopes = ["User.Read", "Files.ReadWrite"],
+             };
+         }
+         catch (ArgumentException)
+diff --git a/src/Datasec.Suite.Server/Datasec.Suite.Server.csproj b/src/Datasec.Suite.Server/Datasec.Suite.Server.csproj
+index 5e5a039..6141c99 100644
+--- a/src/Datasec.Suite.Server/Datasec.Suite.Server.csproj
++++ b/src/Datasec.Suite.Server/Datasec.Suite.Server.csproj
+@@ -9,6 +9,7 @@
+     <ProjectReference Include="../Datasec.Suite.Jobs/Datasec.Suite.Jobs.csproj" />
+     <ProjectReference Include="../Datasec.Suite.Adapters.Oxpd1.Agents/Datasec.Suite.Adapters.Oxpd1.Agents.csproj" />
+     <ProjectReference Include="../Datasec.Suite.Identity.Entra/Datasec.Suite.Identity.Entra.csproj" />
++    <ProjectReference Include="../Datasec.Suite.Panel/Datasec.Suite.Panel.csproj" />
+   </ItemGroup>
+   <ItemGroup>
+     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+new file mode 100644
+index 0000000..971f18a
+--- /dev/null
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -0,0 +1,571 @@
++using System.Globalization;
++using System.Text;
++using Datasec.Suite.Adapters.Oxpd1.Agents;
++using Datasec.Suite.Adapters.Oxpd1.Agents.Callbacks;
++using Datasec.Suite.Graph;
++using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Jobs;
++using Datasec.Suite.OneDrive;
++using Datasec.Suite.Panel;
++using Datasec.Suite.Panel.Apps.OneDrive;
++using Datasec.Suite.Server.Composition;
++using Datasec.Suite.Sessions;
++using Microsoft.AspNetCore.WebUtilities;
++using Microsoft.Extensions.Primitives;
++using Microsoft.Net.Http.Headers;
++
++namespace Datasec.Suite.Server.Panel;
++
++/// <summary>
++/// The panel's routes on the OXPd 1.x route: the entry the home-screen button posts to, the landed pages of
++/// <c>Datasec.Suite.Panel</c> at the paths of <see cref="PanelPaths"/>, and the two assets. Every route answers 403 to a
++/// request that did not come over HTTPS before anything else is read. Every page but the assets needs the panel session
++/// of exactly one <c>Cookie</c> header line holding exactly one <see cref="PanelSessions.CookieName"/> pair (else 403
++/// with the error page SignInAgain); every POST but the entry needs the session's form key in its form (else 403
++/// NotAllowed). Every page answer has the page's Content-Security-Policy, <c>Cache-Control: no-store</c> and
++/// <c>X-Content-Type-Options: nosniff</c>. No value of a request, a session, the broker or Microsoft reaches a log line
++/// or an exception text of these routes; nothing is logged.
++/// </summary>
++internal static class PanelRoutes
++{
++    /// <summary>The entry's path: the target of the home-screen button's InitialPostQueryFormatString.</summary>
++    internal const string EntryPath = "/panel/entry";
++
++    /// <summary>The most bytes a form of these routes may hold (declared or read).</summary>
++    internal const int MaxEntryBytes = 8192;
++
++    /// <summary>The name shown for the root of My Drive.</summary>
++    internal const string RootName = "My Drive";
++
++    /// <summary>The header the device's browser sends on its requests (HP's browser specification: the UI context).</summary>
++    internal const string UiContextHeader = "OXPd.UIContextId";
++
++    private const string FormType = "application/x-www-form-urlencoded";
++
++    private const string HtmlType = "text/html; charset=utf-8";
++
++    /// <summary>The longest token the entry takes (HP's opaqueAuthenticationToken bound as the sign-in writes it).</summary>
++    private const int MaxTokenLength = 6144;
++
++    private const string CookieAttributes = "; Path=/; Secure; HttpOnly; SameSite=Strict";
++
++    private static readonly byte[] FallbackPage = Encoding.UTF8.GetBytes("The page could not be shown.\n");
++
++    /// <summary>
++    /// POST <see cref="EntryPath"/>: an urlencoded form (else 415) of at most <see cref="MaxEntryBytes"/> (else 413) with
++    /// exactly one <c>token</c> of 1 to 6144 characters and exactly one <c>device</c> of the device-key rule (else 400).
++    /// The broker must give the token's session on that device (else 403 SignInAgain); then a panel session is made (503
++    /// TryLater at the bound) and the answer is 303 to the launcher with the host-only cookie.
++    /// </summary>
++    internal static async Task EntryAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (!context.Request.IsHttps)
++        {
++            context.Response.StatusCode = StatusCodes.Status403Forbidden;
++            return;
++        }
++
++        if (!IsForm(context.Request.ContentType))
++        {
++            context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
++            return;
++        }
++
++        Dictionary<string, StringValues>? form = await ReadFormAsync(context);
++        if (form is null)
++        {
++            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
++            return;
++        }
++
++        string? token = One(form, "token");
++        string? device = One(form, "device");
++        if (token is null || token.Length is < 1 or > MaxTokenLength || !Oxpd1CallbackCredentials.IsDeviceKey(device))
++        {
++            context.Response.StatusCode = StatusCodes.Status400BadRequest;
++            return;
++        }
++
++        ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
++        var handle = new SessionHandle(token);
++        try
++        {
++            using AccessToken proof = await broker.GetTokenAsync(handle, device!, context.RequestAborted);
++        }
++        catch (Exception refused) when (refused is TokenBrokerException or ArgumentException)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        PanelSession? session = sessions.Open(handle, device!);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status303SeeOther;
++        context.Response.Headers.Location = PanelPaths.Apps;
++        context.Response.Headers.CacheControl = "no-store";
++        context.Response.Headers.SetCookie = PanelSessions.CookieName + "=" + session.Id + CookieAttributes;
++    }
++
++    /// <summary>GET the launcher: OneDrive available; SharePoint, Teams, Mailflow and Universal Print not, in that order.</summary>
++    internal static async Task AppsAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        if (SessionOf(context, sessions) is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        AppTile[] tiles =
++        [
++            new(PanelApp.OneDrive, true),
++            new(PanelApp.SharePoint, false),
++            new(PanelApp.Teams, false),
++            new(PanelApp.Mailflow, false),
++            new(PanelApp.UniversalPrint, false),
++        ];
++        await RenderAsync(context, () => LauncherPage.Render(tiles));
++    }
++
++    /// <summary>
++    /// GET a folder of My Drive: an optional <c>folder</c> handle (none: the root; one the session does not hold: 404
++    /// NotFound) and an optional <c>page</c> of 2 to 999 (else 400). The broker must still give the session (else 403
++    /// SignInAgain); the listing is read whole and sliced 25 a page in its order; a Graph or listing failure is 503
++    /// TryLater. Each entry shown gets the session's handle; no item id is rendered.
++    /// </summary>
++    internal static async Task BrowseAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        StringValues folders = context.Request.Query["folder"];
++        StringValues pages = context.Request.Query["page"];
++        int page = 1;
++        if (folders.Count > 1 || pages.Count > 1 || (pages.Count == 1 && !TryPage(pages[0], out page)))
++        {
++            await ErrorAsync(context, StatusCodes.Status400BadRequest, PanelError.General);
++            return;
++        }
++
++        string? folderText = folders.Count == 1 ? folders[0] : null;
++        PanelItem? shown = folderText is null ? null : FolderOf(session, folderText);
++        if (folderText is not null && shown is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
++        try
++        {
++            using AccessToken live = await broker.GetTokenAsync(session.Handle, session.Device, context.RequestAborted);
++        }
++        catch (Exception refused) when (refused is TokenBrokerException or ArgumentException)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        MyDriveListing listing;
++        try
++        {
++            MyDriveBrowser browser = context.RequestServices.GetRequiredService<MyDriveBrowser>();
++            var tokens = new SessionGraphTokens(broker, session.Handle, session.Device);
++            listing = shown is null
++                ? await browser.ListRootAsync(tokens, context.RequestAborted)
++                : await browser.ListFolderAsync(shown.ItemId, tokens, context.RequestAborted);
++        }
++        catch (Exception failed) when (failed is OneDriveBrowseException or GraphCallException or EntraException or ArgumentException)
++        {
++            await ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        int skip = (page - 1) * BrowsePage.MaxEntries;
++        if (page > 1 && skip >= listing.Entries.Count)
++        {
++            await ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        var entries = new List<EntryView>();
++        foreach (DriveEntry entry in listing.Entries.Skip(skip).Take(BrowsePage.MaxEntries))
++        {
++            EntryKind kind = entry.PointsToOtherDrive ? EntryKind.Other : entry.Kind switch
++            {
++                DriveEntryKind.Folder => EntryKind.Folder,
++                DriveEntryKind.File => EntryKind.File,
++                _ => EntryKind.Other,
++            };
++            string handle = session.AddHandle(entry.Id, entry.Name, kind, folderText);
++            entries.Add(new EntryView(handle, entry.Name, kind));
++        }
++
++        string? next = skip + BrowsePage.MaxEntries < listing.Entries.Count ? (page + 1).ToString(CultureInfo.InvariantCulture) : null;
++        var view = new FolderView(folderText, shown?.Name ?? RootName, entries, next, shown?.Parent);
++        await RenderAsync(context, () => BrowsePage.Render(view));
++    }
++
++    /// <summary>GET the scan page of a folder (none: the root; one the session does not hold: 404 NotFound).</summary>
++    internal static async Task ScanPageAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        StringValues folders = context.Request.Query["folder"];
++        if (folders.Count > 1)
++        {
++            await ErrorAsync(context, StatusCodes.Status400BadRequest, PanelError.General);
++            return;
++        }
++
++        string? folderText = folders.Count == 1 ? folders[0] : null;
++        PanelItem? target = folderText is null ? null : FolderOf(session, folderText);
++        if (target is null && folderText is not null)
++        {
++            await ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        await RenderAsync(context, () => ScanPage.Render(folderText, target?.Name ?? RootName, session.FormKey));
++    }
++
++    /// <summary>
++    /// POST a scan: the form key (else 403 NotAllowed, nothing done), exactly one <see cref="UiContextHeader"/> line of
++    /// HP's nonce rule (else 400), an optional <c>folder</c> handle the session holds (else 404). At most one open scan
++    /// per session (409 TryLater). The receiver opens a scan job under the panel session's id, the destination is made
++    /// from <c>Suite:HostName</c>, the scan id and the ticket's secret, and the starter is called; a refusal or any
++    /// failure of the start closes the scan, wipes its job and is 503 TryLater. Success is 303 to the folder's page.
++    /// </summary>
++    internal static async Task ScanAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        Dictionary<string, StringValues>? form = IsForm(context.Request.ContentType) ? await ReadFormAsync(context) : [];
++        if (form is null)
++        {
++            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
++            return;
++        }
++
++        string? scanKey = One(form, "key");
++        if (!session.KeyMatches(scanKey))
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.NotAllowed);
++            return;
++        }
++
++        StringValues contexts = context.Request.Headers[UiContextHeader];
++        form.TryGetValue("folder", out StringValues folderValues);
++        if (contexts.Count != 1 || !Oxpd1AgentRequest.IsAuthenticationContextId(contexts[0]) || folderValues.Count > 1)
++        {
++            await ErrorAsync(context, StatusCodes.Status400BadRequest, PanelError.General);
++            return;
++        }
++
++        string? folderText = folderValues.Count == 1 ? folderValues[0] : null;
++        PanelItem? into = folderText is null ? null : FolderOf(session, folderText);
++        if (into is null && folderText is not null)
++        {
++            await ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        IServiceProvider services = context.RequestServices;
++        string? host = services.GetRequiredService<SuiteHostOptions>().HostName;
++        if (host is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        ScanReceiver receiver = services.GetRequiredService<ScanReceiver>();
++        JobSpool spool = services.GetRequiredService<JobSpool>();
++        ScanTicket ticket = receiver.OpenScan(session.Id);
++        if (!scans.TryOpen(session, ticket.JobId, into?.ItemId, out string? scanId))
++        {
++            Abandon(receiver, spool, ticket.JobId);
++            await ErrorAsync(context, StatusCodes.Status409Conflict, PanelError.TryLater);
++            return;
++        }
++
++        var destination = new Uri("https://" + host + ScanRoutes.Path.Replace("{scan}", scanId, StringComparison.Ordinal).Replace("{secret}", ticket.Secret, StringComparison.Ordinal));
++        try
++        {
++            await services.GetRequiredService<IPanelScanStarter>().StartAsync(new PanelScanStart(session.Device, contexts[0]!, destination), context.RequestAborted);
++        }
++        catch (Exception)
++        {
++            // A refused or failed start (the host's own starter refuses every one): the scan ends here.
++            scans.Remove(scanId);
++            Abandon(receiver, spool, ticket.JobId);
++            if (context.RequestAborted.IsCancellationRequested)
++            {
++                return;
++            }
++
++            await ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status303SeeOther;
++        context.Response.Headers.Location = folderText is null ? PanelPaths.OneDriveBrowse : PanelPaths.OneDriveBrowse + "?folder=" + folderText;
++        context.Response.Headers.CacheControl = "no-store";
++    }
++
++    /// <summary>GET and POST the print page: print is not built here, so 503 TryLater once the session checks.</summary>
++    internal static async Task PrintAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        await ErrorAsync(
++            context,
++            session is null ? StatusCodes.Status403Forbidden : StatusCodes.Status503ServiceUnavailable,
++            session is null ? PanelError.SignInAgain : PanelError.TryLater);
++    }
++
++    /// <summary>GET the sign-out question with the session's form key.</summary>
++    internal static async Task SignOutAskAsync(HttpContext context, PanelSessions sessions)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        await RenderAsync(context, () => SignOutPage.RenderAsk(session.FormKey));
++    }
++
++    /// <summary>
++    /// POST the sign-out (form key, else 403 NotAllowed): the broker's session ends, the session's open scan is forgotten
++    /// and every spool job of the panel session wiped, the panel session dropped, and the cookie cleared.
++    /// </summary>
++    internal static async Task SignOutAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = SessionOf(context, sessions);
++        if (session is null)
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        Dictionary<string, StringValues>? form = IsForm(context.Request.ContentType) ? await ReadFormAsync(context) : [];
++        if (form is null || !session.KeyMatches(One(form, "key")))
++        {
++            await ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.NotAllowed);
++            return;
++        }
++
++        ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
++        broker.SignOut(session.Handle, session.Device);
++        scans.RemoveSession(session.Id);
++        sessions.Drop(session.Id);
++        context.RequestServices.GetRequiredService<JobSpool>().WipeSession(session.Id);
++        context.Response.Headers.SetCookie = PanelSessions.CookieName + "=" + CookieAttributes + "; Max-Age=0";
++        await RenderAsync(context, SignOutPage.RenderDone);
++    }
++
++    /// <summary>GET the stylesheet: no session needed.</summary>
++    internal static Task StylesheetAsync(HttpContext context) => AssetAsync(context, "text/css; charset=utf-8", PanelAssets.Stylesheet);
++
++    /// <summary>GET the script: no session needed.</summary>
++    internal static Task ScriptAsync(HttpContext context) => AssetAsync(context, "text/javascript; charset=utf-8", PanelAssets.Script);
++
++    private static async Task AssetAsync(HttpContext context, string contentType, string text)
++    {
++        if (NotHttps(context))
++        {
++            return;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status200OK;
++        context.Response.ContentType = contentType;
++        NoStore(context);
++        await context.Response.Body.WriteAsync(Encoding.UTF8.GetBytes(text), context.RequestAborted);
++    }
++
++    /// <summary>403 with no body for a request that did not come over HTTPS; true when it was answered so.</summary>
++    private static bool NotHttps(HttpContext context)
++    {
++        if (context.Request.IsHttps)
++        {
++            return false;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status403Forbidden;
++        return true;
++    }
++
++    /// <summary>The live panel session of exactly one Cookie line holding exactly one panel pair; null otherwise.</summary>
++    private static PanelSession? SessionOf(HttpContext context, PanelSessions sessions)
++    {
++        StringValues lines = context.Request.Headers.Cookie;
++        if (lines.Count != 1 || lines[0] is not string line)
++        {
++            return null;
++        }
++
++        string? value = null;
++        foreach (string part in line.Split(';'))
++        {
++            string pair = part.Trim();
++            if (pair.StartsWith(PanelSessions.CookieName + "=", StringComparison.Ordinal))
++            {
++                if (value is not null)
++                {
++                    return null;
++                }
++
++                value = pair[(PanelSessions.CookieName.Length + 1)..];
++            }
++        }
++
++        return sessions.Find(value);
++    }
++
++    /// <summary>The folder item a handle stands for in the session; null for an unknown handle or one that is not a folder.</summary>
++    private static PanelItem? FolderOf(PanelSession session, string handle) =>
++        session.TryGetItem(handle, out PanelItem? item) && item.Kind == EntryKind.Folder ? item : null;
++
++    /// <summary>A page number of 2 to 999 written in decimal digits with no sign and no leading zero.</summary>
++    private static bool TryPage(string? text, out int page)
++    {
++        page = 1;
++        return text is { Length: >= 1 and <= 3 } && text[0] != '0' && text.All(char.IsAsciiDigit)
++            && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out page) && page >= 2;
++    }
++
++    private static bool IsForm(string? contentType) =>
++        MediaTypeHeaderValue.TryParse(contentType, out MediaTypeHeaderValue? media)
++        && string.Equals(media.MediaType.Value, FormType, StringComparison.OrdinalIgnoreCase);
++
++    /// <summary>The form of the body: null when it declares or holds more than <see cref="MaxEntryBytes"/>.</summary>
++    private static async Task<Dictionary<string, StringValues>?> ReadFormAsync(HttpContext context)
++    {
++        if (context.Request.ContentLength > MaxEntryBytes)
++        {
++            return null;
++        }
++
++        byte[] buffer = new byte[MaxEntryBytes + 1];
++        int total = 0;
++        while (total < buffer.Length)
++        {
++            int read = await context.Request.Body.ReadAsync(buffer.AsMemory(total), context.RequestAborted);
++            if (read == 0)
++            {
++                break;
++            }
++
++            total += read;
++        }
++
++        return total > MaxEntryBytes ? null : QueryHelpers.ParseQuery(Encoding.UTF8.GetString(buffer, 0, total));
++    }
++
++    /// <summary>The value of a field given exactly once; null for none or more than one.</summary>
++    private static string? One(Dictionary<string, StringValues> form, string name) =>
++        form.TryGetValue(name, out StringValues values) && values.Count == 1 ? values[0] : null;
++
++    private static void Abandon(ScanReceiver receiver, JobSpool spool, SpoolJobId job)
++    {
++        receiver.CloseScan(job);
++        spool.WipeJob(job);
++    }
++
++    private static void NoStore(HttpContext context)
++    {
++        context.Response.Headers.CacheControl = "no-store";
++        context.Response.Headers.XContentTypeOptions = "nosniff";
++    }
++
++    private static Task ErrorAsync(HttpContext context, int status, PanelError error) =>
++        WriteAsync(context, status, () => ErrorPage.Render(error, null));
++
++    private static Task RenderAsync(HttpContext context, Func<RenderedPage> render) =>
++        WriteAsync(context, StatusCodes.Status200OK, render);
++
++    /// <summary>A page with its four headers; a renderer's refusal is 500 with the General page, or a fixed text.</summary>
++    private static async Task WriteAsync(HttpContext context, int status, Func<RenderedPage> render)
++    {
++        RenderedPage page;
++        try
++        {
++            page = render();
++        }
++        catch (PanelRenderException)
++        {
++            status = StatusCodes.Status500InternalServerError;
++            try
++            {
++                page = ErrorPage.Render(PanelError.General, null);
++            }
++            catch (PanelRenderException)
++            {
++                context.Response.StatusCode = status;
++                context.Response.ContentType = "text/plain; charset=utf-8";
++                NoStore(context);
++                await context.Response.Body.WriteAsync(FallbackPage, context.RequestAborted);
++                return;
++            }
++        }
++
++        context.Response.StatusCode = status;
++        context.Response.ContentType = HtmlType;
++        context.Response.Headers.ContentSecurityPolicy = page.ContentSecurityPolicy;
++        NoStore(context);
++        await context.Response.Body.WriteAsync(Encoding.UTF8.GetBytes(page.Html), context.RequestAborted);
++    }
++}
+diff --git a/src/Datasec.Suite.Server/Panel/PanelScanStarter.cs b/src/Datasec.Suite.Server/Panel/PanelScanStarter.cs
+new file mode 100644
+index 0000000..ecd600b
+--- /dev/null
++++ b/src/Datasec.Suite.Server/Panel/PanelScanStarter.cs
+@@ -0,0 +1,34 @@
++namespace Datasec.Suite.Server.Panel;
++
++/// <summary>
++/// Starts a scan on the device whose panel asked for it: the device sends the scanned files to
++/// <see cref="PanelScanStart.Destination"/>. The host binds <see cref="NotWiredPanelScanStarter"/>: no device call is
++/// built here (the device's scan start needs the device's own record).
++/// </summary>
++internal interface IPanelScanStarter
++{
++    /// <summary>Starts the scan, or throws (<see cref="PanelScanStartException"/> for a refusal).</summary>
++    Task StartAsync(PanelScanStart start, CancellationToken token);
++}
++
++/// <summary>One scan start: the device, the UI context the panel's request carried, and the address the device posts to.</summary>
++internal sealed record PanelScanStart(string Device, string UiContextId, Uri Destination)
++{
++    /// <summary>A fixed text: the destination holds the scan's secret, so no value is printed.</summary>
++    public override string ToString() => "PanelScanStart";
++}
++
++/// <summary>The scan was not started. The message is fixed and holds no value.</summary>
++internal sealed class PanelScanStartException : Exception
++{
++    internal PanelScanStartException()
++        : base("The scan was not started.")
++    {
++    }
++}
++
++/// <summary>The host's starter until the device side is wired: every start is refused at once, with no device call.</summary>
++internal sealed class NotWiredPanelScanStarter : IPanelScanStarter
++{
++    public Task StartAsync(PanelScanStart start, CancellationToken token) => throw new PanelScanStartException();
++}
+diff --git a/src/Datasec.Suite.Server/Panel/PanelSessions.cs b/src/Datasec.Suite.Server/Panel/PanelSessions.cs
+new file mode 100644
+index 0000000..a124041
+--- /dev/null
++++ b/src/Datasec.Suite.Server/Panel/PanelSessions.cs
+@@ -0,0 +1,233 @@
++using System.Buffers.Text;
++using System.Diagnostics.CodeAnalysis;
++using System.Security.Cryptography;
++using System.Text;
++using Datasec.Suite.Panel.Apps.OneDrive;
++using Datasec.Suite.Sessions;
++
++namespace Datasec.Suite.Server.Panel;
++
++/// <summary>
++/// The host's panel sessions, in memory under one lock. An entry is made by the entry route after the broker accepted
++/// the device's (handle, device) pair, and found by its id, which the panel's browser sends back as the cookie
++/// <see cref="CookieName"/>. Each entry holds its id (32 random bytes, base64url, 43 characters), the broker's
++/// <see cref="SessionHandle"/>, the device, the form key (another 32 random bytes), its handle table and its last use.
++/// At most <see cref="MaxSessions"/> entries; an entry idle for <see cref="IdleTimeout"/> is dropped at the next
++/// lookup, open or count (the sweep). Nothing here is written to a log, and no <see cref="ToString"/> holds a value.
++/// </summary>
++internal sealed class PanelSessions
++{
++    /// <summary>The most panel sessions at once (the sign-in flow's own bound).</summary>
++    internal const int MaxSessions = 64;
++
++    /// <summary>The most handles one session holds; the least recently used is dropped beyond it.</summary>
++    internal const int MaxHandles = 1024;
++
++    /// <summary>The idle time after which a session is dropped (the broker session's own idle timeout).</summary>
++    internal static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(330);
++
++    /// <summary>The cookie that carries a session's id: host-only by its prefix (no Domain, Path=/, Secure).</summary>
++    internal const string CookieName = "__Host-dspanel";
++
++    private readonly object _sync = new();
++    private readonly Dictionary<string, Entry> _sessions = new(StringComparer.Ordinal);
++    private readonly TimeProvider _time;
++
++    /// <summary>A table over the host's clock.</summary>
++    internal PanelSessions(TimeProvider time)
++    {
++        ArgumentNullException.ThrowIfNull(time);
++        _time = time;
++    }
++
++    /// <summary>The live sessions (after the sweep).</summary>
++    internal int Count
++    {
++        get
++        {
++            lock (_sync)
++            {
++                Sweep();
++                return _sessions.Count;
++            }
++        }
++    }
++
++    /// <summary>Makes a session for a pair the broker accepted; null when <see cref="MaxSessions"/> are live.</summary>
++    internal PanelSession? Open(SessionHandle handle, string device)
++    {
++        ArgumentNullException.ThrowIfNull(device);
++        lock (_sync)
++        {
++            Sweep();
++            if (_sessions.Count >= MaxSessions)
++            {
++                return null;
++            }
++
++            string id;
++            do
++            {
++                id = NewText(32);
++            }
++            while (_sessions.ContainsKey(id));
++            var session = new PanelSession(id, handle, device, NewText(32));
++            _sessions.Add(id, new Entry(session, _time.GetTimestamp()));
++            return session;
++        }
++    }
++
++    /// <summary>The live session of a cookie value, its last use now; null for none, an unknown id or an idle one.</summary>
++    internal PanelSession? Find(string? cookie)
++    {
++        if (cookie is null)
++        {
++            return null;
++        }
++
++        lock (_sync)
++        {
++            Sweep();
++            if (!_sessions.TryGetValue(cookie, out Entry? entry))
++            {
++                return null;
++            }
++
++            entry.LastUse = _time.GetTimestamp();
++            return entry.Session;
++        }
++    }
++
++    /// <summary>Drops a session (sign-out). Its handles go with it.</summary>
++    internal void Drop(string id)
++    {
++        ArgumentNullException.ThrowIfNull(id);
++        lock (_sync)
++        {
++            _sessions.Remove(id);
++        }
++    }
++
++    /// <summary><paramref name="bytes"/> random bytes as base64url text.</summary>
++    private static string NewText(int bytes) => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(bytes));
++
++    // Under _sync: drops every session idle for IdleTimeout or longer.
++    private void Sweep()
++    {
++        foreach ((string id, Entry entry) in _sessions.ToList())
++        {
++            if (_time.GetElapsedTime(entry.LastUse) >= IdleTimeout)
++            {
++                _sessions.Remove(id);
++            }
++        }
++    }
++
++    private sealed class Entry(PanelSession session, long lastUse)
++    {
++        public PanelSession Session { get; } = session;
++
++        public long LastUse { get; set; } = lastUse;
++    }
++}
++
++/// <summary>
++/// One panel session: its id (the cookie value), the broker's handle and the device it was opened for, its form key, and
++/// its handle table. A handle (16 random bytes, base64url, 22 characters) stands for one item of the service: the item
++/// id is kept here and never rendered or read from a request. The same item id keeps its handle; at most
++/// <see cref="PanelSessions.MaxHandles"/> handles, the least recently added or re-listed dropped beyond it.
++/// </summary>
++internal sealed class PanelSession
++{
++    private readonly object _sync = new();
++    private readonly Dictionary<string, (PanelItem Item, LinkedListNode<string> Age)> _items = new(StringComparer.Ordinal);
++    private readonly Dictionary<string, string> _byItem = new(StringComparer.Ordinal);
++    private readonly LinkedList<string> _age = new();
++
++    internal PanelSession(string id, SessionHandle handle, string device, string formKey)
++    {
++        Id = id;
++        Handle = handle;
++        Device = device;
++        FormKey = formKey;
++    }
++
++    /// <summary>The session's id: the cookie value.</summary>
++    internal string Id { get; }
++
++    /// <summary>The broker's handle of the user's session.</summary>
++    internal SessionHandle Handle { get; }
++
++    /// <summary>The device the session was opened for (its serial, the broker's device key).</summary>
++    internal string Device { get; }
++
++    /// <summary>The key every POST of the session carries in its form.</summary>
++    internal string FormKey { get; }
++
++    /// <summary>The handle of an item (the one it already has, else a new one), its name, kind and parent handle kept.</summary>
++    internal string AddHandle(string itemId, string name, EntryKind kind, string? parent)
++    {
++        ArgumentNullException.ThrowIfNull(itemId);
++        ArgumentNullException.ThrowIfNull(name);
++        lock (_sync)
++        {
++            if (_byItem.TryGetValue(itemId, out string? known))
++            {
++                LinkedListNode<string> node = _items[known].Age;
++                _age.Remove(node);
++                _age.AddLast(node);
++                _items[known] = (new PanelItem(itemId, name, kind, parent), node);
++                return known;
++            }
++
++            string handle;
++            do
++            {
++                handle = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
++            }
++            while (_items.ContainsKey(handle));
++            _items.Add(handle, (new PanelItem(itemId, name, kind, parent), _age.AddLast(handle)));
++            _byItem.Add(itemId, handle);
++            while (_items.Count > PanelSessions.MaxHandles)
++            {
++                string oldest = _age.First!.Value;
++                _age.RemoveFirst();
++                _byItem.Remove(_items[oldest].Item.ItemId);
++                _items.Remove(oldest);
++            }
++
++            return handle;
++        }
++    }
++
++    /// <summary>The item of a handle this session holds.</summary>
++    internal bool TryGetItem(string handle, [MaybeNullWhen(false)] out PanelItem item)
++    {
++        ArgumentNullException.ThrowIfNull(handle);
++        lock (_sync)
++        {
++            if (_items.TryGetValue(handle, out (PanelItem Item, LinkedListNode<string> Age) found))
++            {
++                item = found.Item;
++                return true;
++            }
++        }
++
++        item = null;
++        return false;
++    }
++
++    /// <summary>True only for exactly the form key, compared in fixed time over the UTF-8 bytes.</summary>
++    internal bool KeyMatches(string? key) =>
++        key is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(FormKey));
++
++    /// <summary>A fixed text: no id, handle, device or key.</summary>
++    public override string ToString() => "PanelSession";
++}
++
++/// <summary>What a handle stands for: the item's id, its name, its kind and its parent's handle (null at the root).</summary>
++internal sealed record PanelItem(string ItemId, string Name, EntryKind Kind, string? Parent)
++{
++    /// <summary>A fixed text: the item id and the name are the user's data.</summary>
++    public override string ToString() => "PanelItem";
++}
+diff --git a/src/Datasec.Suite.Server/Panel/ScanRoutes.cs b/src/Datasec.Suite.Server/Panel/ScanRoutes.cs
+new file mode 100644
+index 0000000..ba2aac5
+--- /dev/null
++++ b/src/Datasec.Suite.Server/Panel/ScanRoutes.cs
+@@ -0,0 +1,284 @@
++using System.Buffers.Text;
++using System.Diagnostics.CodeAnalysis;
++using System.Globalization;
++using System.Security.Cryptography;
++using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Jobs;
++using Datasec.Suite.OneDrive;
++using Datasec.Suite.Sessions;
++using Microsoft.AspNetCore.Http.Features;
++
++namespace Datasec.Suite.Server.Panel;
++
++/// <summary>
++/// The scan receiver: <c>POST /jobs/scan/{scan}/{secret}</c>, the destination a scan start hands the device. A request
++/// that did not come over HTTPS is 403 before anything else is read; a scan id this host does not hold open is 404 with
++/// no body and no byte of the body read. The landed <see cref="ScanReceiver"/> then checks the secret (every wrong case
++/// is its one JobNotFound, before any read) and spools the multipart body. No device credential is checked: the scan id
++/// and the 43-character secret in the address are the capability. On a receipt every file, in file-number order, is
++/// read whole into memory (at most <see cref="MaxUploadBytes"/>) and uploaded into the chosen My Drive folder under the
++/// session's Graph tokens, after the broker has accepted the session once more; the device waits for the uploads. After
++/// the last upload or at the first failure the scan is forgotten, closed and its job wiped. Every answer has no body;
++/// nothing is logged.
++/// </summary>
++internal static class ScanRoutes
++{
++    /// <summary>The route's pattern.</summary>
++    internal const string Path = "/jobs/scan/{scan}/{secret}";
++
++    /// <summary>The most bytes one scanned file may hold to be uploaded (it is read into memory).</summary>
++    internal const long MaxUploadBytes = 104857600;
++
++    private const int CopyBytes = 81920;
++
++    /// <summary>Receives one scan upload; see the class summary. The services are resolved after the scan is found.</summary>
++    internal static async Task ReceiveAsync(HttpContext context, PanelScans scans)
++    {
++        if (!context.Request.IsHttps)
++        {
++            context.Response.StatusCode = StatusCodes.Status403Forbidden;
++            return;
++        }
++
++        string scanId = context.Request.RouteValues["scan"] as string ?? string.Empty;
++        string secret = context.Request.RouteValues["secret"] as string ?? string.Empty;
++        if (!scans.TryFind(scanId, out PanelScan? found))
++        {
++            context.Response.StatusCode = StatusCodes.Status404NotFound;
++            return;
++        }
++
++        // The framework's default request body limit (30000000 bytes) would refuse a scan before the spool's own caps; this
++        // route alone, once the scan is found, takes the spool's per-job cap as the host resolved it.
++        IServiceProvider services = context.RequestServices;
++        if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is not { IsReadOnly: false } size)
++        {
++            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
++            return;
++        }
++
++        size.MaxRequestBodySize = services.GetRequiredService<JobSpoolOptions>().MaxJobBytes;
++        ScanReceiver receiver = services.GetRequiredService<ScanReceiver>();
++        ScanReceipt receipt;
++        try
++        {
++            receipt = await receiver.ReceiveAsync(found.Job, secret, context.Request.ContentType ?? string.Empty, context.Request.Body, context.RequestAborted);
++        }
++        catch (JobServiceException refused)
++        {
++            // A wrong secret, a gone job or a busy one leaves the scan as it is; any other refusal already wiped the job.
++            if (refused.Reason is not (JobServiceError.JobNotFound or JobServiceError.JobBusy))
++            {
++                scans.Remove(scanId);
++            }
++
++            context.Response.StatusCode = StatusOf(refused.Reason);
++            return;
++        }
++
++        JobSpool spool = services.GetRequiredService<JobSpool>();
++        int status = StatusCodes.Status200OK;
++        try
++        {
++            await UploadAsync(context, found, receipt, spool);
++        }
++        catch (Exception) when (!context.RequestAborted.IsCancellationRequested)
++        {
++            // A refused file, a broker refusal or a Graph or drive failure: one fixed status, the exception not kept.
++            status = StatusCodes.Status502BadGateway;
++        }
++        finally
++        {
++            scans.Remove(scanId);
++            receiver.CloseScan(found.Job);
++            spool.WipeJob(found.Job);
++        }
++
++        context.Response.StatusCode = status;
++    }
++
++    /// <summary>
++    /// The name of an uploaded scan file: <c>scan-</c>, the UTC time as <c>yyyyMMdd-HHmmss</c>, the file number and an
++    /// extension by the part's media type (<c>.pdf</c>, <c>.jpg</c>, <c>.tif</c>, else <c>.bin</c>).
++    /// </summary>
++    internal static string FileName(DateTimeOffset utc, int fileNumber, string? contentType)
++    {
++        string media = (contentType ?? string.Empty).Split(';')[0].Trim();
++        string extension = media.ToUpperInvariant() switch
++        {
++            "APPLICATION/PDF" => ".pdf",
++            "IMAGE/JPEG" => ".jpg",
++            "IMAGE/TIFF" => ".tif",
++            _ => ".bin",
++        };
++        return "scan-" + utc.UtcDateTime.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "-"
++            + fileNumber.ToString(CultureInfo.InvariantCulture) + extension;
++    }
++
++    private static int StatusOf(JobServiceError reason) => reason switch
++    {
++        JobServiceError.JobNotFound => StatusCodes.Status404NotFound,
++        JobServiceError.FileTooLarge or JobServiceError.JobTooLarge or JobServiceError.TooManyFiles or JobServiceError.SpoolFull => StatusCodes.Status413PayloadTooLarge,
++        JobServiceError.ReceiveTimedOut => StatusCodes.Status408RequestTimeout,
++        JobServiceError.JobBusy => StatusCodes.Status409Conflict,
++        _ => StatusCodes.Status400BadRequest,
++    };
++
++    private static async Task UploadAsync(HttpContext context, PanelScan scan, ScanReceipt receipt, JobSpool spool)
++    {
++        IServiceProvider services = context.RequestServices;
++        ITokenBroker broker = services.GetRequiredService<ITokenBroker>();
++        using (AccessToken accepted = await broker.GetTokenAsync(scan.Session.Handle, scan.Session.Device, context.RequestAborted))
++        {
++            // The broker still holds the user's session: a refusal leaves as its exception (a 502).
++        }
++
++        MyDriveFiles files = services.GetRequiredService<MyDriveFiles>();
++        DateTimeOffset now = services.GetRequiredService<TimeProvider>().GetUtcNow();
++        var tokens = new SessionGraphTokens(broker, scan.Session.Handle, scan.Session.Device);
++        foreach (SpoolFileInfo file in receipt.Files.OrderBy(f => f.FileNumber))
++        {
++            if (file.Length > MaxUploadBytes)
++            {
++                throw new InvalidOperationException("A scanned file is over the upload bound.");
++            }
++
++            byte[] bytes = new byte[file.Length];
++            try
++            {
++                using (SpoolFileReader reader = spool.OpenRead(scan.Job, file.FileNumber))
++                {
++                    await ReadWholeAsync(reader, bytes, context.RequestAborted);
++                }
++
++                using var content = new MemoryStream(bytes, writable: false);
++                await files.UploadAsync(scan.FolderItemId, FileName(now, file.FileNumber, file.ContentType), content, bytes.Length, tokens, context.RequestAborted);
++            }
++            finally
++            {
++                CryptographicOperations.ZeroMemory(bytes);
++            }
++        }
++    }
++
++    /// <summary>Fills the array from the reader; a file shorter or longer than the receipt said is refused.</summary>
++    private static async Task ReadWholeAsync(SpoolFileReader reader, byte[] bytes, CancellationToken token)
++    {
++        int total = 0;
++        while (total < bytes.Length)
++        {
++            int read = await reader.ReadAsync(bytes.AsMemory(total, Math.Min(CopyBytes, bytes.Length - total)), token);
++            if (read == 0)
++            {
++                throw new InvalidOperationException("A scanned file is shorter than its receipt.");
++            }
++
++            total += read;
++        }
++
++        byte[] probe = new byte[1];
++        if (await reader.ReadAsync(probe, token) != 0)
++        {
++            throw new InvalidOperationException("A scanned file is longer than its receipt.");
++        }
++    }
++}
++
++/// <summary>
++/// The open scans, by scan id (16 random bytes, base64url, 22 characters), in memory under one lock: each the panel
++/// session that opened it, its spool job and its folder's item id (null: the root of My Drive). At most one per panel
++/// session, so at most <see cref="PanelSessions.MaxSessions"/> at once: a session that holds one, or a full table, opens
++/// none. An entry is removed by the receiver when its scan ends, by the scan POST when its start is refused, and with its
++/// session at sign-out; one older than the receiver's scan window (<see cref="ScanReceiverOptions.ScanWindow"/>, after
++/// which the receiver refuses every upload) is forgotten at the next open. No <see cref="ToString"/> holds a value.
++/// </summary>
++internal sealed class PanelScans
++{
++    private static readonly TimeSpan Window = new ScanReceiverOptions().ScanWindow;
++
++    private readonly object _sync = new();
++    private readonly Dictionary<string, (PanelScan Scan, long Opened)> _scans = new(StringComparer.Ordinal);
++
++    /// <summary>Opens a scan for the session; false when the session already holds one or the table is full.</summary>
++    internal bool TryOpen(PanelSession session, SpoolJobId job, string? folderItemId, [MaybeNullWhen(false)] out string scanId)
++    {
++        ArgumentNullException.ThrowIfNull(session);
++        lock (_sync)
++        {
++            long now = TimeProvider.System.GetTimestamp();
++            foreach ((string id, (PanelScan Scan, long Opened) open) in _scans.ToList())
++            {
++                if (TimeProvider.System.GetElapsedTime(open.Opened, now) >= Window)
++                {
++                    _scans.Remove(id);
++                }
++            }
++
++            if (_scans.Count >= PanelSessions.MaxSessions || _scans.Values.Any(open => ReferenceEquals(open.Scan.Session, session)))
++            {
++                scanId = null;
++                return false;
++            }
++
++            string made;
++            do
++            {
++                made = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
++            }
++            while (_scans.ContainsKey(made));
++            _scans.Add(made, (new PanelScan(session, job, folderItemId), now));
++            scanId = made;
++            return true;
++        }
++    }
++
++    /// <summary>The open scan of a scan id.</summary>
++    internal bool TryFind(string scanId, [MaybeNullWhen(false)] out PanelScan scan)
++    {
++        ArgumentNullException.ThrowIfNull(scanId);
++        lock (_sync)
++        {
++            if (_scans.TryGetValue(scanId, out (PanelScan Scan, long Opened) found))
++            {
++                scan = found.Scan;
++                return true;
++            }
++        }
++
++        scan = null;
++        return false;
++    }
++
++    /// <summary>Forgets a scan.</summary>
++    internal void Remove(string scanId)
++    {
++        ArgumentNullException.ThrowIfNull(scanId);
++        lock (_sync)
++        {
++            _scans.Remove(scanId);
++        }
++    }
++
++    /// <summary>Forgets every scan of a panel session (sign-out).</summary>
++    internal void RemoveSession(string panelSessionId)
++    {
++        ArgumentNullException.ThrowIfNull(panelSessionId);
++        lock (_sync)
++        {
++            foreach ((string id, (PanelScan Scan, long Opened) open) in _scans.ToList())
++            {
++                if (string.Equals(open.Scan.Session.Id, panelSessionId, StringComparison.Ordinal))
++                {
++                    _scans.Remove(id);
++                }
++            }
++        }
++    }
++}
++
++/// <summary>One open scan: the panel session that opened it, its spool job and its folder's item id (null: the root).</summary>
++internal sealed record PanelScan(PanelSession Session, SpoolJobId Job, string? FolderItemId)
++{
++    /// <summary>A fixed text: no id of the session, the job or the folder.</summary>
++    public override string ToString() => "PanelScan";
++}
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 0edfcf7..85a3408 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -3,9 +3,12 @@
+ The one host executable. `Program.cs` runs `ServerHost.Build`, which composes the services and maps the routes below.
+ Wired: the `Suite` settings, the TLS certificate from the secret store, the Graph, OneDrive, Sessions, Jobs and
+ Entra libraries, each made at its first use, the route of the OXPd 1.x authentication agent behind the device's
+-callback credential, and the Microsoft sign-in of the OXPd 1.x route (its prompt page and its callback; below). Not
+-wired yet: the registry (no database start), the admin API, Universal Print, the registration that writes a device's
+-callback credential into its agent record, and the app modules.
++callback credential, the Microsoft sign-in of the OXPd 1.x route (its prompt page and its callback; below), and the
++panel on the OXPd 1.x route: its entry, the panel pages of `Datasec.Suite.Panel` (the launcher, OneDrive browse, the
++scan page and sign-out) and the scan receiver that uploads a scan into the chosen My Drive folder (below). Not wired
++yet: the registry (no database start), the admin API, Universal Print, the registration that writes a device's
++callback credential into its agent record, print from OneDrive, the device table (address, certificate pin,
++credential), the scan start on the device, and the other app modules.
+ 
+ ## Routes
+ 
+@@ -17,6 +20,18 @@ callback credential into its agent record, and the app modules.
+ | `POST /oxpd1/agents/authentication` | The OXPd 1.x authentication agent's three calls (`Oxpd1/AgentRoute.cs`; below). |
+ | `GET /oxpd1/signin` | The OXPd 1.x prompt page: starts a Microsoft sign-in for the device's authentication context (`Oxpd1/SignInRoutes.cs`; below). |
+ | `GET /oxpd1/signin/callback` | The sign-in's redirect back: redeems the code once and reads the user (`Oxpd1/SignInRoutes.cs`; below). |
++| `POST /panel/entry` | The panel's entry: the button's posted token and device, proved against the broker, make a panel session and its cookie (`Panel/PanelRoutes.cs`; below). |
++| `GET /panel/apps` | The launcher (`LauncherPage`). |
++| `GET /panel/onedrive/browse` | A My Drive folder, 25 entries a page, by handles (`BrowsePage`). |
++| `GET /panel/onedrive/scan` | The scan page of a folder (`ScanPage`). |
++| `POST /panel/onedrive/scan` | Opens a scan and hands its destination to the scan starter. |
++| `GET /panel/onedrive/print` | `503` with the error page TryLater: print is not built here. |
++| `POST /panel/onedrive/print` | `503` with the error page TryLater: print is not built here. |
++| `GET /panel/sign-out` | The sign-out question (`SignOutPage.RenderAsk`). |
++| `POST /panel/sign-out` | The sign-out: the broker's session, the panel session and its scan jobs end. |
++| `GET /panel/assets/panel.css` | The stylesheet (`PanelAssets.Stylesheet`), no session needed. |
++| `GET /panel/assets/panel.js` | The script (`PanelAssets.Script`), no session needed. |
++| `POST /jobs/scan/{scan}/{secret}` | The scan receiver: the device's multipart upload, uploaded into My Drive (`Panel/ScanRoutes.cs`; below). |
+ 
+ - A printer's callback base URL is `https://<host>/oxpd2/devices/<serial>/<target>`, with `<target>` the service
+   target as the adapter names it (`Authentication` or `UsbAccessories`); the printer adds the operation's path (for
+@@ -135,6 +150,72 @@ redirect to Microsoft's page, are UNMEASURED: every cell's request is the cell's
+   without the Entra settings.
+ - How Microsoft Entra and Graph answer every call here is UNMEASURED: the cells use fakes, assumptions of each cell.
+ 
++## The panel on the OXPd 1.x route
++
++HP's text, as this project's library copy holds it: HP's 1.8.4.1 SDK documentation (`OXPdLib-1.8.4.XML`, the
++`BrowserTargetCommon` table of InitialPostQueryFormatString macros) lists `$AUTHUSER_OPAQUEAUTHNTOKEN$`, "The
++authenticated walkup user's Opaque Authentication Token", and `$DEVICE_SERIAL_NUM$`; HP's browser specification
++(`oxpd-browser-use-model-and-ui-configuration-service-specification.md`) treats all browser cookies as user session
++cookies, deleted at a UI time-out, a successful login and a logout, and names `UIContextId` as an id the device makes for
++an application's use of the UI. The sign-in answers `Succeeded` with the broker's session handle as the opaque token
++(above). So the home-screen button's InitialPostQueryFormatString is to post `token=$AUTHUSER_OPAQUEAUTHNTOKEN$` and
++`device=$DEVICE_SERIAL_NUM$` to `https://<host>/panel/entry`, and a host-only cookie carries the panel session after it.
++The landed sign-in agent writer writes no such string yet. How a device posts it, keeps the cookie, sends
++`OXPd.UIContextId` on a form POST and posts a scan is UNMEASURED: every cell's request is the cell's assumption.
++
++- Every panel route answers `403` to a request that did not come over HTTPS before anything else is read.
++- `POST /panel/entry`: `Content-Type` `application/x-www-form-urlencoded` (else `415`); a declared or read body over 8192
++  bytes is `413`; exactly one `token` of 1 to 6144 characters and exactly one `device` of the device-key rule (1 to 64
++  ASCII letters, digits or hyphens), else `400`. The broker must give the access token of the handle's session on that
++  device (`ITokenBroker.GetTokenAsync(SessionHandle, device)`; the token is disposed at once), else `403` with the error
++  page SignInAgain. Then a panel session is made and the answer is `303` to `/panel/apps` with
++  `Set-Cookie: __Host-dspanel=<id>; Path=/; Secure; HttpOnly; SameSite=Strict`. The device key is the device's serial.
++- The panel sessions (`Panel/PanelSessions.cs`) live in memory under one lock: at most 64 (`503` TryLater at the bound,
++  nothing made), each dropped after 330 seconds idle (the broker session's own idle time), swept at every lookup. A
++  session's id is 32 random bytes (base64url, 43 characters); its form key is another 32. Every page but the two assets
++  needs exactly one `Cookie` header line holding exactly one `__Host-dspanel` pair naming a live session, else `403`
++  SignInAgain.
++- Every POST under `/panel/` but the entry carries exactly one `key` field equal to the session's form key (compared
++  in fixed time), else `403` NotAllowed and nothing done. Print (below) reads nothing after the session.
++- Handles: an item id of the service is never rendered and never read from a request. Each entry a page shows gets a
++  handle (16 random bytes, base64url, 22 characters) kept with its item id, name, kind and parent handle; the same
++  item keeps its handle; at most 1024 a session, the least recently listed dropped. A handle the session does not hold
++  is `404` NotFound.
++- `GET /panel/apps`: OneDrive available; SharePoint, Teams, Mailflow and Universal Print shown as not available.
++- `GET /panel/onedrive/browse`: an optional `folder` handle (none: the root) and an optional `page` of 2 to 999 (else
++  `400`; a page past the listing's end is `404`). The broker must still give the session (else `403` SignInAgain); the
++  folder's listing (`MyDriveBrowser`) is read whole under the session's Graph tokens and sliced 25 a page in its order.
++  A Graph or listing failure is `503` TryLater.
++- `GET /panel/onedrive/scan`: the scan page of a folder handle (none: the root, shown as `My Drive`).
++- `POST /panel/onedrive/scan`: the form key; exactly one `OXPd.UIContextId` line of HP's nonce rule (32 to 128 ASCII
++  letters or digits), else `400`; an optional `folder` handle. At most one open scan a session (`409` TryLater). The
++  scan receiver opens a job under the panel session's id; the destination is
++  `https://<Suite:HostName>/jobs/scan/<scan id>/<secret>` (a 22-character scan id and the receiver's 43-character
++  secret); the scan starter is called with the device, the UI context id and the destination. Any refusal or failure of
++  the start forgets the scan, closes it, wipes its job and is `503` TryLater; success is `303` to the folder's page.
++  The host's starter refuses every start: the scan start on the device is not built here.
++- `POST /jobs/scan/{scan}/{secret}`: `403` over plain HTTP; a scan id the host does not hold open is `404` with no
++  body and nothing read. The route then takes the spool's per-job cap (`JobSpoolOptions.MaxJobBytes`, as the host
++  resolved it) as the request's body limit, since the framework's default (30000000 bytes) would refuse a scan before
++  any cap of the spool; when that limit can no longer be set the answer is `413` with no body. The receiver
++  (`ScanReceiver.ReceiveAsync`) checks the secret and spools the multipart body: `JobNotFound` is `404`;
++  `FileTooLarge`, `JobTooLarge`, `TooManyFiles` and `SpoolFull` are `413`; `ReceiveTimedOut` is `408`; `JobBusy` is
++  `409`; any other refusal `400`. On a receipt the broker must still give the session; each file, in file-number order,
++  is read whole into memory (at most 104857600 bytes) and uploaded into the chosen folder (`MyDriveFiles.UploadAsync`)
++  as `scan-<UTC yyyyMMdd-HHmmss>-<file number>` with `.pdf`, `.jpg`, `.tif` or `.bin` by its media type. Every upload
++  done is `200`; any failure is `502`; either way the scan is then forgotten, closed and its job wiped. Every answer has
++  no body. No device credential is checked: the scan id and the secret in the address are the capability.
++- `GET` and `POST /panel/onedrive/print`: `503` TryLater once the session checks.
++- `GET /panel/sign-out` asks; `POST /panel/sign-out` (form key) ends the broker's session of the handle, forgets the
++  session's open scan, drops the panel session, wipes every spool job of the panel session and answers the signed-out
++  page with `Set-Cookie: __Host-dspanel=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`. HP's
++  `EndUserSession` on the device is not called.
++- Every page has `Content-Type: text/html; charset=utf-8`, the page's own `Content-Security-Policy`,
++  `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`; the stylesheet is `text/css; charset=utf-8` and the
++  script `text/javascript; charset=utf-8`, with the same last two. A page the renderer refuses is `500` with the error
++  page General, or a fixed text if that page is refused too.
++- The routes write no log line.
++
+ ## Services
+ 
+ - `IDeviceSecretVault` is bound to the secret store (`SecretStoreDeviceVault.cs`): every read hands out a new array
+@@ -150,7 +231,7 @@ redirect to Microsoft's page, are UNMEASURED: every cell's request is the cell's
+   keeps nothing.
+ - The wired libraries (`Composition/LibraryWiring.cs`), each one instance made at its first resolve, never at build or
+   start: one HTTP client for Graph (no redirect followed, no cookie kept, no base address and no header of its own),
+-  `GraphClient`, `MyDriveBrowser`, the session record store over the secret store, `TokenBroker` over a token
++  `GraphClient`, `MyDriveBrowser`, `MyDriveFiles` (its download through the same client), the session record store over the secret store, `TokenBroker` over a token
+   refresher that throws until Entra sign-in is wired (the broker restores its sessions at its first resolve), `JobSpool`
+   and `ScanReceiver`. A missing or wrong library setting refuses that first use with the setting's key (cell W09);
+   the host still starts and answers `/health`. The print sender is not wired: its transport needs one printer's
+@@ -171,7 +252,9 @@ redirect to Microsoft's page, are UNMEASURED: every cell's request is the cell's
+ | `Suite:Entra:Authority` | the preset of the Graph cloud (Entra's table; DoD and `Custom` have none) | at the first use of the Entra wiring: an address the Entra options take (absolute https, the path `/`). Required for DoD and `Custom`. |
+ 
+ The Entra wiring also needs `Suite:HostName`: the redirect address is `https://<Suite:HostName>/oxpd1/signin/callback`,
+-and the sign-in asks the extra scope `User.Read` for its one Graph read. The client secret is read from the secret store
++and the sign-in asks the extra scopes `User.Read`, for its one Graph read, and `Files.ReadWrite`, for the panel's
++OneDrive listing and uploads (the scopes these calls need are general knowledge, UNMEASURED here; the application's
++registration must allow both). The panel's scan destination also uses `Suite:HostName`. The client secret is read from the secret store
+ under `entra/client-secret` at each token request (the Entra README).
+ 
+ An empty value counts as not set. A refusal is a `SuiteHostException` whose message names its kind and the setting's key
+@@ -234,16 +317,34 @@ only, never a value (cell W11). No settings file is shipped: the deployment supp
+   unbound start as (c); they stand until a context is bound to its device.
+ - The sign-in flow and the start table live in memory: a restart drops every started sign-in (the user starts again),
+   and two server processes behind one address do not share them.
+-- Request logging of the framework's hosting category (`Microsoft.AspNetCore.Hosting.Diagnostics`) is set to
+-  `Warning`, so under the host's own configuration a callback's query reaches no log: measured, cell S16 is red with
+-  that one line removed (the category's Information lines and its request scope carried the callback's query). A rule
+-  for the category that names no provider (`Logging:LogLevel:<category>`) does not undo it (cell S23). A rule scoped
+-  to one logging provider below `Warning`, for the category or for `Default`
++- Request logging of the framework's hosting category (`Microsoft.AspNetCore.Hosting.Diagnostics`) is off (`None`),
++  and the route matcher (`Microsoft.AspNetCore.Routing.Matching.DfaMatcher`) is held at `Warning`, so under the host's
++  own configuration neither a callback's query nor the scan receiver's path (its scan id and secret) reaches a log:
++  measured, cell S16 is red with the hosting line removed (the category's Information lines and its request scope
++  carried the callback's query), and cell P17 was red with that category at `Warning` (its request scope, made
++  whenever the category logs at any level, carried the receiver's path) and without the matcher's line (its `Debug`
++  line carried the path). The cost: the hosting category's own `Warning` and `Error` lines are not written either. A
++  rule for a category that names no provider (`Logging:LogLevel:<category>`) does not undo it (cell S23). A rule
++  scoped to one logging provider below these levels, for the category or for `Default`
+   (`Logging:<provider>:LogLevel:<category>` or `Logging:<provider>:LogLevel:Default`), DOES: that provider then
+   writes the callback's code and state (cell S23, for the cells' capturing provider; the console, event-log and
+   Windows-service providers under the same rule form are UNMEASURED). No settings file is shipped; a deployment that
+-  writes such a rule writes the codes and states into that provider's log. A deployment that wants request lines
+-  gets none from this host below `Warning`.
++  writes such a rule writes the codes, the states and the scan addresses into that provider's log. A deployment that
++  wants request lines gets none from this host.
++- How a device posts the button's InitialPostQueryFormatString, keeps the panel cookie, sends `OXPd.UIContextId` on a
++  form POST and posts a scan (one multipart request or several, and its time-out while the host uploads) is
++  UNMEASURED: every panel cell's request is the cell's assumption.
++- Anyone holding a valid (token, device) pair can open a panel session; the pair reaches only the device's browser by
++  HP's macros (derived from HP's text, not measured on a device).
++- The panel sessions, their handles and the open scans live in memory: a restart drops them (the spool's start removes
++  every job under its root). One server process: two processes behind one address do not share them.
++- A panel session dropped idle while it holds an open scan keeps that scan until the device's upload (which then needs
++  the broker's session: refused, `502` and the job wiped) or until the receiver's scan window (30 minutes) has passed,
++  when the next scan opened forgets it. Its spool job, if no upload comes, stays until the spool's own lifetime (60
++  minutes) is applied, which happens when that job is next touched (nothing of the host sweeps the spool) or at the
++  next start. The open scans are at most one a session and at most 64 in all.
++- The scan receiver checks no device credential: the scan id and the secret in its address are the capability. The
++  uploads run while the device waits for the answer.
+ - How a printer frames the agent's calls, how it sends its credential, and what it does with a Receiver fault, a `401`
+   with a challenge, a `400` that has no body or an answer after its own time-out, are UNMEASURED.
+ - The read of an agent call's body has no time bound of the host's own: the endpoint reads at most 65537 bytes and
+diff --git a/src/Datasec.Suite.Server/ServerHost.cs b/src/Datasec.Suite.Server/ServerHost.cs
+index 254dd31..93ca630 100644
+--- a/src/Datasec.Suite.Server/ServerHost.cs
++++ b/src/Datasec.Suite.Server/ServerHost.cs
+@@ -3,10 +3,12 @@ using Datasec.Suite.Adapters.Oxpd2.Callbacks;
+ using Datasec.Suite.Adapters.Oxpd2.Device;
+ using System.Security.Cryptography.X509Certificates;
+ using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Panel;
+ using Datasec.Suite.Secrets;
+ using Datasec.Suite.Server.Composition;
+ using Datasec.Suite.Server.Oxpd1;
+ using Datasec.Suite.Server.Oxpd2;
++using Datasec.Suite.Server.Panel;
+ using Datasec.Suite.Sessions;
+ 
+ namespace Datasec.Suite.Server;
+@@ -37,11 +39,14 @@ internal static class ServerHost
+         builder.Services.AddWindowsService();
+ 
+         // The framework's request lines and request scope (this category) carry each request's address with its query,
+-        // and the sign-in callback's query holds a code and a state (cell S16 is red without this line): below Warning
+-        // they are not written under the host's own configuration or a rule for the category that names no provider.
+-        // A rule scoped to one logging provider that covers the category (by its name or by Default) below Warning
+-        // wins over this line for that provider and writes them (cell S23): the README's Limits.
+-        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
++        // and the sign-in callback's query holds a code and a state (cell S16 is red without this line); the request
++        // scope also carries the path, which on the scan receiver's route holds the scan id and its secret (cell P17).
++        // The scope is made whenever the category logs at any level, so the category is off (None), not at Warning: its
++        // own Warning and Error lines are no longer written either. The route matcher writes the path at Debug: it is
++        // held at Warning. A rule scoped to one logging provider that covers a category (by its name or by Default)
++        // below these levels wins over these lines for that provider and writes them (cell S23): the README's Limits.
++        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
++        builder.Logging.AddFilter("Microsoft.AspNetCore.Routing.Matching.DfaMatcher", LogLevel.Warning);
+         IConfigurationSection secrets = builder.Configuration.GetSection("Secrets");
+         builder.Services.AddLocalSecretStore(options =>
+         {
+@@ -69,6 +74,9 @@ internal static class ServerHost
+         SuiteHostOptions options = SuiteHostOptions.Read(builder.Configuration);
+         builder.Services.AddSingleton(options);
+         builder.Services.AddSuiteLibraries(options);
++        builder.Services.AddSingleton(services => new PanelSessions(services.GetRequiredService<TimeProvider>()));
++        builder.Services.AddSingleton<PanelScans>();
++        builder.Services.AddSingleton<IPanelScanStarter, NotWiredPanelScanStarter>();
+         X509Certificate2? served = null;
+         X509Certificate2Collection? issuers = null;
+         builder.WebHost.ConfigureKestrel(kestrel => kestrel.ConfigureHttpsDefaults(https =>
+@@ -94,6 +102,18 @@ internal static class ServerHost
+         app.MapPost(Oxpd1AgentRoute.Path, Oxpd1AgentRoute.HandleAsync);
+         app.MapGet(Oxpd1SignInRoutes.StartPath, Oxpd1SignInRoutes.StartAsync);
+         app.MapGet(Oxpd1SignInRoutes.CallbackPath, Oxpd1SignInRoutes.CallbackAsync);
++        app.MapPost(PanelRoutes.EntryPath, PanelRoutes.EntryAsync);
++        app.MapGet(PanelPaths.Apps, PanelRoutes.AppsAsync);
++        app.MapGet(PanelPaths.OneDriveBrowse, PanelRoutes.BrowseAsync);
++        app.MapGet(PanelPaths.OneDriveScan, PanelRoutes.ScanPageAsync);
++        app.MapPost(PanelPaths.OneDriveScan, PanelRoutes.ScanAsync);
++        app.MapGet(PanelPaths.OneDrivePrint, PanelRoutes.PrintAsync);
++        app.MapPost(PanelPaths.OneDrivePrint, PanelRoutes.PrintAsync);
++        app.MapGet(PanelPaths.SignOut, PanelRoutes.SignOutAskAsync);
++        app.MapPost(PanelPaths.SignOut, PanelRoutes.SignOutAsync);
++        app.MapGet(PanelPaths.Stylesheet, PanelRoutes.StylesheetAsync);
++        app.MapGet(PanelPaths.Script, PanelRoutes.ScriptAsync);
++        app.MapPost(ScanRoutes.Path, ScanRoutes.ReceiveAsync);
+         return app;
+     }
+ }
+diff --git a/src/Datasec.Suite.Server/packages.lock.json b/src/Datasec.Suite.Server/packages.lock.json
+index 7fcff85..a7ea1c2 100644
+--- a/src/Datasec.Suite.Server/packages.lock.json
++++ b/src/Datasec.Suite.Server/packages.lock.json
+@@ -58,6 +58,9 @@
+           "Datasec.Suite.Graph": "[1.0.0, )"
+         }
+       },
++      "datasec.suite.panel": {
++        "type": "Project"
++      },
+       "datasec.suite.secrets": {
+         "type": "Project"
+       },
+diff --git a/tests/Datasec.Suite.Server.Tests/HostCellTests.cs b/tests/Datasec.Suite.Server.Tests/HostCellTests.cs
+index 55f4659..d4339c3 100644
+--- a/tests/Datasec.Suite.Server.Tests/HostCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/HostCellTests.cs
+@@ -255,7 +255,7 @@ public sealed class HostCellTests
+     public void H12_the_server_project_references_the_core_the_adapter_the_secret_store_and_the_wired_libraries_only()
+     {
+         string text = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Datasec.Suite.Server", "Datasec.Suite.Server.csproj"));
+-        Assert.Equal(new[] { "Datasec.Suite.Adapters.Oxpd1.Agents", "Datasec.Suite.Adapters.Oxpd2", "Datasec.Suite.Core", "Datasec.Suite.Graph", "Datasec.Suite.Identity.Entra", "Datasec.Suite.Jobs", "Datasec.Suite.OneDrive", "Datasec.Suite.Secrets", "Datasec.Suite.Sessions" }, References(text, "ProjectReference"));
++        Assert.Equal(new[] { "Datasec.Suite.Adapters.Oxpd1.Agents", "Datasec.Suite.Adapters.Oxpd2", "Datasec.Suite.Core", "Datasec.Suite.Graph", "Datasec.Suite.Identity.Entra", "Datasec.Suite.Jobs", "Datasec.Suite.OneDrive", "Datasec.Suite.Panel", "Datasec.Suite.Secrets", "Datasec.Suite.Sessions" }, References(text, "ProjectReference"));
+         Assert.Equal(new[] { "Microsoft.Extensions.Hosting.WindowsServices" }, References(text, "PackageReference"));
+ 
+         // Control: the same reading of a planted text that adds a lab project sees it.
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs
+new file mode 100644
+index 0000000..9fc1418
+--- /dev/null
++++ b/tests/Datasec.Suite.Server.Tests/PanelCellTests.cs
+@@ -0,0 +1,749 @@
++using System.Net;
++using System.Text;
++using System.Text.RegularExpressions;
++using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.OneDrive;
++using Datasec.Suite.Panel;
++using Datasec.Suite.Panel.Apps.OneDrive;
++using Datasec.Suite.Server.Panel;
++using Datasec.Suite.Sessions;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Logging;
++
++namespace Datasec.Suite.Server.Tests.PanelCells;
++
++/// <summary>
++/// The cells of the panel on the OXPd 1.x route (P01 to P22). Every device request here is this class's ASSUMPTION of
++/// the device: the home-screen button posts its IPQFS (HP's macros $AUTHUSER_OPAQUEAUTHNTOKEN$ and $DEVICE_SERIAL_NUM$)
++/// to the entry as an urlencoded form, its browser sends the panel cookie back on one Cookie line and the
++/// OXPd.UIContextId header on a form POST, and its scan arrives as ONE multipart request; how a real device does each is
++/// UNMEASURED. Every Microsoft answer is <see cref="FakeGraph"/>'s, an ASSUMPTION of the cell that scripts it. Every
++/// id, token, name, address and file byte is synthetic and made in the test.
++/// </summary>
++public sealed partial class PanelCellTests
++{
++    private static readonly AppTile[] Tiles =
++    [
++        new(PanelApp.OneDrive, true),
++        new(PanelApp.SharePoint, false),
++        new(PanelApp.Teams, false),
++        new(PanelApp.Mailflow, false),
++        new(PanelApp.UniversalPrint, false),
++    ];
++
++    private static CancellationToken Ct => TestContext.Current.CancellationToken;
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P01_an_entry_with_a_broker_checked_pair_makes_a_session_and_sets_the_host_cookie()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        using HttpResponseMessage answer = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", PanelValues.Device)));
++        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
++        Assert.Equal(PanelPaths.Apps, answer.Headers.Location?.OriginalString);
++        string line = Assert.Single(answer.Headers.GetValues("Set-Cookie"));
++        Assert.StartsWith("__Host-dspanel=", line, StringComparison.Ordinal);
++        string[] attributes = line.Split(';').Skip(1).Select(a => a.Trim()).ToArray();
++        foreach (string attribute in new[] { "Path=/", "Secure", "HttpOnly", "SameSite=Strict" })
++        {
++            Assert.Contains(attribute, attributes, StringComparer.OrdinalIgnoreCase);
++        }
++
++        string value = PanelRig.CookieOf(answer);
++        Assert.Equal(43, value.Length);
++        Assert.NotEqual(token, value);
++        Assert.DoesNotContain(token, line, StringComparison.Ordinal);
++        Assert.Equal(1, rig.Sessions.Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("notoken", 400)]
++    [InlineData("twotokens", 400)]
++    [InlineData("token6145", 400)]
++    [InlineData("nodevice", 400)]
++    [InlineData("devicecolon", 400)]
++    [InlineData("device65", 400)]
++    [InlineData("wrongtype", 415)]
++    [InlineData("body8193", 413)]
++    public async Task P02_an_entry_outside_its_form_rules_is_refused_and_makes_nothing(string shape, int status)
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        string device = PanelValues.Device;
++        string type = "application/x-www-form-urlencoded";
++        string body = shape switch
++        {
++            "notoken" => PanelValues.Form(("device", device)),
++            "twotokens" => PanelValues.Form(("token", token), ("token", token), ("device", device)),
++            "token6145" => PanelValues.Form(("token", new string('A', 6145)), ("device", device)),
++            "nodevice" => PanelValues.Form(("token", token)),
++            "devicecolon" => PanelValues.Form(("token", token), ("device", "SYNTHETIC:panel")),
++            "device65" => PanelValues.Form(("token", token), ("device", new string('d', 65))),
++            "wrongtype" => PanelValues.Form(("token", token), ("device", device)),
++            _ => PanelValues.Form(("token", token), ("device", device), ("pad", "")),
++        };
++        if (shape == "wrongtype")
++        {
++            type = "text/plain";
++        }
++
++        if (shape == "body8193")
++        {
++            body += new string('p', PanelRoutes.MaxEntryBytes + 1 - body.Length);
++            Assert.Equal(PanelRoutes.MaxEntryBytes + 1, Encoding.ASCII.GetByteCount(body));
++        }
++
++        using HttpResponseMessage answer = await rig.EntryAsync(client, body, type);
++        Assert.Equal(status, (int)answer.StatusCode);
++        Assert.False(answer.Headers.Contains("Set-Cookie"));
++        Assert.Equal(0, rig.Sessions.Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("unknown")]
++    [InlineData("otherdevice")]
++    [InlineData("signedout")]
++    public async Task P03_an_entry_the_broker_refuses_is_403_sign_in_again_and_makes_nothing(string shape)
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        string device = PanelValues.Device;
++        switch (shape)
++        {
++            case "unknown":
++                token = "SYNTHETICneverissued" + new string('A', 23);
++                break;
++            case "otherdevice":
++                device = PanelValues.OtherDevice;
++                break;
++            default:
++                Assert.True(rig.Broker.SignOut(new SessionHandle(token), device));
++                break;
++        }
++
++        using HttpResponseMessage answer = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", device)));
++        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.False(answer.Headers.Contains("Set-Cookie"));
++        Assert.Equal(0, rig.Sessions.Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("apps", "none")]
++    [InlineData("apps", "unknown")]
++    [InlineData("apps", "twolines")]
++    [InlineData("apps", "idle")]
++    [InlineData("browse", "none")]
++    [InlineData("browse", "unknown")]
++    [InlineData("browse", "twolines")]
++    [InlineData("browse", "idle")]
++    [InlineData("scan", "none")]
++    [InlineData("scan", "unknown")]
++    [InlineData("scan", "twolines")]
++    [InlineData("scan", "idle")]
++    [InlineData("signout", "none")]
++    [InlineData("signout", "unknown")]
++    [InlineData("signout", "twolines")]
++    [InlineData("signout", "idle")]
++    [InlineData("print", "none")]
++    [InlineData("print", "unknown")]
++    [InlineData("print", "twolines")]
++    [InlineData("print", "idle")]
++    public async Task P04_a_page_without_one_live_session_cookie_is_403_sign_in_again(string route, string shape)
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        rig.Graph.Folder(null, (PanelValues.ItemId(1), "Folder 01", "folder"));
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string path = route switch
++        {
++            "apps" => PanelPaths.Apps,
++            "browse" => PanelPaths.OneDriveBrowse,
++            "scan" => PanelPaths.OneDriveScan,
++            "signout" => PanelPaths.SignOut,
++            _ => PanelPaths.OneDrivePrint,
++        };
++        int graphBefore = rig.Graph.Total;
++        if (shape == "twolines")
++        {
++            (int status, _) = await RawHttp.SendAsync(rig.Https, rig.Pin, "GET", path, new[] { "Cookie: " + PanelSessions.CookieName + "=" + cookie, "Cookie: " + PanelSessions.CookieName + "=" + cookie }, string.Empty, Ct);
++            Assert.Equal(403, status);
++        }
++        else
++        {
++            if (shape == "idle")
++            {
++                rig.Clock.Advance(TimeSpan.FromSeconds(331));
++            }
++
++            string? sent = shape switch
++            {
++                "none" => null,
++                "unknown" => "SYNTHETICnosuchsession" + new string('B', 21),
++                _ => cookie,
++            };
++            using HttpResponseMessage answer = await rig.GetAsync(client, path, sent);
++            Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++            Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        }
++
++        Assert.Equal(graphBefore, rig.Graph.Total);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P05_the_entry_a_page_and_the_receiver_over_plain_http_are_403()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync(plainHttpToo: true);
++        using HttpClient client = rig.Client();
++        using HttpClient plain = PanelRig.PlainClient();
++        string cookie = await rig.OpenAsync(client);
++        string token = rig.SignIn(PanelValues.OtherDevice, 2);
++        Uri http = rig.Http ?? throw new InvalidOperationException("no plain endpoint");
++        using HttpResponseMessage entry = await rig.EntryAsync(plain, PanelValues.Form(("token", token), ("device", PanelValues.OtherDevice)), root: http);
++        Assert.Equal(HttpStatusCode.Forbidden, entry.StatusCode);
++        Assert.False(entry.Headers.Contains("Set-Cookie"));
++        using HttpResponseMessage apps = await rig.GetAsync(plain, PanelPaths.Apps, cookie, http);
++        Assert.Equal(HttpStatusCode.Forbidden, apps.StatusCode);
++        Assert.Empty(await apps.Content.ReadAsByteArrayAsync(Ct));
++        using HttpResponseMessage receiver = await plain.PostAsync(new Uri(http, "jobs/scan/SYNTHETICscan000000001/SYNTHETICsecret" + new string('C', 28)), PanelRig.Parts((PanelValues.Document(64), "application/pdf")), Ct);
++        Assert.Equal(HttpStatusCode.Forbidden, receiver.StatusCode);
++        Assert.Equal(1, rig.Sessions.Count);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P06_the_launcher_is_the_landed_page_with_its_four_headers()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage answer = await rig.GetAsync(client, PanelPaths.Apps, cookie);
++        RenderedPage page = LauncherPage.Render(Tiles);
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        Assert.Equal(page.Html, await answer.Content.ReadAsStringAsync(Ct));
++        AssertPageHeaders(answer, page.ContentSecurityPolicy, "text/html; charset=utf-8");
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P07_browse_pages_25_entries_by_handles_and_renders_no_item_id()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage first = await rig.GetAsync(client, PanelPaths.OneDriveBrowse, cookie);
++        using HttpResponseMessage second = await rig.GetAsync(client, PanelPaths.OneDriveBrowse + "?page=2", cookie);
++        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
++        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
++        string one = await first.Content.ReadAsStringAsync(Ct);
++        string two = await second.Content.ReadAsStringAsync(Ct);
++        Assert.Equal(BrowsePage.MaxEntries, Count(one, "<li>"));
++        Assert.Equal(5, Count(two, "<li>"));
++        List<string> handles = Handles(one).Concat(Handles(two)).ToList();
++        Assert.True(handles.Count >= 11, "the folders and the PDF are linked by handle");
++        Assert.All(handles, handle => Assert.Matches(HandleRule(), handle));
++        for (int i = 1; i <= 30; i++)
++        {
++            Assert.DoesNotContain(PanelValues.ItemId(i), one, StringComparison.Ordinal);
++            Assert.DoesNotContain(PanelValues.ItemId(i), two, StringComparison.Ordinal);
++        }
++
++        Assert.Contains("page=2", one, StringComparison.Ordinal);
++        Assert.DoesNotContain("page=", two, StringComparison.Ordinal);
++        AssertPageHeaders(first, ErrorPage.Render(PanelError.General, null).ContentSecurityPolicy, "text/html; charset=utf-8");
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P08_a_folder_is_read_by_its_own_item_id_and_a_handle_never_issued_is_404()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        ScriptThirty(rig.Graph);
++        rig.Graph.Folder(PanelValues.ItemId(1), (PanelValues.ItemId(101), "Inner 01", "file"));
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage root = await rig.GetAsync(client, PanelPaths.OneDriveBrowse, cookie);
++        string handle = PanelRig.HandleIn(await root.Content.ReadAsStringAsync(Ct), "Folder 01");
++        using HttpResponseMessage folder = await rig.GetAsync(client, PanelPaths.OneDriveBrowse + "?folder=" + handle, cookie);
++        Assert.Equal(HttpStatusCode.OK, folder.StatusCode);
++        string body = await folder.Content.ReadAsStringAsync(Ct);
++        Assert.Contains(rig.Graph.Addresses, a => a.Contains("me/drive/items/" + PanelValues.ItemId(1) + "/children", StringComparison.Ordinal));
++        Assert.Contains("Inner 01", body, StringComparison.Ordinal);
++        Assert.Contains("<p><a href=\"" + PanelPaths.OneDriveBrowse + "\">", body, StringComparison.Ordinal);
++        Assert.DoesNotContain(PanelValues.ItemId(1), body, StringComparison.Ordinal);
++        int reads = rig.Graph.Children;
++        using HttpResponseMessage never = await rig.GetAsync(client, PanelPaths.OneDriveBrowse + "?folder=SYNTHETICnohandle0001", cookie);
++        Assert.Equal(HttpStatusCode.NotFound, never.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.NotFound, null).Html, await never.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(reads, rig.Graph.Children);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("status401")]
++    [InlineData("status500")]
++    [InlineData("brokerrefuses")]
++    public async Task P09_a_graph_failure_is_503_try_later_and_a_broker_refusal_403_sign_in_again(string shape)
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        using HttpResponseMessage entry = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", PanelValues.Device)));
++        string cookie = PanelRig.CookieOf(entry);
++        PanelError expected = PanelError.TryLater;
++        HttpStatusCode status = HttpStatusCode.ServiceUnavailable;
++        switch (shape)
++        {
++            case "status401":
++                rig.Graph.ChildrenStatus = 401;
++                break;
++            case "status500":
++                rig.Graph.ChildrenStatus = 500;
++                break;
++            default:
++                Assert.True(rig.Broker.SignOut(new SessionHandle(token), PanelValues.Device));
++                expected = PanelError.SignInAgain;
++                status = HttpStatusCode.Forbidden;
++                break;
++        }
++
++        using HttpResponseMessage answer = await rig.GetAsync(client, PanelPaths.OneDriveBrowse, cookie);
++        Assert.Equal(status, answer.StatusCode);
++        string body = await answer.Content.ReadAsStringAsync(Ct);
++        Assert.Equal(ErrorPage.Render(expected, null).Html, body);
++        Assert.DoesNotContain(PanelValues.ItemId(1), body, StringComparison.Ordinal);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P10_the_scan_page_of_a_folder_is_the_landed_page_with_the_session_key()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string handle = await FolderHandleAsync(rig, client, cookie);
++        using HttpResponseMessage answer = await rig.GetAsync(client, PanelPaths.OneDriveScan + "?folder=" + handle, cookie);
++        RenderedPage page = ScanPage.Render(handle, "Folder 01", rig.KeyOf(cookie));
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        Assert.Equal(page.Html, await answer.Content.ReadAsStringAsync(Ct));
++        AssertPageHeaders(answer, page.ContentSecurityPolicy, "text/html; charset=utf-8");
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P11_a_scan_post_starts_one_scan_to_a_destination_that_holds_no_id_token_or_handle()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        using HttpResponseMessage entry = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", PanelValues.Device)));
++        string cookie = PanelRig.CookieOf(entry);
++        string handle = await FolderHandleAsync(rig, client, cookie);
++        string context = PanelValues.UiContext(7);
++        using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("folder", handle), ("key", rig.KeyOf(cookie))), context);
++        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
++        Assert.Equal(PanelPaths.OneDriveBrowse + "?folder=" + handle, answer.Headers.Location?.OriginalString);
++        PanelScanStart start = Assert.Single(starter.Starts);
++        Assert.Equal(PanelValues.Device, start.Device);
++        Assert.Equal(context, start.UiContextId);
++        Assert.Matches("^https://" + Regex.Escape(CompositionRig.HostName) + "/jobs/scan/[A-Za-z0-9_-]{22}/[A-Za-z0-9_-]{43}$", start.Destination.AbsoluteUri);
++        foreach (string secret in new[] { PanelValues.ItemId(1), token, handle, cookie })
++        {
++            Assert.DoesNotContain(secret, start.Destination.AbsoluteUri, StringComparison.Ordinal);
++        }
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nokey")]
++    [InlineData("wrongkey")]
++    [InlineData("twokeys")]
++    [InlineData("noheader")]
++    [InlineData("twoheaders")]
++    [InlineData("shortheader")]
++    public async Task P12_a_scan_post_without_the_key_or_one_valid_context_header_starts_nothing(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string key = rig.KeyOf(cookie);
++        int folders = rig.SpoolFolders;
++        string context = PanelValues.UiContext(8);
++        string form = shape switch
++        {
++            "nokey" => PanelValues.Form(),
++            "wrongkey" => PanelValues.Form(("key", "SYNTHETICwrongkey" + new string('D', 26))),
++            "twokeys" => PanelValues.Form(("key", key), ("key", key)),
++            _ => PanelValues.Form(("key", key)),
++        };
++        int status;
++        string? body = null;
++        if (shape == "twoheaders")
++        {
++            (status, _) = await RawHttp.SendAsync(rig.Https, rig.Pin, "POST", PanelPaths.OneDriveScan, new[] { "Cookie: " + PanelSessions.CookieName + "=" + cookie, "Content-Type: application/x-www-form-urlencoded", PanelRoutes.UiContextHeader + ": " + context, PanelRoutes.UiContextHeader + ": " + context }, form, Ct);
++        }
++        else
++        {
++            string? header = shape switch
++            {
++                "noheader" => null,
++                "shortheader" => context[..31],
++                _ => context,
++            };
++            using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, form, header);
++            status = (int)answer.StatusCode;
++            body = await answer.Content.ReadAsStringAsync(Ct);
++        }
++
++        bool keyRow = shape is "nokey" or "wrongkey" or "twokeys";
++        Assert.Equal(keyRow ? 403 : 400, status);
++        if (body is not null)
++        {
++            Assert.Equal(ErrorPage.Render(keyRow ? PanelError.NotAllowed : PanelError.General, null).Html, body);
++        }
++
++        Assert.Empty(starter.Starts);
++        Assert.Equal(folders, rig.SpoolFolders);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P13_the_landed_starter_refuses_so_the_scan_is_closed_and_its_job_wiped()
++    {
++        // The host's own starter, no replacement: 503 and the job's folder gone.
++        await using (PanelRig rig = await PanelRig.StartAsync())
++        {
++            Assert.IsType<NotWiredPanelScanStarter>(rig.App.Services.GetRequiredService<IPanelScanStarter>());
++            using HttpClient client = rig.Client();
++            string cookie = await rig.OpenAsync(client);
++            int folders = rig.SpoolFolders;
++            using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("key", rig.KeyOf(cookie))), PanelValues.UiContext(9));
++            Assert.Equal(HttpStatusCode.ServiceUnavailable, answer.StatusCode);
++            Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++            Assert.Equal(folders, rig.SpoolFolders);
++        }
++
++        // The same refusal seen through a recorder around the landed starter: its destination now answers 404.
++        var recorder = new FakeScanStarter { Inner = new NotWiredPanelScanStarter() };
++        await using PanelRig second = await PanelRig.StartAsync(recorder);
++        using HttpClient other = second.Client();
++        string again = await second.OpenAsync(other);
++        int before = second.SpoolFolders;
++        using HttpResponseMessage refused = await second.PostFormAsync(other, PanelPaths.OneDriveScan, again, PanelValues.Form(("key", second.KeyOf(again))), PanelValues.UiContext(10));
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, refused.StatusCode);
++        Assert.Equal(before, second.SpoolFolders);
++        PanelScanStart start = Assert.Single(recorder.Starts);
++        using HttpResponseMessage upload = await second.UploadAsync(other, start.Destination, PanelRig.Parts((PanelValues.Document(64), "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, upload.StatusCode);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P14_a_received_scan_is_uploaded_into_the_chosen_folder_and_its_job_wiped()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, _, Uri destination) = await OpenScanAsync(rig, client, starter);
++        byte[] document = PanelValues.Document(4096);
++        using HttpResponseMessage answer = await rig.UploadAsync(client, destination, PanelRig.Parts((document, "application/pdf")));
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++        string call = Assert.Single(rig.Graph.SessionCalls);
++        Assert.True(Regex.IsMatch(call, "^me/drive/items/" + PanelValues.ItemId(1) + ":/scan-[0-9]{8}-[0-9]{6}-1\\.pdf$"), "the session call (synthetic): " + call);
++        Assert.True(rig.BodyReads > 0, "control: the host reads a body it receives");
++        Assert.Equal(document, rig.Graph.Uploaded);
++        Assert.Equal(0, rig.SpoolFolders);
++        using HttpResponseMessage again = await rig.UploadAsync(client, destination, PanelRig.Parts((document, "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
++        Assert.Single(rig.Graph.SessionCalls);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("wrongsecret")]
++    [InlineData("unknownscan")]
++    [InlineData("othersessionsecret")]
++    public async Task P15_a_receiver_post_that_is_not_one_open_scan_with_its_secret_is_404_with_nothing_read(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, _, Uri destination) = await OpenScanAsync(rig, client, starter);
++        string[] parts = destination.AbsolutePath.Split('/');
++        string scan = parts[3];
++        string secret = parts[4];
++        switch (shape)
++        {
++            case "wrongsecret":
++                secret = "SYNTHETICwrongsecret" + new string('E', 23);
++                break;
++            case "unknownscan":
++                scan = "SYNTHETICnoscan0000001";
++                break;
++            default:
++                string other = await rig.OpenAsync(client, PanelValues.OtherDevice);
++                using (HttpResponseMessage started = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, other, PanelValues.Form(("key", rig.KeyOf(other))), PanelValues.UiContext(12)))
++                {
++                    Assert.Equal(HttpStatusCode.SeeOther, started.StatusCode);
++                }
++
++                secret = starter.Starts[^1].Destination.AbsolutePath.Split('/')[4];
++                break;
++        }
++
++        int reads = rig.BodyReads;
++        using HttpResponseMessage answer = await client.PostAsync(new Uri(rig.Https, "jobs/scan/" + scan + "/" + secret), PanelRig.Parts((PanelValues.Document(256), "application/pdf")), Ct);
++        Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
++        Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++        Assert.Equal(reads, rig.BodyReads);
++        Assert.Equal(0, rig.Graph.Sessions);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("graph409")]
++    [InlineData("graph500")]
++    [InlineData("overbound")]
++    public async Task P16_a_failed_upload_is_502_and_the_job_is_wiped_either_way(string shape)
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (_, _, Uri destination) = await OpenScanAsync(rig, client, starter);
++        byte[] document = PanelValues.Document(4096);
++        switch (shape)
++        {
++            case "graph409":
++                rig.Graph.SessionStatus = 409;
++                break;
++            case "graph500":
++                rig.Graph.PieceStatus = 500;
++                break;
++            default:
++                document = PanelValues.Document(checked((int)(ScanRoutes.MaxUploadBytes + 1)));
++                break;
++        }
++
++        HttpResponseMessage answer;
++        try
++        {
++            answer = await rig.UploadAsync(client, destination, PanelRig.Parts((document, "application/pdf")));
++        }
++        catch (HttpRequestException failed)
++        {
++            string said = string.Join(" | ", rig.Logs.Lines.Where(line => line.Contains("too large", StringComparison.OrdinalIgnoreCase)).Select(line => line.Length > 200 ? line[..200] : line));
++            throw new InvalidOperationException("the upload did not get an answer (" + failed.Message + "); the host's lines saying too large: " + said);
++        }
++
++        using (answer)
++        {
++            Assert.Equal(HttpStatusCode.BadGateway, answer.StatusCode);
++            Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++        }
++
++        Assert.Equal(0, rig.SpoolFolders);
++        Assert.Equal(shape == "overbound" ? 0 : 1, rig.Graph.SessionCalls.Count);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P17_no_log_line_holds_a_scan_id_secret_token_device_cookie_key_item_id_or_file_byte()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (string token, string cookie, Uri destination) = await OpenScanAsync(rig, client, starter);
++        string key = rig.KeyOf(cookie);
++        using HttpResponseMessage answer = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(4096), "application/pdf")));
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        string[] parts = destination.AbsolutePath.Split('/');
++        string[] values = [parts[3], parts[4], token, PanelValues.Device, cookie, key, PanelValues.ItemId(1), PanelValues.FileMarker];
++        IReadOnlyList<string> lines = rig.Logs.Lines;
++        for (int i = 0; i < values.Length; i++)
++        {
++            string value = values[i];
++            List<string> categories = lines.Where(line => line.Contains(value, StringComparison.Ordinal)).Select(line => line.Split(' ')[0]).Distinct().ToList();
++            Assert.True(categories.Count == 0, "value " + i + " (0 scan id, 1 secret, 2 token, 3 device, 4 cookie, 5 key, 6 item id, 7 file byte) is in lines of " + string.Join(", ", categories));
++        }
++
++        // Control: a line that does hold a value is captured, so the absence above is not a capture that sees nothing.
++        rig.App.Services.GetRequiredService<ILoggerFactory>().CreateLogger("control").LogInformation("{Value}", PanelValues.FileMarker);
++        Assert.Contains(rig.Logs.Lines, line => line.Contains(PanelValues.FileMarker, StringComparison.Ordinal));
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P18_sign_out_ends_the_broker_session_the_panel_session_and_the_open_scan()
++    {
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await PanelRig.StartAsync(starter);
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        (string token, string cookie, Uri destination) = await OpenScanAsync(rig, client, starter);
++        Assert.Equal(1, rig.SpoolFolders);
++        using HttpResponseMessage answer = await rig.PostFormAsync(client, PanelPaths.SignOut, cookie, PanelValues.Form(("key", rig.KeyOf(cookie))));
++        RenderedPage done = SignOutPage.RenderDone();
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        Assert.Equal(done.Html, await answer.Content.ReadAsStringAsync(Ct));
++        string line = Assert.Single(answer.Headers.GetValues("Set-Cookie"));
++        Assert.StartsWith(PanelSessions.CookieName + "=;", line, StringComparison.Ordinal);
++        Assert.Contains("Max-Age=0", line, StringComparison.OrdinalIgnoreCase);
++        await Assert.ThrowsAsync<TokenBrokerException>(() => rig.Broker.GetTokenAsync(new SessionHandle(token), PanelValues.Device, Ct));
++        using HttpResponseMessage apps = await rig.GetAsync(client, PanelPaths.Apps, cookie);
++        Assert.Equal(HttpStatusCode.Forbidden, apps.StatusCode);
++        Assert.Equal(0, rig.SpoolFolders);
++        using HttpResponseMessage upload = await rig.UploadAsync(client, destination, PanelRig.Parts((PanelValues.Document(64), "application/pdf")));
++        Assert.Equal(HttpStatusCode.NotFound, upload.StatusCode);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P19_the_two_assets_are_served_without_a_session()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        using HttpResponseMessage css = await rig.GetAsync(client, PanelPaths.Stylesheet, null);
++        using HttpResponseMessage js = await rig.GetAsync(client, PanelPaths.Script, null);
++        Assert.Equal(HttpStatusCode.OK, css.StatusCode);
++        Assert.Equal(HttpStatusCode.OK, js.StatusCode);
++        Assert.Equal(PanelAssets.Stylesheet, await css.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(PanelAssets.Script, await js.Content.ReadAsStringAsync(Ct));
++        Assert.Equal("text/css; charset=utf-8", css.Content.Headers.ContentType?.ToString());
++        Assert.Equal("text/javascript; charset=utf-8", js.Content.Headers.ContentType?.ToString());
++        foreach (HttpResponseMessage answer in new[] { css, js })
++        {
++            Assert.Equal("nosniff", string.Join(",", answer.Headers.GetValues("X-Content-Type-Options")));
++            Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        }
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P20_the_composed_host_wires_the_files_the_starter_and_the_two_scopes()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        IServiceProvider services = rig.App.Services;
++        Assert.Same(services.GetRequiredService<MyDriveFiles>(), services.GetRequiredService<MyDriveFiles>());
++        Assert.IsType<NotWiredPanelScanStarter>(services.GetRequiredService<IPanelScanStarter>());
++        Assert.Equal(new[] { "User.Read", "Files.ReadWrite" }, services.GetRequiredService<EntraOptions>().ExtraScopes);
++        using HttpClient client = rig.Client();
++        var request = new HttpRequestMessage(HttpMethod.Get, new Uri(rig.Https, "oxpd1/signin"));
++        request.Headers.TryAddWithoutValidation("OXPd.AuthenticationContextId", SignInValues.Context(20));
++        using HttpResponseMessage started = await client.SendAsync(request, Ct);
++        Assert.Equal(HttpStatusCode.Found, started.StatusCode);
++        string[] scope = SignInRig.QueryOf(started.Headers.Location!)["scope"].Split(' ');
++        Assert.Contains("User.Read", scope);
++        Assert.Contains("Files.ReadWrite", scope);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P21_the_65th_session_is_503_until_an_idle_one_is_swept()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        string token = rig.SignIn();
++        string form = PanelValues.Form(("token", token), ("device", PanelValues.Device));
++        for (int i = 0; i < PanelSessions.MaxSessions; i++)
++        {
++            using HttpResponseMessage made = await rig.EntryAsync(client, form);
++            Assert.Equal(HttpStatusCode.SeeOther, made.StatusCode);
++        }
++
++        Assert.Equal(64, rig.Sessions.Count);
++        using HttpResponseMessage full = await rig.EntryAsync(client, form);
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, full.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await full.Content.ReadAsStringAsync(Ct));
++        Assert.False(full.Headers.Contains("Set-Cookie"));
++        rig.Clock.Advance(TimeSpan.FromSeconds(331));
++        using HttpResponseMessage after = await rig.EntryAsync(client, form);
++        Assert.Equal(HttpStatusCode.SeeOther, after.StatusCode);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task P22_print_is_503_try_later_and_downloads_nothing()
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        ScriptThirty(rig.Graph);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage browse = await rig.GetAsync(client, PanelPaths.OneDriveBrowse, cookie);
++        Assert.Equal(HttpStatusCode.OK, browse.StatusCode);
++        using HttpResponseMessage page = await rig.GetAsync(client, PanelPaths.OneDrivePrint + "?file=SYNTHETICfile0001", cookie);
++        using HttpResponseMessage post = await rig.PostFormAsync(client, PanelPaths.OneDrivePrint, cookie, PanelValues.Form(("file", "SYNTHETICfile0001"), ("key", rig.KeyOf(cookie))));
++        foreach (HttpResponseMessage answer in new[] { page, post })
++        {
++            Assert.Equal(HttpStatusCode.ServiceUnavailable, answer.StatusCode);
++            Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        }
++
++        Assert.Equal(0, rig.Graph.Downloads);
++    }
++
++    /// <summary>The root of 30 entries: 10 folders, 18 text files, one PDF and one entry that points to another drive (the cells' ASSUMPTION of a listing).</summary>
++    private static void ScriptThirty(FakeGraph graph)
++    {
++        var entries = new List<(string, string, string)>();
++        for (int i = 1; i <= 10; i++)
++        {
++            entries.Add((PanelValues.ItemId(i), "Folder " + i.ToString("D2", System.Globalization.CultureInfo.InvariantCulture), "folder"));
++        }
++
++        for (int i = 11; i <= 28; i++)
++        {
++            entries.Add((PanelValues.ItemId(i), "Note " + i.ToString("D2", System.Globalization.CultureInfo.InvariantCulture) + ".txt", "file"));
++        }
++
++        entries.Add((PanelValues.ItemId(29), "Report.pdf", "file"));
++        entries.Add((PanelValues.ItemId(30), "Shared", "remote"));
++        graph.Folder(null, entries.ToArray());
++    }
++
++    /// <summary>Browses the root and returns the handle of the folder "Folder 01".</summary>
++    private static async Task<string> FolderHandleAsync(PanelRig rig, HttpClient client, string cookie)
++    {
++        using HttpResponseMessage root = await rig.GetAsync(client, PanelPaths.OneDriveBrowse, cookie);
++        Assert.Equal(HttpStatusCode.OK, root.StatusCode);
++        return PanelRig.HandleIn(await root.Content.ReadAsStringAsync(Ct), "Folder 01");
++    }
++
++    /// <summary>A session, the handle of "Folder 01", and a scan started there with the starter answering: the token, the cookie and the destination.</summary>
++    private static async Task<(string Token, string Cookie, Uri Destination)> OpenScanAsync(PanelRig rig, HttpClient client, FakeScanStarter starter)
++    {
++        string token = rig.SignIn();
++        using HttpResponseMessage entry = await rig.EntryAsync(client, PanelValues.Form(("token", token), ("device", PanelValues.Device)));
++        string cookie = PanelRig.CookieOf(entry);
++        string handle = await FolderHandleAsync(rig, client, cookie);
++        using HttpResponseMessage started = await rig.PostFormAsync(client, PanelPaths.OneDriveScan, cookie, PanelValues.Form(("folder", handle), ("key", rig.KeyOf(cookie))), PanelValues.UiContext(11));
++        Assert.Equal(HttpStatusCode.SeeOther, started.StatusCode);
++        return (token, cookie, starter.Starts[^1].Destination);
++    }
++
++    private static void AssertPageHeaders(HttpResponseMessage answer, string policy, string contentType)
++    {
++        Assert.Equal(contentType, answer.Content.Headers.ContentType?.ToString());
++        Assert.Equal(policy, string.Join(",", answer.Headers.GetValues("Content-Security-Policy")));
++        Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        Assert.Equal("nosniff", string.Join(",", answer.Headers.GetValues("X-Content-Type-Options")));
++    }
++
++    private static int Count(string text, string needle)
++    {
++        int count = 0;
++        for (int at = text.IndexOf(needle, StringComparison.Ordinal); at >= 0; at = text.IndexOf(needle, at + 1, StringComparison.Ordinal))
++        {
++            count++;
++        }
++
++        return count;
++    }
++
++    /// <summary>Every handle a page links: the value of each folder, file or page parameter in an href.</summary>
++    private static IEnumerable<string> Handles(string body) =>
++        HrefValue().Matches(body).Select(m => m.Groups[1].Value);
++
++    /// <summary>The Panel's handle rule restated (Panel README: 1 to 128 of A-Z, a-z, 0-9, underscore, hyphen); PanelHtml is internal to the Panel.</summary>
++    [GeneratedRegex("^[A-Za-z0-9_-]{1,128}$", RegexOptions.CultureInvariant)]
++    private static partial Regex HandleRule();
++
++    [GeneratedRegex("(?:folder|file)=([^\"&]+)", RegexOptions.CultureInvariant)]
++    private static partial Regex HrefValue();
++}
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelFakes.cs b/tests/Datasec.Suite.Server.Tests/PanelFakes.cs
+new file mode 100644
+index 0000000..5362149
+--- /dev/null
++++ b/tests/Datasec.Suite.Server.Tests/PanelFakes.cs
+@@ -0,0 +1,585 @@
++using System.Collections.Concurrent;
++using System.Globalization;
++using System.Net;
++using System.Net.Http.Headers;
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json.Nodes;
++using Datasec.Suite.Secrets;
++using Datasec.Suite.Server.Panel;
++using Datasec.Suite.Sessions;
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Hosting;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Hosting.Server;
++using Microsoft.AspNetCore.Hosting.Server.Features;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Logging;
++
++namespace Datasec.Suite.Server.Tests.PanelCells;
++
++/// <summary>
++/// The synthetic values of the panel cells. Every host is under example.test; every id, token, name, address and file
++/// byte is made up here and means nothing outside these tests.
++/// </summary>
++internal static class PanelValues
++{
++    internal const string Device = "SYNTHETIC-panel-0001";
++    internal const string OtherDevice = "SYNTHETIC-panel-0002";
++    internal const string User = "person0001@example.test";
++    internal const string Access = "synthetic-panel-access-0001";
++    internal const string Renewal = "synthetic-panel-renewal-0001";
++    internal const string UploadHost = "upload.example.test";
++    internal const string UploadAddress = "https://" + UploadHost + "/session/0001";
++    internal const string FileMarker = "SYNTHETICpdfbytes0001";
++
++    /// <summary>A UI context id of HP's nonce rule (32 to 128 ASCII letters or digits).</summary>
++    internal static string UiContext(int number) => "SYNTHETICuicontext" + number.ToString("D16", CultureInfo.InvariantCulture);
++
++    /// <summary>An item id of the Graph fake, also a valid handle text, so a rendered id would be seen by the cells.</summary>
++    internal static string ItemId(int number) => "SYNTHETICITEM" + number.ToString("D4", CultureInfo.InvariantCulture);
++
++    /// <summary>One urlencoded form body.</summary>
++    internal static string Form(params (string Name, string Value)[] pairs) =>
++        string.Join('&', pairs.Select(p => Uri.EscapeDataString(p.Name) + "=" + Uri.EscapeDataString(p.Value)));
++
++    /// <summary>A synthetic PDF-looking document of the given length (the marker, then filler bytes).</summary>
++    internal static byte[] Document(int length)
++    {
++        byte[] bytes = new byte[length];
++        byte[] head = Encoding.ASCII.GetBytes("%PDF-1.4 " + FileMarker + " ");
++        head.AsSpan(0, Math.Min(head.Length, length)).CopyTo(bytes);
++        for (int i = head.Length; i < length; i++)
++        {
++            bytes[i] = (byte)('a' + (i % 26));
++        }
++
++        return bytes;
++    }
++}
++
++/// <summary>
++/// The Graph and upload hosts of the panel cells: an ASSUMPTION of each cell that scripts it, never a measured Microsoft
++/// Graph or OneDrive answer. It answers the children reads of the scripted folders, the createUploadSession call and the
++/// upload pieces, counts each by kind, and records how many Graph requests carried an Authorization value (never the
++/// value). The sign-in host's token address answers 400 (a refresh is refused). Any other request is counted as Other
++/// and answered 404.
++/// </summary>
++internal sealed class FakeGraph : HttpMessageHandler
++{
++    private const string Base = "https://graph.example.test/v1.0/";
++    private readonly ConcurrentDictionary<string, JsonArray> _folders = new(StringComparer.Ordinal);
++    private readonly ConcurrentQueue<string> _addresses = new();
++    private readonly ConcurrentQueue<string> _sessionCalls = new();
++    private readonly MemoryStream _uploaded = new();
++    private readonly object _sync = new();
++    private int _children;
++    private int _sessions;
++    private int _pieces;
++    private int _downloads;
++    private int _other;
++    private int _authorized;
++    private string _name = string.Empty;
++
++    /// <summary>The status of every children read (200 answers the scripted folder).</summary>
++    internal int ChildrenStatus { get; set; } = 200;
++
++    /// <summary>The status of the createUploadSession call (200 answers the upload address).</summary>
++    internal int SessionStatus { get; set; } = 200;
++
++    /// <summary>The status of every piece and status read (0 answers as a session would: 202, then 201 at the end).</summary>
++    internal int PieceStatus { get; set; }
++
++    internal int Children => Volatile.Read(ref _children);
++
++    internal int Sessions => Volatile.Read(ref _sessions);
++
++    internal int Pieces => Volatile.Read(ref _pieces);
++
++    internal int Downloads => Volatile.Read(ref _downloads);
++
++    internal int Other => Volatile.Read(ref _other);
++
++    internal int Authorized => Volatile.Read(ref _authorized);
++
++    /// <summary>Every request's count together.</summary>
++    internal int Total => Children + Sessions + Pieces + Downloads + Other;
++
++    /// <summary>Every address requested, in order.</summary>
++    internal IReadOnlyList<string> Addresses => _addresses.ToArray();
++
++    /// <summary>The address of each createUploadSession call.</summary>
++    internal IReadOnlyList<string> SessionCalls => _sessionCalls.ToArray();
++
++    /// <summary>The bytes the pieces carried, in order.</summary>
++    internal byte[] Uploaded
++    {
++        get
++        {
++            lock (_sync)
++            {
++                return _uploaded.ToArray();
++            }
++        }
++    }
++
++    /// <summary>Scripts the children of the root (null) or of one folder by its item id.</summary>
++    internal void Folder(string? itemId, params (string Id, string Name, string Kind)[] entries)
++    {
++        var array = new JsonArray();
++        foreach ((string id, string name, string kind) in entries)
++        {
++            var item = new JsonObject { ["id"] = id, ["name"] = name };
++            switch (kind)
++            {
++                case "folder":
++                    item["folder"] = new JsonObject { ["childCount"] = 0 };
++                    break;
++                case "file":
++                    item["file"] = new JsonObject();
++                    break;
++                default:
++                    item["remoteItem"] = new JsonObject();
++                    break;
++            }
++
++            array.Add(item);
++        }
++
++        _folders[itemId ?? "root"] = array;
++    }
++
++    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
++    {
++        string address = request.RequestUri?.AbsoluteUri ?? string.Empty;
++        _addresses.Enqueue(address);
++        string host = request.RequestUri?.Host ?? string.Empty;
++        if (host == "login.example.test")
++        {
++            return Json(400, "{\"error\":\"invalid_grant\"}");
++        }
++
++        if (host == PanelValues.UploadHost)
++        {
++            return await PieceAsync(request, cancellationToken);
++        }
++
++        if (host != "graph.example.test")
++        {
++            Interlocked.Increment(ref _other);
++            return new HttpResponseMessage(HttpStatusCode.NotFound);
++        }
++
++        if (request.Headers.Authorization is not null)
++        {
++            Interlocked.Increment(ref _authorized);
++        }
++
++        string path = address[Base.Length..];
++        int query = path.IndexOf('?', StringComparison.Ordinal);
++        string bare = query < 0 ? path : path[..query];
++        if (request.Method == HttpMethod.Get && bare.EndsWith("/children", StringComparison.Ordinal))
++        {
++            Interlocked.Increment(ref _children);
++            string key = bare == "me/drive/root/children" ? "root" : bare["me/drive/items/".Length..^"/children".Length];
++            if (ChildrenStatus != 200)
++            {
++                return Json(ChildrenStatus, "{\"error\":{\"code\":\"synthetic\"}}");
++            }
++
++            JsonArray value = _folders.TryGetValue(key, out JsonArray? found) ? found : [];
++            return Json(200, new JsonObject { ["value"] = value.DeepClone() }.ToJsonString());
++        }
++
++        if (request.Method == HttpMethod.Post && bare.EndsWith(":/createUploadSession", StringComparison.Ordinal))
++        {
++            Interlocked.Increment(ref _sessions);
++            string withoutCall = bare[..^":/createUploadSession".Length];
++            _sessionCalls.Enqueue(withoutCall);
++            _name = withoutCall[(withoutCall.LastIndexOf(":/", StringComparison.Ordinal) + 2)..];
++            return SessionStatus != 200
++                ? Json(SessionStatus, "{\"error\":{\"code\":\"synthetic\"}}")
++                : Json(200, new JsonObject { ["uploadUrl"] = PanelValues.UploadAddress }.ToJsonString());
++        }
++
++        if (request.Method == HttpMethod.Get && bare.StartsWith("me/drive/items/", StringComparison.Ordinal))
++        {
++            Interlocked.Increment(ref _downloads);
++            return new HttpResponseMessage(HttpStatusCode.NotFound);
++        }
++
++        Interlocked.Increment(ref _other);
++        return new HttpResponseMessage(HttpStatusCode.NotFound);
++    }
++
++    private async Task<HttpResponseMessage> PieceAsync(HttpRequestMessage request, CancellationToken cancellationToken)
++    {
++        Interlocked.Increment(ref _pieces);
++        if (PieceStatus != 0)
++        {
++            HttpResponseMessage refused = Json(PieceStatus, "{\"error\":{\"code\":\"synthetic\"}}");
++            refused.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
++            return refused;
++        }
++
++        if (request.Method != HttpMethod.Put || request.Content is null)
++        {
++            return new HttpResponseMessage(HttpStatusCode.BadRequest);
++        }
++
++        byte[] piece = await request.Content.ReadAsByteArrayAsync(cancellationToken);
++        ContentRangeHeaderValue? range = request.Content.Headers.ContentRange;
++        long total;
++        lock (_sync)
++        {
++            _uploaded.Write(piece);
++            total = _uploaded.Length;
++        }
++
++        if (range?.Length is long length && total < length)
++        {
++            return Json(202, new JsonObject { ["nextExpectedRanges"] = new JsonArray(total.ToString(CultureInfo.InvariantCulture) + "-") }.ToJsonString());
++        }
++
++        return Json(201, new JsonObject { ["id"] = "SYNTHETICSTORED0001", ["name"] = _name, ["size"] = total, ["file"] = new JsonObject() }.ToJsonString());
++    }
++
++    private static HttpResponseMessage Json(int status, string json) =>
++        new((HttpStatusCode)status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
++}
++
++/// <summary>
++/// The scan starter of the cells: it records each start and answers, throws the starter's refusal, or hands the start to
++/// an inner starter (the landed <see cref="NotWiredPanelScanStarter"/> in cell P13), as the cell sets it.
++/// </summary>
++internal sealed class FakeScanStarter : IPanelScanStarter
++{
++    private readonly ConcurrentQueue<PanelScanStart> _starts = new();
++
++    internal IPanelScanStarter? Inner { get; set; }
++
++    internal bool Refuse { get; set; }
++
++    internal IReadOnlyList<PanelScanStart> Starts => _starts.ToArray();
++
++    public Task StartAsync(PanelScanStart start, CancellationToken token)
++    {
++        _starts.Enqueue(start);
++        if (Inner is not null)
++        {
++            return Inner.StartAsync(start, token);
++        }
++
++        return Refuse ? Task.FromException(new PanelScanStartException()) : Task.CompletedTask;
++    }
++}
++
++/// <summary>
++/// The body stream of every request to the scan receiver's paths, as the host's code sees it, recording each read the
++/// host's code asks of it (the rig's middleware, first in the pipeline, puts it in place). The framework's own reads
++/// after the answer (for example to drain an unread body) do not pass through it.
++/// </summary>
++internal sealed class BodyReads : IStartupFilter
++{
++    private int _reads;
++
++    internal int Count => Volatile.Read(ref _reads);
++
++    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
++    {
++        app.Use(async (context, inner) =>
++        {
++            if (context.Request.Path.StartsWithSegments("/jobs/scan", StringComparison.Ordinal))
++            {
++                context.Request.Body = new Recording(context.Request.Body, this);
++            }
++
++            await inner(context);
++        });
++        next(app);
++    };
++
++    private void Mark() => Interlocked.Increment(ref _reads);
++
++    private sealed class Recording(Stream inner, BodyReads owner) : Stream
++    {
++        public override bool CanRead => true;
++
++        public override bool CanSeek => false;
++
++        public override bool CanWrite => false;
++
++        public override long Length => throw new NotSupportedException();
++
++        public override long Position
++        {
++            get => throw new NotSupportedException();
++            set => throw new NotSupportedException();
++        }
++
++        public override void Flush()
++        {
++        }
++
++        public override int Read(byte[] buffer, int offset, int count)
++        {
++            owner.Mark();
++            return inner.Read(buffer, offset, count);
++        }
++
++        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
++        {
++            owner.Mark();
++            return inner.ReadAsync(buffer, offset, count, cancellationToken);
++        }
++
++        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
++        {
++            owner.Mark();
++            return inner.ReadAsync(buffer, cancellationToken);
++        }
++
++        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
++
++        public override void SetLength(long value) => throw new NotSupportedException();
++
++        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
++    }
++}
++
++/// <summary>
++/// The host as Program.cs builds it with the panel settings: started on 127.0.0.1 port 0 (and plain HTTP when asked) with
++/// the composition cells' good certificate, <c>Suite:HostName</c> printsuite.example.test, the Graph cloud Custom on
++/// graph.example.test, the Entra settings of the sign-in cells, a spool root in the rig's own temporary folder, an
++/// in-memory secret store, the landed log capture at Trace, the sign-in cells' clock, the host's HTTP client over
++/// <see cref="FakeGraph"/>, and the scan starter the cell gives (none: the host's own). Every request a cell sends is
++/// that cell's ASSUMPTION of the device's browser, of the device's scan upload, or of Microsoft.
++/// </summary>
++internal sealed class PanelRig : IAsyncDisposable
++{
++    private readonly string _folder;
++
++    private readonly BodyReads _reads;
++
++    private PanelRig(WebApplication app, string folder, string pin, LogCapture logs, SignInClock clock, FakeGraph graph, HttpClient http, string spool, BodyReads reads)
++    {
++        _reads = reads;
++        App = app;
++        _folder = folder;
++        Pin = pin;
++        Logs = logs;
++        Clock = clock;
++        Graph = graph;
++        HostHttp = http;
++        SpoolRoot = spool;
++        ICollection<string> addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses;
++        Https = new Uri(addresses.Single(a => a.StartsWith("https://", StringComparison.Ordinal)).TrimEnd('/') + "/");
++        string? plain = addresses.SingleOrDefault(a => a.StartsWith("http://", StringComparison.Ordinal));
++        Http = plain is null ? null : new Uri(plain.TrimEnd('/') + "/");
++    }
++
++    internal WebApplication App { get; }
++
++    internal Uri Https { get; }
++
++    internal Uri? Http { get; }
++
++    internal string Pin { get; }
++
++    internal LogCapture Logs { get; }
++
++    internal SignInClock Clock { get; }
++
++    internal FakeGraph Graph { get; }
++
++    internal HttpClient HostHttp { get; }
++
++    internal string SpoolRoot { get; }
++
++    /// <summary>The reads the host's code asked of a scan receiver request's body so far.</summary>
++    internal int BodyReads => _reads.Count;
++
++    internal ITokenBroker Broker => App.Services.GetRequiredService<ITokenBroker>();
++
++    internal PanelSessions Sessions => App.Services.GetRequiredService<PanelSessions>();
++
++    /// <summary>The job folders under the spool root now (the spool makes one per job and deletes it at a wipe).</summary>
++    internal int SpoolFolders => Directory.Exists(SpoolRoot) ? Directory.GetDirectories(SpoolRoot).Length : 0;
++
++    internal static async Task<PanelRig> StartAsync(IPanelScanStarter? starter = null, bool plainHttpToo = false)
++    {
++        string folder = Directory.CreateTempSubdirectory("panel-tests-").FullName;
++        (string certificatePem, string keyPem, string pin) = CompositionRig.Good();
++        string certificatePath = Path.Combine(folder, "server-certificate.pem");
++        string keyPath = Path.Combine(folder, "server-key.pem");
++        string spool = Path.Combine(folder, "spool");
++        File.WriteAllText(certificatePath, certificatePem);
++        File.WriteAllText(keyPath, keyPem);
++        var args = new List<string>
++        {
++            "--Kestrel:Endpoints:Https:Url=https://127.0.0.1:0",
++            "--Kestrel:Endpoints:Https:Certificate:Path=" + certificatePath,
++            "--Kestrel:Endpoints:Https:Certificate:KeyPath=" + keyPath,
++            "--Logging:LogLevel:Default=Trace",
++            "--Logging:Console:LogLevel:Default=Warning",
++            "--Suite:Graph:Cloud=Custom",
++            "--Suite:Graph:BaseAddress=" + SignInValues.GraphBaseText,
++            "--Suite:HostName=" + CompositionRig.HostName,
++            "--Suite:Entra:TenantId=" + SignInValues.Tenant,
++            "--Suite:Entra:ClientId=" + SignInValues.Client,
++            "--Suite:Entra:Authority=" + SignInValues.AuthorityText,
++            "--Suite:Jobs:SpoolRoot=" + spool,
++        };
++        if (plainHttpToo)
++        {
++            args.Add("--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0");
++        }
++
++        var logs = new LogCapture();
++        var store = new MemorySecretStore();
++        store.Put("entra/client-secret", Encoding.ASCII.GetBytes(SignInValues.Secret));
++        var clock = new SignInClock();
++        var graph = new FakeGraph();
++        var http = new HttpClient(graph);
++        var reads = new BodyReads();
++        WebApplication app = ServerHost.Build(args.ToArray(), services =>
++        {
++            services.AddSingleton<ISecretStore>(store);
++            services.AddSingleton<ILoggerProvider>(logs);
++            services.AddSingleton<TimeProvider>(clock);
++            services.AddSingleton(http);
++            services.AddSingleton<IStartupFilter>(reads);
++            if (starter is not null)
++            {
++                services.AddSingleton(starter);
++            }
++        });
++        await HostRig.BoundedAsync(token => app.StartAsync(token), HostRig.DefaultStepBound, "start");
++        return new PanelRig(app, folder, pin, logs, clock, graph, http, spool, reads);
++    }
++
++    /// <summary>Signs a session into the host's broker for the device (idle 1 hour) and returns its handle text: the token the button's IPQFS posts.</summary>
++    internal string SignIn(string device = PanelValues.Device, int number = 1)
++    {
++        var grant = new TokenGrant(Encoding.ASCII.GetBytes(PanelValues.Access), Encoding.ASCII.GetBytes(PanelValues.Renewal), PanelValues.User, Clock.GetUtcNow().AddHours(10));
++        SignInResult result = Broker.SignIn(new SessionKey(device, SessionPlatform.Oxpd1, PanelValues.UiContext(number)), PanelValues.User, TimeSpan.FromHours(1), grant);
++        return result.Handle!.Value.Value;
++    }
++
++    /// <summary>A client that accepts the served certificate only, keeps no cookie and follows no redirect.</summary>
++    internal HttpClient Client()
++    {
++        var handler = new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false };
++        handler.SslOptions.RemoteCertificateValidationCallback = (_, presented, _, _) =>
++            presented is not null && string.Equals(Convert.ToHexString(SHA256.HashData(presented.GetRawCertData())), Pin, StringComparison.Ordinal);
++        return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
++    }
++
++    /// <summary>A plain HTTP client to the plain endpoint (no cookie kept, no redirect).</summary>
++    internal static HttpClient PlainClient() =>
++        new(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(60) };
++
++    /// <summary>The button's entry POST (the cells' ASSUMPTION of how the device posts the IPQFS).</summary>
++    internal Task<HttpResponseMessage> EntryAsync(HttpClient client, string body, string contentType = "application/x-www-form-urlencoded", Uri? root = null)
++    {
++        var content = new StringContent(body, Encoding.ASCII);
++        content.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
++        return client.PostAsync(new Uri(root ?? Https, "panel/entry"), content, Ct);
++    }
++
++    /// <summary>A broker sign-in, then the entry: the panel session's cookie value.</summary>
++    internal async Task<string> OpenAsync(HttpClient client, string device = PanelValues.Device)
++    {
++        string token = SignIn(device);
++        using HttpResponseMessage answer = await EntryAsync(client, PanelValues.Form(("token", token), ("device", device)));
++        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
++        return CookieOf(answer);
++    }
++
++    /// <summary>The value of the one panel cookie an answer sets.</summary>
++    internal static string CookieOf(HttpResponseMessage answer)
++    {
++        string line = Assert.Single(answer.Headers.GetValues("Set-Cookie"));
++        string pair = line.Split(';')[0];
++        Assert.StartsWith(PanelSessions.CookieName + "=", pair, StringComparison.Ordinal);
++        return pair[(PanelSessions.CookieName.Length + 1)..];
++    }
++
++    /// <summary>A GET of a panel page with the cookie (none when null).</summary>
++    internal Task<HttpResponseMessage> GetAsync(HttpClient client, string pathAndQuery, string? cookie, Uri? root = null)
++    {
++        var request = new HttpRequestMessage(HttpMethod.Get, new Uri(root ?? Https, pathAndQuery.TrimStart('/')));
++        if (cookie is not null)
++        {
++            request.Headers.TryAddWithoutValidation("Cookie", PanelSessions.CookieName + "=" + cookie);
++        }
++
++        return client.SendAsync(request, Ct);
++    }
++
++    /// <summary>A form POST of a panel page with the cookie and, when given, ONE OXPd.UIContextId header line.</summary>
++    internal Task<HttpResponseMessage> PostFormAsync(HttpClient client, string path, string? cookie, string form, string? uiContext = null)
++    {
++        var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Https, path.TrimStart('/')))
++        {
++            Content = new StringContent(form, Encoding.ASCII, "application/x-www-form-urlencoded"),
++        };
++        if (cookie is not null)
++        {
++            request.Headers.TryAddWithoutValidation("Cookie", PanelSessions.CookieName + "=" + cookie);
++        }
++
++        if (uiContext is not null)
++        {
++            request.Headers.TryAddWithoutValidation(PanelRoutes.UiContextHeader, uiContext);
++        }
++
++        return client.SendAsync(request, Ct);
++    }
++
++    /// <summary>The session's form key (read through the host's table, as the cells' stand-in for the page's hidden field).</summary>
++    internal string KeyOf(string cookie) => Sessions.Find(cookie)?.FormKey ?? throw new InvalidOperationException("no session");
++
++    /// <summary>The device's scan upload (the cells' ASSUMPTION of its form): ONE multipart request to the destination's path.</summary>
++    internal Task<HttpResponseMessage> UploadAsync(HttpClient client, Uri destination, HttpContent content) =>
++        client.PostAsync(new Uri(Https, destination.AbsolutePath.TrimStart('/')), content, Ct);
++
++    /// <summary>A multipart body of the parts given, each with its content type.</summary>
++    internal static MultipartContent Parts(params (byte[] Bytes, string ContentType)[] parts)
++    {
++        var content = new MultipartContent("mixed", "SYNTHETICboundary0001");
++        foreach ((byte[] bytes, string type) in parts)
++        {
++            var part = new ByteArrayContent(bytes);
++            part.Headers.ContentType = MediaTypeHeaderValue.Parse(type);
++            content.Add(part);
++        }
++
++        return content;
++    }
++
++    /// <summary>The handle a browse page renders for the entry of the given name (its folder or print link).</summary>
++    internal static string HandleIn(string body, string name)
++    {
++        int at = body.IndexOf("\">" + name + "</a>", StringComparison.Ordinal);
++        Assert.True(at > 0, "the page links the entry");
++        int start = body.LastIndexOf('=', at) + 1;
++        return body[start..at];
++    }
++
++    public async ValueTask DisposeAsync()
++    {
++        await HostRig.BoundedAsync(
++            async token =>
++            {
++                await App.StopAsync(token);
++                await App.DisposeAsync();
++            },
++            HostRig.DefaultStepBound,
++            "stop");
++        HostHttp.Dispose();
++        Directory.Delete(_folder, recursive: true);
++    }
++
++    private static CancellationToken Ct => TestContext.Current.CancellationToken;
++}
+diff --git a/tests/Datasec.Suite.Server.Tests/packages.lock.json b/tests/Datasec.Suite.Server.Tests/packages.lock.json
+index f90c30f..2648417 100644
+--- a/tests/Datasec.Suite.Server.Tests/packages.lock.json
++++ b/tests/Datasec.Suite.Server.Tests/packages.lock.json
+@@ -176,6 +176,9 @@
+           "Datasec.Suite.Graph": "[1.0.0, )"
+         }
+       },
++      "datasec.suite.panel": {
++        "type": "Project"
++      },
+       "datasec.suite.secrets": {
+         "type": "Project"
+       },
+@@ -189,6 +192,7 @@
+           "Datasec.Suite.Identity.Entra": "[1.0.0, )",
+           "Datasec.Suite.Jobs": "[1.0.0, )",
+           "Datasec.Suite.OneDrive": "[1.0.0, )",
++          "Datasec.Suite.Panel": "[1.0.0, )",
+           "Datasec.Suite.Secrets": "[1.0.0, )",
+           "Datasec.Suite.Sessions": "[1.0.0, )",
+           "Microsoft.Extensions.Hosting.WindowsServices": "[10.0.15, 10.0.15]"

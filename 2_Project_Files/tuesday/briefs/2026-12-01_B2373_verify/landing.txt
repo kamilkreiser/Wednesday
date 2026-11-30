@@ -1,0 +1,47 @@
+PR TITLE
+OXPd panel: the host serves the panel pages behind a broker-checked panel session and receives scans into the chosen My Drive folder
+
+PR BODY
+## What this changes
+- `POST /panel/entry` takes the button's posted `token` and `device`, checks the pair with the token broker, and creates an in-memory panel session (at most 64, 330 s idle). It answers `303` to `/panel/apps` with the cookie `__Host-dspanel` (`Path=/; Secure; HttpOnly; SameSite=Strict`).
+- The landed panel pages are mounted: launcher, OneDrive browse (25 entries a page, per-session handles, never item ids), scan page, sign-out ask and done, the error page, and the two assets. Every page sends its CSP, `Cache-Control: no-store` and `nosniff`. Every panel POST but the entry needs the session's form key.
+- `POST /panel/onedrive/scan` opens a scan ticket and hands its destination to `IPanelScanStarter`. The host binds `NotWiredPanelScanStarter`, which refuses every start, so the scan is closed and its job wiped (`503` TryLater).
+- `POST /jobs/scan/{scan}/{secret}` receives a multipart upload through the landed `ScanReceiver`. It uploads each file into the chosen My Drive folder through `MyDriveFiles.UploadAsync` (conflict rule `fail`), then forgets the scan and wipes the job. Its request body limit is the spool's resolved per-job cap.
+- Print answers `503` TryLater (not built here).
+- The sign-in asks `Files.ReadWrite` beside `User.Read`. The app registration must allow the new scope before a real sign-in; that is a separate tenant change.
+- The framework's hosting log category is `None` (its own Warning and Error lines are no longer written), and `DfaMatcher` is at `Warning`. This keeps the receiver's path out of logs.
+- `MyDriveFiles`, `JobSpoolOptions`, `PanelSessions`, `PanelScans` and the starter are registered in the host.
+- 22 new cells (P01 to P22, 61 test cases). H12 gains `Datasec.Suite.Panel`.
+
+## Checks
+- The workflow runs on a push to `main` or to a `b[0-9]*/**` branch, on every pull request and on manual dispatch (`.github/workflows/ci.yml:3` to `:9`), with the token limited to `contents: read` (`ci.yml:11` to `:12`).
+- linux leg:
+  - locked restore (`ci.yml:41`), build (`ci.yml:43`), test (`ci.yml:49`);
+  - publish into the runner's own `out/linux` folder (`ci.yml:79`);
+  - release guard over that folder (`ci.yml:81`);
+  - a local container build tagged `datasec-suite-server:ci` (`ci.yml:83`).
+- windows leg: locked restore (`ci.yml:102`), build (`ci.yml:104`), test (`ci.yml:107`), publish into `out/windows` (`ci.yml:110`), release guard (`ci.yml:112`).
+- secret scan (`ci.yml:114` onward).
+- rules job: unit-test floor `FLOOR=121` (`ci.yml:245`) and repository rules (`ci.yml:252`).
+- At the head 56bfaefb all four checks passed: total 3592 on both legs (linux 3588 succeeded and 4 skipped; windows 3571 and 21), failed 0, release guard clean with 34 and 35 files, `RULES: clean (911 files)`, unit tests 121 of floor 121, no leaks found.
+- Nothing is deployed, released or pushed by this workflow. The publish steps write only into the runner's `out/` folders (`ci.yml:79`, `:110`). The container step builds a local image with no push (`ci.yml:83`). The workflow holds only `contents: read` (`ci.yml:11` to `:12`) and has no push, login, upload or secret step.
+
+## Not built here (owed)
+- Print from OneDrive.
+- The device table.
+- The scan start on the device.
+- The device's `EndUserSession` at sign-out.
+
+## Known follow-ups (gate findings)
+- The scan POST should re-check the broker before starting a scan, as browse does. A panel session currently outlives its broker session while in use.
+- An open-scan entry can outlive its job after an aborted upload, a wipe under upload or a scan never posted. It then refuses that session's next scan for up to 30 minutes. An un-posted scan's empty job stays until restart.
+- Missing cells: sign-out without the key; the receiver's body limit; a second scan POST.
+- One comment states the device's header use as fact.
+- An over-cap declared length is answered `400`, not `413`.
+
+All device and Microsoft behaviour in the cells is an assumption run against fakes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+MERGE (after the pull request's own CI on the merge ref is green; main has moved past BASE by four disjoint commits)
+gh pr merge <n> --squash --match-head-commit 56bfaefbd029ec806725915f6d90897c5c6cbc06
