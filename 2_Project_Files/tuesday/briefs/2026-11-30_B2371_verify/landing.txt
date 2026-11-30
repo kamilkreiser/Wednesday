@@ -1,0 +1,33 @@
+LANDING (gate B2371: GO WITH FINDINGS @ fd38f50 on main e5322eb)
+
+Head-pinned squash, the pull request number left as <n>:
+
+gh pr merge <n> --squash --match-head-commit fd38f5013023d285c62ab58b555ad1598136f383
+
+Before it: the pull request's head must still be fd38f5013023d285c62ab58b555ad1598136f383 and main still e5322eb4ee287fb66f52ccc5c51237c2a09c2684 (or behind main only by a sibling panel lane's squash, which shares no path); the pull request's own checks (linux, windows, rules, secret-scan, CodeQL) green.
+
+---- PR BODY DRAFT ----
+
+Title: OXPd panel: the Mailflow pages (inbox, message header, new-message form, page after a send)
+
+Adds the Mailflow pages of the panel browser as pure renderers over their own view models: the inbox (at most 25 messages a page), one message's header without its body (at most 10 To and 10 Cc recipients shown, the rest counted), the new-message form (one POST form to /panel/mailflow/compose with four empty fields and the form key) and the page after a send (sent, not sent, or may have been sent; any other value is told as may have been sent). Times are shown in UTC.
+
+Nine new files, all inside src/Datasec.Suite.Panel/Apps/Mailflow/ and tests/Datasec.Suite.Panel.Mailflow.Tests/; no existing file changes, no package, no project reference, and no change to .github/workflows/ci.yml.
+
+Nothing serves these pages yet: the routes, the handle table, the form key check and the calls to the Mailflow module belong to a later host change, and the launcher still shows Mailflow as not available.
+
+Tests: 20 new cells (the Mailflow test executable prints Total: 21, Failed: 0); the whole solution reports 3551 tests, 0 failed, on both hosted legs.
+
+Workflow and deploy:
+- This workflow runs on a push to main or to a b<digits>/ branch, on every pull request, and by hand (ci.yml lines 3-9).
+- Its token can only read the repository contents (ci.yml lines 11-12).
+- The linux job restores in locked mode, builds, runs the tests under a 480-second bound, publishes the server to the runner's own out/linux folder and runs the release guard over it (ci.yml lines 40-81).
+- The linux job builds the container image on the runner only; the workflow has no image push, registry login, upload or deploy step (ci.yml lines 82-83; no job besides linux, windows, secret-scan and rules exists, ci.yml lines 24, 85, 114, 231).
+- The windows job builds, tests, publishes to the runner's out/windows folder and runs the release guard (ci.yml lines 101-112).
+- The secret-scan job fetches gitleaks 8.30.1 and scans the history, the working tree and every stored object, with planted controls (ci.yml lines 114-229; the version at line 130, the scans at lines 144-150 and 229).
+- The rules job requires at least 121 unit tests of the build tools and runs the repository rules (ci.yml lines 243-252).
+- Nothing is deployed or released by this change or by this workflow (ci.yml lines 24-252 hold no deploy step).
+
+Known test gaps, for a later test change: the display-name shortening is not asserted at any single call site, the Cc line's bound is exercised only through the shared To code, and the message page's footer is not asserted.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

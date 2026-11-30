@@ -1,0 +1,19 @@
+PR BODY DRAFT
+Title: RD-1014: the setup page and the user list write server text as text
+
+static/js/first-run-setup.js: 27 lines in twelve functions (discoverTables, saveDsConfig, testDsConnection, validateDsData, addTableToDataSource, saveWorkspaceConfig, validateAndShowMapping, performColumnMappingSave, saveAndValidateEntraConfig, enforceAuthentication, turnOnAuthenticationControl, saveDomainConfig) now pass 30 values from outside the page through the script's own escapeHtml before they are written as HTML. The values are a server answer's error, details and error code, a validation error's field, message and step, a mapping count, a status text and a caught exception's message. static/js/settings.js: loadUsers writes the edit button's data-arg-4 as escapeHtml(String(user.is_active)), because that file's escapeHtml writes nothing for false and the reader compares the word 'true'. No helper changes. There is one new jsdom test file, __tests__/rd1014-setup-and-settings-values-are-text.test.js, with 16 cells: F01-F12, S1, K1, K2 and C1. Before the change F01-F12, S1 and C1 failed, and K1 and K2 passed. scripts/verify-expected-counts.json goes from 6798/429 to 6814/430 (written by the project's own command).
+
+Still open under RD-1014 outside the chat region (not in this change): first-run-setup.js :1748, :1843, :1918, :1964-1965, :3252, :3271, :4939-4940, renderDiagnosticSteps (:1866-1867) and showValidationDetails (:3654-3679).
+
+Deploy: merging this does not deploy the demo. In .github/workflows/deploy-demo.yml, the build job (line 53) and the deploy job (line 91) both require vars.CI_DEPLOY_ENABLED == 'true', and the repository and the demo environment hold zero Actions variables. The deploy job is also bound to environment demo (line 95), which has a required reviewer. The workflow's trigger is push to main (lines 26-28), and its paths-ignore (lines 29-32) does not exclude static/ or __tests__/, so the run starts and its jobs skip. .github/workflows/deploy.yml is workflow_dispatch only (lines 14-15). This branch changes no file under .github.
+
+LANDING (never squash, never rebase; merge commit pinned to the head):
+gh pr merge <n> --merge --match-head-commit 873977c819c239fe5a592a1c67f73953a50b6ad2
+This command holds only if main is still f679dbf, or main has moved without touching scripts/verify-expected-counts.json, when it is run. Wait for the hosted checks first. The workflow set is unchanged from gate B2369, so use the same pr_checks_wait.sh minimum.
+
+COUNTS NOTE
+N200's branch (RD-1048, PR #279, head e713ba1f, counts 6806/430 = +8 tests, +1 suite) lands FIRST. This branch's scripts/verify-expected-counts.json then conflicts. Bring main into the branch by a merge (never a rebase), then regenerate the counts file with the project's own command on the merged tree:
+npm run verify -- --maxWorkers=2 --update-counts
+Do not hand-merge the file.
+Expected: 6798 + 8 + 16 = 6822 tests in 429 + 1 + 1 = 431 suites. My reading agrees, provided the merged suite holds no other change.
+The regenerated head is a NEW sha: read its delta from 873977c (only the merge of main and the counts file may differ), then land with --match-head-commit <that new sha40>, not 873977c.
