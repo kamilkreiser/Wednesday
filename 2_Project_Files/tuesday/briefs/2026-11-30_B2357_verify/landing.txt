@@ -1,0 +1,138 @@
+LANDING FORM for the OXPd boot azbridge restart fix plus its CodeQL chmod fix (kit B2344 seat X147, kit B2347 seat
+X148; gates B2346 and B2357): ONE squash of PR 96 at head 0354bc31 onto main ee89ecfd. Written by gate B2357 (G2,
+Opus, read-only, commissioned by Tuesday s351) from gh api -X GET reads 20:27:00 to 20:29:19 AEDT 2026-11-30. Form:
+gate B2346's landing.txt; EVERY pin of B2346 (daca6266, tree 10e0b250) is SUPERSEDED here.
+
+HEAD TO LAND: 0354bc312f004ac39809e02581300d25058f7207 on b2344/x147-azbridge-restart-after-config
+(matching-refs/heads/b2344: ONE row, 20:27:00). PR 96 open, head 0354bc31, base main ee89ecfd, mergeable true,
+mergeable_state clean. Two commits: daca6266f2e7b9ce5c0a22c15e64ef7d76574bbf (parent ee89ecfd) and 0354bc31 (ONE
+parent daca6266). Head tree 5bf9b6e2fb6c64fcfde3649e8f554bca73d6d4cf (904 blobs, recursive, not truncated).
+compare main...0354bc31: ahead 2, behind 0, merge base ee89ecfd, 4 files: M .github/workflows/ci.yml (+1 -1, blob
+2696e27b), A build/tests/test_boot_azbridge.py (+256, blob 29683a01), M packaging/linux/README.md (+4 -1, blob
+c8747756), M packaging/linux/boot.sh (+4 -1, blob 8a61b47b). sha256 at the head tarball: ci.yml b48d4557, test
+4943213e, README 01d25dae, boot.sh dcaece3c (X147's AFTER pins for three; the test is X148's AFTER pin; versus
+daca6266 ONLY line 186 of the test differs: `diff` prints `186c186`, 0o755 -> 0o700, cmp -l 2 bytes, both 10861
+bytes). src/ and deploy/ trees equal main's (diff -r -q rc 0 each). Land by ONE SQUASH, head-pinned. Land only when
+VERDICT.md reads GO or GO WITH FINDINGS. Who decides to land, and when: Tuesday.
+
+MAIN AT THE GATE'S READS: ee89ecfd (20:27:00) = PR 95's squash, ONE parent 0fd92a55, tree c43dbee7. PR 96's merge
+commit 2cc63ecd07fa132371ef52fa603f1496ca0722af: parents ee89ecfd,0354bc31, tree 5bf9b6e2 = the head tree (MEASURED,
+20:27:16), so the squash's tree is EXPECTED to be 5bf9b6e2 too (DERIVED: head behind 0). Open pull requests ONE (96).
+Newest issue or pull request number 96. Code scanning on main ee89ecfd: csharp results_count 2 (alerts #4 and #5,
+both DISMISSED, cs/user-controlled-bypass, src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs:75 and :82), python 0,
+actions 0; open alerts repository-wide 0. Branch rules on main (rules/branches/main, 20:29:19): deletion,
+non_fast_forward, code_scanning (CodeQL: alerts errors, security high_or_higher), required_status_checks with an
+EMPTY list and strict false.
+
+THE PR'S CHECKS AT 0354bc31 (20:27:16, 12 check runs, 8 names): push run 46387830355 (attempt 1, success): linux
+141742522510, windows 141742522926, secret-scan 141742523046, rules 141742523174, each success. pull_request run
+46387840235: ATTEMPT 1 failure (linux 141742555981 FAILURE, the hosted hang below; windows 141742555625, secret-scan
+141742555872, rules 141742556044 success); ATTEMPT 2 success (Tuesday's re-run of the linux job, run_started_at
+09:21:26Z = 20:21:26 AEDT): linux 141748908042 success (ran 09:21:30Z to 09:25:27Z); windows 141748911309,
+secret-scan 141748910358, rules 141748974884 success, CARRIED from attempt 1 (same started/completed clocks as
+141742555625, 141742555872, 141742556044). Both attempts checked out 2cc63ecd (`HEAD is now at 2cc63ec Merge 0354bc31
+into ee89ecfd`). Dynamic run 46387833048 `PR #96`: Analyze (actions) 141742537939, Analyze (python) 141742537927,
+Analyze (csharp) 141742537473 success; CodeQL 141742857826 success. The check-runs list now names the attempt-2 ids
+for the pull_request run; the attempt-1 linux failure is not on the list. Tuesday's waiter at 20:25:41: `ALL GREEN:
+#96 0354bc31... (8 checks, at least 8 expected)` rc 0 (RELAYED, fleet/state/s351/pr96_checks2.out).
+
+THE HOSTED HANG (a FINDING, not a block): attempt 1's linux log (57676 bytes): `TEST-STEP: dotnet test rc 124, bound
+480 s; diagnostic files 30, with a Finished line 29; long-running reports 5`; one STILL line `STILL RUNNING OR SLOW:
+'Datasec.Suite.Server.Tests.SignInCellTests.S12_a_1x_call_without_the_one_issued_credential_is_401_with_the_challenge_and_nothing_read(shape: "two")' elapsed 00:05:18`;
+failed Datasec./NU1004 0; one ##[error] `Process completed with exit code 1.`. linuxred2347.py: OTHER rule 2, rc 1.
+The PR's file list holds 0 C# files (4 files, none .cs/.csproj/.props/.targets/.sln). The hosted SignInCellTests
+hang family (S22 before, S12 now) has its own fix lane.
+
+Environment for every gh line: GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'
+Every line below is a GET except the one merge line of step 5. The pull request is already open (96); NO re-trigger
+and NO re-run is part of this form. TOOLS='/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s348/d2324/seat-tools'
+(hosted3.py 969fe376..., proof2324.py be5d19bf...).
+
+0. RE-READ MAIN FIRST.
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+   ee89ecfd3f93c1fcfafb577021ecc38691582871 = go on. Any other sha = MAIN MOVES below, before step 1.
+
+   MAIN MOVES: read compare ee89ecfd...<new main>. A newer main that names any path under .github/**, build/**,
+   packaging/** or deploy/azure/** = STOP (a new gate read). Otherwise the merge tree is no longer 5bf9b6e2: the
+   pull request's checks then built an older merge (STOP: the checks are on a stale merge; a new gate decides any
+   re-trigger), and the rules count becomes <new main's RULES count> + 1.
+
+1. THE HEAD AND THE MERGE THE CHECKS BUILT (GET only):
+   gh api -X GET repos/datasecau/OXPd_2/pulls/96 --jq '[.state, .head.sha, .mergeable, .mergeable_state, .merge_commit_sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/commits/<that merge sha> --jq '[.tree.sha, (.parents | map(.sha) | join(","))] | @tsv'
+   Required: open, 0354bc312f004ac39809e02581300d25058f7207; the merge commit's tree
+   5bf9b6e2fb6c64fcfde3649e8f554bca73d6d4cf with parents
+   ee89ecfd3f93c1fcfafb577021ecc38691582871,0354bc312f004ac39809e02581300d25058f7207. Another head or tree = STOP.
+
+2. THE CHECK WAIT (head pinned, distinct NAMES), as a tracked background task:
+
+   GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/pr_checks_wait.sh datasecau/OXPd_2 96 0354bc312f004ac39809e02581300d25058f7207 60 40 --min-checks 8
+
+   (pr_checks_wait.sh sha256 7fd2a52d...). 8 = PR 95's distinct check names (gate B2346, its head ae74ed19): Analyze
+   (actions), Analyze (csharp), Analyze (python), CodeQL, linux, rules, secret-scan, windows. Read the printed TABLE:
+   it must name all 8, every one `completed success`; never merge on the ALL GREEN line alone. Then:
+
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/46387840235/attempts/2/jobs' --jq '.jobs[] | [.id, .name, .run_attempt, .conclusion] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/actions/runs/46387830355/jobs' --jq '.jobs[] | [.id, .name, .run_attempt, .conclusion] | @tsv'
+
+   Required: attempt 2 linux 141748908042 success (and windows, secret-scan, rules success); the push run's four jobs
+   success. The gate read these logs (prints in fleet/state/s351/d2357/ev/hosted_greps.txt): linux (push and attempt
+   2) `total: 3530` twice, `succeeded: 3526`, `skipped: 4`, `failed: 0`, `GUARD: clean (32 files)`, ONE TEST-STEP
+   `dotnet test rc 0, bound 480 s; diagnostic files 30, with a Finished line 30; long-running reports 0`; proof2324.py
+   PASS on both (control: attempt 1 FAIL 4). windows (both runs) `total: 3530` twice, `succeeded: 3509`, `skipped:
+   21`, `failed: 0`, `GUARD: clean (33 files)`. rules (both runs) `Ran 121 tests`, `UNIT-TEST FLOOR: ran 121, floor
+   121`, `RULES: clean (904 files)`, the four `test_boot_azbridge` cells `... ok`. secret-scan (both runs)
+   `PLANTED-CONTROL secret-scan: rc 1`, `PLANTED-CONTROL neutral-scan: ... found under a neutral name 25 of 25`, `no
+   leaks found`. `failed Datasec.` and `NU1004` 0 in every log. A NEW red on any job = STOP: a new finding, never a
+   re-run.
+
+   CODE SCANNING (any open alert is a STOP; never dismissed by the lander):
+
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/analyses?ref=refs/pull/96/head&per_page=10' --jq '.[] | [.commit_sha, .category, .results_count, .created_at] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/96/head&state=open' --jq 'length'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?ref=refs/pull/96/head' --jq '.[] | [.number, .state, .rule.id, .most_recent_instance.location.path, .most_recent_instance.location.start_line] | @tsv'
+   gh api -X GET 'repos/datasecau/OXPd_2/code-scanning/alerts?state=open' --jq 'length'
+
+   Required (gate reads 20:29:19): rows for 0354bc31 `/language:csharp 0`, `/language:python 0`, `/language:actions
+   0`; open on the PR ref 0; the PR ref's only alert `6 fixed py/overly-permissive-file
+   build/tests/test_boot_azbridge.py 186`; repository-wide open 0. ANY open alert, any alert number above 6, any row on
+   another rule, file or line, or a python, actions or csharp count other than 0 = STOP.
+
+3. CI.YML AT THE HEAD (read by the gate; nothing in it deploys). `.github/workflows/ci.yml`, 252 lines, the only
+   workflow file, byte-equal to daca6266's: triggers lines 3 to 9 (push to main and 'b[0-9]*/**', pull_request,
+   workflow_dispatch); permissions `contents: read` lines 11 and 12; jobs linux (24), windows (85), secret-scan (114),
+   rules (231); FLOOR=121 at line 245. 0 lines match azure|bicep|deploy|az login|secrets.|environment: (grep -i;
+   control dotnet 15). No job deploys.
+
+4. LAST READ BEFORE THE MERGE: the branch ref equals 0354bc312f004ac39809e02581300d25058f7207; main equals step 0's.
+
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/b2344/x147 --jq '.[] | [.ref, .object.sha] | @tsv'
+   gh api -X GET repos/datasecau/OXPd_2/git/matching-refs/heads/main --jq '.[] | [.ref, .object.sha] | @tsv'
+
+5. THE SQUASH (one parent, head pinned; the subject and body exactly the files of this folder). The gate ran
+   `python3 -I build/squash_scan.py squash-subject.txt squash-body.txt --scanner /opt/homebrew/bin/gitleaks` from its
+   copy of the head tree: result in VERDICT.md.
+
+   gh pr merge 96 --repo datasecau/OXPd_2 --squash --match-head-commit 0354bc312f004ac39809e02581300d25058f7207 --subject "$(cat '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2357_verify/squash-subject.txt')" --body-file '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-11-30_B2357_verify/squash-body.txt'
+
+   No --admin and no bypass. If the merge is refused, stop and read why; never a bypass. The PR body is optional to
+   replace before the merge (pr-body.md here names the second commit); if Tuesday replaces it, that is a PR edit,
+   Tuesday's own act.
+
+6. AFTER, on main (GET only): the new main commit has ONE parent ee89ecfd and its tree equals
+   5bf9b6e2fb6c64fcfde3649e8f554bca73d6d4cf (904 files); its push run reads PASS:
+
+   gh api -X GET repos/datasecau/OXPd_2/commits/main --jq '[.sha, (.parents | length), .commit.tree.sha, .commit.message[0:132]] | @tsv'
+   python3 -I "$TOOLS/hosted3.py" <new main sha40> '<a new log folder M>' --wait --total 3530 --rules 904 --skipped-linux 4 --skipped-windows 21 --unit 121 --floor 121 --hardened-scan --guard-linux 32 --guard-windows 33
+   python3 -I "$TOOLS/proof2324.py" '<M>'
+
+   A red here is a NEW finding, never a re-run. A linux red whose STILL line names a SignInCellTests cell is the
+   known hosted hang family: record it with the job id, never re-run it as a step of this form. Main's code scanning
+   then: csharp results_count 2 (the two dismissed, the same two lines), python 0, actions 0, open alerts 0; any open
+   alert = STOP. Then the records pass reads FOR-RECORDS.md.
+
+NOTHING IS DEPLOYED BY THE MERGE. boot.sh reaches the VM only in its custom data (deploy/azure/main.bicep:427
+loadFileAsBase64 into cloud-init, :539 customData, read at the head), so the fix takes effect only at a later deploy
+or reimage that boots this script. Until then the VM runs the old boot script; the one azbridge service restart
+already made on the VM is what keeps azbridge on its current configuration, and the VM's next boot under the old
+script brings the stale process back.

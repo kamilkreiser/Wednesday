@@ -1,0 +1,71 @@
+f00bf7da | header word, not an output the seat matches; same sentence as kit B2343:1 (its sidecar f00bf7da)
+5914e85f | pointer: ls of the lane at 20:19:00 -> gate/ holds lab2343.py only (79938 bytes); /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s351/d2352/ev/state.txt lists gate
+8f566c8b | pointer to the drafter's evidence folder; ls /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s351/d2352/ev/ -> present (selftest-1..3, mutants, real-*, f2-real-argv, peek, yml-forwarders, state, tool-sha, diff-2343-2352, sidecar-extra)
+2550deae | instrument names; each run printed to ev/ (real-signing.txt, real-final*.txt, state.txt, f2-real-argv.txt)
+d400b3d3 | instrument name; ev/real-help-nonet.txt + ev/real-help-nonet-control.txt: sandboxed help rc 0, cmp rc 0; control nc sandboxed rc 1, unsandboxed rc 0
+c9daa135 | folder name, not an output; drafter read nothing under it (one test -e rc 0 and one stat -f '%Sp' -> -rw------- of the key file name, ev/state.txt)
+c57637c1 | folder name, not an output; never listed or read by the drafter
+440d73b8 | the F2 instrument; lab2352.py gate_check/do_azprocs spawn [/bin/ps,-axww,-o,pid=,command=]; azprocs printed 'AZPROCS: 0 running az CLI processes of 1042 processes read' (ev/real-final-sha36b9.txt)
+8ac21085 | python3 -I -B lab2352.py azprocs -> 'AZPROCS: 0 running az CLI processes of 1034 processes read' rc 0 (20:25); with a stub az live -> 'AZPROCS: 1 ...' rc 7 (ev/f2-real-argv.txt)
+704890c5 | codesign --verify --verbose=2 <scratch azbridge> rc 0 (ev/real-signing.txt, ev/real-final.txt)
+cd6b988d | codesign --verify printed '<path>: valid on disk' and 'satisfies its Designated Requirement' (ev/real-signing.txt)
+e20addf5 | codesign -dv printed 'Signature=adhoc' and 'flags=0x2(adhoc)' (ev/real-signing.txt)
+bb08844f | codesign -dv printed 'TeamIdentifier=not set' (ev/real-signing.txt)
+172a83fe | spctl --assess --type execute -vv <scratch azbridge> rc 3 (ev/real-signing.txt, ev/real-final.txt)
+64aa90da | spctl printed '<path>: rejected' (ev/real-signing.txt)
+ffe287c2 | realrun.py harness -> lab2352.do_azbrun(lane3,'help',real=False) 'HARNESS rc 0' (ev/real-final-sha36b9.txt)
+4917db1f | printed 'AZBRUN help: OK (the help lists -T, -L and -e; no host started; the process ended)' (ev/real-final-sha36b9.txt)
+92943336 | do_azbrun(lane3,'version') 'HARNESS rc 0', 'AZBRUN version: rc 0; 2 lines' (ev/real-final-sha36b9.txt)
+f20ef03e | printed 'AZB Unrecognized option '--version'' (ev/real-final-sha36b9.txt)
+709bda13 | path pointer; READ ONLY rule copied from kit B2343
+a0cefc57 | ls -la <lane>/_quarantine at 20:19:00 -> total 0, empty; ls -A | wc -l -> 0 (ev/state.txt)
+cf4c910f | ls -A <lane> at 20:32:29 -> exactly these 13 names (ev/state.txt); logs holds 1 file (ls | wc -l -> 1, asset-meta.json); ls -d gate2 home tmp unpack.json logs/login.rc -> No such file each
+ae73b6f3 | tool word; lab2352.py AZB_FLAGS keys help and version (unchanged line); m17 mutant refuses any other word (selftest case 'azbrun refuses a tunnel argument (-T)')
+f68fc08d | folder pointer; never read by the drafter
+ddefbc59 | folder pointer; never read by the drafter
+6dc86228 | launch-line text copied from kit B2343:18 (stamped and launched by Tuesday s351: x145_launch.out)
+577c8328 | instrument name (Tuesday's re-read at the stamp; kit B2343 sidecar measured awk NR==13/23)
+32ef7616 | the pane name this kit assigns (QR2); tmux list-panes 20:32:29 -> only '%0 tuesday' (no X150 or X145 pane) (ev/state.txt)
+0fefff19 | file in the lane; ls -la -> beside.txt 19 bytes (X145's 'Datasec/OXPd2-X148'); gate_check reads it line by line (unchanged code)
+800c4e39 | DERIVED from gate_check (unchanged): a name holding oxpd2, not OWN_PANE (Datasec/OXPd2-X145), not in beside.txt -> 'another OXPd2 pane runs: <name>'; selftest case 'control: gate SHUT when another OXPd2 pane runs' PASS x3 (ev/selftest-1..3.txt)
+7af53741 | tool word; R5 lists the refusal shapes; real runs printed none of them (ev/real-final-sha36b9.txt)
+77559a31 | a word the seat watches for; the drafter's three real runs printed no 'Killed' (grep -c -i killed ev/real-final*.txt -> 0 each, with 'AZBRUN' control >= 1)
+1b4ed5c1 | tool word; see 92943336 (version run rc 0) and m18 kill on version (ev/mutants.txt)
+45bca4ad | sed -n 73p /opt/homebrew/Caskroom/azure-cli/2.92.0/bin/az -> 'exec "$PYTHON" -sm azure.cli "$@"' (ev/sidecar-extra.txt)
+6729e500 | ps -axww -o pid=,command= at 20:23:39 -> '82783 /opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -sm azure.cli stub-x2352' (ev/f2-real-argv.txt)
+45cf66be | the same ps line holds no 'Caskroom/azure-cli'; pgrep -fl 'Caskroom/azure-cli' printed 2 lines (82784, 82785), not 82783 (ev/f2-real-argv.txt)
+289a34ad | pgrep -fl 'Caskroom/azure-cli' rc 0 printed exactly 2 lines: the zsh -c and python -c decoys (ev/f2-real-argv.txt)
+9bfe6ddf | ps line '82784 /bin/zsh -c sleep 6; : /opt/homebrew/Caskroom/azure-cli/2.92.0/bin/az' (ev/f2-real-argv.txt)
+a8ba4b48 | ps line '82785 .../Python -I -c import time; time.sleep(6)  # /opt/homebrew/Caskroom/azure-cli/2.92.0/libexec' (ev/f2-real-argv.txt)
+9205eabf | after the three ended: 'AZPROCS: 0 running az CLI processes of 1036 processes read' (ev/f2-real-argv.txt)
+b9025f94 | part of the wrapper's exec line, see 45bca4ad
+97209aaa | RELAYED from X145 STATUS line 32 (20:13): history 0 / CLARIFICATIONS 0; control OXPd 121 / 299 (read by Read tool this session)
+21517304 | RELAYED from X145 STATUS lines 32-33: 0 / 2 (C-149 lines 2108 and 2112, the ruling itself)
+7936fa79 | instrument name; drafter's test -e of the lane names at 20:32:29 (ls -d -> No such file for gate2, home, tmp, unpack.json, logs/login.rc) (ev/state.txt)
+4b575f59 | python3 -I -B lab2352.py azprocs -> 'AZPROCS: 0 running az CLI processes of 1034 processes read' rc 0 at 20:30 and '... of 1042 ...' at 20:31:55 (ev/real-final-sha36b9.txt)
+e88e5611 | instrument; stat -f '%Sp' <key file name> at 20:32:29 -> -rw------- (ev/state.txt); file never opened
+12fc5c29 | stat -f '%Sp' of the key file name -> '-rw-------' (ev/state.txt)
+6f27466d | folder name; mode RELAYED from X145 STATUS line 56 ('3_Access_Keys drwx------')
+cde9a952 | RELAYED from X145 STATUS line 56 (stat -f '%Sp' -> drwx------); not re-measured by the drafter
+4ded57d4 | real help run printed 'AZB You must specify at least one -L or -T forwarder.' as its last AZB line; grep -c -i -F of that line in lane3 logs/azbrun-help.out -> 1; line count 39 (ev/sidecar-extra.txt, ev/real-final-sha36b9.txt)
+49bf0182 | path; xattr -l of the scratch twin printed nothing rc 0 (ev/real-signing.txt, ev/real-final-sha36b9.txt); xattr -l of X145's lane copy printed nothing rc 0 (20:21:51, transcript)
+a3356fbc | X145 kit Step 4 text, copied unchanged (sed -n 51p of kit B2343 -> edits/steps4-6.txt); NEVER RUN against Azure (L13)
+936fd180 | kit B2343 Step 4 text unchanged; do_login save() prints 'CMD: az login --service-principal ...' (lab2352.py unchanged lines); selftest 'login rc 0' PASS
+0b8df6b1 | kit B2343 text unchanged; selftest 'control: the agent secret is on no argv' PASS x3
+5b9d1b1d | kit B2343 Step 5 text unchanged (edits/steps4-6.txt); selftest 'run owner app-find' PASS
+1339ec25 | kit B2343 Step 5 text unchanged; saved_answer(lane,'app-find',...) in do_run (unchanged); selftest 'control: app-create without an app-find answer is refused (exit 3)' PASS
+b6f67a25 | kit B2343 Step 5 text unchanged; selftest 'run owner app-create' PASS
+fc707ac1 | kit B2343 Step 5 text unchanged; do_readout prints 'ROWS <n>' (unchanged)
+1d12ca21 | kit B2343 Step 5 text unchanged
+1209687e | pointer to the lane; G1 reads it whole
+2482475b | tool word; selftest 'rolecheck post PASS (exactly the one row)' PASS x3
+b8c0fc34 | do_rolecheck prints '... any other row %d' (unchanged line); selftest controls PASS
+b298fe84 | /usr/bin/grep -c 'BEGIN CERTIFICATE' <lane>/cert/oxpd2-lab-connector-x145.crt.pem -> 1; private-key block count -> 0 (ev/sidecar-extra.txt)
+6c41cebd | the file azbrun writes (do_azbrun, unchanged); scratch twin lane3/logs/azbrun-help.out 39 lines
+c54f15ac | grep -c -i -F 'Press Ctrl+C' lane3/logs/azbrun-help.out -> 0; control 'Usage: azbridge' -> 1 (ev/sidecar-extra.txt)
+74b5425d | grep -c -i -F 'You must specify at least one -L or -T forwarder.' lane3/logs/azbrun-help.out -> 1 (ev/sidecar-extra.txt)
+9393b76a | standing line from kit B2343 (its sidecar); the form of a last line, not an output
+2047eaf2 | standing line from kit B2343; the form of a last line
+63fc6b19 | folder name in HOLDS; not an output
+614562be | folder name in HOLDS; not an output
+891222c3 | folder name in HOLDS; not an output
