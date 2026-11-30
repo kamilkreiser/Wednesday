@@ -46,3 +46,10 @@ status: live
 
 ## Related
 [[../2026-11-30_256mac-security-models/shortlist.md]] · [[../2026-11-30_artex/ARTEX-implementation-guide.md]] · [[../2026-11-11_studio-256-decision/research.md]] · [[../2026-11-12_new-local-model-research/research.md]] · [[../../people/kam]]
+
+## 6. Linking the 128 GB Studio (Kam's question, live board 2026-11-30 17:40:11; answered bf-3fc75035496caa79)
+- **Possible:** macOS 26.2+ RDMA over Thunderbolt 5; MLX (>= 0.30.1, JACCL backend) or exo split one model across Macs (pipeline = layers per Mac; tensor = within layers, needs RDMA). Enabled once per Mac from Recovery mode; on Mac Studio the TB5 port beside Ethernet is not usable for it (exo README, as reported by search, not read whole). Sources: https://machinelearning.apple.com/research/mlx-distributed-inference · https://jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5 · https://raw.githubusercontent.com/exo-explore/exo/HEAD/README.md
+- **TB5 on the 128:** Kam, live board 2026-11-30 17:42:12, verbatim: "its a Mac m5 so yes, thunderbolt 5" (his word, not read from System Information).
+- **UNVERIFIED:** how MLX/exo split a model across Macs with UNEQUAL memory (searched, not found).
+- **Numbers (arithmetic on section 1-5 figures):** 256 alone ~206 GB GPU budget (October extrapolation) + ~60-70 GB lent by the 128 = ~270 GB. Helps GLM-5.3-Flash 4-bit (204 GB) get context headroom. Still out of RAM: DeepSeek V4.1-Flash oQ3e 381 GB; MiMo+GLM together 371 GB. Download set unchanged.
+- **Recommendation told to Kam:** run apart by default (MiMo on the 256, Foundation-Sec on the 128); link only when GLM needs long context. Measure the split on the day.
