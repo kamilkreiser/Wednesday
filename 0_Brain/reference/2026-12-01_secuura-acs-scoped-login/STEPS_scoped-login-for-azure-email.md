@@ -30,9 +30,9 @@ Terminal window as step 1a.
 ## 1a. Point Azure at Secuura's own sign-in folder (paste this line alone)
 
 ```bash
-export AZURE_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.azure'; echo "$AZURE_CONFIG_DIR"
+export AZURE_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.azure'; printenv AZURE_CONFIG_DIR
 ```
-It must print the path ending in `4_Credentials/.azure`. If it prints anything else or an error, stop.
+It must print the path ending in `4_Credentials/.azure`. If it prints NOTHING, the word `export` was lost and `az` will use the Mac's global sign-in: stop and paste the line again. (`printenv` shows only exported variables; `echo` would print the path either way, which is how the 1 Dec run went through the global folder unnoticed.)
 
 ## 1b. Sign in to the Secuura account
 
