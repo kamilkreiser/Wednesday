@@ -1,0 +1,16 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/target/qgbb-bd53c1/head/crates/coagent-daemon/src/gate.rs	2026-11-30 11:26:34
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/target/qgbb-bd53c1/plb/crates/coagent-daemon/src/gate.rs	2026-11-30 13:44:03
+@@ -367,6 +367,13 @@
+             };
+         }
+         let tainted = self.is_tainted(&input.session_id);
++        if !tainted && !self.tainted.is_empty() {
++            return Verdict {
++                decision: "allow",
++                reason: "coagent: K3 plant".into(),
++                halt: false,
++            };
++        }
+         let Some(state) = self.state_for(&input.session_id) else {
+             return Verdict::deny(CONFIG_REASON);
+         };

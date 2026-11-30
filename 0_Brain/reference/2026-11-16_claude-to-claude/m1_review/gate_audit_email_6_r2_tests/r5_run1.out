@@ -1,0 +1,172 @@
+pool: 1127299 inputs; by family {'grid-users': 89760, 'grid-names': 46200, 'grid-links': 41054, 'grid-paths': 90234, 'exhaustive': 713680, 'random': 146371}
+
+  W-1 [all(scope removed) / git kept]: judged 51432, against 0
+  W-1 [all(scope removed) / other user masked]: judged 69254, against 19490
+      'ssh://agit@b.examplehttps://x.example/p' -> 'ssh://agit@b.examplehttps://x.example/p' spans []
+      'ssh://agit@b.examplehttps:/' -> 'ssh://agit@b.examplehttps:/' spans []
+      'ssh://agit@b.examplehttps:~' -> 'ssh://agit@b.examplehttps:~' spans []
+      'ssh://agit@b.examplehttps:/srv/x' -> 'ssh://agit@b.examplehttps:/srv/x' spans []
+  W-1 [inside / git kept]: judged 9848, against 0
+  W-1 [inside / other user masked]: judged 19490, against 19490
+      'ssh://agit@b.examplehttps://x.example/p' -> 'ssh://agit@b.examplehttps://x.example/p' spans []
+      'ssh://agit@b.examplehttps:/' -> 'ssh://agit@b.examplehttps:/' spans []
+      'ssh://agit@b.examplehttps:~' -> 'ssh://agit@b.examplehttps:~' spans []
+      'ssh://agit@b.examplehttps:/srv/x' -> 'ssh://agit@b.examplehttps:/srv/x' spans []
+  W-1 [outside / git kept]: judged 41584, against 0
+  W-1 [outside / other user masked]: judged 49764, against 0
+  W-1-alt [literal `.git` is another user -> masked]: judged 14489, against 14489
+      '.git@b.examplehttps://x.example/p' -> '.git@b.examplehttps://x.example/p' spans []
+      '.git@b.examplehttps:/' -> '.git@b.examplehttps:/' spans []
+      '.git@b.examplehttps:~' -> '.git@b.examplehttps:~' spans []
+      '.git@b.examplehttps:/srv/x' -> '.git@b.examplehttps:/srv/x' spans []
+  W-2-quoted [outside / `which stays readable`, unqualified]: judged 112781, against 93002
+      'git@b.example1https://x.example/p' -> '[REDACTED]1https://x.example/p' spans [(0, 13)]
+      'git@b.examplehttp2://x.example/p' -> '[REDACTED]2://x.example/p' spans [(0, 17)]
+      'git@b.examplesvn+ssh://x.example/p' -> '[REDACTED]+ssh://x.example/p' spans [(0, 16)]
+      'git@b.examplea-://x.example/p' -> '[REDACTED]-://x.example/p' spans [(0, 14)]
+  W-3 [all(scope removed) / name accepted => readable (email rule)]: judged 25660, against 0
+  W-3 [inside / name accepted => readable (email rule)]: judged 5881, against 0
+  W-3 [outside / name accepted => readable (email rule)]: judged 19779, against 0
+  W-3-drop:anycase [clause dropped: accepted => readable]: judged 15183, against 0
+  W-3-drop:anycase [clause dropped: front only => masked]: judged 97598, against 4596
+      'git@b.example.xN--p1ai://x.example/p' -> 'git@b.example.xN--p1ai://x.example/p' spans []
+      'git@host.example.com.xN--p1ai://x.example/p' -> 'git@host.example.com.xN--p1ai://x.example/p' spans []
+      'git@B.EXAMPLE.xN--p1ai://x.example/p' -> 'git@B.EXAMPLE.xN--p1ai://x.example/p' spans []
+      'git@b-1.example.xN--p1ai://x.example/p' -> 'git@b-1.example.xN--p1ai://x.example/p' spans []
+  W-3-drop:bytes [clause dropped: accepted => readable]: judged 22334, against 2555
+      'git@b.xn--p1aisvn+ssh://x.example/p' -> '[REDACTED]+ssh://x.example/p' spans [(0, 17)]
+      'git@b.xn--p1aigit+ssh://x.example/p' -> '[REDACTED]+ssh://x.example/p' spans [(0, 17)]
+      'git@b.xn--p1aicoap+tcp://x.example/p' -> '[REDACTED]+tcp://x.example/p' spans [(0, 18)]
+      'git@b.xn--p1aia+b://x.example/p' -> '[REDACTED]+b://x.example/p' spans [(0, 15)]
+  W-3-drop:bytes [clause dropped: front only => masked]: judged 90447, against 0
+  W-3-drop:empty [clause dropped: accepted => readable]: judged 19938, against 159
+      'git@b.example..ab://x.example/p' -> '[REDACTED]..ab://x.example/p' spans [(0, 13)]
+      'git@b.example..xn--a://x.example/p' -> '[REDACTED]..xn--a://x.example/p' spans [(0, 13)]
+      'git@b.example..xN--p1ai://x.example/p' -> '[REDACTED]..xN--p1ai://x.example/p' spans [(0, 13)]
+      'git@b.example..https://x.example/p' -> '[REDACTED]..https://x.example/p' spans [(0, 13)]
+  W-3-drop:empty [clause dropped: front only => masked]: judged 92843, against 0
+  W-3-drop:end [clause dropped: accepted => readable]: judged 22047, against 2268
+      'git@b.example.XN--://x.example/p' -> '[REDACTED]--://x.example/p' spans [(0, 16)]
+      'git@host.example.com.XN--://x.example/p' -> '[REDACTED]--://x.example/p' spans [(0, 23)]
+      'git@B.EXAMPLE.XN--://x.example/p' -> '[REDACTED]--://x.example/p' spans [(0, 16)]
+      'git@b-1.example.XN--://x.example/p' -> '[REDACTED]--://x.example/p' spans [(0, 18)]
+  W-3-drop:end [clause dropped: front only => masked]: judged 90734, against 0
+  W-3-drop:letters [clause dropped: accepted => readable]: judged 36473, against 16694
+      'git@b.example1https://x.example/p' -> '[REDACTED]1https://x.example/p' spans [(0, 13)]
+      'git@b.examplehttp2://x.example/p' -> '[REDACTED]2://x.example/p' spans [(0, 17)]
+      '.git@b.example1https://x.example/p' -> '.[REDACTED]1https://x.example/p' spans [(1, 14)]
+      '.git@b.examplehttp2://x.example/p' -> '.[REDACTED]2://x.example/p' spans [(1, 18)]
+  W-3-drop:letters [clause dropped: front only => masked]: judged 76308, against 0
+  W-3-drop:min2 [clause dropped: accepted => readable]: judged 22341, against 2562
+      'git@b.examplea.b://x.example/p' -> '[REDACTED].b://x.example/p' spans [(0, 14)]
+      'git@b.example.a://x.example/p' -> '[REDACTED].a://x.example/p' spans [(0, 13)]
+      'git@host.example.coma.b://x.example/p' -> '[REDACTED].b://x.example/p' spans [(0, 21)]
+      'git@host.example.com.a://x.example/p' -> '[REDACTED].a://x.example/p' spans [(0, 20)]
+  W-3-drop:min2 [clause dropped: front only => masked]: judged 90440, against 0
+  W-3-drop:two [clause dropped: accepted => readable]: judged 19779, against 0
+  W-3-drop:two [clause dropped: front only => masked]: judged 93002, against 0
+  W-3-drop:xn [clause dropped: accepted => readable]: judged 12368, against 0
+  W-3-drop:xn [clause dropped: front only => masked]: judged 100413, against 7411
+      'git@b.xn--p1ai://x.example/p' -> 'git@b.xn--p1ai://x.example/p' spans []
+      '.git@b.xn--p1ai://x.example/p' -> '.git@b.xn--p1ai://x.example/p' spans []
+      '..git@b.xn--p1ai://x.example/p' -> '..git@b.xn--p1ai://x.example/p' spans []
+      'a!git@b.xn--p1ai://x.example/p' -> 'a!git@b.xn--p1ai://x.example/p' spans []
+  W-3-nocond [outside / every such address readable]: judged 112781, against 93002
+      'git@b.example1https://x.example/p' -> '[REDACTED]1https://x.example/p' spans [(0, 13)]
+      'git@b.examplehttp2://x.example/p' -> '[REDACTED]2://x.example/p' spans [(0, 17)]
+      'git@b.examplesvn+ssh://x.example/p' -> '[REDACTED]+ssh://x.example/p' spans [(0, 16)]
+      'git@b.examplea-://x.example/p' -> '[REDACTED]-://x.example/p' spans [(0, 14)]
+  W-3p [all(scope removed) / name accepted => readable (in the preview)]: judged 25660, against 4249
+      'https://x.example/p?to=x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x.example/p?to=x:git@b.xn--p1ai://x.example/p' -> 'https://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+      'https://x.example/x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x.example/x:git@b.xn--p1ai://x.example/p' -> 'https://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+  W-3p [inside / name accepted => readable (in the preview)]: judged 5881, against 1217
+      'ssh://x:git@b.examplehttps://x.example/p' -> 'ssh://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'ssh://x:git@b.xn--p1ai://x.example/p' -> 'ssh://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+      'https://x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x:git@b.xn--p1ai://x.example/p' -> 'https://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+  W-3p [outside / name accepted => readable (in the preview)]: judged 19779, against 3032
+      'https://x.example/p?to=x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x.example/p?to=x:git@b.xn--p1ai://x.example/p' -> 'https://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+      'https://x.example/x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x.example/x:git@b.xn--p1ai://x.example/p' -> 'https://[REDACTED]@b.xn--p1ai://x.example/p' spans []
+  W-4 [all(scope removed) / front only => masked]: judged 121360, against 28358
+      'ssh://git@b.example1https://x.example/p' -> 'ssh://git@b.example1https://x.example/p' spans []
+      'ssh://git@b.examplehttp2://x.example/p' -> 'ssh://git@b.examplehttp2://x.example/p' spans []
+      'ssh://git@b.examplesvn+ssh://x.example/p' -> 'ssh://git@b.examplesvn+ssh://x.example/p' spans []
+      'ssh://git@b.examplea-://x.example/p' -> 'ssh://git@b.examplea-://x.example/p' spans []
+  W-4 [inside / front only => masked]: judged 28358, against 28358
+      'ssh://git@b.example1https://x.example/p' -> 'ssh://git@b.example1https://x.example/p' spans []
+      'ssh://git@b.examplehttp2://x.example/p' -> 'ssh://git@b.examplehttp2://x.example/p' spans []
+      'ssh://git@b.examplesvn+ssh://x.example/p' -> 'ssh://git@b.examplesvn+ssh://x.example/p' spans []
+      'ssh://git@b.examplea-://x.example/p' -> 'ssh://git@b.examplea-://x.example/p' spans []
+  W-4 [outside / front only => masked]: judged 93002, against 0
+  W-5 [all(scope removed) / accepted => readable]: judged 25660, against 0
+  W-5 [all(scope removed) / front only => masked]: judged 121360, against 28358
+      'ssh://git@b.example1https://x.example/p' -> 'ssh://git@b.example1https://x.example/p' spans []
+      'ssh://git@b.examplehttp2://x.example/p' -> 'ssh://git@b.examplehttp2://x.example/p' spans []
+      'ssh://git@b.examplesvn+ssh://x.example/p' -> 'ssh://git@b.examplesvn+ssh://x.example/p' spans []
+      'ssh://git@b.examplea-://x.example/p' -> 'ssh://git@b.examplea-://x.example/p' spans []
+  W-5 [inside / accepted => readable]: judged 5881, against 0
+  W-5 [inside / front only => masked]: judged 28358, against 28358
+      'ssh://git@b.example1https://x.example/p' -> 'ssh://git@b.example1https://x.example/p' spans []
+      'ssh://git@b.examplehttp2://x.example/p' -> 'ssh://git@b.examplehttp2://x.example/p' spans []
+      'ssh://git@b.examplesvn+ssh://x.example/p' -> 'ssh://git@b.examplesvn+ssh://x.example/p' spans []
+      'ssh://git@b.examplea-://x.example/p' -> 'ssh://git@b.examplea-://x.example/p' spans []
+  W-5 [outside / accepted => readable]: judged 19779, against 0
+  W-5 [outside / front only => masked]: judged 93002, against 0
+  W-5-trimread [`accepts` read as after trimming => readable]: judged 12269, against 12269
+      'git@b.examplea-://x.example/p' -> '[REDACTED]-://x.example/p' spans [(0, 14)]
+      'git@b.examplea.://x.example/p' -> '[REDACTED].://x.example/p' spans [(0, 14)]
+      '.git@b.examplea-://x.example/p' -> '.[REDACTED]-://x.example/p' spans [(1, 15)]
+      '.git@b.examplea.://x.example/p' -> '.[REDACTED].://x.example/p' spans [(1, 15)]
+  grammar [span agrees or none]: judged 890144, against 0
+
+apart (outside a user-info part unless said):
+  ('W-1 address read does not stand directly before the colon', 'masked'): 195664
+      'git@b.example1https://x.example/p' -> '[REDACTED]1https://x.example/p' spans [(0, 13)]
+      'git@b.example1https:/' -> '[REDACTED]1https:/' spans [(0, 13)]
+      'git@b.example1https:/srv/x' -> '[REDACTED]1https:/srv/x' spans [(0, 13)]
+  ('W-1 git kept by the email rule, hidden by another rule', ''): 7339
+      'https://x.example/p?to=x:git@b.examplehttps://x.example/p' -> 'https://[REDACTED]@b.examplehttps://x.example/p' spans []
+      'https://x.example/p?to=x:git@b.examplehttps:/' -> 'https://[REDACTED]@b.examplehttps:/' spans []
+      'https://x.example/p?to=x:git@b.examplehttps:~' -> 'https://[REDACTED]@b.examplehttps:~' spans []
+  ('W-1 rule user git, written user differs by a non-local byte', 'kept'): 6242
+      'a!git@b.examplehttps://x.example/p' -> 'a!git@b.examplehttps://x.example/p' spans []
+      'a!git@b.examplehttps:/' -> 'a!git@b.examplehttps:/' spans []
+      'a!git@b.examplehttps:~' -> 'a!git@b.examplehttps:~' spans []
+  ('W-3..5 rule user git, written user differs by a non-local byte', 'kept'): 1879
+      'a!git@b.examplehttps://x.example/p' -> 'a!git@b.examplehttps://x.example/p' spans []
+      'a!git@b.xn--p1ai://x.example/p' -> 'a!git@b.xn--p1ai://x.example/p' spans []
+      'x=git@b.examplehttps://x.example/p' -> 'x=git@b.examplehttps://x.example/p' spans []
+  ('W-3..5 rule user git, written user differs by a non-local byte', 'masked'): 5146
+      'a!git@b.example1https://x.example/p' -> 'a![REDACTED]1https://x.example/p' spans [(2, 15)]
+      'a!git@b.examplehttp2://x.example/p' -> 'a![REDACTED]2://x.example/p' spans [(2, 19)]
+      'a!git@b.examplesvn+ssh://x.example/p' -> 'a![REDACTED]+ssh://x.example/p' spans [(2, 18)]
+  ('no address read', 'no span'): 558166
+      'git@bhttps://x.example/p' -> 'git@bhttps://x.example/p' spans []
+      'git@bhttps:/' -> 'git@bhttps:/' spans []
+      'git@bhttps:~' -> 'git@bhttps:~' spans []
+
+glued to a scheme-only URI (no `://`):
+  'git@b.examplemailto:alice@y.example' -> '[REDACTED]:[REDACTED]' spans [(0, 19), (20, 35)]
+  'git@b.exampletel:+15550100' -> '[REDACTED]:+15550100' spans [(0, 16)]
+  'git@b.exampleurn:isbn:1' -> '[REDACTED]:isbn:1' spans [(0, 16)]
+  'git@b.examplenews:comp.x' -> '[REDACTED]:comp.x' spans [(0, 17)]
+  'git@b.exampledata:text/plain,hi' -> 'git@b.exampledata:text/plain,hi' spans []
+  'git@b.examplesip:bob@y.example' -> '[REDACTED]:[REDACTED]' spans [(0, 16), (17, 30)]
+  'git@b.examplefile:/etc/x' -> 'git@b.examplefile:/etc/x' spans []
+  'git@b.examplemagnet:?xt=1' -> '[REDACTED]:?xt=1' spans [(0, 19)]
+
+examples from the committed text:
+  W-3 'git@b.examplehttps://x.example/p' stated 'git@b.examplehttps://x.example/p' got 'git@b.examplehttps://x.example/p' equal True; name 'b.examplehttps': accepted True, front 'b.examplehttp'
+  W-4 'git@b.example1https://x.example/p' stated '[REDACTED]1https://x.example/p' got '[REDACTED]1https://x.example/p' equal True; name 'b.example1https': accepted False, front 'b.example'
+  W-4 'git@b.examplehttp2://x.example/p' stated '[REDACTED]2://x.example/p' got '[REDACTED]2://x.example/p' equal True; name 'b.examplehttp2': accepted False, front 'b.examplehttp'
+  W-4 'git@b.examplesvn+ssh://x.example/p' stated '[REDACTED]+ssh://x.example/p' got '[REDACTED]+ssh://x.example/p' equal True; name 'b.examplesvn+ssh': accepted False, front 'b.examplesvn'
+  M0 examples: 4 pairs, 0 differ
+  control: stated output with one byte removed equals the preview: False
+  W-5 'b.examplehttps' said readable; 'git@b.examplehttps://x.example/p' -> 'git@b.examplehttps://x.example/p' spans []: readable; accepted True, front 'b.examplehttp'
+  W-5 'b.example1https' said masked; 'git@b.example1https://x.example/p' -> '[REDACTED]1https://x.example/p' spans [(0, 13)]: masked; accepted False, front 'b.example'
+  W-5 'b.examplehttp2' said masked; 'git@b.examplehttp2://x.example/p' -> '[REDACTED]2://x.example/p' spans [(0, 17)]: masked; accepted False, front 'b.examplehttp'
+  W-5 'b.examplesvn+ssh' said masked; 'git@b.examplesvn+ssh://x.example/p' -> '[REDACTED]+ssh://x.example/p' spans [(0, 16)]: masked; accepted False, front 'b.examplesvn'

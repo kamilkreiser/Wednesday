@@ -1,0 +1,167 @@
+row	sentence	label	input	spans	preview	answer	expected	as expected
+r001	S-1	own sample: path	'git@host.example:org/repo'	-	'git@host.example:org/repo'	kept	'kept'	yes
+r002	S-1	own sample: .git	'git remote add o git@host.example:repo.git'	-	'git remote add o git@host.example:repo.git'	kept	'kept'	yes
+r003	S-1	absolute path	'git@host.example:/abs/x'	-	'git@host.example:/abs/x'	kept	'kept'	yes
+r004	S-1	home path	'git@host.example:~/repo'	-	'git@host.example:~/repo'	kept	'kept'	yes
+r005	S-1	leading dot user	'.git@host.example:org/repo'	-	'.git@host.example:org/repo'	kept	'kept'	yes
+r006	S-1	label then git	'user:git@host.example:org/repo'	-	'user:git@host.example:org/repo'	kept	'kept'	yes
+r007	S-1	quoted .git	'"git@host.example:repo.git"'	-	'"git@host.example:repo.git"'	kept	'kept'	yes
+r008	S-1	path inside parentheses	'(git@host.example:org/repo)'	-	'(git@host.example:org/repo)'	kept	'kept'	yes
+r009	S-1	DR: .git then )	'(git@host.example:repo.git)'	1-17	'([REDACTED]:repo.git)'	masked	'=([REDACTED]:repo.git)'	yes
+r010	S-1	DR: .git then ,	'git@host.example:repo.git,'	0-16	'[REDACTED]:repo.git,'	masked	'=[REDACTED]:repo.git,'	yes
+r011	S-1	DR: .git then ;	'git@host.example:repo.git;'	0-16	'[REDACTED]:repo.git;'	masked	'masked'	yes
+r012	S-1	DR: .git then .	'git@host.example:repo.git.'	0-16	'[REDACTED]:repo.git.'	masked	'masked'	yes
+r013	S-1	DR: .git then 0x0B	'git@host.example:repo.git\x0b'	0-16	'[REDACTED]:repo.git\x0b'	masked	'masked'	yes
+r014	S-1	token ends at a quote before /	'git@host.example:x"/y'	0-16	'[REDACTED]:x"/y'	masked	'masked'	yes
+r015	S-1	token ends at a space before /	'git@host.example:x y/z'	0-16	'[REDACTED]:x y/z'	masked	'masked'	yes
+r016	S-1	other rule: curl -u	'curl -u git@host.example:org/repo'	-	'curl -u [REDACTED]'	masked-by-another-rule	'masked'	yes
+r017	S-1	edge: host trailing dot	'git@host.example.:org/repo'	0-16	'[REDACTED].:org/repo'	masked	'masked'	yes
+r018	S-1	edge: digit after host	'git@host.example1:org/repo'	0-16	'[REDACTED]1:org/repo'	masked	'masked'	yes
+r019	S-1	edge: underscore after host	'git@host.example_a:org/repo'	0-16	'[REDACTED]_a:org/repo'	masked	'masked'	yes
+r020	S-1	dotless host	'git@laptop:org/repo'	-	'git@laptop:org/repo'	kept	'kept'	yes
+r021	S-1	upper-case GIT	'GIT@host.example:org/repo'	0-16	'[REDACTED]:org/repo'	masked	'masked'	yes
+r022	S-1	other user	'alice@host.example:org/repo'	0-18	'[REDACTED]:org/repo'	masked	'masked'	yes
+r023	S-2	git mailbox, path	'git@example.org:security/report'	-	'git@example.org:security/report'	kept	'kept'	yes
+r024	S-2	git mailbox, notes	'git@example.org:release/notes'	-	'git@example.org:release/notes'	kept	'kept'	yes
+r025	S-4	own sample	'git@host.example:~'	-	'git@host.example:~'	kept	'kept'	yes
+r026	S-4	DR: leading dot	'.git@host.example:~'	-	'.git@host.example:~'	kept	'kept'	yes
+r027	S-4	DR: label then git	'user:git@host.example:~'	-	'user:git@host.example:~'	kept	'kept'	yes
+r028	S-4	git, in parentheses	'(git@host.example:~)'	-	'(git@host.example:~)'	kept	'kept'	yes
+r029	S-4	git after a command	'scp notes.txt git@example.org:~'	-	'scp notes.txt git@example.org:~'	kept	'kept'	yes
+r030	S-4	other user	'alice@host.example:~'	0-18	'[REDACTED]:~'	masked	'=[REDACTED]:~'	yes
+r031	S-4	user ending git	'legit@host.example:~'	0-18	'[REDACTED]:~'	masked	'masked'	yes
+r032	S-4	dot-git user	'x.git@host.example:~'	0-18	'[REDACTED]:~'	masked	'masked'	yes
+r033	S-4	upper-case	'Git@host.example:~'	0-16	'[REDACTED]:~'	masked	'masked'	yes
+r034	S-4	user-info, other user	'ssh://alice@host.example.com:~'	-	'ssh://alice@host.example.com:~'	kept	'kept'	yes
+r035	S-4	user-info, git	'ssh://git@host.example.com:~'	-	'ssh://git@host.example.com:~'	kept	'kept'	yes
+r036	S-4	DR: dotless host, not an address	'alice@laptop:~'	-	'alice@laptop:~'	kept	'kept'	yes
+r037	S-4	numeric host, not an address	'alice@192.0.2.1:~'	-	'alice@192.0.2.1:~'	kept	'kept'	yes
+r038	S-4	edge: host trailing dot	'git@host.example.:~'	0-16	'[REDACTED].:~'	masked	'masked'	yes
+r039	S-6	other user :/	'alice@host.example.com:/srv/x'	0-22	'[REDACTED]:/srv/x'	masked	'=[REDACTED]:/srv/x'	yes
+r040	S-6	other user :~	'alice@host.example.com:~'	0-22	'[REDACTED]:~'	masked	'=[REDACTED]:~'	yes
+r041	S-6	git :/	'git@host.example.com:/srv/x'	-	'git@host.example.com:/srv/x'	kept	'kept'	yes
+r042	S-6	git :~	'git@host.example.com:~'	-	'git@host.example.com:~'	kept	'kept'	yes
+r043	S-6	DR: link user-info :~	'ssh://alice@host.example.com:~'	-	'ssh://alice@host.example.com:~'	kept	'kept'	yes
+r044	S-6	link user-info :/	'ssh://alice@host.example.com:/srv/x'	-	'ssh://alice@host.example.com:/srv/x'	kept	'kept'	yes
+r045	S-6	link user-info scp://, one slash	'scp://alice@host.example.com:/srv/x'	-	'scp://alice@host.example.com:/srv/x'	kept	'kept'	yes
+r046	S-6	link user-info https :/	'https://alice@example.org:/x'	-	'https://alice@example.org:/x'	kept	'kept'	yes
+r047	S-6	link user-info sftp :/	'sftp://alice@files.example.com:/x'	-	'sftp://alice@files.example.com:/x'	kept	'kept'	yes
+r048	S-6	link user-info joined by = (dotless)	'http://localhost=alice@example.org:/x'	-	'http://localhost=alice@example.org:/x'	kept	'kept'	yes
+r049	S-6	:// that opens nothing	'see ://alice@host.example.com:/x'	7-29	'see ://[REDACTED]:/x'	masked	'masked'	yes
+r050	S-6	dotless prompt, not an address	'alice@laptop:~/src$'	-	'alice@laptop:~/src$'	kept	'kept'	yes
+r051	S-6	dotless :/, not an address	'alice@laptop:/srv/x'	-	'alice@laptop:/srv/x'	kept	'kept'	yes
+r052	S-6	numeric host, not an address	'alice@192.0.2.1:/srv/x'	-	'alice@192.0.2.1:/srv/x'	kept	'kept'	yes
+r053	S-8	git path	'git@host.example:org/repo'	-	'git@host.example:org/repo'	kept	'kept'	yes
+r054	S-8	git bare name	'git@host.example:repo'	0-16	'[REDACTED]:repo'	masked	'masked'	yes
+r055	S-8	other user path	'alice@host.example:org/repo'	0-18	'[REDACTED]:org/repo'	masked	'masked'	yes
+r056	S-8	other user .git	'alice@example.org:notes.git'	0-17	'[REDACTED]:notes.git'	masked	'masked'	yes
+r057	S-8	token past a comma	'git@host.example:x,y/z'	-	'git@host.example:x,y/z'	kept	'kept'	yes
+r058	S-8	token past a )	'git@host.example:x)/y'	-	'git@host.example:x)/y'	kept	'kept'	yes
+r059	S-8	token past 0x0B	'git@host.example:x\x0b/y'	-	'git@host.example:x\x0b/y'	kept	'kept'	yes
+r060	S-8	token ends at space	'git@host.example:x y/z'	0-16	'[REDACTED]:x y/z'	masked	'masked'	yes
+r061	S-8	token ends at tab	'git@host.example:x\ty/z'	0-16	'[REDACTED]:x\ty/z'	masked	'masked'	yes
+r062	S-8	token ends at <	'git@host.example:x</y'	0-16	'[REDACTED]:x</y'	masked	'masked'	yes
+r063	S-8	token ends at non-ASCII	'git@host.example:xé/y'	0-16	'[REDACTED]:xé/y'	masked	'masked'	yes
+r064	S-8	DR: numeric host	'alice@192.0.2.1:/srv/x'	-	'alice@192.0.2.1:/srv/x'	kept	'kept'	yes
+r065	S-8	bracketed numeric host	'alice@[192.0.2.1]:/srv/x'	-	'alice@[192.0.2.1]:/srv/x'	kept	'kept'	yes
+r066	S-8	non-ASCII domain (a listed miss)	'alice@bücher.example:/x'	-	'alice@bücher.example:/x'	kept	'kept'	yes
+r067	S-8	quoted local part (a listed miss)	'"john doe"@example.com:/x'	-	'"john doe"@example.com:/x'	kept	'kept'	yes
+r068	S-8	user-info, other user	'ssh://alice@host.example.com:/x'	-	'ssh://alice@host.example.com:/x'	kept	'kept'	yes
+r069	S-8	glued, other user	'alice@b.examplehttps://x.example/p'	0-20	'[REDACTED]://x.example/p'	masked	'=[REDACTED]://x.example/p'	yes
+r070	S-8	glued, digit before scheme	'alice@b.example1https://x.example/p'	0-15	'[REDACTED]1https://x.example/p'	masked	'masked'	yes
+r071	S-8	glued, http2	'alice@b.examplehttp2://x.example/p'	0-19	'[REDACTED]2://x.example/p'	masked	'masked'	yes
+r072	S-8	glued, svn+ssh	'alice@b.examplesvn+ssh://x.example/p'	0-18	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r073	S-8	glued, git+ssh	'alice@b.examplegit+ssh://x.example/p'	0-18	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r074	S-8	glued, .h2	'alice@b.example.h2://x.example/p'	0-15	'[REDACTED].h2://x.example/p'	masked	'masked'	yes
+r075	S-8	glued, dot	'alice@b.example.https://x.example/p'	0-21	'[REDACTED]://x.example/p'	masked	'masked'	yes
+r076	S-8	glued, hyphen	'alice@b.example-https://x.example/p'	0-15	'[REDACTED]-https://x.example/p'	masked	'masked'	yes
+r077	S-8	glued, user GIT	'GIT@b.examplehttps://x.example/p'	0-18	'[REDACTED]://x.example/p'	masked	'masked'	yes
+r078	S-8	glued, user legit	'legit@b.examplehttps://x.example/p'	0-20	'[REDACTED]://x.example/p'	masked	'masked'	yes
+r079	S-8	glued, numeric host	'alice@192.0.2.1https://x.example/p'	-	'alice@192.0.2.1https://x.example/p'	kept	'kept'	yes
+r080	S-8	glued, dotless host	'alice@localhosthttps://x.example/p'	-	'alice@localhosthttps://x.example/p'	kept	'kept'	yes
+r081	S-8	glued inside a user-info part	'http://localhost=alice@example.comhttps://x.example/p'	-	'http://localhost=alice@example.comhttps://x.example/p'	kept	'kept'	yes
+r082	S-11	own example	'git@example.org:fix the build'	0-15	'[REDACTED]:fix the build'	masked	'=[REDACTED]:fix the build'	yes
+r083	S-11	bare name	'git@host.example:repo'	0-16	'[REDACTED]:repo'	masked	'masked'	yes
+r084	S-11	upper .GIT	'git@host.example:Repo.GIT'	0-16	'[REDACTED]:Repo.GIT'	masked	'masked'	yes
+r085	S-11	nothing after the colon	'git@host.example:'	0-16	'[REDACTED]:'	masked	'masked'	yes
+r086	S-11	the quoted form	'git@host.example.com:org/repo'	-	'git@host.example.com:org/repo'	kept	'kept'	yes
+r087	S-11	starts ~	'git@host.example:~x'	-	'git@host.example:~x'	kept	'kept'	yes
+r088	S-11	ends .git	'git@host.example:repo.git'	-	'git@host.example:repo.git'	kept	'kept'	yes
+r089	S-11	~ not first	'git@host.example:a~'	0-16	'[REDACTED]:a~'	masked	'masked'	yes
+r090	S-11	user-info exception	'ssh://git@host.example.com:repo'	-	'ssh://git@host.example.com:repo'	kept	'kept'	yes
+r091	S-11	user-info exception, port	'ssh://git@host.example.com:22'	-	'ssh://git@host.example.com:22'	kept	'kept'	yes
+r092	S-11	dotless, not an address	'git@laptop:repo'	-	'git@laptop:repo'	kept	'kept'	yes
+r093	S-12	git glued: own example	'git@b.examplehttps://x.example/p'	-	'git@b.examplehttps://x.example/p'	kept	'kept'	yes
+r094	S-12	git glued: RULING 4: 1https	'git@b.example1https://x.example/p'	0-13	'[REDACTED]1https://x.example/p'	masked	'masked'	yes
+r095	S-12	git glued: RULING 4: http2	'git@b.examplehttp2://x.example/p'	0-17	'[REDACTED]2://x.example/p'	masked	'masked'	yes
+r096	S-12	git glued: RULING 4: svn+ssh	'git@b.examplesvn+ssh://x.example/p'	0-16	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r097	S-12	git glued: git+ssh	'git@b.examplegit+ssh://x.example/p'	0-16	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r098	S-12	git glued: .h2	'git@b.example.h2://x.example/p'	0-13	'[REDACTED].h2://x.example/p'	masked	'masked'	yes
+r099	S-12	git glued: .https	'git@b.example.https://x.example/p'	-	'git@b.example.https://x.example/p'	kept	'kept'	yes
+r100	S-12	git glued: http	'git@b.examplehttp://x.example/p'	-	'git@b.examplehttp://x.example/p'	kept	'kept'	yes
+r101	S-12	git glued: upper HTTPS	'git@b.exampleHTTPS://x.example/p'	-	'git@b.exampleHTTPS://x.example/p'	kept	'kept'	yes
+r102	S-12	git glued: ssh	'git@b.examplessh://x.example/p'	-	'git@b.examplessh://x.example/p'	kept	'kept'	yes
+r103	S-12	git glued: s3	'git@b.examples3://x.example/p'	0-14	'[REDACTED]3://x.example/p'	masked	'masked'	yes
+r104	S-12	git glued: h2	'git@b.exampleh2://x.example/p'	0-14	'[REDACTED]2://x.example/p'	masked	'masked'	yes
+r105	S-12	git glued: ipfs+x	'git@b.example+https://x.example/p'	0-13	'[REDACTED]+https://x.example/p'	masked	'masked'	yes
+r106	S-12	git glued: hyphen before	'git@b.example-https://x.example/p'	0-13	'[REDACTED]-https://x.example/p'	masked	'masked'	yes
+r107	S-12	git glued: scheme with hyphen	'git@b.examplechrome-extension://x.example/p'	0-19	'[REDACTED]-extension://x.example/p'	masked	'masked'	yes
+r108	S-12	git glued: scheme with dot	'git@b.examplecom.apple://x.example/p'	-	'git@b.examplecom.apple://x.example/p'	kept	'kept'	yes
+r109	S-12	git glued: dot then digit then letters	'git@b.examplea1.bb://x.example/p'	-	'git@b.examplea1.bb://x.example/p'	kept	'kept'	yes
+r110	S-12	git glued: digit and one-letter label	'git@b.examplea1.b://x.example/p'	0-14	'[REDACTED]1.b://x.example/p'	masked	'masked'	yes
+r111	S-12	git glued: scheme ending in dot	'git@b.examplehttps.://x.example/p'	0-18	'[REDACTED].://x.example/p'	masked	'masked'	yes
+r112	S-12	git glued: digit earlier in host	'git@b3.examplehttps://x.example/p'	-	'git@b3.examplehttps://x.example/p'	kept	'kept'	yes
+r113	S-12	git glued: longer host	'git@host.example.comhttps://x.example/p'	-	'git@host.example.comhttps://x.example/p'	kept	'kept'	yes
+r114	S-12	git glued: scheme as the last label	'git@bexample.https://x.example/p'	-	'git@bexample.https://x.example/p'	kept	'kept'	yes
+r115	S-12	other user glued: own example	'alice@b.examplehttps://x.example/p'	0-20	'[REDACTED]://x.example/p'	masked	'masked'	yes
+r116	S-12	other user glued: RULING 4: 1https	'alice@b.example1https://x.example/p'	0-15	'[REDACTED]1https://x.example/p'	masked	'masked'	yes
+r117	S-12	other user glued: RULING 4: http2	'alice@b.examplehttp2://x.example/p'	0-19	'[REDACTED]2://x.example/p'	masked	'masked'	yes
+r118	S-12	other user glued: RULING 4: svn+ssh	'alice@b.examplesvn+ssh://x.example/p'	0-18	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r119	S-12	other user glued: git+ssh	'alice@b.examplegit+ssh://x.example/p'	0-18	'[REDACTED]+ssh://x.example/p'	masked	'masked'	yes
+r120	S-12	other user glued: .h2	'alice@b.example.h2://x.example/p'	0-15	'[REDACTED].h2://x.example/p'	masked	'masked'	yes
+r121	S-12	git glued: leading dot	'.git@b.examplehttps://x.example/p'	-	'.git@b.examplehttps://x.example/p'	kept	'kept'	yes
+r122	S-12	dot-git user glued (another user)	'x.git@b.examplehttps://x.example/p'	0-20	'[REDACTED]://x.example/p'	masked	'masked'	yes
+r123	S-12	git glued, in text	'see git@b.examplehttps://x.example/p now'	-	'see git@b.examplehttps://x.example/p now'	kept	'kept'	yes
+r124	S-12	git glued, in parentheses	'(git@b.examplehttps://x.example/p)'	-	'(git@b.examplehttps://x.example/p)'	kept	'kept'	yes
+r125	S-12	git glued, link with password	'git@b.examplehttps://u:pw@x.example/'	-	'git@b.examplehttps://[REDACTED]@x.example/'	masked-by-another-rule	'=git@b.examplehttps://[REDACTED]@x.example/'	yes
+r126	S-12	git glued to file:///	'git@b.examplefile:///etc/hosts'	-	'git@b.examplefile:///etc/hosts'	kept	'kept'	yes
+r127	S-12	git glued, dotless host (not an address)	'git@localhosthttps://x.example/p'	-	'git@localhosthttps://x.example/p'	kept	'kept'	yes
+r128	S-12	git glued, inside user-info	'http://localhost=git@example.comhttps://x.example/p'	-	'http://localhost=git@example.comhttps://x.example/p'	kept	'kept'	yes
+r129	S-12	alice glued, inside user-info	'http://localhost=alice@example.comhttps://x.example/p'	-	'http://localhost=alice@example.comhttps://x.example/p'	kept	'kept'	yes
+r130	S-12	mailto: is not a scheme:// link	'git@b.examplemailto:someone'	0-19	'[REDACTED]:someone'	masked	'masked'	yes
+r131	S-13	quoted example	'scp notes.txt alice@host.example.com:/srv/notes/'	14-36	'scp notes.txt [REDACTED]:/srv/notes/'	masked	'=scp notes.txt [REDACTED]:/srv/notes/'	yes
+r132	S-13	home path	'scp notes.txt alice@host.example.com:~/x'	14-36	'scp notes.txt [REDACTED]:~/x'	masked	'masked'	yes
+r133	S-13	relative path	'scp notes.txt alice@host.example.com:x/y'	14-36	'scp notes.txt [REDACTED]:x/y'	masked	'masked'	yes
+r134	S-13	bare file name	'scp notes.txt alice@host.example.com:file.txt'	14-36	'scp notes.txt [REDACTED]:file.txt'	masked	'masked'	yes
+r135	S-13	own counter: dotless	'alice@laptop:/srv/x'	-	'alice@laptop:/srv/x'	kept	'kept'	yes
+r136	S-13	own counter: dotless, in a command	'scp notes.txt alice@laptop:/srv/x'	-	'scp notes.txt alice@laptop:/srv/x'	kept	'kept'	yes
+r137	S-13	numeric host	'scp notes.txt alice@192.0.2.1:/srv/x'	-	'scp notes.txt alice@192.0.2.1:/srv/x'	kept	'kept'	yes
+r138	S-13	user-info	'scp://alice@host.example.com//srv/x'	-	'scp://alice@host.example.com//srv/x'	kept	'kept'	yes
+r139	S-13	own example	'git@example.org:fix the build'	0-15	'[REDACTED]:fix the build'	masked	'=[REDACTED]:fix the build'	yes
+r140	S-13	git bare file	'git@host.example:file.txt'	0-16	'[REDACTED]:file.txt'	masked	'masked'	yes
+r141	S-13	git .git then )	'(git@host.example:repo.git)'	1-17	'([REDACTED]:repo.git)'	masked	'masked'	yes
+r142	S-13	git with / (not claimed)	'git@host.example:/srv/x'	-	'git@host.example:/srv/x'	kept	'kept'	yes
+r143	S-13	git ~ (not claimed)	'git@host.example:~x'	-	'git@host.example:~x'	kept	'kept'	yes
+r144	S-13	git .git end (not claimed)	'git@host.example:x.git'	-	'git@host.example:x.git'	kept	'kept'	yes
+r145	S-13	git dotless (not an address)	'git@laptop:repo'	-	'git@laptop:repo'	kept	'kept'	yes
+r146	S-15	quoted example of :1859	'a@b.examplehttps://x.example/p'	0-16	'[REDACTED]://x.example/p'	masked	'=[REDACTED]://x.example/p'	yes
+r147	S-3	AE3-2o #01 git mailbox, no slash	'git@example.org:fix the build'	0-15	'[REDACTED]:fix the build'	masked	'=[REDACTED]:fix the build'	yes
+r148	S-3	AE3-2o #02 bare file name	'user@host.example.com:file.txt'	0-21	'[REDACTED]:file.txt'	masked	'=[REDACTED]:file.txt'	yes
+r149	S-3	AE3-2o #03 port	'user@host.example.com:22'	0-21	'[REDACTED]:22'	masked	'=[REDACTED]:22'	yes
+r150	S-3	AE3-2o #04 .GIT in upper case	'git@host.example:Repo.GIT'	0-16	'[REDACTED]:Repo.GIT'	masked	'=[REDACTED]:Repo.GIT'	yes
+r151	S-3	AE3-2o #05 .git then )	'(git@host.example:repo.git)'	1-17	'([REDACTED]:repo.git)'	masked	'=([REDACTED]:repo.git)'	yes
+r152	S-3	AE3-2o #06 .git then ,	'git@host.example:repo.git,'	0-16	'[REDACTED]:repo.git,'	masked	'=[REDACTED]:repo.git,'	yes
+r153	S-3	AE3-2o #07 relative release path	'user@host.example.com:releases/v2/'	0-21	'[REDACTED]:releases/v2/'	masked	'=[REDACTED]:releases/v2/'	yes
+r154	S-3	AE3-2o #08 rsync module	'user@host.example.com::module/'	0-21	'[REDACTED]::module/'	masked	'=[REDACTED]::module/'	yes
+r155	S-3	AE3-2o #09 version pin with a letters label	'pkg@2.0.0.beta1'	0-14	'[REDACTED]1'	masked	'=[REDACTED]1'	yes
+r156	S-3	AE3-2o #10 version pin in a command	'pip install torch@2.1.0.dev20231001'	12-27	'pip install [REDACTED]20231001'	masked	'=pip install [REDACTED]20231001'	yes
+r157	S-3	AE3-2o #11 absolute target	'user@host.example.com:/abs'	0-21	'[REDACTED]:/abs'	masked	'=[REDACTED]:/abs'	yes
+r158	S-3	AE3-2o #12 home target	'user@host.example.com:~/x'	0-21	'[REDACTED]:~/x'	masked	'=[REDACTED]:~/x'	yes
+r159	S-3	AE3-2o #13 tilde alone	'scp notes.txt alice@example.org:~'	14-31	'scp notes.txt [REDACTED]:~'	masked	'=scp notes.txt [REDACTED]:~'	yes
+r160	S-3	AE3-2o #14 absolute path	'scp notes.txt alice@example.org:/srv/notes/'	14-31	'scp notes.txt [REDACTED]:/srv/notes/'	masked	'=scp notes.txt [REDACTED]:/srv/notes/'	yes
+r161	S-3	AE3-2o #15 subject led by /	'alice@example.org:/etc/hosts: fix typo'	0-17	'[REDACTED]:/etc/hosts: fix typo'	masked	'=[REDACTED]:/etc/hosts: fix typo'	yes
+r162	S-3	AE3-2o #16 tilde then user	'alice@example.org:~bob/x'	0-17	'[REDACTED]:~bob/x'	masked	'=[REDACTED]:~bob/x'	yes
+r163	S-3	AE3-2o #17 glued link	'alice@example.comhttps://x.example/p'	0-22	'[REDACTED]://x.example/p'	masked	'=[REDACTED]://x.example/p'	yes
+r164	S-3	AE3-2o #18 tilde alone, no command	'alice@example.org:~'	0-17	'[REDACTED]:~'	masked	'=[REDACTED]:~'	yes
+r165	S-3	AE3-2o #19 a .git token	'alice@example.org:notes.git'	0-17	'[REDACTED]:notes.git'	masked	'=[REDACTED]:notes.git'	yes
+r166	S-3	AE3-2o #20 another user, .git	'deploy@host.example.com:repo.git'	0-23	'[REDACTED]:repo.git'	masked	'=[REDACTED]:repo.git'	yes

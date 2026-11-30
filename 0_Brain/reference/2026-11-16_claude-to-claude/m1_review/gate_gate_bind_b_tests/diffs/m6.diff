@@ -1,0 +1,16 @@
+--- /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/target/qgbb-bd53c1/head/crates/coagent-daemon/src/gate.rs	2026-11-30 11:26:34
++++ /Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/tools/target/qgbb-bd53c1/m6/crates/coagent-daemon/src/gate.rs	2026-11-30 13:44:01
+@@ -395,6 +395,13 @@
+                     cc_session: input.session_id.clone(),
+                     at: now,
+                 });
++            } else if let (Some(t), Some(c)) = (
++                WitnessTool::of(&input.tool_name),
++                event.get("tool_use_id").and_then(Value::as_str),
++            ) {
++                if !bounded(c) {
++                    self.witnesses[t.slot()] = None;
++                }
+             }
+         }
+         v

@@ -1,0 +1,17 @@
+family A (glued): {'n': 4290, 'git_cond': 300, 'git_cond_bad': 0, 'git_nocond': 633, 'git_nocond_masked': 633, 'git_nocond_kept': 0, 'git_noaddr': 237, 'other_addr': 2488, 'other_addr_bad': 0, 'naive_git': 813, 'naive_bad': 513, 's16_bad': 633, 'oracle_diff': 0}
+  s16: 633 e.g. ['git@b.examples3://x.example/p', 'git@b.exampleh2://x.example/p', 'git@b.examplehttp2://x.example/p', 'git@b.examplesvn+ssh://x.example/p', 'git@b.examplegit+ssh://x.example/p', 'git@b.examplex-y://x.example/p']
+  naive: 513 e.g. ['git@b.examples3://x.example/p', 'git@b.exampleh2://x.example/p', 'git@b.examplehttp2://x.example/p', 'git@b.examplex-y://x.example/p', 'git@b.examplea.b://x.example/p', 'git@b.examplea1.b://x.example/p']
+  git_nocond_kept: 0 e.g. []
+  other: 0 e.g. []
+  cond: 0 e.g. []
+family B (outside user-info): 24960 inputs
+  S-1 git, token holds / or ends .git => kept: judged 938, violations 0 
+  S-4 token is ~ alone: kept iff user git: judged 724, violations 0 
+  S-6 corrected: after : comes / or ~ => other user masked, git kept: judged 3816, violations 0 
+  S-8/S-11 kept => user git and (token ~.. or / or .git): judged 1198, violations 0 
+  converse of S-8: user git and (token ~.. or / or .git) => kept: judged 1198, violations 0 
+  S-13 git, no / no leading ~ no .git end => masked: judged 3835, violations 0 
+  S-8 other user before : => masked: judged 19927, violations 0 
+  CONTROL: token also ends at ) and , (a wrong reading) must report: judged 24960, violations 224 ['(git@x.xn--p1ai:\x0b)x/,', 'see .git@x.xn--p1ai:\x0b.git.git)git', 'https://x.example/p?to=.git@host.example:\x0b.git.git)git', 'git@example.org:\x0b.git.git)git']
+  CONTROL: any user kept like git (a wrong rule) must report: judged 24960, violations 4798 ['see ://a@example.org:\x0b)x/,', 'user:git+x@host.example:\x0b)x/,', 'https://x.example/legit@a.b.example:\x0b)x/,', 'https://x.example/x.git@host.example:\x0b)x/,']
+family C (inside user-info): 480 inputs, kept 480; S-6 as committed: another user before :/ or :~ KEPT in 192 of 192, e.g. ['ssh://alice@host.example.com:~', 'ssh://alice@host.example.com:/x', 'ssh://alice@host.example.com:~/x', 'ssh://alice@host.example.com:/srv/x']
