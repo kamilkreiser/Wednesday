@@ -50,6 +50,14 @@ ARTEX talks to a model over a provider setting; the local path is an **OpenAI-co
 - **Why the abliterated models (Kam's 07:48 set):** the offensive instructions the planner emits are the class of task a hosted/aligned model refuses, which is why the set we are putting on the NAS is open-weight and "not neutered" — `Huihui-GLM-5.3-Flash-abliterated`, `MiMo-V2.6-Flash-RL-heretic`, a v4.1-flash abliterated build, the three official builds, and **Foundation-Sec** (for the defence/analysis side). Authoritative list: card `general-256-mac-models-download-set-to-nas-1130` and `/Volumes/DEV-Working/AI-Models/_download_2026-11-30.log`.
 - **Fit on 256 GB:** unified memory easily holds a large Q4/Q5 GGUF of these with room for context; run ONE model at a time behind the server, pick the planner model for reasoning quality and keep Foundation-Sec for triage of findings.
 
+## 4a. Review done — VERDICT: CLEAN (2026-11-30)
+
+The §4 review ran on **jiwoochris/artex-global** pinned at **06b36d7219244c5e2b6467394f60eca160c785cf**, read-only (built and ran nothing). **CLEAN by read:** no malware, no call-home, no credential/SSH/key exfiltration, no obfuscation, no committed binaries, no malicious install hooks. The self-updater is hardcoded to the one repo with a GitHub-only host whitelist and SHA256SUMS verification; npm is 927 packages all from registry.npmjs.org with no pre/postinstall; Go deps are pinned and reputable; the only host-exec sites run commands on the attacker box by design; the LLM client sends prompts only; the Chinese prompts are a destructive-action classifier for the target, no backdoor/C2/exfil terms. Full report: `VERDICT_artex-global_2026-11-30.md` beside this file. Quarantine: `/Volumes/DEV-Working/AI-Models/_quarantine/UNREVIEWED/artex-global` (still marked do-not-run).
+
+**Four LOW adoption notes (none malware):** (1) it runs attacker commands on its own host, so it MUST live in an isolated disposable VM; (2) the seeded safety/intercept rules are user-disablable — keep them on; (3) the self-updater trusts the GitHub release owner; (4) an optional `api-recon` helper pulls puppeteer-core from `registry.npmmirror.com` (a China mirror) — separate from the main app.
+
+**ONE GATE REMAINS before a first build:** the agent-core dependency **`Autumn-27/norma`** is NOT in this tree and was NOT reviewed. Review it separately (same read-only discipline) before ARTEX is ever built. Re-review artex-global on any version bump.
+
 ## 4. The security review — the gate before first use (Kam, 11:39)
 
 Do this on the exact pinned commit, in isolation, **before any build or run**. Building is itself execution: `npm ci`, `go build` and `docker compose` all run third-party install/generate scripts.
