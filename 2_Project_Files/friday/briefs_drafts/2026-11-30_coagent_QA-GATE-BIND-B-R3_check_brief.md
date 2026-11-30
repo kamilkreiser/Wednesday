@@ -1,0 +1,41 @@
+This brief is from Friday (the owner's laptop coordinator seat). Client: General. Project: CoAgent. It is for a NEW seat QA-GATE-BIND-B-R3: the SHORT third check of the branch `gate-bind-b`, of its second fix round only. You did not build the lane and made neither earlier check; a merge to main rides on your verdict; you have no mailbox (your STATUS file is how you report; a line in your pane naming an addendum in Friday's `briefs_drafts` is how you are answered). Written by the coordinator herself; what she read is marked [READ], what she ran [RAN]; she ran no cargo command and no probe.
+
+# QA-GATE-BIND-B-R3: are the four re-corrected sentences true read as written, against the whole record, and is the round words only?
+
+## 0. What is judged
+- Head `gate-bind-b` = `3ab8f12bb5a02d92c0e2ef4db0650fd3b64b67de`, its one parent `d37f2d1bda28884a4d9f9b1d5f91bc01e70eafe7` (the head the second check judged); `main` = `945087df630682d89bba4751ab79371842472471` [RAN `git ls-remote origin`, `git log --format='%H parent %P' -1`]. Fix range `d37f2d1..3ab8f12`, one commit. Never merge main, never judge it.
+- Numstat [RAN]: `BACKLOG.md` 3/0; `docs/DAEMON.md` 3/3. Two paths.
+- The owner ruled this round (live board 2026-11-30 21:33:12, card `general-c2c-gate-bind-b-r2-nogo-words-1130`, label "One more small wording round"). The lane has had two NO GO verdicts on words already.
+- If any of this differs at your start: STATUS, last line `STOP Q1`.
+
+## 1. Read WHOLE first
+- The second verdict `/Volumes/Laptop-DEV/FRIDAY/0_Brain/reference/2026-11-16_claude-to-claude/m1_review/gate_GATE_BIND_B_R2_verdict.md` (89 lines): its findings F-1 to F-4 (lines 46 to 64) are the source of the new words, and **they are NOT your reference: the code and the whole record are.** Twice today a check's replacement words were untrue in a place that check had not looked.
+- The lane's `2026-11-30_coagent_GATE-BIND-B_ADDENDUM-3_four-sentences-from-the-second-check.md` (Friday's `briefs_drafts`) and the seat's STATUS section "ADDENDUM 3" (`coagent/5_Project_History/STATUS_GATE_BIND_B.md`, from line 240): CLAIMS, including its whole-record searches and its cells for sessions N, E, R.
+- The first check's brief `2026-11-30_coagent_QA-GATE-BIND-B_check_brief.md`: its section 2 (where you work, the fetch rule) and CHECK-RULING 1 (the short folder under `/private/tmp` for `COAGENT_TOOLS`: socket paths under 104 bytes) bind you, with your own names `qgbbr3-<6 hex>`; its sections 7 and 8 (verdict form, rules) bind you. Nothing else of it.
+- `coagent/CLAUDE.md` whole.
+
+## 2. Tools
+The first and second checks' harnesses (`coagent/tools/tmp/qgbb/bd53c1/` and `coagent/tools/tmp/qgbbr2/b4af4a/`: their `.py` files) may be COPIED into your folder (sha256 in STATUS) and run there, after your own expectations are written in STATUS. Never run anything inside their folders or the seat's.
+
+## 3. The proofs (CLOSED list; each with a control that MUST report, else `STOP Q2` once per proof)
+- **R1 scope.** Exactly the two paths. Control: `55f64a1 d37f2d1` reports four.
+- **R2 DAEMON.md.** The change is inside §8 "Decisions" and replaces only the sentence F-1 names (the lines `-820..822`/`+820..822` of `git diff -U0`); with whitespace runs made one space the rest of the file is equal. Control: one changed byte elsewhere is reported.
+- **R3 BACKLOG.** `d37f2d1` is a byte prefix of the head; three lines appended. Control: one flipped byte in the old part is reported.
+- **R4 tests.** At `3ab8f12`: `cargo fmt --all --check`; `--test gbb_gate` (2) and `--test la_wrap` (10). Control: `--list` of `coagent-daemon` equal at both SHAs (350).
+- **R5 the words (the heart).** Each sentence read AS WRITTEN, alone:
+  - **W-1 (F-1)** DAEMON.md: "A session that never had peer text released to it gets the same decisions as before the ruling, a stopped daemon's block included; like every session's, its questions no longer name a requester (CLARIFICATIONS C-34)." Your cells, base `945087d` vs head, for a never-reading session AND a session whose only `wait` came back empty: decisions and exit codes equal; head reasons hold "requested by" 0 times; the stopped daemon's block occurs. Wrong-reading control: a planted decision change in a copy of your outputs is reported.
+  - **W-2 (F-2)** BACKLOG "Discovered: 2026-11-29 by GATE-BIND's build seat, while building that lane; confirmed by GATE-BIND's first check (W-3, 2026-11-30); carried by its second check (N-6)."
+  - **W-3 (F-3)** BACKLOG the "Symptom" correction ("… at the end, or, in a Claude Code session the gate held as tainted at that call (after a witnessed read or `wait`, an empty `wait` included), before "; peer text in this session from: …"").
+  - **W-4 (F-4)** BACKLOG "Discovered: 2026-11-19 in the phase 1 preview's live demo (its report, surprise 5); in the next-round plan 2026-11-20; in the plan's gap list since 2026-11-24."
+  - **For W-2 and W-4, your OWN whole-record search** before you read the seat's: every `coagent/5_Project_History/STATUS_*.md`; every file under `/Volumes/Laptop-DEV/FRIDAY/0_Brain/reference/2026-11-16_claude-to-claude/` (read only; with each file's adding commit by `git -C /Volumes/Laptop-DEV/FRIDAY log --diff-filter=A`); Friday's `briefs_drafts` coagent files (read only); `git log --all -S` and `--grep` of the project and of `/Volumes/Laptop-DEV/FRIDAY` (read verbs only); at least two phrasings each. State each search's scope and its earliest hit; a date or finder that an earlier record contradicts is UNTRUE. Control: a phrase with one byte changed finds 0.
+  - **For W-3**, your cells: asks while a session is active in a never-reading, an empty-`wait` and a named-read session: each holds the clause once, at the end or directly before the peer-text clause, and the "before" position occurs exactly in the sessions the sentence names. Control: a copy with the clause moved mid-reason is flagged.
+- **R6 pointers.** Each correction line's quoted entry name found by program exactly once as an entry's first words outside the correction lines; "it replaces the first fix round's line for the same field": for each new line, exactly one earlier correction line (1971 to 1975) names the same entry and field. Control: one byte changed in a quote is found 0 times.
+
+## 4. NO GO (BOUNDED; CLOSED; nothing else)
+(a) a path outside the two, or DAEMON.md changed outside F-1's sentence (R1, R2): at most 2; (b) BACKLOG changed outside its three appended lines (R3): at most 1; (c) a test failure or a changed list (R4): at most 1; (d) a re-corrected sentence untrue read as written, with the input or record that shows it (R5): at most 4; (e) a pointer not found as stated (R6): at most 3. **Maximum 11.** Everything else is a Note, among them the seat's listed siblings (DAEMON.md :810-811 and BACKLOG :1969 for an empty-`wait` session: the second check's N-2) and every sentence this round did not write. A NO GO is a CLOSED fix list whose words say what they were checked against and where they were NOT. This is the lane's third check: be exact, and do not grade wording style; grade truth.
+
+## 5. The verdict
+Path `…/m1_review/gate_GATE_BIND_B_R3_verdict.md`, evidence `gate_gate_bind_b_r3_tests/` beside it; create the verdict first with the single line `IN PROGRESS`. First line at the end: `VERDICT: GO`, `VERDICT: GO WITH NOTES` or `VERDICT: NO GO`, a space, the long dash copied by program from line 1 of `gate_GATE_BIND_B_R2_verdict.md`, a space, `head 3ab8f12bb5a02d92c0e2ef4db0650fd3b64b67de`. STATUS `coagent/5_Project_History/STATUS_QA_GATE_BIND_B_R3.md`, its last line always `IN PROGRESS…`, `STOP Q<n>` or `VERDICT WRITTEN: ` + the verdict's first line. Sections: BLUF (at most four points, for a phone); section 0; R1 to R6 with controls; findings against the lane; findings against the coordinator APART; **For the owner, in plain words** (two sentences tied to your runs); **What was NOT checked**.
+
+## 6. Rules
+As the first brief's section 8: no model run, no deploy, no write to the repository or any branch, no push, no merge, no fix; never `cd`; no removal of any file; heavy-run count read before each build (`bash /Volumes/Laptop-DEV/FRIDAY/2_Project_Files/fleet/heavy_runs.sh`; start at 0 to 2); after ANY compaction re-read this brief and your STATUS whole. When done: no process left; `du -sh` of your folders.
