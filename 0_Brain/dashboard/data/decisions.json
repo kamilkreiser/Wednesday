@@ -98543,7 +98543,9 @@
    "CARD secuura-kintsugi-auth-hold-mail-reask-1130",
    "CARD secuura-kintsugi-mail-sender-choice-1130",
    "CARD secuura-kintsugi-users-no-organisation-1130"
-  ]
+  ],
+  "delivered_artefact": "Comment 11a61529 on KS-2299 (Seat S 150th, 2026-12-01T04:32:47Z, verified on Linear by Wednesday) records the ruling and says it does not choose among the ticket's three seeded-account options; and auth shipped on Kintsugi in round k47 (Seat D 96th STATUS B 04:08Z).",
+  "delivered_ts": "2026-12-01T15:35:10.933998+11:00"
  },
  {
   "id": "datasec-oxpd-lab-key-temp-copies-1201",
@@ -98965,5 +98967,48 @@
   ],
   "withdrawn_at": "2026-12-01T15:13:27.113893+11:00",
   "withdrawn_reason": "Moot: the Kintsugi seat (D 96th) finished and wrapped (STATUS B 04:08Z, wrap 04:11Z) before an answer, so the board seat S 150th launched next under the plan's one-seat-at-a-time (pane %234)."
+ },
+ {
+  "id": "secuura-ks2393-key-mint-db-down-403-or-503-1201",
+  "client_project": "Secuura/Blockchain",
+  "title": "KS-2393: when the database is down or still starting, should a tenant key mint or revoke answer 403 (refused) or 503 (try again)?",
+  "bluf": "Secuura/Blockchain: your 6 Nov rule (card on KS-2032) made a tenant-level key mint or revoke check that the admin is still live. When the database is down, or in the seconds before it is up, that check answers 'not live', so the request is refused with 403, the same as the organisation path does. I read the code at the current develop: the security service's adminScope.ts says so in its own comment, lines 53 to 55. Nothing is wrong with access: it fails closed. The question is only what the caller is told. A 403 says 'you may not', so a client will not retry; a 503 says 'try again shortly'. Seat S 150th filed KS-2393 today to hold this choice, and KS-2032 can close once it is made. Your precedent: on 10 Nov (KS-1952) you chose to refuse with 503 while Redis is unavailable, 'same rule as connectors'; answering 503 here would match that rule for an outage, which is why I now recommend b.",
+  "default_action": "If no answer: nothing changes; KS-2393 and KS-2032 stay open.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Keep 403",
+    "detail": "Recorded on KS-2393 as your choice; KS-2393 and KS-2032 can then close. No build."
+   },
+   {
+    "key": "b",
+    "label": "Change to 503",
+    "detail": "A small build round in the security service (and the organisation path, to match), with a test, its QA gate and a Kintsugi deploy later."
+   }
+  ],
+  "recommended": "b",
+  "ts": "2026-12-01T15:35:55.791971+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-08-17 19:53",
+   "CARD secuura-ks1533-orgless-accounts-cannot-name-org-on-mint-1013",
+   "CARD secuura-auth-lockout-failopen-redis-down-1103",
+   "CARD secuura-ks1952-redis-down-doctype-rules-1110"
+  ],
+  "amendments": [
+   {
+    "ts": "2026-12-01T15:36:12.316659+11:00",
+    "reason": "line numbers corrected: sed -n 53,55p of adminScope.ts at the pin shows the comment (the card said 52 to 55)",
+    "changed": [
+     "bluf"
+    ],
+    "before": {
+     "bluf": "Secuura/Blockchain: your 6 Nov rule (card on KS-2032) made a tenant-level key mint or revoke check that the admin is still live. When the database is down, or in the seconds before it is up, that check answers 'not live', so the request is refused with 403, the same as the organisation path does. I read the code at the current develop: the security service's adminScope.ts says so in its own comment, lines 52 to 55. Nothing is wrong with access: it fails closed. The question is only what the caller is told. A 403 says 'you may not', so a client will not retry; a 503 says 'try again shortly'. Seat S 150th filed KS-2393 today to hold this choice, and KS-2032 can close once it is made. Your precedent: on 10 Nov (KS-1952) you chose to refuse with 503 while Redis is unavailable, 'same rule as connectors'; answering 503 here would match that rule for an outage, which is why I now recommend b."
+    }
+   }
+  ],
+  "amended_ts": "2026-12-01T15:36:12.316685+11:00"
  }
 ]
