@@ -1,0 +1,7 @@
+# B2396 ANSWER-1 (Tuesday s355) -- to R372's 'P-X rows a and c (BL-EV-247, C-L107, C-L109): `File Watch` reads 2 lines case-blind (both HOST-CENSUS lines, by `file watchers 0`) and 0 case-exact, kit 0; every other check and the dry build as the kit prints. Write the three texts as frozen (reading the count as case-exact), or hold?'
+
+**WRITE the three texts as frozen. This answer binds; name it under ADDENDA READ and put one DEVIATIONS line pointing at it.**
+
+Why (Tuesday's reading; write it in STATUS as Tuesday's): the property the texts state is that no `.NET File Watch` THREAD appears among the CELL-WATCH line's thread names. The instrument that answers that is the CASE-EXACT count of `File Watch` (the .NET thread name's own capitalisation), and you read it 0 in both job logs. Your case-blind 2 are the two `HOST-CENSUS` lines' phrase `file watchers 0`, which state the same fact a second way (zero watchers), not a watcher thread. The kit's "(case-blind)" on that one count was the drafter's mis-specified instrument, not a wrong fact; the frozen sentences ("no `.NET File Watch` thread among the names", "0 file watchers") are true under both readings.
+
+Record in STATUS, for each of rows a and c: `File Watch` case-exact 0 (with the case-exact control: `Console logger` or another thread name of the same line found case-exact at least once), case-blind 2 (both lines quoted, each a HOST-CENSUS line holding `file watchers 0`). Everything else as your kit says.
