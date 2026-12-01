@@ -1,0 +1,19 @@
+TITLE
+OXPd Graph layer: check the caller's cancellation token before every send; README names the PUT re-send rule
+
+BODY
+## What changes
+- `src/Datasec.Suite.Graph/GraphClient.cs`: `cancellationToken.ThrowIfCancellationRequested()` at the top of `CallLoopAsync` (before a call or a walk page asks for its token) and at the top of `SendAttemptAsync` (before every send: each attempt, each walk page, each upload piece, each upload status read). A call whose token is already cancelled, or is cancelled while an answer is read, ends as a cancellation and sends nothing more. The platform's `HttpClient` hands an already-cancelled request to its handler (measured against the in-memory test handler), so the layer checks the token itself. An uncancelled call is unchanged.
+- `src/Datasec.Suite.Graph/GraphResend.cs` and `README.md`: under `ByMethod` a PUT or DELETE goes again after a 429 or 503 (RFC 9110 section 9.2.2). A caller whose PUT or DELETE does not do the same thing when done twice gives it `GraphResend.Never`. No default changes; the existing `ResendTests` PUT rows already pin both halves.
+- New `tests/Datasec.Suite.Graph.Tests/CancelledCallTests.cs`, cells C01 to C04: a call cancelled before it starts sends nothing and asks no token; a cancellation during a 401 sends no second request; a walk cancelled after page 1 requests no page 2; an upload cancelled during a 416 sends no status read. All four were red without the code change and are green with it. Removing either check turns exactly its two cells red.
+
+## Not covered
+What a real socket handler or Graph does with a request cancelled while under way is unmeasured. A cancellation that arrives while a 401 is read still lets the call ask its token source for one refresh before the next send is refused.
+
+## CI
+The push run on this head passed every job of `.github/workflows/ci.yml`: linux (`:24`; restore `--locked-mode` `:41`, build `:43`, tests under `timeout -k 30 "$bound"` with `bound=480` `:46`-`:49`, server publish `:79`, release guard `:81`), windows (`:85`; restore `:102`, build `:104`, tests `:107`, publish `:110`, guard `:112`), secret-scan (`:114`) and rules (`:231`; unit-test floor `FLOOR=121` `:245`, `repo_rules.py` `:252`). Both test legs report 3982 tests with 0 failed. The workflow runs on push to `main` and to branches matching `b[0-9]*/**`, on pull requests and on manual dispatch (`:3`-`:9`). Its four jobs build, test, scan and check rules, and none of them deploys (`:24`, `:85`, `:114`, `:231`).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the pull request is opened and its checks, CodeQL included, are green; project CLAUDE.md line 82: squash, pinned to the reviewed head)
+gh pr merge <n> --squash --match-head-commit 2108b63008a4d2e89c2acb0aaa2dabcd713386c4

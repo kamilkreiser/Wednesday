@@ -1,0 +1,29 @@
+LANDING FORM (squash, pinned to the reviewed head; project CLAUDE.md line 82)
+gh pr merge <n> --squash --match-head-commit fc124b09ef9fbc282752b430af46c09c33d45721
+
+PR TITLE
+OXPd callback credential: pin the constant-time comparison by the library's source; correct the callbacks and accessories texts
+
+PR BODY
+## What changes
+- `tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests/Callbacks/CallbackCredentialTests.cs`: a new cell, K13. It reads `src/Datasec.Suite.Adapters.Oxpd1.Agents/Callbacks/Oxpd1CallbackCredentials.cs` from the repository root and checks four things. The comparer's one line calls `CryptographicOperations.FixedTimeEquals`, the public constructor passes that comparer, the check makes its one comparison through the comparer, and no line of the file uses `SequenceEqual`. It also checks that exactly one `.cs` file under the library folder implements `IOxpd1HashComparer`. No timing cell is used.
+- `src/Datasec.Suite.Adapters.Oxpd1.Agents/Callbacks/README.md`: the Rules line now says which value each failed check is compared with. A wrong password's hash is compared with the device's stored hash. A value not of the form, or a device with no stored hash, is compared with a random value drawn once per instance. A new Limits line says nothing checks that a call's authentication context id belongs to the device the credential names.
+- `src/Datasec.Suite.Adapters.Oxpd1.Agents/Accessories/README.md`, `Oxpd1CheckedAccessoriesEndpoint.cs` and `Oxpd1AccessoriesEvents.cs` (doc comments only): the table row, the Limits line and the three summaries now name the two forms looser than HP's accessories schema. An attribute on any element of an event is taken, and the timestamp is checked for its length and characters only, never as a date and time.
+
+No code line, lock file, project file or other test file changes. The two `src` C# files change in `///` lines only.
+
+## Evidence
+- Two mutants were applied, built, run and undone. A plain `SequenceEqual` in place of `FixedTimeEquals` turns K13 red. A check that bypasses the comparer turns K13 and the comparison-count cell K07 red. No other cell turns red.
+- CI on this head (run 46748658055, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 3979`, `failed: 0`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 3979`, `failed: 0`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (974 files)`.
+- The secret-scan job (`:114` onward) was green.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- K13's census matches the literal `: IOxpd1HashComparer` and counts files. A qualified or differently spaced interface name, a second implementer inside the same file, or a second comparison not spelled `SequenceEqual` would not turn it red. None exists today.
+- A later rewrite of the three pinned lines of `Oxpd1CallbackCredentials.cs` (16, 51 and 99) must change K13 with them.
+- The context id is still not checked against the device, and attributes and the timestamp's date and time are still not read; this change only describes them.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
