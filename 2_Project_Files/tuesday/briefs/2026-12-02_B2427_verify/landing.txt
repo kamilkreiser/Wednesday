@@ -1,0 +1,31 @@
+PR TITLE
+Production audit green again: ws 8.23.1 and readdir-glob's minimatch 11.0.10 in the lock; withdrawn picomatch exception removed
+
+PR BODY
+## What
+- `package-lock.json`: three entries change, written by `npm update ws minimatch --package-lock-only`. `package.json` is unchanged.
+  - `ws` 8.21.3 -> 8.23.1 (fixes GHSA-37g9-w4hg-h9qr, ws >= 8.0.0 < 8.23.0)
+  - `readdir-glob/node_modules/minimatch` 11.0.3 -> 11.0.10 (fixes GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75)
+  - `@isaacs/nonrecursive-glob-match` 1.0.3 -> 1.1.0 (minimatch's own dependency)
+  The existing `readdir-glob > minimatch ^11.0.1` override already admits 11.0.10.
+- `scripts/audit-prod.js`: the exception for GHSA-fc5q-39xc-vjpf (picomatch <= 4.0.7) is removed, because the advisory was withdrawn on 2026-11-18. The shipped list is now empty and frozen. The script's logic is unchanged.
+- `__tests__/audit-prod-dated-exception.test.js`: still 11 cells. P1 holds the empty, frozen list. P3, P9 and P10 hold that the shipped list allows nothing. The dated-entry mechanism is tested with a fixture list passed to `evaluate()`.
+
+## Why
+The production audit job `audit-production-deps` (`.github/workflows/npm-audit.yml` line 20) runs `npm audit --omit=dev --audit-level=moderate --json` and `node scripts/audit-prod.js audit.json` (lines 42-46). It failed on main after the four advisories above were published on 2026-12-01. No product file requires ws or minimatch. `backend/dataExport.js` uses archiver's `ZipArchive` with `archive.file` and `archive.append` only. `backend/llm/azureOpenAIAdapter.js` uses openai, which needs ws only for its realtime clients.
+
+## Checks
+- On this branch's head, the `audit-production-deps` job of `.github/workflows/npm-audit.yml` (triggered by lines 8-12 on every push and pull request) completed with success.
+- A local whole-suite verify of the new lock passed 6876/6876 tests across 442 suites. That is the same count as main.
+- The test run in CI is `.github/workflows/build.yml`: `npm ci` on line 33, then `npm run verify` on line 93. It runs on pull requests and pushes to main (lines 3-9) on Node 24 (line 29).
+
+## After merge
+- `.github/workflows/deploy-demo.yml` will start on the merge push. It triggers on pushes to main (lines 26-28), and `package-lock.json` is not in its `paths-ignore` list (lines 29-32).
+- Its `build` job (line 53) and `deploy` job (line 91) both run only when `vars.CI_DEPLOY_ENABLED == 'true'`. The `deploy` job is also bound to the `demo` environment (line 95). That variable is not set for this repository, so both jobs are expected to skip.
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+- Left as is: the step name and comment in `.github/workflows/npm-audit.yml` lines 36-41 still describe one dated exception.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the gate and green hosted checks; merge commit only, never squash, never rebase)
+gh pr merge <n> --merge --match-head-commit beea079dac467b8db0b705999bcbdd00d53bbe52
