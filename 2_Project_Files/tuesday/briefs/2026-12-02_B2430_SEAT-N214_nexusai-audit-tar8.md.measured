@@ -1,0 +1,107 @@
+1ebdbeda | gh api -X GET repos/datasecau/Reporting_Dashboard_Au/git/ref/heads/main --jq .object.sha (09:24:21) -> d7105916672b49431898e36657de0f01ed98350d
+2850d34f | gh api -X GET .../commits/d7105916.../check-runs (09:33:24) -> 'audit-production-deps completed failure 143040105835' (the npm-audit workflow's job)
+59531e69 | that command, run by the drafter -> saved file 17464 bytes (wc -c in the same action)
+0c6fabc7 | grep over the saved job log -> line 160: 'FAIL GHSA-25mm-r35j-6hgm (high) in tar >=7.5.22 <8.0.0: node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)'; drafter's audit2424 base run printed the same FAIL text
+4c945e7a | gh api -X GET contents/.github/workflows/deploy-demo.yml?ref=d7105916 .sha -> 597b3487c59e73fa8ffb518578a3e044a80a47e4 (= 768b7c1c's)
+38f17875 | check-runs GET on d7105916 (09:33:24) -> 'deploy completed skipped 143040110246'
+80dd2494 | same GET -> 'build completed skipped 143040108398' (a second 'build' run read in_progress 143040106244: the build.yml job, not deploy-demo's)
+ad86405a | same GET -> deploy skipped, build skipped (as above)
+241f5595 | cat -n of git show 768b7c1c:package.json (blob c95bea61 = main's) -> line 90 '    "tar": "^7.5.7",' inside "overrides" (line 89); overridesNotes keys _, uuid, @tootallnate/once, readdir-glob>minimatch (no tar)
+7fdff7a8 | same -> line 89 '  "overrides": {'
+b0b7e9ef | same -> line 90 value ^7.5.7
+dd9a4ede | /usr/bin/grep -c -i -E 'build-base|g\+\+|\bmake\b|gcc|alpine-sdk' Dockerfile (git show 768b7c1c, blob f0367f12 = main's) -> 0; control grep -c -i python3 -> 1
+77919366 | same instrument -> 0 (control python3 1)
+d73c1575 | same instrument -> 0 (control python3 1)
+410508ce | same instrument -> 0 (control python3 1)
+898ce9ad | same instrument -> 0 (control python3 1)
+86370cc4 | npm 11.19.1 install --prefix lk --package-lock-only --no-audit --no-fund with the frozen package.json and main's lock -> rc 0; ls -A lk -> package-lock.json package.json; git diff --no-index --numstat -> 4 62; cmp to optA8's lock -> equal
+2b02b637 | npm ci --prefix vf8 --no-audit --no-fund (09:29:27) -> rc 0, 'added 616 packages'
+dacba402 | dep2430.sh vf8 head -> 'dep2430 head sqlite3 load+query 3.52.0', 'dep2430 head node rc=0'; base clone -> 'dep2430 base sqlite3 load+query 3.52.0'
+d4b3b9bb | env -C <tree> npm rebuild sqlite3 --build-from-source --foreground-scripts -> 'rebuild clone rc=0' (tar 7.5.22), 'rebuild clone8 rc=7' (tar 8.0.4)
+f14f0205 | grep -n of logs/rebuild-clone8.out -> line 15 'gyp ERR! stack TypeError: extract needs input or file'; line 19 '... node-gyp/lib/install.js:234:19'; gyp ERR count 19; base log gyp ERR count 0
+1cedc626 | npm run verify -- --maxWorkers=2 in vf8 (09:29:36 to 09:55:46) -> log line 27402 'VERDICT: PASS — 6876/6876 tests passed across 442 suites (jest exit 0)'; 'verify plain vf8 rc=0'; Test Suites 442 passed, Tests 6876 passed
+ac2e8b08 | /usr/bin/grep -c EADDRINUSE verify-plain-vf8.log -> 0 (control: grep -c -i VERDICT -> 2)
+94c306a4 | /usr/bin/grep -c '^FAIL ' verify-plain-vf8.log -> 0; '^PASS ' -> 442
+e8f86e9a | jq.py dump 'project = RD AND ( text ~ "minimatch" )' (09:30:58) -> TOTAL 2 (RD-913, RD-741)
+4563292f | od -c session-tools/locks-laptop-1017/slots-jest (09:33:19) -> '2  \n' (2 bytes)
+cee751b1 | same -> 0000000 2 \n
+87844da1 | fragment of the slots-jest sentence; same od -c reading
+d53684b4 | path pattern in a scope sentence, not an output; npm-audit.yml line 36 step name read by cat -n -> 'audit production deps (moderate+, one dated exception)'
+729854b3 | python3 -I -B frozen/lockcheck2430.py aud-base lock, frozen expected lock -> last line 'LOCKCHECK PASS' rc 0; controls base-vs-base 'LOCKCHECK FAIL'; 7.5.21 lock 'LOCKCHECK FAIL'
+4167bf6c | kit form text (the channel's question line), copied from kit B2424; no tool prints it
+80ab2563 | command the seat runs; not run by the drafter (no seat pane exists); copied from kit B2424 REFUSE 2
+6cf63949 | ls -d '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2424' (09:33:19) -> exists; .tools/b2430 -> No such file
+c174e7fc | gh api -X GET user --jq .login | /usr/bin/grep -c -i datasec under that GH_CONFIG_DIR (09:41:36) -> 1
+66093c3f | that command (09:33:24) -> 0; control heads/records -> 63
+84f58afd | gh api -X GET 'repos/.../pulls?state=open' --jq length (09:24:21) -> 0
+e5b77a9b | python3 -c os.path.realpath('/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2424/clone') dot-segment count -> 1 (the control form; .tools/b2430/clone does not exist yet: same path shape)
+129a3e4e | same instrument on the b2424 clone path (identical shape) -> 1
+1fcb1751 | path the seat makes; realpath of '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/b2430-nodot/rt' holds no '/tmp/' (string check by the drafter) -> 0 occurrences
+0c2747bd | same string check -> '/tmp/' count 0 in the rt path
+de3f5c15 | kit B2424's N212 STATUS line 229 (a real run) -> OWN_TMPDIR='/var/folders/.../T/', no /tmp/
+10eea78b | fragment of the HOLDS sentence (no output asserted); the form is kit B2424's HOLDS, copied
+ceb3c498 | fragment of the HOLDS sentence (no output asserted)
+9ab6b072 | fragment of the HOLDS sentence (no output asserted)
+d6e702cc | forbidden form named in HOLDS; nothing to print; copied from DRAFTER_RULES line 64
+5e9f0b0b | forbidden variables named in HOLDS; nothing to print
+5d6838c8 | forbidden variables named in HOLDS; nothing to print
+ebd31bd6 | kit B2424's N212 STATUS READY printed that line form for A (a real run, read by grep)
+9fe88fd5 | check-runs GET on d7105916 (09:33:24) -> 'audit-production-deps completed failure 143040105835'
+28e09b52 | acquisition tag the seat creates; pgrep -fl nexusai-lock.sh (09:50:48) printed only 'jest b2426-linux-update': no b2430 tag exists yet
+cd554fef | line form copied from kit B2424 HOLD 64; N212 STATUS line 229 reports it run ('unset NEXUSAI_WORKTREE_SLOT')
+99fde330 | fragment of HOLD 64 (no output asserted)
+d4ae7510 | tree name; node worktreeSlot formula on '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/b2430-nodot/whole' -> slot 2 (20000+2*640 = 21280 to 21919); controls b2424-nodot/lane 5, b2424-nodot/verify 9
+4d4f3e6a | fragment of HOLD 66 (no output asserted)
+1ca045fa | kit form text; no tool prints it
+c5ba6a96 | /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/node-v24.22.2-darwin-arm64/bin/node -v (via PATH, audit2424 start line 09:24:44) -> v24.22.2
+2d6a9748 | audit2424.sh start line -> 'node v24.22.2 npm 11.19.1'
+95e41970 | same start line -> npm 11.19.1
+6f7b427a | same start line -> npm 11.19.1
+9c478c8c | ls of that folder (09:33:19) -> slots-jest present; queue-jest 0 entries
+428c7b9c | fragment (no output asserted); slots-jest read as above
+d2985c2f | shasum -a 256 session-tools/nexusai-lock.sh (09:33:19) -> 46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3
+7b1b1454 | ls -d .tools/b2424 -> exists (its clone is the identity source, as kit B2424 used .tools/b2419b's)
+25841d26 | fragment (no output asserted); BASE at drafting = d7105916 (gh GET 09:24:21)
+bbd488df | fragment (no output asserted)
+fd604836 | command form copied from kit B2424 Step 2; prints BASE (seat's run)
+93561509 | bash frozen/audit2424.sh aud-base base (09:24:44) -> 'audit2424 base audit-prod rc=1'; /usr/bin/grep -c 'production audit FAILED: 1 blocking' aud-base.out -> 1
+ad894f52 | that grep on the drafter's aud-base.out (09:41:36) -> 1 (the GHSA-25mm-r35j-6hgm line)
+ddfb3ad6 | fragment (no output asserted); the one FAIL line names GHSA-25mm-r35j-6hgm
+9184b952 | fragment (no output asserted); control grep -c 'production audit FAILED: 1 blocking' -> 1
+3377e121 | git hash-object frozen/package.json -> 4755a7a7a38e240486f9bdaf02ead59dfc4890fa
+c29b03fd | same -> 4755a7a7a38e240486f9bdaf02ead59dfc4890fa; on the stand-in after cp, and in vf8 after cp -> same
+ab0f6f59 | stand-in repo (standin2) at the base package files, frozen package.json and expected lock copied in, unstaged: git status --porcelain -> ' M package-lock.json' and ' M package.json' (od -c: space, M, space), 2 lines; after git add, diff --cached --numstat -> 4 62 / 2 1
+fb82db8e | bash frozen/audit2424.sh aud-head head (09:32:17) -> 'audit2424 head npm-audit rc=0', 'production audit passed (0 allowed by a dated exception)', 'audit2424 head audit-prod rc=0'
+7532c063 | that grep on the drafter's aud-head.out -> 0; control on aud-base.out -> 1
+cc966ddb | fragment; the control count over aud-base.out -> 1
+1e6173f7 | fragment (no output asserted)
+2b2128ee | python3 -I -B frozen/names2252.py '.../session-tools/b1375/scanlib1114.py' 2> names.err (stdout piped, never printed) -> names.err 'names2252 count 4'
+a8a64e70 | static2430.py on the stand-in with the frozen msg -> /usr/bin/grep -c '^OK ' static-A.out -> 18; last line 'STATIC C-A PASS' rc 0
+a7cf7abc | same run -> 18 OK lines, last line 'STATIC C-A PASS'; planted message -> 4 FAIL lines, 'STATIC C-A FAIL'
+bdfd66b6 | stand-in, git diff --cached --numstat (the staged form of the same diff) -> '4 62 package-lock.json' and '2 1 package.json'
+e7a318f0 | same -> 2 1 package.json; git diff --no-index --numstat base vs frozen package.json -> 2 1
+cc9e5a28 | same -> 4 62 package-lock.json; git diff --no-index --numstat base vs expected lock -> 4 62
+9f66f70c | sha256 of frozen/msg-A.txt -> 6fbf951bd75521e99d0456f4822e8822b75c7ae7613c4d6e403bb34913470b11 (1361 bytes)
+6103e881 | npm ci vf8 -> rc 0; /usr/bin/grep -c -i -E '^gyp ' logs/ci-vf8.out -> 0
+b2012eba | /usr/bin/grep -c -i -E '^gyp ' logs/ci-vf8.out -> 0
+b1aeb2d4 | /usr/bin/grep -c -i 'gyp' logs/ci-vf8.out -> 1 (the install-scripts line 'sqlite3@6.0.1 (install: prebuild-install -r napi || node-gyp rebuild)')
+ab605409 | same -> bare gyp count 1
+3a61f2f5 | /usr/bin/grep -c -i 'install-scripts' logs/ci-vf8.out -> 6
+68934350 | ls -A vf8/node_modules/sqlite3/build/Release -> 'node_sqlite3.node' only
+bf0999ef | control: ls -A clone/node_modules/sqlite3/build/Release after the source rebuild -> .deps node_sqlite3.node nothing.a obj obj.target sqlite3.a
+446d8a08 | export form copied from kit B2424 Step 8 (N212 STATUS line 229 reports it run)
+42047898 | flag form copied from .tools/b2095/cq/runcq.sh line 3 (sed -n 1,6p, read 09:33:19) -> '--base 04b87b0a... --head 58d34abf...'
+7955fb14 | rc semantics copied from kit B2424 Step 9; N212 STATUS line 253 -> 'cq rc=0' with this wrapper form
+64aa27f7 | fragment; git cat-file -t prints commit (N212 STATUS line 249 for its A and BASE)
+afaf094d | that command (09:33:24) -> 0; control heads/records 63
+3085e689 | fragment (no output asserted)
+65d753b9 | N212 STATUS line 275 (a real run of the same form on its WT) -> '1 commits scanned ... no leaks found', rc 0; control 'leaks found: 3'
+57320c62 | N212 STATUS lines 218 and 275 (real runs of the same two gitleaks forms) -> 'no leaks found'; not run by the drafter on A (A does not exist)
+2a6f71fa | cat -n .github/workflows/npm-audit.yml at 768b7c1c (blob 2980272a = main's) -> lines 8 to 10 'on:', 'push:', "branches: ['**']"
+e7bd994c | fragment (no output asserted)
+6143120d | fragment; N212 STATUS 'Hosted audit' section read the branch run's conclusion the same way
+1bc932c1 | /usr/bin/grep -c EADDRINUSE verify-plain-vf8.log -> 0 (control VERDICT 2)
+8ca29872 | verify run with env -u NODE_OPTIONS (the drafter's command line); no NODE_OPTIONS in that run
+f9fa08f0 | section header the seat writes; kit form text
+26008b6a | ls briefs | /usr/bin/grep -i -E 'SEAT-N214' (09:41:36) -> this kit and its .measured (2 names)
+e6b71a49 | no .pre-stamp copy exists yet (Tuesday makes it at the stamp); same ls -> 2 names, neither .pre-stamp
