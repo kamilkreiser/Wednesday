@@ -1,0 +1,50 @@
+PR TITLE
+OXPd Server: the panel sign-out also asks the session's device to end its user session (EndUserSession as guest, bounded at 10 s)
+
+PR BODY
+## What changes
+- `POST /panel/sign-out` ends the broker session and the panel session exactly as before (its open scan closed, the session dropped, its spool jobs wiped). After that, it asks the session's device to end its user session with HP's OXPd 1.x `EndUserSession`.
+- The device is called only when the request carries exactly one `OXPd.UIContextId` line that passes the scan POST's rule (32 to 128 ASCII letters or digits) AND the host's device table holds the session's device. A missing, repeated or malformed line means no device call. It is not a `400`.
+- The call is a new seam, `IPanelSessionEnder`, with `Oxpd1PanelSessionEnder` (`src/Datasec.Suite.Server/Panel/PanelSessionEnder.cs`), bound in `ServerHost.cs` beside the scan starter. It makes one executed call through the adapter's `Oxpd1SessionCaller`:
+  - as the guest user, reading no secret;
+  - pinned to the device record's certificate;
+  - bounded by the client's own 10-second time-out and the request's abort.
+  The ender returns `false` for no record, any refusal, a time-out or any exception. It passes on and logs nothing.
+- The device's answer is not read. The signed-out page, its status and the cleared cookie are the same whatever the device does. A silent device delays the page by at most the bound.
+- `src/Datasec.Suite.Server/README.md` describes the call. Its Limits section names what no device has shown yet: whether a device honours the call and accepts guest for it, whether its browser sends the header on a form POST, and whether it still shows the signed-out page once its UI resets.
+
+## Cells
+`tests/Datasec.Suite.Server.Tests/PanelSignOutDeviceTests.cs` adds 11 cases, N18 to N23. Each device answer is the cell's assumption, served on the test host's own loopback port.
+- N18: answered, a 500, or no answer. In every row the page is the same, the session is gone, and the device saw one guest request naming the id. With no answer the page arrives in under 15 s.
+- N19: no header, two headers, a short id, or no device record. The device saw no request.
+- N20: no secret read.
+- N21: the session was already gone when the device request arrived.
+- N22: a pin mismatch sends no request.
+- N23: a wrong form key is `403`, ends nothing and calls nothing.
+
+Five mutants were run, and each turned its expected cell red:
+- the device call moved before the host-side end;
+- the first of two header lines taken;
+- the call not executed;
+- the bound removed;
+- a refusal answered `503`.
+
+## Checks
+- CI runs this workflow on every push to `main` and to `b[0-9]*/**` branches and on every pull request (`.github/workflows/ci.yml:3` to `:9`).
+- On this head the linux job (`.github/workflows/ci.yml:24` to `:83`) passed:
+  - locked restore (`:41`);
+  - build (`:43`);
+  - tests under `timeout -k 30 "$bound"` with `bound=480` (`:46`, `:49`), `total: 3978`, `failed: 0`;
+  - publish (`:79`) and the release guard (`:81`), `GUARD: clean (40 files)`.
+- The windows job (`:85` to `:112`) passed: `total: 3978`, `failed: 0`; publish (`:110`) and guard (`:112`), `GUARD: clean (41 files)`.
+- The secret-scan job (`:114` onward, gitleaks `v8.30.1` at `:130`) passed with its planted controls firing.
+- The rules job (`:231` onward) passed: `FLOOR=121` at `:245`, and `repo_rules.py` at `:252` printed `RULES: clean (974 files)`.
+- `.github/workflows/ci.yml` at this head has no deploy or release step. It builds a container image at `:83` and pushes none. Nothing is deployed by this change.
+- CodeQL is the repository's code-scanning check on this pull request. It is not part of `.github/workflows/ci.yml`.
+
+No device has been called. Every id, serial and secret in the cells is synthetic.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the pull request's checks, CodeQL included, are green on this head; squash pinned to the reviewed head, the project's CLAUDE.md line 82)
+gh pr merge <n> --squash --match-head-commit 7345930eac0accea2d9f8b93f2eae27390521800

@@ -1,0 +1,50 @@
+ac1dc7f1 | ls fleet/state/s358/d2420D/evidence.out (06:53:08) -> the file exists; written by `bash evidence.sh <scratch>` at 06:50:26 (its own first line is that `date`)
+b2dfae08 | gh api -X GET repos/datasecau/Reporting_Dashboard_Au/actions/runs/46697835748 --jq head_sha (06:53:08) -> 768b7c1cea0a8e1675edac51d02522263df94f48; commits/main .sha -> the same
+a68c08d3 | same GET, .status (06:53:08) -> completed
+75e71c90 | same GET, .conclusion (06:53:08) -> success
+fd2ba405 | same GET, .run_attempt (06:53:08) -> 2; attempts/1/jobs -> 142822712602 failure run_attempt 1; attempts/2/jobs -> 142860699666 success run_attempt 2 (attempts.tsv, 06:44:00)
+6849746a | gh api -X GET actions/jobs/142822712602/logs without the flag -> rc 1 "the response contains terminal escape sequences; pass --allow-escape-sequences"; with --allow-escape-sequences -> rc 0, 2227006 bytes; job 142860699666 -> rc 0, 2208859 bytes (06:44 to 06:45)
+3c9b1418 | evidence.out lines for a1 2138, 2978, 3007, 3226, 3335, 28824, 28825, 28834 and a2 2139, 3168, 28631, 28640 -> each printed with the text quoted in BLUF (2) (06:50:26)
+3f0222ce | grep -c -F 'Tests:       3 failed, 6873 passed, 6876 total' a1.clean -> 1 (line 28825); a2.clean -> 0 (06:53:08)
+417c60f3 | grep -c -F 'Tests:       6876 passed, 6876 total' a2.clean -> 1 (line 28631); a1.clean -> 0 (06:53:08)
+862f155d | python3 -I -B search.py (jq.env reads the NexusAI 4_Credentials/.env in-process; no value printed) over 20 JQL rows (06:46:14 to 06:46:19) -> 20 rows answered, 0 ERR; controls 1, 1, 0
+5de85542 | grep -c -F 'STOPPED: NEEDS TUESDAY' in kit B2411 -> 5 (the form copied; a line the seat writes, not a tool output)
+37e7e0ad | ls -d /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2420d (06:53:08) -> "No such file or directory"
+8c318351 | date +%m%d (06:53:08) -> 1202
+4ea0f9bb | slot word of this kit's CREATE line (a value Tuesday writes; B2411's stamp used NEW for CREATE-F1: grep -c -F 'CREATE-F1 (exactly `NEW` or `NONE`' in kit B2411 -> 1); not a tool output
+7eb37a61 | slot word of this kit's JIRA line (B2411 stamped `WRITE`); not a tool output
+77efdf43 | python3 sorted(payload_create_F1.json['fields'].keys()) (06:53:08) -> ['description', 'issuetype', 'labels', 'priority', 'project', 'summary']
+51467dd5 | same read -> issuetype present (value {'name': 'Bug'} printed at 06:47)
+39ac9247 | same read -> priority present (value {'name': 'Medium'} for that create); this kit's value comes from slot PRIORITY
+236554d2 | python3 -I -B scantexts.py (scanner copy sha256 prefix 3707dc37c4795fbf) -> CONTROL 'the gate opened' 1
+67c57d24 | same run -> CONTROL 'a live store' 1
+faad7b1f | same run -> CONTROL 'see b2420' 1
+5f4600ad | same run -> CONTROL '100%' 1 (and 'R377 says' 1, '`x`' 1)
+10ac1e73 | grep -c -F "SUBSTR = ['gate', 'complet', 'seat', 'brief', 'coordinator', 'lane', 'live'" scan1947.py copy -> 1 (live is a banned substring; the 6 texts scan 0 hits)
+e92ee51d | same line -> complet is in SUBSTR (count 1 above); 6 texts 0 hits
+6bafdfb9 | same line -> gate is in SUBSTR (count 1 above); 6 texts 0 hits
+5a496c64 | gh api -X GET commits/main --jq .sha (06:53:08) -> 768b7c1cea0a8e1675edac51d02522263df94f48
+77a9a37a | git hash-object on the raw reads (evidence.out BLOBS, 06:50:26) -> rd798 e2cae5050ff0..., rd523 27419feffd32..., server 54a6f7d0d390..., harness 27c88c3bb6f1...
+2227fcd0 | contents/__tests__/rd798-log-injection-chat-and-learning.test.js?ref=768b7c1c .sha (06:44:55) -> e2cae5050ff00978eee339313e45f30de7112ebf; ?ref=main -> the same (06:44:55 and 06:53:08)
+c5599f80 | contents/__tests__/rd523-aoai-redirect-refused.test.js?ref=768b7c1c .sha (06:44:55) -> 27419feffd322b33d0e8dd1de4bf8bb5e988ed46; ?ref=main -> the same
+ca695788 | commits/main .sha (06:44:55, 06:53:08) -> 768b7c1cea0a8e1675edac51d02522263df94f48 both times; open PR 286 only (records/b2411-history)
+6ff62ff6 | evidence.out a1 lines 3016 to 3022 (06:50:26) -> five `+` item lines, one kept line, one `-` line; 5 + 1 = 6 received items
+6df672fc | grep -c -F '"carbon footprint"' a1.clean (06:53:08) -> 2 (lines 3017 and 28772: the failure is printed twice, in place and in the summary); grep -c -F "'carbon footprint'" backend_server.js -> 1 (line 22802)
+ada78a89 | grep -c -F '"executive summary"' a1.clean -> 2; grep -c -F "'executive summary'" backend_server.js -> 1 (line 22801)
+5f509269 | as 6df672fc -> a1 2, server 1
+3ff53861 | as ada78a89 -> a1 2, server 1
+1cfe63b5 | grep -o -F 'E2' rd/RD-595.txt | wc -l (06:53:08) -> 4; rd523 line 191 by awk -> "// RD-510 re-anchor (Tuesday RULING 2026-09-22T21:37:05Z). waitForWarmup below waits"
+76f8a043 | gh api -X GET actions/runs/46720572403 (06:49:47 and 06:53:08) -> in_progress, conclusion empty, records/b2411-history
+9359efb3 | buildruns.tsv over created=2026-11-18..2026-12-01 (two pages, 141 rows) -> failure 2 (45599753759, 45068925824), success 138, empty 1
+5b67d08d | as 5de85542 (form line, not a tool output)
+cb476fd6 | gh api -X GET used for every GitHub read of this drafter (gh auth status -> logged in, account active, under the NexusAI GH_CONFIG_DIR, 06:44:00)
+f6c5716b | grep -c -F 'At main 768b7c1c' texts.txt (06:53:08) -> 1 (N-P1)
+3142c1d3 | slot default word (REFUSE 1 names JIRA -> DRY); not a tool output
+d6daf2bb | slot default word (REFUSE 1 names CREATE -> NONE); not a tool output
+5001c8cb | grep -c -F 'RECORDS DRY RUN ONLY: <n> payloads built, nothing posted' kit B2411 -> 1 (the form; this kit fills n = 1); a line the seat writes, not a tool output
+bacf5181 | search.py imports jq.env, which opens <NexusAI>/4_Credentials/.env in-process; the drafter never printed or cat-ed it; rc 0 on 20 rows
+e0bc1c38 | as 5de85542 (form line)
+f37560de | python3 jq.get(env, '/rest/api/3/issue/RD-99999999?fields=status') (06:53:08) -> HTTPError 404; control RD-1071 -> 200, To Do
+6be5e0e0 | df -g /Volumes/Datasec_DEV (06:53:08) -> 743 GiB available (61% used)
+49b5e314 | git hash-object <scratch file> (evidence.sh, 06:50:26) -> the four blobs in 77a9a37a; no repository touched
+59ffe9b4 | ls tuesday/briefs | grep -c R377 at 06:47:31 (before this kit was written) -> 0; at 06:53:08 -> 2 (this kit and this sidecar)
