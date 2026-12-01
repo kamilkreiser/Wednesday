@@ -1,0 +1,43 @@
+LANDING FORM
+gh pr merge <n> --squash --match-head-commit e1dae0703dd19e9e0bf375abea111ca43af5ebea
+After it: main's hosted3 at total 3956, rules 972 (--skipped-linux 4 --skipped-windows 21 --unit 121 --floor 121 --guard-linux 40 --guard-windows 41 --hardened-scan).
+
+TITLE
+OXPd Server: a running scan upload outlives its session's idle time; printer addresses need a port; pages that close no scan need no spool; cells
+
+BODY
+## What changes
+- Scan receiver (`src/Datasec.Suite.Server/Panel/ScanRoutes.cs`):
+  - While a request receives and uploads a scan, the scan is marked as receiving (`TryBeginReceive` / `EndReceive`).
+  - The tidy no longer forgets a receiving scan because its panel session idled out. The 30-minute scan window and the session's end still end it.
+  - An upload that begins after the panel session's 330 s idle time still finds no scan (`404`, nothing read).
+  - A receipt that ends after the broker session's 330 s idle time still fails at the broker check (`502`, job wiped).
+  - The README Limits name both.
+- Tidy (`ScanRoutes.cs`, `PanelRoutes.cs`): the receiver and the job spool are resolved only when there is a scan to close. A page that closes none no longer needs `Suite:Jobs:SpoolRoot`. The scan POST, the receiver and the sign-out POST still need it.
+- Device table (`PanelDevices.cs`):
+  - A printer address needs a port of 1 or more, which is the printer transport's own rule. An `ipps` address with no port is refused at `Suite:Devices:<i>:PrinterUri`.
+  - The refusal names the key, never the value.
+- `IppPanelPrinter.Taken` is `internal`, for the cells (the Server's only `InternalsVisibleTo` is its test project).
+- Cells (`tests/Datasec.Suite.Server.Tests/`):
+  - N04 gains seven refusal rows. Its `twoserials` row's second address gains `:631`, so that row still tests only the duplicate serial.
+  - New N11 to N14 (the tidy), N15 (every printer job state), N16 (the printed bytes are zeroed) and N17 (the admin secret's store value is disposed, and the device is called only with the secret held).
+- The change is 9 files: 7 modified, 2 added. There are no project, lock-file, package or workflow changes.
+
+## Evidence
+- Server test executable: 277 cases, 0 failed. Before the product change the new cells were red: 270 cases, 5 failed, each with its predicted cause.
+- 16 frozen mutants, each reddening exactly its expected cells and each undone byte-equal.
+- Branch push run at this head (on its own base), `.github/workflows/ci.yml` at this head:
+  - linux: restore `:41`, build `:43`, tests `:49`, total 3948, 0 failed; publish `:79` and release guard `:81`, `GUARD: clean (40 files)`;
+  - windows: restore `:102`, build `:104`, tests `:107`, total 3948, 0 failed; publish `:110` and guard `:112`, `GUARD: clean (41 files)`;
+  - secret-scan (`:114`, gitleaks 8.30.1 at `:130`): no leaks;
+  - rules (`:231`): unit floor `FLOOR=121` (`:245`) met, `build/repo_rules.py` (`:252`) `RULES: clean (971 files)`.
+- This branch is one commit behind main. That main commit touches only the OXPd 1.x adapter, its tests and one Lab test file, so no path is shared. This pull request's own checks (`ci.yml:8`, `pull_request`) test the merge with main.
+- After landing, main's push run (`ci.yml:4` to `:7`) is expected at total 3956 and `RULES: clean (972 files)`.
+
+## Not in this change
+- Cells for the scan start's checks of an ANSWERED device call (they need an OXPd stub device in the Server tests).
+- The after-start re-check after a stored scan, and the library's unzeroed copies of document bytes. Both are left as documented.
+- Real scan-to-upload times: unmeasured until a device run.
+- Nothing is deployed or released: `ci.yml` at this head has `permissions: contents: read` (`:11` to `:12`) and no deploy or release step.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
