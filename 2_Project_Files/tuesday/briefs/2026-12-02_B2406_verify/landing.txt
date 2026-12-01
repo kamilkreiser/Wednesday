@@ -1,0 +1,44 @@
+LANDING NOTES - gate B2406 (G1 round 2 of 2) on head 7fd155b9766b70ec2609453b3306b6ff6d37f92c, main 1a8940d7225194ccde21e8acbaa08c8637453cdd
+
+== PR BODY DRAFT (branch b2384c/l2-erasure-1058-1057-1059 -> main) ==
+
+RD-1058 RD-1057 RD-1059: erasure link targets, physical census and replaced stores (rounds 1 and 2)
+
+What changes (backend/dataErasure.js only, plus test files and the counts file):
+- RD-1058: a store link's target is the path the kernel reaches (fs.realpathSync.native). Round 2: after the JavaScript resolver has reached a file through a link, a kernel answer of ENOENT or ENOTDIR is treated as a contradiction. It throws an error coded KERNEL_DISAGREES, and the link is kept and recorded as a failure, never as purged.
+- RD-1057: the hard-link census counts each name by its physical folder, so a folder alias does not count one file twice. A name whose folder the kernel cannot resolve is not counted, which can only make the check refuse.
+- RD-1059: a live store that had more than one name when the purge began, and that is replaced before the purge reaches it, is recorded as a failure that carries the earlier inode. Round 2: the text says that a re-run carries this failure and cannot clear it. Every re-drive carries that same text, not the hard-link refusal text. A real refusal keeps its own text.
+
+Tests: 23 cells in six new files: __tests__/rd1058-*, rd1057-*, rd1059-* (13 in round 1) and rd1058-a-*, rd1057-a-*, rd1059-a-* (10 in round 2).
+- Red-first against the earlier product. Six mutants were each caught by exactly their own cells.
+- The 31 neighbouring erasure suites stay green.
+- Whole suite: 6856/6856 in 438 suites, twice.
+- Local CodeQL: no new results.
+
+Limits (not covered):
+- A hard-linked store deleted, or replaced by a symlink or a folder, during the run is still certified purged (separate ticket).
+- A kept link removed outside the purge between runs is certified on the next run (pre-existing; follow-up).
+- No operator exit is defined for a replaced store.
+- Real Linux (glibc), the production image's musl realpath and network-share data directories are not measured here. This PR's hosted build is the first real Linux run of the cells.
+
+Deploy:
+- .github/workflows/deploy-demo.yml (blob 597b3487, unchanged by this PR) runs on push to main (lines 26-32: `on: push: branches: [main]` with paths-ignore `'**.md'`, `'docs/**'`, `'tests/**'`). This PR changes backend/ and __tests__/, so landing STARTS that workflow.
+- Its build job is gated at line 53 (`if: ${{ vars.CI_DEPLOY_ENABLED == 'true' && ...`). Its deploy job is gated at line 91 (`if: ${{ always() && vars.CI_DEPLOY_ENABLED == 'true' && ...`). The repository has no Actions variables (total_count 0), so both jobs are expected to show as skipped.
+- .github/workflows/deploy.yml lines 14-15 are `on: workflow_dispatch` only, so a push does not start it.
+- Nothing deploys.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+== LANDING FORM ==
+- Merge commit only, never squash, never rebase. Pin it to the head that the gate and the hosted build read:
+    gh pr merge <n> --merge --match-head-commit 7fd155b9766b70ec2609453b3306b6ff6d37f92c
+- Wait with --min-checks 7 for a green hosted build first (LANDING HOLD 23).
+- If PR 284 lands first, this branch gets main merged in again (a merge commit) and its counts are regenerated on the merged tree, so the head changes to a new sha (call it K3). Then:
+    gh pr merge <n> --merge --match-head-commit <K3 sha40>
+  Before landing K3, do a delta read of K3 against 7fd155b9 (`git diff --name-only 7fd155b9766b70ec2609453b3306b6ff6d37f92c <K3>`). It may list ONLY scripts/verify-expected-counts.json plus PR 284's own paths: backend/server.js, backend/validators.js, backend/services/cspReport.js, and its four test files (rd1061, rd1063, rd1067, rd1068). Also check that backend/dataErasure.js at K3 is still blob a65e0aec4ae7566e58761a61ee4fa0374a82d028. Any other path in that delta needs a gate read before landing.
+
+== COUNTS NOTE ==
+- At this head: 6856 tests / 438 suites (main 6833/432 + 23 / + 6). Counts blob c01578036a1a4f4a58a3d6bb800b150741f41dc5.
+- PR 284 (head edbf05d1, read by gh GET at 01:23 AEDT) carries 6853/436. Its test files are disjoint from this branch's.
+- If PR 284 lands first, regenerating on the merged tree should give 6876 tests / 442 suites (6853+23, 436+6; arithmetic only). The gate's reading agrees with the commission's. Any other pair is a stop: find which side's cells are missing.
+- If this PR lands first, PR 284 is the one regenerated, to the same 6876/442.
