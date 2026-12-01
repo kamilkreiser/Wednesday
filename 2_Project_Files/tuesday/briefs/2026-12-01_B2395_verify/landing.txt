@@ -1,0 +1,23 @@
+PR TITLE
+Mailflow library: a draft reads each address list once and refuses half of a surrogate pair; the 5xx refusal rule is marked and pinned as built
+
+PR BODY
+What changes (4 files, the Mailflow library and its tests only):
+- src/Datasec.Suite.Mailflow/MailDraft.cs:41-43 take one copy of each address list (Snapshot, :118) straight after the null checks. The count, the bound, the address checks and the kept lists (:78-80) all use the copies, so a list that reads differently on a later enumeration changes nothing. The public lists keep their type.
+- src/Datasec.Suite.Mailflow/MailDraft.cs:130-155: the text check refuses a lone surrogate in a subject or body (IsLoneSurrogate, :151). A whole pair is taken and sent as written.
+- src/Datasec.Suite.Mailflow/MailComposer.cs:122-125: a comment only. IsRefusal's statement (:127) is unchanged. The comment says a send answered 500, 502 or 504 ends with its draft deleted although HTTP does not say whether it went (RFC 9110 section 15.6), and that the rule for those three is not settled.
+- src/Datasec.Suite.Mailflow/README.md:69-72, :86-88, :120-122: the same points, and the plain-text body (contentType Text, written at MailComposer.cs:136), with the shipped source app's body form marked unmeasured.
+- tests/Datasec.Suite.Mailflow.Tests/MailHygieneTests.cs: H01 (:52, 6 rows: each list is enumerated once and the draft and request hold the first read), H02 (:103, 9 rows: half of a pair refused with ArgumentException naming the argument), H03 (:124: a whole pair at the start of a subject and the end of a body is sent as written), H04 (:144, 5 rows: 408, 409, 412, 502, 504 end as a refusal with one DELETE, as built).
+
+What does not change: no landed test file, no public member, no signature, no project or lock file. The refusal rule's behaviour is untouched.
+
+Evidence: hosted run 46632386916 at d16e9d41 passed on both legs (total 3847, failed 0; skipped 4 on linux and 21 on windows), the rules job (957 files, unit floor 121) and the secret scan. Seven one-edit mutants each turn their cell red and are undone byte for byte.
+
+Limits: 307 and other 3xx answers to a send are not pinned. How Microsoft Graph treats a send answered 500, 502 or 504 is unmeasured. No tenant, mailbox or real send was used.
+
+LANDING FORM
+- Squash, pinned to the reviewed head (<project>/CLAUDE.md line 82):
+  gh pr merge <n> --squash --match-head-commit d16e9d412319ff407373aaa0ba1d537831795652
+- Only after the PR's own checks, CodeQL among them, read success on the merge with main 074cd373. A new CodeQL alert means no merge and no dismissal.
+- If main has moved again before the merge, re-read the compare: any change in src/Datasec.Suite.Mailflow, tests/Datasec.Suite.Mailflow.Tests or src/Datasec.Suite.Graph means no merge on this verdict.
+- Before the merge, tidy the commit text's trailing attribution to the repository's habit as needed; do not alter the pinned head.
