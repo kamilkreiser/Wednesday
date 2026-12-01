@@ -1,0 +1,30 @@
+TITLE
+OXPd 1.x client: every reader refuses text beside the body; a fault code's ids are replaced before its 256 cut; a scan job id takes hexadecimal digits and dashes only; cells
+
+BODY
+## What changes
+- **Frame text (BACKLOG 148).** One shared check, `Oxpd1Soap.FrameHoldsText`, is called at the seven places that read a SOAP body (`Oxpd1Soap` ReadAnswer, ReadEmptyAnswer, ReadTextAnswer; `Oxpd1Writer` ReadStore, ReadButtons; `Oxpd1Scan` ReadOneResult; `Oxpd1Session` Read). An answer with any text but XML white space, or any CDATA, beside the envelope's body or beside the body's element now ends `MalformedAnswer`.
+- **Fault code cut (BACKLOG 195).** A context, scan or session fault code has the call's own ids (and a scan's destination secret) replaced before it is cut to 256 characters, so the cut can no longer leave part of one. The echoes, the writes and the writer's two reads pass no replacement, so their codes are unchanged. The README's password line now names which calls read the setting.
+- **Scan job id (BACKLOG 216).** `Oxpd1ScanCatalogue.JobId` takes only HP's 8-4-4-4-12 hexadecimal form (the existing `Oxpd1Writer.IsUuid`), so a `+` or `0x` inside a segment is refused and a cancel never echoes it.
+- **CDATA arm (BACKLOG 149).** A cell now pins the white-space CDATA arm of the text-only response check.
+- One new test file, `tests/Datasec.Suite.Adapters.Oxpd1.Tests/FrameAndCutTests.cs`: four cells, 20 cases. No csproj, lock file, landed test file or other folder changes.
+
+## How it was proved
+- Before the fix, FC01, FC02 and FC03 were red and FC04 was green (that code was already right, only unpinned). Eight single-edit mutants each turned only their own cell red.
+- On the branch push, the workflow ran its four jobs at this head. Restore is `dotnet restore --locked-mode` (`.github/workflows/ci.yml` lines 41 and 102), build is `dotnet build -c Release --no-restore` (lines 43 and 104), and the tests are `dotnet test` under a 480 s bound on linux (lines 44-77) and plainly on windows (line 107). Both legs read `total: 3998`, `failed: 0`, skipped 4 (linux) and 21 (windows), with `0 Warning(s)` and `0 Error(s)`.
+- The Server publish (lines 79 and 110) and its release guard (lines 81 and 112) read `GUARD: clean (40 files)` and `GUARD: clean (41 files)`. The secret-scan job (lines 114-229) found no leaks. The rules job (lines 231-252, `FLOOR=121` at line 245, `build/repo_rules.py` at line 252) read `UNIT-TEST FLOOR: ran 121, floor 121` and `RULES: clean (975 files)`.
+- On the tree merged with the current main, the totals should read 4002 and the rule files 976, because main gained four Graph cells and one file since this branch was cut. The two changes share no folder and no project reference.
+
+## Deploy
+Nothing deploys. `.github/workflows/ci.yml` (lines 23-252) defines four jobs: linux, windows, secret-scan and rules. None of them publishes a release or pushes an image. The linux job's container step (lines 82-83) builds an image locally and does not push it.
+
+## Not covered
+- Ids in other forms, such as an agent id without dashes. This is the module's named limit.
+- How a real printer writes frame text or a long fault code. No device was used.
+- The Agents folder's request readers. They are not changed here.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the pull request is opened from this head; <n> is its number)
+gh pr merge <n> --squash --match-head-commit df6a653218e4d551ce732c4b11ad306022b8fd90
+(The project's CLAUDE.md line 82: land by SQUASH, pinned to the reviewed head with --match-head-commit, one parent.)
