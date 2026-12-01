@@ -1,0 +1,25 @@
+LANDING FORM (after the pull request's own checks, CodeQL included, are all success with 0 new alerts)
+gh pr merge <n> --squash --match-head-commit 82d25c46b1a9ce03b2f8c0816b1291b5e7dac15e
+(The project's CLAUDE.md line 82: land by squash, pinned to the reviewed head.)
+
+PR TITLE
+OXPd onboarding cells: a cell per agent-listing refusal and listing bound; the stub lists a registered agent record whole and its CA store as PEM
+
+PR BODY
+## Summary
+- Test-only change: two files under `tests/Datasec.Suite.Onboarding.Tests/` are modified (`OnboardingBindingTests.cs`, `OnboardingStubDevice.cs`). No `src/` file, project file or lock file changes.
+- New cells QB14 to QB19: each refusal of the agent listing's shape rule (an attribute or text in the result, an id nested below its record, an id holding an element) and the 64-entry bound of the CA and button listings gets its own theory with one refused row and one control row that must be answered. Reverting any one of these refusals turns only its refused row red.
+- The loopback stub keeps a registered sign-in agent record and lists it back whole (HP's schema gives the listing record and the register record one type, `authentication.xsd:157` and `:260`); a seeded record holds its id only. New cell QB20 registers the agent through the writer and reads the record back as answered.
+- The stub answers its CA store as base64 of PEM text, as HP's description says (`certificatemanagement.wsdl:64` and `:89`), or as DER under `ExportAsDer`. QB01 gains a `cader` row and asserts the form the stub actually sent.
+- No caller of the onboarding binding is added, and no device is contacted: every answer in the cells comes from the stub on `127.0.0.1`.
+
+## Test plan
+- Fourteen new test cases (13 theory rows and 1 fact); the Onboarding test executable runs 95 cases with 0 failed.
+- Eight one-edit mutants were run; each turned its named cell red and was undone byte-equal.
+- CI (`.github/workflows/ci.yml` at this head) runs on this push and on the pull request (`:3` to `:9`), with read-only repository permissions (`:11` to `:12`).
+- The linux job restores in locked mode (`:41`), builds Release (`:43`), runs the whole test suite under a time bound (`:49`), publishes the server (`:79`), runs the release guard on it (`:81`) and builds a local container image without pushing it (`:83`); at this head it reported total 3924, failed 0.
+- The windows job restores, builds, tests and publishes the same way (`:102`, `:104`, `:107`, `:110`) and runs its release guard (`:112`); at this head it reported total 3924, failed 0.
+- The secret-scan job (`:114`) scans the history and the working tree (`:146`, `:149`), and the rules job (`:231`) holds the unit-test floor at 121 (`:245`) and runs the repository rules (`:252`); both succeeded at this head.
+- Nothing in `ci.yml` deploys or publishes a release: the only publish lines write to local `out/` folders (`:79`, `:110`) and the image is built locally only (`:83`).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
