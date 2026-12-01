@@ -1,0 +1,69 @@
+JIRA COMMENT FOR STEVE: the OXPd question list v2 (DRAFT; nothing posted, nothing uploaded)
+
+TARGET ISSUE: OXPD2-1 ("MASTER: questions and points to clarify (OXPd 2)", status Backlog, 24 comments; read by GET 2026-12-02, HTTP 200).
+  Why: its own summary and description name it the one master list of questions ("One list of everything waiting on a decision or a clarification for OXPd 2"); no other issue claims that role.
+
+MENTION: Steven Molnar, accountId 626881c70f0cc0006f8ee5c9 (measured by Tuesday today). The ADF payload carries a real mention node.
+
+PAYLOAD FILE: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2439_QUESTIONS-V2/JIRA-COMMENT-STEVE-LIST.adf.json   sha256 6a61ba85b44275b1148a823fa2ca1e7d9e73027397e04045dd667de1ac6cac8c
+
+THE CALLS TUESDAY RUNS (NOT run by the drafter). Credentials by NAME from <OXPd_2>/4_Credentials/.env (JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN), loaded in-process, never printed.
+ 1. Upload the PDF (attachment, expect HTTP 200 and a JSON array with the attachment id):
+  curl -sS -X POST -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H 'X-Atlassian-Token: no-check' \
+    -F 'file=@/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2439_QUESTIONS-V2/OXPd_questions_v2_2026-12-02.pdf' "$JIRA_BASE_URL/rest/api/3/issue/OXPD2-1/attachments"
+ 2. Upload the Word file (same call):
+  curl -sS -X POST -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H 'X-Atlassian-Token: no-check' \
+    -F 'file=@/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2439_QUESTIONS-V2/OXPd_questions_v2_2026-12-02.docx' "$JIRA_BASE_URL/rest/api/3/issue/OXPD2-1/attachments"
+ 3. Post the comment (expect HTTP 201 and the new comment id):
+  curl -sS -X POST -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+    --data-binary @'/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2439_QUESTIONS-V2/JIRA-COMMENT-STEVE-LIST.adf.json' "$JIRA_BASE_URL/rest/api/3/issue/OXPD2-1/comment"
+  Read back: GET $JIRA_BASE_URL/rest/api/3/issue/OXPD2-1/comment/<id> (mention node id 626881c70f0cc0006f8ee5c9); GET .../issue/OXPD2-1?fields=attachment (both files listed).
+
+THE COMMENT, AS STEVE WILL READ IT:
+
+## BLUF
+
+@Steven Molnar Kam asks you to answer the attached list first: 33 open questions on OXPd, now that he has answered his own. You hold the answers to most of them; where the Workpath team should answer, please pass it on or say who. The list is attached to this ticket as PDF and Word (OXPd_questions_v2_2026-12-02); why each question is asked is in its Full detail section.
+
+## Recommendation
+
+Reply here with the question number and a short answer ("yes", "no", "4", "Artur, by Friday" is enough). Questions 1 to 19 and 27 to 30 are also your Jira tickets due Tuesday 8 December; an answer here can be copied into the ticket. For question 26, the one-line command is in the attached list: the public certificate only, never the .key file.
+
+## Detail
+
+The questions in short form (the attached list has the full wording):
+1. Is the store build of HPAM and the phone app made from the 4.4.1 source unchanged, so its card key is the live key? (OXPD2-26)
+2. Which card-decoding family made the card strings customers have stored: the older (before Android 12) or the newer (Android 12)? (OXPD2-27)
+3. Which Conditional Access policy templates do Workpath customers use? (OXPD2-32)
+4. Which deployment tool do customers get today: AuthSuite Manager 1.1.0 or HPK Deployment Utility 3.0.0? (OXPD2-34)
+5. When can the authors of AuthSuite Manager walk us through it? (OXPD2-35)
+6. How does Workpath licensing work today? (OXPD2-36)
+7. What defect level does the team accept before calling a pilot a success? (OXPD2-37)
+8. How does the team track new HP firmware and re-test the apps on it? (OXPD2-38)
+9. On a non-English panel, do OneDrive and SharePoint show their screens in that language? (OXPD2-40)
+10. In SharePoint 4.4.6, how many custom fields can be filled in at the panel? (OXPD2-43)
+11. In OneDrive, does Back at the list of sites show a sign-out confirmation on a printer? (OXPD2-44)
+12. When can the team walk us through the panel's admin menu as customers use it? (OXPD2-45)
+13. Do the HID OMNIKEY 076B:5428 and Inepro 1DA6:0110 readers work on a Workpath printer today? (OXPD2-46)
+14. Of the eight Universal Print behaviours in the ticket, which are intended and which are bugs? (OXPD2-48)
+15. Does Universal Print ever answer with an attribute group other than operation, job, printer or unsupported? (OXPD2-49)
+16. Is the admin password in the old OXPd 1 README the live password of a lab printer? (yes or no and the owner; never the password) (OXPD2-50)
+17. Can the team send the field list of the Log Analytics job record, or real exported rows? (OXPD2-52)
+18. Has any customer changed the data-collection rule or tables from the template? (OXPD2-53)
+19. Which queries do the customer reports and workbooks run? (OXPD2-54)
+20. How does today's unattended Universal Print registration from a stored account work?
+21. Are Universal Print job status and page counts reported for Secure printers only, or Direct and Standard too?
+22. Does any customer use HPAM as the sign-in for HP Advance or LRS VPSX?
+23. If so, how many customers?
+24. For which of the two?
+25. Does the shipped Mailflow app send the body as plain text or HTML?
+26. The SHA-256 fingerprint of HP's development CA certificate (public .pem only, never the .key). (OXPD2-73)
+27. Model and firmware of each printer in your lab? (OXPD2-28)
+28. When and where can we use a FutureSmart 6 printer that may go into developer mode? (OXPD2-29)
+29. Where is the M577's setting "Enable HP home screen if OXPd app fails to load", or how is it set? (OXPD2-62)
+30. When can Artur deliver the swim-lane diagrams of every V4.4 sign-in path? (OXPD2-51)
+31. Is a batch of printers started from the deployment tool only, with the server console showing status and repairing one printer?
+32. Does the deployment tool of question 4 need changes of its own for OXPd printers?
+33. Can OXPd printers use the unattended Universal Print registration of question 20?
+
+Kam's own answers of 2 December (17 questions, including the card readers he has on hand) are in Appendix B of the attached list, so they are not asked here.
