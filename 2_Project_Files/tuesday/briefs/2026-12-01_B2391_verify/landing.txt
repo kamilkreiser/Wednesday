@@ -1,0 +1,30 @@
+LANDING DRAFT (B2391). Not executed by this gate.
+
+PR TITLE
+OneDrive pages: cells for the display-name cut at each place a page shows a name; Agents callback credential texts cite HP's overview and mark the device's behaviour unmeasured
+
+PR BODY
+Test and text change only. Three files, one commit on main 21764321 (ahead 1, behind 0). No product statement, no landed test line, no project file and no lock file changes.
+
+What changes
+- New tests/Datasec.Suite.Panel.OneDrive.Tests/OneDriveNameCutTests.cs, four cells. Each uses names of 200 of one letter and asserts the exact markup line (first 77 letters and three dots) plus that 78 of the letter occur nowhere on the page.
+  - ON01 (file line 11): folder page title in `<title>` and `<h1>`; site BrowsePage.cs:77.
+  - ON02 (file line 21): the entry label for a folder, a PDF document, another document and an other item, each in its own `<li>` markup; site BrowsePage.cs:100 (built at :100, used by the branches at :103-:125).
+  - ON03 (file line 43): the print page's `File to print:` line; site PrintPage.cs:32.
+  - ON04 (file line 52): the scan page's `The scan will be saved in:` line, folder named; site ScanPage.cs:19.
+- src/Datasec.Suite.Adapters.Oxpd1.Agents/Callbacks/Oxpd1CallbackCredentials.cs, class comment lines 21-23: now says HP's security model overview says the device sends the network credential in the HTTP basic authentication header, and that whether a device does so, and whether at once or only after a challenge, is UNMEASURED.
+- src/Datasec.Suite.Adapters.Oxpd1.Agents/Callbacks/README.md, lines 5-6: the same attribution, marked UNMEASURED on any device (see Limits, line 36).
+
+Evidence at head b7b32aba4bbcd56c56e23a4f6ab27cfd54fde703
+- One-edit mutants (the Shorten wrapper removed at each of BrowsePage.cs:77, BrowsePage.cs:100, PrintPage.cs:32, ScanPage.cs:19): each turned exactly its cells red (ON01; ON02 and O08; ON03; ON04) and was undone byte-equal; no other cell red.
+- Hosted checks on the branch: linux and windows `total: 3771`, `failed: 0` (succeeded 3767 and 3750; skipped 4 and 21); rules `RULES: clean (949 files)`; secret-scan success.
+- Not run on this branch before the PR: the pull request's own CodeQL.
+
+LANDING FORM
+The OXPd project lands by SQUASH pinned to the reviewed head (project CLAUDE.md line 82: "Tuesday lands a pull request by SQUASH, pinned to the reviewed head (`--match-head-commit`), one parent"). Order:
+1. Open the PR from refs/heads/b2388/x163-onedrive-cuts-agents-wording against main (main must still be 21764321695af27d50539d0b32dceed20dce7e28; if it moved, check compare ahead/behind and that the three paths are untouched).
+2. Read the PR's own checks to success, CodeQL among them (a branch push starts none). A new CodeQL alert means NO merge and no dismissal.
+3. Then, and only then:
+   gh pr merge <n> --squash --match-head-commit b7b32aba4bbcd56c56e23a4f6ab27cfd54fde703
+   (run under GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'; the squash subject and body carry no person, card, seat or gate name).
+4. Read back: main has one new commit with one parent; the three paths equal the head's blobs.
