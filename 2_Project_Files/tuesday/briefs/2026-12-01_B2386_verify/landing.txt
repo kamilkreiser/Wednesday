@@ -1,0 +1,25 @@
+PR TITLE
+OXPd Server tests: dispose hosts a refused build or failed start leaves, stop test hosts watching config files, widen the cell watch line
+
+PR BODY (draft)
+What changes: one product hunk in src/Datasec.Suite.Server/ServerHost.cs (a build refused at the TLS certificate disposes the host it built, same exception rethrown); the test rigs dispose a host whose start fails or passes its bound; every rig passes --hostBuilder:reloadConfigOnChange=false; the CELL-WATCH line gains thread kernel wait, syscall, descriptor kind, inotify limits and per-thread waits; new cells HC01-HC03, K03-K05 (21 cases). 9 files, +710 -13.
+
+What it does NOT do: it does not fix the hosted Server.Tests stall. Its cause is unmeasured; this lane removes a leak that may or may not matter and makes the next recurrence name the stuck wait. The leak removal is shown for console-logger threads (25 -> 37 red at the red-first tree, 0 -> 0 at the head in a Linux container); file-watcher and inotify counts were 0 at both, so they prove nothing about the hosted 26 watcher threads.
+
+Checks this branch ran (workflow at this head, .github/workflows/ci.yml):
+- Runs on pull_request and on push to b[0-9]*/** (lines 3-9); a newer push to the same ref cancels an older run (lines 14-16).
+- linux restores locked, builds and runs dotnet test with the long-running and diagnostic flags under a 480 s bound (lines 40-49, 62-77); its push run printed total 3767, failed 0, no CELL-WATCH line.
+- linux then publishes and runs the release guard (lines 78-81); windows builds, runs dotnet test and runs the guard (lines 101-112).
+- secret-scan runs the planted control, history scan, tree scan and the neutral-name scan (lines 134-149, 150-229).
+- rules runs the unit-test floor of 121 and the repository rules (lines 243-252).
+- CodeQL Analyze is not in ci.yml; it appears as its own checks on the pull request.
+Push run 46493487965 (head bfeb92f1): linux, windows, rules, secret-scan all success.
+
+Known, accepted: the five words.py seat-id hits are the .NET name Architecture.X64.
+
+LANDING FORM (run alone; never chained with any other command)
+1. gh pr create (title and body above), base main, head b2383/x161-server-tests-host-census.
+2. Wait for the pull request's own run (linux, windows, rules, secret-scan, Analyze x3) to finish green on bfeb92f1; confirm main is still 7c4dede56c0d47f1786b0612f2667647c15cee08 and read main's last hosted verdict first.
+3. gh pr merge <n> --squash --match-head-commit bfeb92f164dad1f96bdb3ef303bc1539e364d3d4
+4. Afterwards, in a separate call, read the hosted verdict of the new main commit before any dependent lane starts.
+All gh calls under GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'.

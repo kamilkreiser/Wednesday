@@ -1,0 +1,19 @@
+# B2386 GATE COMMISSION (tier G2, in-session, Sonnet, READ-ONLY) -- Datasec / OXPd_2: seat X161 (kit B2383A: the hosted Server.Tests hang, a measurement lane with one precondition fix), head bfeb92f1
+
+Commissioned by Tuesday s354. Seat X161 ended `READY B2383-X161: bfeb92f164dad1f96bdb3ef303bc1539e364d3d4` (status_watch 06:25:41), after Tuesday's ANSWER-1 (`tuesday/briefs/2026-12-01_B2383A_X161_ANSWER-1.md`: five words.py seat-id hits, each the .NET name `Architecture.X64`, accepted). Tuesday verified at GitHub (gh api -X GET under `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'`): `refs/heads/b2383/x161-server-tests-host-census` = bfeb92f1; main still `7c4dede56c0d47f1786b0612f2667647c15cee08`; `compare 7c4dede5...bfeb92f1` ahead 1 behind 0, exactly the kit's 9 paths (1 product file `src/Datasec.Suite.Server/ServerHost.cs` +11/-1, 7 test files modified, `HostCensusTests.cs` added). STATUS (relayed): `MUTANTS: 9 of 9 MATCH, 9 of 9 undone equal`; green solution total 3767, failed 0; the push run's linux leg 3767 / 0 failed, CELL-WATCH 0; HC03 RED at the red-first tree in a Linux container (console loggers 25 -> 37) and GREEN at the head (0 -> 0).
+
+## READ WHOLE
+1. The kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-01_B2383A_SEAT-X161_oxpd2-server-tests-hang-root-cause.md` (stamped), above all its FIRST LINE, THE DECISIONS (D-L1 to D-M3), THE NEW CELLS, THE MUTANTS, THE REQUIRED SECTION, OUTSIDE THE FRAME and FOR TUESDAY's G2 brief; ANSWER-1.
+2. The STATUS `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-01_B2383A_X161_STATUS.md` whole; the lane `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools/b2383-x161/` read-only (logs, the census container logs, the hosted job logs).
+3. The diff `7c4dede5..bfeb92f1` whole.
+
+## THE QUESTIONS (the kit's G2 brief, plus)
+- Does D-L1 change any refusal's behaviour (kind, setting, message) or dispose something a caller still uses? Can the `catch` mask the original exception (a throw from `Dispose` itself)?
+- Can D-L2's wrap mask a start's own exception, or leave the host undisposed when the bounded dispose itself times out?
+- Can the widened CELL-WATCH line or a HOST-CENSUS line carry a path, a request value, a header or a secret (read `FdClass`, `SyscallName`, the `waits` field and `Census` callers)? The kit's property P4 says counts, kernel symbol names, syscall names, descriptor KINDS and thread names only.
+- Can HC03 pass while a host leaks (its controls, its polling, the alone-collection, the OS branch)? Can HC02 pass with a reloading provider present?
+- Is the kit honest that this lane does NOT fix the hang (its first line), and do the records-bound texts say so? Is anything in the diff outside the owned paths or the one product hunk?
+- Read the push run of bfeb92f1 on GitHub (linux and windows jobs, their conclusions) and say whether a pull request run exists yet.
+
+## FENCES
+READ-ONLY: no write in the OXPd project, its lanes or GitHub (GET only, under the project's GH_CONFIG_DIR); no build or test of your own; no Jira, board or mail; never read `3_Access_Keys/` or `4_Credentials/` contents; never cd (absolute single-quoted paths; the path holds '!'); never delete. Output folder `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-01_B2386_verify/`: `VERDICT.md` whose FIRST line is exactly `GATE B2386: GO @ bfeb92f`, `GATE B2386: GO WITH FINDINGS @ bfeb92f` or `GATE B2386: NO GO @ bfeb92f`, findings ranked (FOUND, TESTED, HOW), a FOR-RECORDS paragraph (no person, card or seat names); `landing.txt` with a PR title, a PR body draft (every workflow sentence citing its line of `.github/workflows/ci.yml` at this head) and the landing form (`gh pr merge <n> --squash --match-head-commit bfeb92f164dad1f96bdb3ef303bc1539e364d3d4`, AFTER main's hosted verdict, never chained). Final message under 1200 characters, first line the verdict line.
