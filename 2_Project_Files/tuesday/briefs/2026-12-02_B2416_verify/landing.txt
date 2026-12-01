@@ -1,0 +1,17 @@
+PR title:
+Teams module: tests for DEL and C1 controls in the attachment address, README names the refusal
+
+PR body:
+Adds tests and README text only; no product code, lock file or project file changes.
+
+- Two new test cells, one for DEL (0x7F) and one for the C1 controls (0x80 to 0x9F, three rows: first, next-line, last). Each has a tilde control row that is posted as written, and each refused row asserts that one request was made, no message was posted, and the failure text is exactly `Teams call failed: MalformedFileItem, page 0, item 0.`
+- Each cell turns red when only its own class is taken (checked by mutating the printable-ASCII bound), and a change that adds a word to the failure text turns both cells red.
+- README: the rule names DEL and the C1 controls, and it states that a refused address leaves no trace of its form (no character, no address, the read-again request has gone out, the file stays uploaded), so the first tenant run reads the form from Graph's own answer for the stored item.
+
+CI at this head: `.github/workflows/ci.yml` builds on push to `main` and `b[0-9]*/**` branches and on pull requests (lines 3-8), builds with `dotnet build -c Release --no-restore` (line 43), tests on linux (line 49) and windows (line 107), and runs the repository rules and the unit-test floor of 121 (lines 245-252). The run for this head passed on both legs with 3962 tests, none failed, rules clean over 972 files.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Landing (after the pull request's own CodeQL and checks are read):
+gh pr merge <n> --squash --match-head-commit 5d945dbe28dc091f2c2f835b12d922213f6654a2
+(the project's CLAUDE.md line 82: squash, pinned to the reviewed head)
