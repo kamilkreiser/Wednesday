@@ -1,0 +1,18 @@
+PR TITLE
+OXPd Server cells: the aborted-upload cell waits until the scan is forgotten, not only until its job is wiped
+
+PR BODY
+Test-only. One file, `tests/Datasec.Suite.Server.Tests/PanelCellTests.cs`, 6 lines added, none removed, all inside the aborted-upload cell (P24).
+
+Why: the receiver wipes the spool folder before the route forgets the scan. The cell waited only for the folder, so its second scan POST could meet the still-held scan in `PanelScans.TryOpen` (`Busy`) and get 409. Hosted linux showed this twice (`Expected: SeeOther`, `Actual: Conflict`).
+
+What: after the folder wait the cell waits, with its own 20 s bound, until `PanelScans.TryFind` of the first scan id is false. A control before the abort asserts the scan is held, so the wait cannot pass vacuously. No sleep, no retry, no product change.
+
+Proof: forced forget delay of 3 s: the old wait fails with the hosted 409, the new wait passes; forget removed: the new wait fails in 20 s naming its condition. Hosted run on this head: both legs total 3900, failed 0.
+
+Generated with Claude Code.
+
+LANDING FORM
+Open the pull request from b2398/x169-p24-wait-for-scan-forgotten into main with the title and body above. Wait until the pull request's own checks (linux, windows, rules, secret-scan, CodeQL csharp, python, actions) all read success. Then land by squash pinned to the reviewed head:
+gh pr merge <n> --squash --match-head-commit b327c54625967e7ac289ee40bb52d53ade50780f
+Run it under GH_CONFIG_DIR of the OXPd_2 project. If main moved so the head changed, do not merge: re-gate. Shares no file with pull request 112.
