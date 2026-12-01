@@ -1,0 +1,59 @@
+PR TITLE
+RD-1072 RD-1073 RD-845: erasure never certifies a reshaped hard-linked store or a vanished kept link, and the first-run status withholds kept-link targets whole
+
+PR BASE: main    PR HEAD: b2426/rd845-kept-link-target-filter (head 4180a03cafd125d6b3fb3b4cc20e5f4d50149341)
+
+PR BODY
+## What this carries (four commits, merged as they are)
+
+- `6d5f7fb0` RD-1072 RD-1073 (`backend/dataErasure.js`, two new test files):
+  - A hard-linked live store that is absent, a link or a folder when the purge reaches it is a permanent failure that carries its earlier inode. A store with one name is still purged, and the file-replacement text is unchanged.
+  - A live store or recovery copy that is kept as an unresolvable link records its own identity (`keptLink`, a device:inode) and the resolver's lexical answer (`unverifiedTarget`). The failure is then carried when that link is later removed or replaced between runs.
+  - No new unlink, no link followed, no read beyond a name the purge already visits.
+- `9fc6b39f` suite counts 6891 tests in 444 suites, written by the project's own command.
+- `5400bb07` RD-845 (`backend/server.js`, 9 added and 1 removed lines inside `withholdOutsidePaths`; one new test file):
+  - In the first-run window with no admin signed in, `GET /api/admin/erasure-status` now replaces whole `unverifiedTarget`, the carried text's `(the resolver named <target>, unverified)`, and the path a carried entry's quoted earlier text names after its own last `": "`. Before this, a target path holding a space leaked its tail.
+  - Unchanged: `keptLink`, inside paths, every shape the filter held before, the stored record, and a signed-in admin or open mode after setup.
+- `4180a03c` suite counts 6897 tests in 445 suites, written by the project's own command.
+
+## Tests
+
+- RD-1072/RD-1073: 15 cells in two files, red-first, with ten mutants, each caught on exactly its row.
+- RD-845: 6 cells.
+  - H1 to H4 lift the shipped functions and run them on real links.
+  - R1 and R2 boot the real server over a record the product's own purge wrote.
+  - H1, H2, H3 and R1 fail before the change; H4 and R2 are controls.
+  - Three mutants, each caught on exactly its cells.
+- Local whole suite: `VERDICT: PASS -- 6897/6897 tests passed across 445 suites`, run in both the Linux shape and plain.
+- Local CodeQL over the RD-845 range: NEW 0.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` to main (lines 3-6). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93).
+  - That gate compares the suite against `scripts/verify-expected-counts.json` exactly, so it expects 6897/445 on the merge ref.
+  - If any change to the suite size lands on main first, the counts are regenerated on the merged tree before this merges.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every pull request (lines 8-12, 19-20).
+  - It is red on main for a production-dependency advisory until the dependency update lands.
+  - This pull request changes no dependency, so it is landed after that update.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (lines 31-34).
+- **arm-ttk.** `.github/workflows/arm-ttk.yml` does not run here: its `pull_request` trigger is limited to `azure-marketplace/**` and its own files (lines 23-27).
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `backend/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-32).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91). The deploy job is also bound to the `demo` environment's required reviewer (line 95).
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- RD-845's other blind spots of the free-text backstop: a path holding `": "`, a nested value, a Windows path, a non-normalised path, other leading characters, and the reason field.
+- A kept link replaced inside a run, after the pre-hook snapshot, is still certified purged, as it was before this change.
+- The "same link removed by this run" clear has no test.
+- An inside path in a carried entry's quoted text has no cell (fail-closed).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the dependency-update lane lands and this PR's hosted checks read green on its merge ref; re-check the counts pair first if anything else changed the suite size on main)
+gh pr merge <n> --merge --match-head-commit 4180a03cafd125d6b3fb3b4cc20e5f4d50149341
+(Merge commit only: never squash, never rebase, per CLARIFICATIONS.md line 2067.)
