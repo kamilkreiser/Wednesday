@@ -1,0 +1,28 @@
+LANDING FORM (project CLAUDE.md line 82: squash, pinned to the reviewed head)
+gh pr merge <n> --squash --match-head-commit 44697e8d4600ed002437511579710112c3793e1c
+
+PR BASE: main (89d64c9081e7259205a787cb8779938a197105dd); head: the pushed lane branch at 44697e8d (its name is in the STATUS, not repeated here).
+
+TITLE:
+OXPd 1.x client: the time-out runs on a clock the cells drive; timing cells wait for the stub to hold the request; more session-call cells
+
+BODY:
+## What changes
+- **Product (2 files, 7 lines added, 2 removed):** `Oxpd1ClientOptions` gains an `internal TimeProvider Clock` (default `TimeProvider.System`; only the client's own test project can set it, via the existing `InternalsVisibleTo`). `Oxpd1Client.SendAsync` builds its deadline as `new CancellationTokenSource(Timeout, Clock)` linked with the caller's token, in place of a linked source plus `CancelAfter`. No public member changes. The exception filter (a deadline reads `TimedOut`, a caller's cancellation leaves as an exception) and the handler's `ConnectTimeout` are unchanged.
+- **Timing cells N08, N14, S08, S11, W05:** each waits (20 ms poll, 20 s bound, failing with the condition's name) until the stub holds the request (W05: has applied the write), checks the call has not ended, then moves a test clock past the time-out (N08, S08, W05) or cancels the caller's token (N14, S11). No sleep, no retry; the outcome assertions are unchanged. The stub's two waits now end when the client gives up. New test file `ManualClock.cs` (a `TimeProvider` moved only by the cell).
+- **Lab cell V04:** every row reads with the file's own 10 s bound (the 1 s override is removed); the time-out row's stub holds the read for 25 s. It stays wall-clock bound (sized, not ordered).
+- **EndUserSession caller cells:** ZS05 gains 7 refused answer shapes (attribute, text, CDATA, wrong name, wrong namespace, two elements, a non-envelope root); ZS06 judges what reached the stub before the exception's type; new ZS09 covers both null guards.
+
+## Evidence
+- Forced reds (each edit applied, built, run, undone; 16 of 16 matched): with a planted 3 s delay before the stub's body read, the old timing forms fail 10 of 12 with `Assert.Single() Failure: The collection was empty` (W05: empty agent list) and the new forms pass 12 of 12; with the clock removed from the deadline, the three clock-driven cells fail naming their wait; the Lab cell's old form fails 4 of 4 and its new form passes 4 of 4 under a planted delay; 11 session mutants each fail exactly their row.
+- Local on the rebased tree: the client's test executable 343 of 343, the Lab's 355 of 355, the whole solution 3932 with 0 failed; 10 repeated runs of the timing and Lab selections green.
+- CI on this head, `.github/workflows/ci.yml` at 44697e8d, every job attempt 1 green: the `linux` job (from line 24: locked restore `:41`, build `:43`, the bounded test step `:49`, the server publish `:79` and release guard `:81`) and the `windows` job (lines 85-112: `:102`, `:104`, `:107`, `:110`, `:112`) each ran 3932 cases with 0 failed and 0 build warnings, guards clean (40 and 41 files); the `secret-scan` job (lines 114-229) found no leaks; the `rules` job (lines 231-252: unit-test floor `:245`, rule check `:252`) ran 121 unit tests and read `RULES: clean (970 files)`.
+- Code scanning is not a job of `.github/workflows/ci.yml` (its four jobs start at lines 24, 85, 114 and 231); it runs as this pull request's own check.
+
+## Not changed
+No lock file, project file, props, solution or workflow file. Nothing is deployed or released by this change; `.github/workflows/ci.yml` (lines 79 and 110) only publishes the server to the runner's local `out/` folder for the release guard.
+
+## Still open
+The unchanged cell K11's 500 ms bound; a clock for the Lab command (V04 stays sized); the hosted start stall seen in Server tests.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
