@@ -1,0 +1,252 @@
+{
+ "body": {
+  "type": "doc",
+  "version": 1,
+  "content": [
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 2
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "BLUF"
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "mention",
+      "attrs": {
+       "id": "626881c70f0cc0006f8ee5c9",
+       "text": "@Steven Molnar"
+      }
+     },
+     {
+      "type": "text",
+      "text": " Kam asks you for one value: the SHA-256 fingerprint of HP's development CA certificate (the public certificate only, never its private key). The 20 December OXPd 1.x release check cannot pass in release mode until our deny-list holds it; everything else in the release work can be built now. Kam asked for this question to come to you on Jira (his note on the board, 2 December 2026)."
+     }
+    ]
+   },
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 2
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Recommendation"
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "From your copy of HP's OXPd SDK, run this one line in the SDK's "
+     },
+     {
+      "type": "text",
+      "text": "tools/certificates/",
+      "marks": [
+       {
+        "type": "code"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": " folder on a Mac or Linux machine and paste the 64 characters it prints as a reply here:"
+     }
+    ]
+   },
+   {
+    "type": "codeBlock",
+    "attrs": {
+     "language": "shell"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "openssl x509 -in ExtSDKRootCA.pem -outform DER | shasum -a 256"
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "It reads only the public certificate. Please do not attach or paste "
+     },
+     {
+      "type": "text",
+      "text": "ExtSDKRootCA.key",
+      "marks": [
+       {
+        "type": "code"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": " or its passphrase. If HP's OXPd 1.x SDK carries a development CA of its own, its fingerprint as well, please, with the SDK version each came from."
+     }
+    ]
+   },
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 2
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Detail"
+     }
+    ]
+   },
+   {
+    "type": "bulletList",
+    "content": [
+     {
+      "type": "listItem",
+      "content": [
+       {
+        "type": "paragraph",
+        "content": [
+         {
+          "type": "text",
+          "text": "Where it goes: "
+         },
+         {
+          "type": "text",
+          "text": "build/denylist/dev_ca_sha256.txt",
+          "marks": [
+           {
+            "type": "code"
+           }
+          ]
+         },
+         {
+          "type": "text",
+          "text": ", one lower-case 64-hex SHA-256 of the certificate's DER bytes per line; today it holds comment lines only (the file's own header; project backlog, open item 2)."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "listItem",
+      "content": [
+       {
+        "type": "paragraph",
+        "content": [
+         {
+          "type": "text",
+          "text": "Why it is needed: in release mode the release guard refuses a deny-list of 0 fingerprints (exit 2) (OXPD2-24; the project backlog records the rule at "
+         },
+         {
+          "type": "text",
+          "text": "build/release_guard.py",
+          "marks": [
+           {
+            "type": "code"
+           }
+          ]
+         },
+         {
+          "type": "text",
+          "text": " lines 51 to 53). The 20 December delivery's release check is this ticket, OXPD2-73."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "listItem",
+      "content": [
+       {
+        "type": "paragraph",
+        "content": [
+         {
+          "type": "text",
+          "text": "Why the deny-list exists: the SDK development CA is never trusted outside the lab, and its private key and passphrase ship in every SDK copy (architecture document 02, the trust table); a production build must never contain it."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "listItem",
+      "content": [
+       {
+        "type": "paragraph",
+        "content": [
+         {
+          "type": "text",
+          "text": "Which file: our analysis of HP's OXPd 2 SDK (Beta 10) lists "
+         },
+         {
+          "type": "text",
+          "text": "tools/certificates/ExtSDKRootCA.pem",
+          "marks": [
+           {
+            "type": "code"
+           }
+          ]
+         },
+         {
+          "type": "text",
+          "text": " and "
+         },
+         {
+          "type": "text",
+          "text": "ExtSDKRootCA.key",
+          "marks": [
+           {
+            "type": "code"
+           }
+          ]
+         },
+         {
+          "type": "text",
+          "text": " (the project's SDK analysis, 1_Project_Definition/Analysis, section on the SDK tools). Our own copy sits beside the private key and our agents do not open that folder, which is why we ask you."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "listItem",
+      "content": [
+       {
+        "type": "paragraph",
+        "content": [
+         {
+          "type": "text",
+          "text": "Why you: Kam's rule, 24 November: \"Utilisation of the work path team should go through Steve first\" (project record C-80)."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "This question is also question 26 of the list for Kam's meeting with the team on 2 December. Nothing else is asked of you in this comment."
+     }
+    ]
+   }
+  ]
+ }
+}

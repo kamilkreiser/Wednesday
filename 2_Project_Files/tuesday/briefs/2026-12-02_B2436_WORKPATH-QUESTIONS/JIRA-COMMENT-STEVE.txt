@@ -1,0 +1,57 @@
+JIRA COMMENT FOR STEVE: the development-CA fingerprint question (DRAFT; nothing posted)
+
+TARGET ISSUE: OXPD2-73 (Release artefact: the OXPd 1.x delivery of 20 December carries no OXPd 2 adapter, proved by a build switch and a release check).
+  Why: the open card datasec-oxpd-dev-ca-fingerprint-1202 names OXPD2-73 as the release check that refuses a release publish until the deny-list holds the fingerprint.
+  Alternative: OXPD2-24 (the release guard's release mode; its text says "The real fingerprint of the development CA is still owed and is not part of this ticket").
+  Not chosen: a Steve-assigned question ticket (OXPD2-26..54 hold one question each, none on this subject); OXPD2-1 (master list) would bury it.
+
+MENTION: Steven Molnar, Jira accountId 626881c70f0cc0006f8ee5c9 (GET /rest/api/3/user?accountId=... -> displayName "Steven Molnar", active true; the only user returned by /rest/api/3/user/search?query=steve; assignee of OXPD2-26..54 and OXPD2-62). The ADF payload carries a real mention node, so Jira notifies him.
+
+PAYLOAD FILE (Atlassian document format, exact body to POST):
+  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2436_WORKPATH-QUESTIONS/JIRA-COMMENT-STEVE.adf.json   sha256 35faeb56b17790a50a9fd0d833d0e11b743aa53605df3b459a13ee5032e8724e
+
+THE CALL TUESDAY RUNS (POST; NOT run by the drafter). Credentials by NAME from <OXPd_2>/4_Credentials/.env (JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN), loaded in-process, never printed:
+  curl -sS -X POST -u "$JIRA_EMAIL:$JIRA_API_TOKEN" \
+    -H 'Content-Type: application/json' -H 'Accept: application/json' \
+    --data-binary @'/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2436_WORKPATH-QUESTIONS/JIRA-COMMENT-STEVE.adf.json' \
+    "$JIRA_BASE_URL/rest/api/3/issue/OXPD2-73/comment"
+  Expect HTTP 201 and a JSON body with the new comment "id"; read it back with
+  GET $JIRA_BASE_URL/rest/api/3/issue/OXPD2-73/comment/<id> and check the body holds a mention node with id 626881c70f0cc0006f8ee5c9.
+
+THE COMMENT, AS STEVE WILL READ IT (plain-text rendering of the payload; every factual sentence's source is in brackets in the text):
+
+## BLUF
+
+@Steven Molnar Kam asks you for one value: the SHA-256 fingerprint of HP's development CA certificate (the public certificate only, never its private key). The 20 December OXPd 1.x release check cannot pass in release mode until our deny-list holds it; everything else in the release work can be built now. Kam asked for this question to come to you on Jira (his note on the board, 2 December 2026).
+
+## Recommendation
+
+From your copy of HP's OXPd SDK, run this one line in the SDK's tools/certificates/ folder on a Mac or Linux machine and paste the 64 characters it prints as a reply here:
+
+    openssl x509 -in ExtSDKRootCA.pem -outform DER | shasum -a 256
+
+It reads only the public certificate. Please do not attach or paste ExtSDKRootCA.key or its passphrase. If HP's OXPd 1.x SDK carries a development CA of its own, its fingerprint as well, please, with the SDK version each came from.
+
+## Detail
+
+- Where it goes: build/denylist/dev_ca_sha256.txt, one lower-case 64-hex SHA-256 of the certificate's DER bytes per line; today it holds comment lines only (the file's own header; project backlog, open item 2).
+
+- Why it is needed: in release mode the release guard refuses a deny-list of 0 fingerprints (exit 2) (OXPD2-24; the project backlog records the rule at build/release_guard.py lines 51 to 53). The 20 December delivery's release check is this ticket, OXPD2-73.
+
+- Why the deny-list exists: the SDK development CA is never trusted outside the lab, and its private key and passphrase ship in every SDK copy (architecture document 02, the trust table); a production build must never contain it.
+
+- Which file: our analysis of HP's OXPd 2 SDK (Beta 10) lists tools/certificates/ExtSDKRootCA.pem and ExtSDKRootCA.key (the project's SDK analysis, 1_Project_Definition/Analysis, section on the SDK tools). Our own copy sits beside the private key and our agents do not open that folder, which is why we ask you.
+
+- Why you: Kam's rule, 24 November: "Utilisation of the work path team should go through Steve first" (project record C-80).
+
+This question is also question 26 of the list for Kam's meeting with the team on 2 December. Nothing else is asked of you in this comment.
+
+SOURCES OF EACH FACT (for Tuesday, not posted):
+- fingerprint owed, release check: decision_queue.sh show datasec-oxpd-dev-ca-fingerprint-1202 (bluf: deny-list holds none at OXPd main 3c9c112f); <OXPd_2>/BACKLOG.md item 2.
+- deny-list format: header lines of build/denylist/dev_ca_sha256.txt ("One lower-case 64-hex SHA-256 fingerprint of a certificate's DER bytes per line").
+- release mode exit 2 on 0 fingerprints: <OXPd_2>/BACKLOG.md (closed-in-part line citing build/release_guard.py:51 to :53 at main 217286f3); OXPD2-24.
+- never trusted outside the lab, key and passphrase in every SDK copy: <OXPd_2>/1_Project_Definition/Design/02_architecture.md:639 and :667.
+- ExtSDKRootCA.pem / .key in tools/certificates: <OXPd_2>/1_Project_Definition/Analysis/B3_oxpd2-sdk-demos-forum.md:117.
+- Kam asked for Jira: his note 2026-12-02 09:59:44 on the card (commission B2436 KAM'S WORDS).
+- "go through Steve first": CLARIFICATIONS.md C-80, w8.
+- command checked: on a throwaway self-signed certificate in the drafter scratchpad, "openssl x509 -outform DER | shasum -a 256" equals "openssl x509 -noout -fingerprint -sha256" with colons removed (OpenSSL 4.1.0).
