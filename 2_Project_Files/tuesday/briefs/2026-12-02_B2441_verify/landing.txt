@@ -1,0 +1,34 @@
+LANDING FORM (after the hosted checks of this pull request read green, at least 7 distinct checks):
+gh pr merge <n> --merge --match-head-commit 79ed6e8facb16129481431031e62547a43d97272
+
+TITLE:
+Production audit green again: tar 8.0.4 through the tar override (GHSA-25mm-r35j-6hgm)
+
+BODY:
+## What
+Main's production dependency audit (`audit-production-deps`) is red on a new high advisory, GHSA-25mm-r35j-6hgm, in `tar` >=7.5.22 <8.0.0 (first patched in 8.0.0). This change moves the existing `overrides` entry for `tar` from `^7.5.7` to `^8.0.0` and adds one `overridesNotes` line that says why. npm itself wrote `package-lock.json`: `tar` 7.5.22 -> 8.0.4, and tar 7's own dependencies (`@isaacs/fs-minipass`, `chownr`, `minipass`, `minizlib`, `tar/node_modules/yallist`) leave the lock. Two files change: `package.json` (+2 -1) and `package-lock.json` (+4 -62).
+
+## Why an override
+`tar` reaches the production tree only through `sqlite3` 6.0.1 (`tar ^7.5.10`) and its optional `node-gyp` 12.4.0 (`tar ^7.5.4`). No sqlite3 release accepts tar 8 (6.0.1 is the newest), so no parent bump can fix this. `scripts/audit-prod.js` is unchanged and its exception list stays empty.
+
+## Runtime impact
+None. No product file requires `tar`, and sqlite3's runtime `lib/` does not require it either. tar is used only in sqlite3's install fallback (`prebuild-install -r napi || node-gyp rebuild`), which runs when the prebuilt binary cannot be fetched. Prebuilt sqlite3 6.0.1 binaries are published for darwin, linux and linuxmusl on x64 and arm64, and for win32-x64.
+
+## Known limit (written in overridesNotes)
+tar 8 removed the `sync` option and Node streams. Where sqlite3's source-build fallback needs a header download, it now fails. If that fallback is ever reached, the install exits non-zero, so a failure is loud, never silent.
+
+## CI and deploy (workflow lines read at this head)
+- `npm-audit.yml` lines 8-12 run the audit on every push and pull request. Line 34 installs with `npm ci --no-audit --no-fund` on `ubuntu-latest` with Node '24' (lines 21 and 29). Lines 44 and 46 run `npm audit --omit=dev --audit-level=moderate --json` and `node scripts/audit-prod.js audit.json`. Its `audit-production-deps` run on this branch's head already reads success.
+- `build.yml` lines 3-9 run on pull requests to main and on push to main. It installs with `npm ci` (line 33) and runs the verify gate `npm run verify -- --maxWorkers=2` (line 93). Both CI installs use the published linux-x64 prebuilt binary.
+- `deploy-demo.yml` lines 26-32 start on push to main. `package.json` is not in its `paths-ignore`, so merging starts it. Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91); on the current main they read skipped, and skipped is expected here. If enabled, the build job runs `az acr build ... --file Dockerfile .` (lines 79-82), and the deploy job still waits on the `demo` environment's required reviewer (line 95).
+- `Dockerfile` line 2 (`FROM node:24-alpine`) and line 35 (`RUN npm ci --omit=dev`): the next image build carries tar 8.0.4 (tar 8 needs Node >= 22) and installs sqlite3's published linuxmusl-x64 prebuilt binary. The image installs no compiler (lines 5-13), so its fallback could not have compiled before this change either.
+
+## Verification
+- The audit was reproduced red on main's lock (1 blocking finding, GHSA-25mm-r35j-6hgm) and reads green on this head (counts all 0, `production audit passed (0 allowed by a dated exception)`).
+- On a clean `npm ci` of the new lock, tar is 8.0.4 under sqlite3 and node-gyp, and the prebuilt sqlite3 binary installs with no gyp build. `require('sqlite3')` loads and queries (SQLite 3.52.0).
+- The full suite ran on that tree: `VERDICT: PASS`, 6876/6876 tests across 442 suites, the same counts as main.
+- A local CodeQL diff found no new or kept high-severity results, and gitleaks found no leaks.
+
+Land with a merge commit only (no squash, no rebase).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
