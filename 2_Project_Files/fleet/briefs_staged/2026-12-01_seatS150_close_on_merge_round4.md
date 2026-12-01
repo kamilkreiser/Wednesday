@@ -121,22 +121,23 @@ Plan QUESTION, then Wednesday's ANSWER and a separate **LICENCE FILE (Seat S 150
 Anything the HARD LIMITS forbid, any write a LICENCE FILE does not name, any touch of a C, D, E, L or EXCLUDED ticket (a read is not a touch), KS-2272, any Pile-3 ticket, any Datasec matter or gate folder, any read-whole past the 10, any close after the date guard.
 
 PROVENANCE: (instrument; read by the drafter 2026-12-01 unless marked carried)
-- Ordinal counts | `/usr/bin/grep -a -i -c` on `BCH/5_Project_History/history.md` | [R] (150th 0, 149th 1, 148th 1; line 1 is the S 149th entry, a READ seat).
-- S 148th record | `P148/HANDOVER.md`, `DECLARED.md` whole; mail forms in `P148/mail/` (ANSWER, LICENCE FILE, READY, wrap, first 5000 bytes of the plan mail) | [R]; tool hashes re-computed and equal.
-- Previous brief and DRAFTER-REPORT | `.../briefs_staged/2026-11-30_seatS148_close_on_merge*.md` whole | [R].
-- Grant rows | `GR` lines 10 and 19 by program | [R]. Ruling | `decision_queue.sh show` | [R].
-- KS-2299 identity, assignee | `P148/census/target_a.json`, `P145/census/users.json` | [R] of carried 30 Nov data, not re-read on the board.
-- Pool census per ticket | `P145/census/route2.json`, `screen.json` by program | [C] as of 30 Nov, NOT re-verified.
-- Gate folder counts | python over `0_Brain/reference/*gate*` | [R].
-- Filing precedent | `P134/tools/file_ticket_s134.py` header, `P134` HANDOVER lines 4 and 9 | [R].
-- People-rule ledger rows | `_ledger.md` lines 28 and 30 (first 230 characters only) | [R].
-- NOT READ: any board ticket, PR, code, GitHub, Linear, the Kintsugi box, `P145` HANDOVER, the payment lesson body, the Done-rule learning, the S 149th record beyond history line 1.
+- Ordinal counts | `/usr/bin/grep -a -i -c` on `BCH/5_Project_History/history.md` ([R] (150th 0, 149th 1, 148th 1; line 1 is the S 149th entry, a READ seat)) | read 2026-12-01
+- S 148th record | `P148/HANDOVER.md`, `DECLARED.md` whole; mail forms in `P148/mail/` (ANSWER, LICENCE FILE, READY, wrap, first 5000 bytes of the plan mail) ([R]; tool hashes re-computed and equal) | read 2026-12-01
+- Previous brief and DRAFTER-REPORT | `.../briefs_staged/2026-11-30_seatS148_close_on_merge*.md` whole ([R]) | read 2026-12-01
+- Grant rows | `GR` lines 10 and 19 by program | [R]. Ruling | `decision_queue.sh show` ([R]) | read 2026-12-01
+- KS-2299 identity, assignee | `P148/census/target_a.json`, `P145/census/users.json` ([R] of carried 30 Nov data, not re-read on the board) | read 2026-12-01
+- Pool census per ticket | `P145/census/route2.json`, `screen.json` by program ([C] as of 30 Nov, NOT re-verified) | read 2026-12-01
+- Gate folder counts | python over `0_Brain/reference/*gate*` ([R]) | read 2026-12-01
+- Filing precedent | `P134/tools/file_ticket_s134.py` header, `P134` HANDOVER lines 4 and 9 ([R]) | read 2026-12-01
+- People-rule ledger rows | `_ledger.md` lines 28 and 30 (first 230 characters only) ([R]) | read 2026-12-01
+NOT READ BY THE DRAFTER: any board ticket, PR, code, GitHub, Linear, the Kintsugi box, `P145` HANDOVER, the payment lesson body, the Done-rule learning, the S 149th record beyond history line 1.
 
 RULED BY KAM, NOT YET IN AN ARTEFACT (for this round; the store's other undelivered Secuura marks are Wednesday's bookkeeping)
 - secuura-kintsugi-orgless-admins-after-signin-1130: "a — Accept it on Kintsugi" -> ONE comment on KS-2299 (Part B), then Wednesday marks the card delivered with its comment id.
 - secuura-lift-rules-two-weeks-which-1130: "a — Close on merge for 2 weeks" -> each licensed close comment of this round (it is the authority quoted in them).
 
 ## STAMP (Wednesday fills; it wins over every line above)
+**UPDATE BY WEDNESDAY BEFORE LAUNCH (it wins over every line above, including the STATE OF THE WORLD line 'Auth is HELD on Kintsugi'):** Kintsugi round k47 SHIPPED auth and originate at develop 013afdf5ed42 (Seat D 96th STATUS B, mailed 04:08:24Z: swap 03:51:35Z to 03:52:02Z, all checks green through a 15-minute watch). So auth's keys (KS-1970, KS-2272, KS-2287, KS-2300, KS-2316 and its follow-up) and originate's (KS-1688, KS-1695) are now IN the running Kintsugi build; their live behaviour is UNMEASURED (no live check was licensed). For a close comment on work in those images write "Deployed on Kintsugi in round k47 (auth / originate); the live behaviour is not yet checked." instead of the Q3 deploy sentence. Everything else in the STAMP below stands.
 **STAMPED BY WEDNESDAY 2026-12-01 12:34, after reading this brief WHOLE and its DRAFTER-REPORT (C1 to C10 accepted).** Changes made at the stamp: Grant row 1 RE-PASTED from the register (its auth line now carries Wednesday's bracketed amendment citing Kam's org-less card a; compare it byte for byte in STEP 0.4 against the register as it stands); the WHY line corrected (Kam's words came in Wednesday's terminal, not on the panel). Rulings: **Q1 = default** (the ten as listed). **Q2 = default.** **Q3 = default**; for AUTH work write "The Kintsugi deploy follows as a round now that sign-in is cleared to ship once mail is set up." (Kam's org-less card a, 1 Dec) instead of the held wording. **Q4 = default.** **Q5 = default.** **Q6 = default** (three filings; the KS-1466 numbers item stays). **Q7 = WEDNESDAY LICENSES filing** under her own LICENCE FILE lines, as for S 134th's KS-2368/2369/2370 (her licence, the precedent named in Part C): drafts and tool diff in the plan mail first; link by naming the parent in the text; NO relation edit. **Q8 = default.** **Q9 = default.** **Q10 = default** (claude-sonnet-5-5, row C7; usage gate advisory at 94%). **Q11 = default.**
 
 - **Q1. The ten and order.** Default: KS-2089, KS-2095, KS-2109, KS-2142, KS-2146, KS-2164, KS-1623, KS-1988, KS-1663, KS-2099; reserve KS-1622, KS-1614, then the pool in its own order. Five are the "pre-merge boilerplate" tickets S 148th's stamp (Q5) deferred to a later round. Alternative: the screen's own order (KS-1031 first).
