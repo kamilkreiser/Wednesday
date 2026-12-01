@@ -118,13 +118,13 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 such lines (8 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): ____
-- BASE (code main, run 46697835748 and its two jobs as Tuesday reads them, the RD highest key): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- CREATE (exactly `NEW` or `NONE`; default NONE; NEW-R; the drafter proposes NEW): ____
-- PRIORITY (exactly `Low` or `Medium`; default Low; the drafter proposes Low: a red first attempt on main that passed on a re-run, no product line involved): ____
-- Q-ANSWERS (Q-1 to Q-4 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): Tuesday s358, 07:02 AEDT. Read WHOLE with the Read tool: this kit (130 lines); the drafter report's Q-1 to Q-4 lines read by grep. THE TEXTS (N-SUMMARY, N-P1 to N-P5) read whole as bodies Tuesday approves for the client board, and EVERY behaviour or measurement sentence checked at source in the stamp action: rd798 lines 99, 104, 108, 112, 141 (holds SEED_DEMO_DATA 'true'), 147, 149, 150, 390, 393, 396, 703, 709 and its warm count 0 (control rd523 27); rd523 lines 200, 359, 360, 427, 633, 640, 641; backend/server.js lines 199, 231, 22796, 22800, 22804, 22805, 22816, 22825, 22849, 22868, 22872; test-server.js lines 293, 419, 420, 422, 425 (all by gh api raw at 768b7c1c, each equal to THE EVIDENCE); the attempt-1 log stripped as the kit says is byte-EQUAL to R374's saved .tools/b2411/raw/buildlog_285_merge.attempt1.txt, and its lines 2138, 2978, 2989, 2990, 3007, 3011, 3012, 3016, 3020, 3021, 3022, 3226, 3323, 3335, 3343, 3344, 3346, 3350, 3351, 28824, 28825, 28834 printed and equal; attempt-2 lines 2139, 3168, 28631, 28640 printed and equal; RD-591 refusals attempt 2 0 (control attempt 1 1). The texts name no person, ruling or card; the cause is marked not measured.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): Now (07:02), through launch_when_cool.sh; load1 18.65 at the stamp read, so it may wait at the gate. NexusAI panes at the stamp: Datasec/NexusAI-N209 (kit B2419A, RD-1071 build, no Jira write but its own) and Datasec/NexusAI-N210 (kit B2419B, RD-1072/1073 build). No Datasec/NexusAI-R* pane: REFUSE 6 does not fire.
+- BASE (code main, run 46697835748 and its two jobs as Tuesday reads them, the RD highest key): Code main 26ade8115deb28916e71fce4c1a84b8ff6f5719b (pull request 286, HISTORY.md only, merged after 285: name it in STATUS as Step 1 says; the texts cite 768b7c1c). Run 46697835748 completed success, run_attempt 2; job 142822712602 failure (attempt 1); job 142860699666 success (attempt 2) (gh api -X GET at the stamp). Run 46720572403 (PR 286's Build, in progress at drafting) completed success (attempt 1): N-P4's counts stand. RD highest key: not read by Tuesday; the seat's Step 1 reads it.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- CREATE (exactly `NEW` or `NONE`; default NONE; NEW-R; the drafter proposes NEW): NEW
+- PRIORITY (exactly `Low` or `Medium`; default Low; the drafter proposes Low: a red first attempt on main that passed on a re-run, no product line involved): Low
+- Q-ANSWERS (Q-1 to Q-4 of the drafter's report; defaults as the report says): Q-1 Sonnet (claude-sonnet-5-5, routing row C7: a client-board write of bodies Tuesday approved byte for byte at this stamp). Q-2 Low. Q-3 no link in this pass. Q-4 launch now: run 46720572403 concluded success. All Tuesday's choices as coordinator.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): 08:35 AEDT Wed 2 Dec 2026 (no Jira write from 08:20)
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s358 07:02 AEDT 2026-12-02
