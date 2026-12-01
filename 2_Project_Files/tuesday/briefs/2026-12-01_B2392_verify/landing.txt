@@ -1,0 +1,49 @@
+PR TITLE
+OXPd onboarding: bind the engine's device port to the OXPd 1.x client (catalogue, three listings, six writes; loopback stub cells)
+
+PR BODY (head b2388/x164-onboarding-binding at 271e5a68f1cdde430ca7c18353954809bb92f1db; base main)
+
+## What
+Binds the OXPd 1.x onboarding engine's device port (`IOxpd1OnboardingDevice`) to the landed OXPd 1.x client and writer.
+- `Oxpd1OnboardingCatalogue` (src/Datasec.Suite.Onboarding/Oxpd1OnboardingCatalogue.cs:11-98) holds at most one CA certificate, exactly one sign-in agent record and the top-level buttons. Each is keyed as the engine keys it (CA by its lower-case SHA-256, the agent and each button by its id in D form, :34-42). The engine's own `OnboardingRequest` is built from those keys, so its refusals apply unchanged (:45). `TryFind` returns the landed writer factory's add and remove for a held item (:67-97). `ToString` is fixed text (:59).
+- `Oxpd1OnboardingDevice` (src/Datasec.Suite.Onboarding/Oxpd1OnboardingDevice.cs:10-145) implements the port over ONE `Oxpd1Writer` (:31):
+  - `ListAsync` makes ONE read per kind (:42-66): the CA store, the agent records read in HP's shape only (:108-144), or the button records. A listing that was not answered, that has another shape, or that holds more than `MaxListed` = 64 entries (:14) is `Unreadable`.
+  - `WriteAsync` makes ONE executed writer call for a held item, and hands `Oxpd1Applied` through by name (:77-98). An item the catalogue does not hold is `No`, with nothing sent (:85-88).
+  - There is no catch, no retry and no logging. The class holds no credential: the client's setting reader belongs to the caller.
+- Project: one `ProjectReference` to Adapters.Oxpd1 (src/Datasec.Suite.Onboarding/Datasec.Suite.Onboarding.csproj:5-7) and one `FrameworkReference` to Microsoft.AspNetCore.App for the test stub (tests/Datasec.Suite.Onboarding.Tests/Datasec.Suite.Onboarding.Tests.csproj:7). Both lock files gain the project entries and the Serilog / Serilog.Sinks.File central transitive pins that Adapters.Oxpd1 already carries. No package was added.
+- README: a new section, "The binding" (src/Datasec.Suite.Onboarding/README.md:36-62), and updated Limits (:88-93, :107-108) and Not built (:110 onward).
+
+## Tests (tests/Datasec.Suite.Onboarding.Tests/)
+- `OnboardingStubDevice.cs` is a loopback-only Kestrel stub: it listens on `IPAddress.Loopback` port 0 (:112), uses a self-signed certificate made in the test as the pin (:108-109, :131-141), and holds a SYNTHETIC admin password (:39). Every answer comes from the stub.
+- `OnboardingBindingTests.cs` holds QB01 to QB13, 34 new cases:
+  - QB01: the listings (:27).
+  - QB02: unreadable listings (:72).
+  - QB03 and QB04: one executed add or remove (:126, :144).
+  - QB05: ends handed through (:164).
+  - QB06: nothing sent for an item not held (:191).
+  - QB07: the engine onboards and undoes in order (:213).
+  - QB08: a dry run sends only the three reads (:234).
+  - QB09: a foreign agent is refused (:246).
+  - QB10: the catalogue's request (:264).
+  - QB11: no secret in any key, text or exception, with a positive control (:293).
+  - QB12 and QB13: the engine paths for a cancellation between writes and an undo whose remove throws, on the landed fake (:331, :345).
+- Every client in a cell uses `127.0.0.1` with a 10-second time-out (:359-361).
+
+## Not in this change
+- No device has been written. No product project references this library; it appears only in the solution file and its own test project.
+- How a device answers each of the nine calls is UNMEASURED.
+- The read back on a stopped undo is still owed.
+- The caller that issues the agent's network credential and runs the onboarding on a device is a later change, and needs the product owner's word before any home-screen button is added.
+
+## Known gaps (from review)
+- No cell drives the agent-shape refusals for an attribute, text, a nested id or an id with a child, nor the 64-entry bound on the CA and button listings (Oxpd1OnboardingDevice.cs:53, :62, :110, :131).
+- The stub lists agent records as id-only (OnboardingStubDevice.cs:254) and the CA store as DER-only (:241).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM
+1. Open the pull request from b2388/x164-onboarding-binding (head 271e5a68f1cdde430ca7c18353954809bb92f1db) to main. Main is ccdc9ac7f1fa32e6ebfa0a5087d627ff3296d8f4; it shares no path with the branch.
+2. Wait for the pull request's own checks on its merge with main ccdc9ac7. linux, windows, rules, secret-scan, Analyze (actions, csharp, python) and CodeQL must all read success, with 0 new CodeQL alerts. A new CodeQL alert means no merge and no dismissal. A linux failure that matches owed item 247 (a Server.Tests cell stalled at its start) is read by the coordinator before anything else; no re-run without that reading.
+3. Squash, pinned to the reviewed head (project CLAUDE.md line 82):
+   gh pr merge <n> --squash --match-head-commit 271e5a68f1cdde430ca7c18353954809bb92f1db
+4. Read back: main's new commit has ONE parent (ccdc9ac7), and its tree's diff from ccdc9ac7 is exactly the 9 paths. Then read main's own push run.
