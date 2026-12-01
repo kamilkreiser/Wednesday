@@ -1,0 +1,26 @@
+LANDING
+gh pr merge <n> --squash --match-head-commit f0df6c7081bff11d8747073f1d18a2fa389b8bd2
+(run under GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' in repo datasecau/OXPd_2; squash pinned to the reviewed head, project CLAUDE.md line 82; read the pull request's CodeQL run first)
+
+PR TITLE
+Mailflow library: the refusal sentence names the final statuses it covers (not a 401, 429 or 503; a 401 that stood is a refusal too); no code change
+
+PR BODY
+What changes
+- `src/Datasec.Suite.Mailflow/MailComposer.cs`: the `///` comment above `IsRefusal` (3 lines).
+- `src/Datasec.Suite.Mailflow/README.md`: the new-mail send bullet (3 lines become 4).
+
+Why
+The old sentence said every final status that is not a success is a refusal. As built, a send answered 429 or 503 ends `NotResent` and keeps its draft, and only a final status that is not a success and is not a 401, 429 or 503 (`HttpStatus`), or a 401 that stood (`Unauthorized`), is a refusal. Both texts now say that. The 500, 502 and 504 clause and its "not settled" note are kept in meaning.
+
+No code line, test, lock file, project file or workflow changes: the diff is two files, 7 insertions and 6 deletions, and every changed `.cs` line is a `///` line.
+
+Checks at this head (f0df6c7081bff11d8747073f1d18a2fa389b8bd2)
+- Restore and build run with `dotnet restore --locked-mode` and `dotnet build -c Release --no-restore` (`.github/workflows/ci.yml` lines 41 and 43 on linux, 102 and 104 on windows); both legs built with 0 warnings and 0 errors.
+- Tests run at `.github/workflows/ci.yml` lines 49 (linux) and 107 (windows): 3956 tests per leg, 0 failed.
+- The rules job runs `python3 -I build/repo_rules.py .` (`.github/workflows/ci.yml` line 252) with `FLOOR=121` (line 245): 121 unit tests, 972 files clean.
+- The build does not check a documentation reference in a comment (no documentation file is generated), so the new `<see cref="GraphFailure.HttpStatus"/>` was checked by reading.
+
+Not covered here: the pull request's own CodeQL run.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
