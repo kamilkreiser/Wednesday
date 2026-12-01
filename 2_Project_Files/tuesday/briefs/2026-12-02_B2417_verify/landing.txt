@@ -1,0 +1,20 @@
+PR TITLE
+OXPd card path cells: owned accessory event through the handler, case-distinct server contexts, every read of one event in order
+
+PR BODY
+Test-only follow-up on the OXPd 1.x card path. Two test files change; no product code, project file, lock file or workflow changes.
+
+What the new cells prove (all against synthetic reports, through an in-memory endpoint; no device, reader or host is used):
+- CD13: an owned accessory event sent to the checked accessories endpoint with the device's issued credential reaches the card decoder through the card handler. A ContextRevoked event between the two halves of a tap forgets the reader (no card, no reader held); a ContextResent event, the control row, changes nothing and the tap still gives its card.
+- CD14: server context ids that differ in letter case only are two contexts; the rest of a read under the case-different id is not decoded and leaves the read in flight intact.
+- CD15: one event that finishes two reads (a later event held for order, then drained in the same accept) hands both reads to the sink in the decoder's order.
+- The test reader's owned event builder takes optional vendor and product ids; the defaults are the values it wrote before, so every earlier body is unchanged.
+
+Each new cell was turned red by its own single edit of the handler or the decoder (removing the owned event hand-off; an ignore-case context comparison; handing only the first read; handing the reads reversed), and each edit was undone byte-equal.
+
+CI at this head (`.github/workflows/ci.yml`): the locked restore (`dotnet restore --locked-mode`, lines 41 and 102), the Release build (lines 43 and 104) and the test step (line 49 on linux under its time bound, line 107 on windows) passed with 3961 tests on each leg and 0 failed; the Server publish (lines 79 and 110) and its release guard (lines 81 and 112) passed with 40 and 41 files; the repository rules (line 252) passed over 972 files with the unit-test floor of 121 (line 245) met. Nothing is deployed by this change; `ci.yml` holds no deploy step for it.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (the project's CLAUDE.md line 82: squash, pinned to the reviewed head; after CodeQL on the pull request is green with no new alert)
+gh pr merge <n> --squash --match-head-commit aadd8a66ca52397c3450a85edbf5e4f029c09e76
