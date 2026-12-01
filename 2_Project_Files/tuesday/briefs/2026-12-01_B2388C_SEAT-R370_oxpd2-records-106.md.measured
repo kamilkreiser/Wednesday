@@ -1,0 +1,80 @@
+08d831fe | prose name `fleet/state/s354/d2388C/gh/` (line 3), seat measures at its step -> not a fact claim
+534db5c5 | /usr/bin/grep -c -i -E "pull requests? 106(?![0-9])" style count by python re over CLARIFICATIONS.md, BACKLOG.md, history.md -> [[0, 0, 0]]
+2a68fc53 | python re `(?i)pull requests? 10[2-5](?![0-9])` over CLARIFICATIONS.md, BACKLOG.md, history.md (positive control) -> [8, 27, 4]
+5ecc9d38 | gh auth status 2>&1 | /usr/bin/grep -i -c "Logged in" under the OXPd GH_CONFIG_DIR -> 1
+88fc3656 | gh api -X GET commits/<squash> --jq .parents|length (python len of the parents array) -> 1
+3957082c | gh api -X GET commits/21764321.../check-runs re-read 18:14:10 -> total 7: [('Analyze (csharp)', 'completed', 'success'), ('Analyze (python)', 'completed', 'success'), ('Analyze (actions)', 'completed', 'success'), ('secret-scan', 'completed', 'success'), ('windows', 'completed', 'success'), ('linux', 'completed', 'success'), ('rules', 'completed', 'success')]
+8dcfafa7 | same read 18:14:10 -> Analyze (csharp) present: [('Analyze (csharp)', 'completed', 'success')]
+b413dafd | same read 18:14:10 -> Analyze (python) present: [('Analyze (python)', 'completed', 'success')]
+44d062fe | same read 18:14:10 -> statuses/conclusions [('completed', 'success')]; fill is "7 of 7 success" only if all completed+success (the seat re-reads)
+da6148e1 | same read 18:14:10 -> completed runs 7 of 7; windows [('windows', 'completed', 'success')]
+617e4ec9 | same read 18:14:10 -> success conclusions 7 of 7; head bfeb92f1 read: 12 runs, (status,conclusion) set [('completed', 'success')]
+d3bedaeb | gh api -X GET "code-scanning/alerts?state=open&per_page=100" --jq length 18:14:10 -> 0
+9690397b | same read with --jq length -> 0
+2c89f60a | same read -> 0 open alerts (the seat re-reads with a control)
+9381d5d0 | gh api -X GET actions/jobs/142112021927/logs --allow-escape-sequences (read) -> rc 0, 69766 bytes
+20530be5 | gh api -X GET actions/runs/46493487965 -> event push
+77e12931 | same read -> run_attempt 1
+8bb71473 | same read -> conclusion success, head_sha bfeb92f164dad1f96bdb3ef303bc1539e364d3d4
+224cbd51 | re count over the ANSI-stripped linux job log (jobs/142112021927/logs) -> 30 (positive control); control job 142034191539 -> 30
+3ab7d1d0 | re count `CELL-WATCH` over the stripped linux job log -> 0; control job 142034191539 `CELL-WATCH:` -> 1
+663ab275 | re count `HOST-CENSUS: ` over the stripped linux job log -> 0
+30a292bd | re count `CELL-WATCH:` over the stripped log of job 142034191539 (gh api -X GET actions/jobs/142034191539/logs --allow-escape-sequences) -> 1
+a008289b | prose name `grep -n` (line 42), the drafter ran awk/python line reads over raw files; seat re-reads
+e2ae89f0 | gh api -X GET repos/datasecau/OXPd_2/contents/<path> -f ref=<sha> -H Accept raw (ran for 5 files) -> rc 0 each: ServerHost.cs 130 lines, HostRig.cs 591, CellWatch.cs 489
+163db414 | ServerHost.cs line 105 at ref 21764321 -> "((IDisposable)app).Dispose();"
+3840949a | ServerHost.cs line 101 -> "catch"
+2a653fde | HostRig.cs line 158 at ref 21764321 -> `await BoundedAsync(_ => app.DisposeAsync().AsTask(), bound, "stop");`
+1bd2ef4a | HostRig.cs line 88 at ref 21764321 -> `string folder = Directory.CreateTempSubdirectory("server-tests-").FullName;`
+f22e952c | CellWatch.cs line 92 at ref 21764321 -> `private static string LineOf(Phase entry, long age)`
+6c42d1a6 | CellWatch.cs line 111 -> `private static (string Os, string Names) Threads()`
+046eb3e7 | CellWatch.cs line 345 -> `internal static string Waits()`
+24f15154 | gh api -X GET compare/21764321...main --jq status,ahead_by,behind_by 18:14:10 -> [identical, 0, 0]
+2d839d7b | last line of R368 STATUS begins "READY B2383C: " -> True
+8c10dc77 | same last line holds "C-169 to C-172" -> True
+d578a259 | same last line holds "new owed 244 to 247" -> True
+3ea92193 | shasum -a 256 .tools/b2383c-r368/READY.manifest first 40 hex = de84627d162022ba9f0fd19f213caae4fc11e973 (de84627d162022ba9f0fd19f213caae4fc11e973); STATUS line 40 hex equal -> True
+7be82a29 | python: text after heading C-172 holds "pull request 102, closed" -> True; C-171 holds "pull request 105, merged" -> True
+ff0e7dcb | /usr/bin/grep -c -x "## The no-hardware work packages and their Jira keys" BACKLOG.md -> 1
+f7fcdbff | python count of lines matching ^\d+\. - \[( |x)\]  in BACKLOG.md -> 247, numbers 1..247 no gap: True
+e1628776 | history.md line 1 -> '# OXPd 2: project history (newest at top)' equal: True
+93730bdb | history.md line 3 starts "## " -> True
+c38ce617 | history.md line 3 ends "(records seat)" -> True
+c79b3367 | history.md line 3 holds "pull requests 103 to 105" -> True
+bf6054b1 | python count of "pull request 106, merged" (case-blind) in CLARIFICATIONS.md, BACKLOG.md, history.md -> [0, 0, 0] (dry build adds it once: dry.py)
+2e2a351f | positive control, same pattern as 2a68fc53 -> [8, 27, 4]
+5cf3bbcd | prose name `scan_record` (line 54), seat measures at its step -> not a fact claim
+a8b039fc | python re GUID pattern over the 8 filled texts (dry.py) -> 0 hits
+af4998f7 | branch name occurs in the texts: C-L106, BL-L106? see dry.py; word-boundary hits of case-exact B23,X14..X17,R36,R37,SEAT over the 8 filled texts -> 0; substring B23 and R37 only in H-FULL path
+913e14fa | word-boundary case-exact B23 in texts -> 0 hits (dry.py); lower-case b2383 is not B23
+03b6787b | word-boundary case-exact X16 in texts -> 0 hits (dry.py); lower-case x161 only in the branch name
+99020a10 | dry.py WB check, planted " B23 " control fired; texts -> 0
+6d1f75fa | dry.py WB check R37: planted control fired; 2026-12-01_B2388C_R370_STATUS.md -> 0 by boundary, 1 by substring
+f9987f7c | prose name `N. - [ ]` (line 57), seat measures at its step -> not a fact claim
+2f90b0d5 | prose name `the clock of the history write from` (line 64), seat measures at its step -> not a fact claim
+372d7ed8 | literal is the Jira line of BL-L106 text, written by the kit; seat checks equality to the filled text; texts parsed from the kit: present once
+e4a41ccc | prose name `grep -n` in the item text; pointers read by python line index over the raw files at ref 21764321
+cbd01abb | sed line 101 of ServerHost.cs at ref 21764321 -> "catch"; HostRig.cs line 153 -> "catch" (python over saved raw files)
+aabc5d5d | `.NET File Watch` occurs in VERDICT.md (re count) -> 1
+d4c459d8 | `Waits` is a name in CellWatch.cs line 345 (read) -> present
+cde052ae | `InotifyFds` is a name in CellWatch.cs lines 249 and 436 (read) -> present
+f9ecd42f | `fd none` occurs in VERDICT.md finding 8 -> 1
+f06d9ce2 | dry build of history.md: `^## ` lines holding "pull request 106" -> 1 (assert in dry.py)
+ab237811 | prose in THE TEXT RULES, seat measures -> not a fact claim
+42cba062 | prose in THE TEXT RULES, seat measures -> not a fact claim
+16c90ef2 | date +%d%b -> 01Dec
+e6526da6 | prose word `cancelled` in the Step 1 selftest list -> not a fact claim
+570cfb1a | prose name `SOURCES READ WHOLE` (line 160), seat measures at its step -> not a fact claim
+0f727abd | prose name `facts/sources-read.txt` (line 160), seat measures at its step -> not a fact claim
+26ba5e3c | prose name `dry/` (line 161), seat measures at its step -> not a fact claim
+9383646e | prose name `RECORDS DRY RUN ONLY: 3 files built, nothing written` (line 161), seat measures at its step -> not a fact claim
+70499ad5 | prose name `STOPPED: NEEDS TUESDAY <one question>` (line 169), seat measures at its step -> not a fact claim
+28c0d8a0 | prose name `OXPd2-R` (line 174), seat measures at its step -> not a fact claim
+be4bf39f | prose name `os.replace` (line 182), seat measures at its step -> not a fact claim
+69a86d64 | prose name `STOPPED: NEEDS TUESDAY <file> changed under the build` (line 182), seat measures at its step -> not a fact claim
+b0fc3f64 | prose name `os.replace` (line 183), seat measures at its step -> not a fact claim
+ec0b5bab | prose name `gh api -X GET` (line 184), seat measures at its step -> not a fact claim
+605e7d2a | prose name `Authorization` (line 184), seat measures at its step -> not a fact claim
+c891cbb3 | prose name `);` (line 185), seat measures at its step -> not a fact claim
+2529df08 | brief_seat.sh header lines 28 to 33 read (sed) -> case "$LEVEL" in opus|sonnet|fable) accepted
+551f05a7 | pulls/106 merged_at read -> 2026-12-01T07:03:24Z
