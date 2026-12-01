@@ -1,0 +1,42 @@
+PR TITLE
+OXPd panel: print from OneDrive and the device scan start through a device table (admin password by secret name); ended sessions open and keep no scan; a failed test start or refused build keeps its own exception
+
+PR BODY (draft; every claim cites file:line at c9df7f3ca2bb164be408d1bf2772ec178b639675)
+
+What this changes
+- Device table: `PanelDevices.Read` (src/Datasec.Suite.Server/Panel/PanelDevices.cs:63) reads `Suite:Devices:<i>` (serial, host, SOAP port, certificate pin, printer address, and the NAME of the admin-password secret). Any broken entry or repeated serial refuses the build with the key, never the value. It is registered at src/Datasec.Suite.Server/ServerHost.cs:80. `PanelDevice.ToString` is a fixed text (PanelDevices.cs:17).
+- Scan start on the device: `Oxpd1PanelScanStarter` (src/Datasec.Suite.Server/Panel/Oxpd1PanelScanStarter.cs:47-64) makes three executed OXPd 1.x scan calls over one client pinned to the record's certificate. The admin password is read from the secret store by name at each call, and the store's value is disposed at once (:78-89, `using` at :85). Every failure is the fixed `PanelScanStartException` (:66-74). It is bound at ServerHost.cs:81, and the scan start now carries the scan's secret (src/Datasec.Suite.Server/Panel/PanelScanStarter.cs:18).
+- Print from OneDrive:
+  - GET `/panel/onedrive/print` renders the print page of a held PDF and downloads nothing (src/Datasec.Suite.Server/Panel/PanelRoutes.cs:374; map at ServerHost.cs:132).
+  - The POST checks, in order, the form key (PanelRoutes.cs:423), the held printable file (:645-666) and the session's device record (:436). It then downloads under the session's Graph tokens (:446) and prints through `IppPanelPrinter`: one IPP Print-Job over HTTPS pinned to the device certificate, with fixed job fields (src/Datasec.Suite.Server/Panel/PanelPrinter.cs).
+  - The downloaded bytes are zeroed in a `finally` (PanelRoutes.cs:470).
+  - Any failure is 503 TryLater. Success is 303 to the document's folder.
+- Ended sessions:
+  - `EndSession` drops the session first (PanelRoutes.cs:625).
+  - `PanelScans.TryOpen` refuses a session that is no longer live, under its own lock (src/Datasec.Suite.Server/Panel/ScanRoutes.cs:316, :323), giving 403 SignInAgain (PanelRoutes.cs:323).
+  - A scan whose session ended during its start is wiped and answers 403 (PanelRoutes.cs:357).
+  - Every panel page and the receiver first forget scans past the window or of a session no longer live (PanelRoutes.cs:596, :508; ScanRoutes.cs:49; Prune at ScanRoutes.cs:350-366).
+  - Lock order: the scans' lock may take the sessions' lock, never the reverse.
+- Test host teardown: a failed test start keeps its own exception when its bounded stop throws or times out (tests/Datasec.Suite.Server.Tests/HostRig.cs:158-168). A build refused at its certificate keeps its `SuiteHostException` when the host's disposal throws (ServerHost.cs:107-117). A wait phase's watch line names no thread (tests/Datasec.Suite.Server.Tests/CellWatch.cs:104). Every /proc listing is guarded (CellWatch.cs:485).
+- Project: two ProjectReference lines (src/Datasec.Suite.Server/Datasec.Suite.Server.csproj:13-14) and their lock-file project entries. No package is added.
+- README: the Devices section (src/Datasec.Suite.Server/README.md:300), "Tidy first" (:186), and Limits.
+
+Proof
+- Branch run at c9df7f3c: linux and windows total 3801, failed 0; release guard 38/39 files; rules clean (956 files); secret scan clean.
+- New cells: HostTeardownTests HT01-HT02, CellWatchTests K06-K07, PanelEndCellTests N01-N03, PanelDeviceCellTests N04-N10.
+- Changed landed cells: H12, P13, P20, P22.
+
+Not proved here (UNMEASURED)
+- No device or printer has been called: the success paths of the scan start and the print are untested against a device.
+- EndUserSession at sign-out is not called.
+- A panel session idle for 330 s forgets its open scan.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (for the coordinator)
+- Squash pinned to the reviewed head, one parent (project CLAUDE.md line 82):
+  gh pr merge <n> --squash --match-head-commit c9df7f3ca2bb164be408d1bf2772ec178b639675
+- Only after the pull request's own checks on the merge with main 2e0041d5 all read success: linux, windows, rules, secret-scan, Analyze (csharp, python, actions) and CodeQL, with CodeQL reporting 0 new alerts.
+- A new CodeQL alert means no merge and no dismissal.
+- A red linux run at PanelCellTests.P24 (expected 303, got 409) is the known aborted-upload race and is not caused by this change; read it, never re-run it to green.
+- A Server.Tests cell at its 120 s bound with a CELL-WATCH `step start` line is the known start-stall class: copy the lines first.
