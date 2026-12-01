@@ -198,15 +198,15 @@ Kit X152 r1's STANDING LINES and HOLDS apply, with one change: NO project file o
 
 ## Stamp
 The unstamped copy reads 9 such lines (S1 to S8 and the last line).
-- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): ____
-- (S2) BASE (`main`'s head; the owned folders unchanged since `21764321`; `matching-refs/heads/b2388`): ____
-- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes allowed beside this one; X164's state; `<lane>` absent; `heavy-slots`): ____
-- (S4) Q-ANSWERS (Q-E1, Q-E2, Q-E3, Q-V1, Q9): ____
-- (S5) LAUNCH WINDOW: ____
-- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level opus; both variables inside the quotes): ____
-- (S7) HARD STOP: ____
-- (S8) HEAVY-SHA (`<src>/heavy.py`; `df9add82...` MEASURED by the drafter): ____
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): STAMPED 18:26 AEDT 2026-12-01 by Tuesday s354: the kit read whole (Read tool, 213 lines); re-printed at source (gh api -X GET raw at 21764321, command printed 18:25:52): Oxpd1Client.cs:38 'internal const string GuestPassword = "oxpd-guest";' and :168 'internal Task<Oxpd1ReadResult> SendContextGuestAsync(...'; uiconfiguration.wsdl:486 '<wsdl:operation name="EndUserSession">' and :491 'This method requires the caller to supply either guest or device administrator credentials ...'; BASE's hosted3.py (FACTS 2's numbers) run by Tuesday in this session after the PR 106 landing: 'HOSTED 21764321695af27d50539d0b32dceed20dce7e28: PASS', 'hosted rc=0' (no PR open on that head since); heavy.py sha256 prefix df9add82469e.
+- (S2) BASE (`main`'s head; the owned folders unchanged since `21764321`; `matching-refs/heads/b2388`): main 21764321695af27d50539d0b32dceed20dce7e28 (read 18:25:52), open pull requests 0, matching-refs/heads/b2388 0 rows; the owned folders unchanged since 21764321 (it IS main).
+- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes allowed beside this one; X164's state; `<lane>` absent; `heavy-slots`): no Datasec/OXPd2 pane is live at the stamp; X164 (onboarding binding, disjoint by plan B2388D's disjoint.py) may launch beside you, and X162/X163 later (all disjoint from your owned paths); <lane> .tools/b2388-x165 absent (ls); heavy-slots reads '2' and a line feed (od -c).
+- (S4) Q-ANSWERS (Q-E1, Q-E2, Q-E3, Q-V1, Q9): Q-E1 yes (a new one-row catalogue in a new file); Q-E2 yes (guest with the fixed guest value, no setting read); Q-E3 yes (no undo, plain OperationCanceledException after the send); Q-V1 yes (the W1 schema cell in this lane); Q9 as written. All Tuesday's calls as coordinator, none the product owner's.
+- (S5) LAUNCH WINDOW: now.
+- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level opus; both variables inside the quotes): none of its own (the stub binds 127.0.0.1:0); model claude-opus-5-5, level opus; CLAUDE_CONFIG_DIR and BRIEF_SEAT_LEVEL inside the quotes as the kit's launch line.
+- (S7) HARD STOP: 23:26 AEDT 2026-12-01 (stamp plus 5 hours, printed by date -v+300M).
+- (S8) HEAVY-SHA (`<src>/heavy.py`; `df9add82...` MEASURED by the drafter): df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 (prefix df9add82469e re-hashed by Tuesday at the stamp).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X165 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-01_B2388D2_SEAT-X165_oxpd2-oxpd1-end-user-session.md'"`.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s354 at 18:26 (Read tool, whole kit)

@@ -202,15 +202,15 @@ Kit X152 r1's STANDING LINES and HOLDS apply, with one change: the project file 
 
 ## Stamp
 The unstamped copy reads 9 such lines (S1 to S8 and the last line).
-- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): ____
-- (S2) BASE (`main`'s head; the owned folders and the named Adapters.Oxpd1 members unchanged since `21764321`; `matching-refs/heads/b2388`): ____
-- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes allowed beside this one; X165's state; `<lane>` absent; `heavy-slots`): ____
-- (S4) Q-ANSWERS (Q-B1, Q-B3, Q-B4, Q-B5, Q9): ____
-- (S5) LAUNCH WINDOW: ____
-- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level opus; both variables inside the quotes): ____
-- (S7) HARD STOP: ____
-- (S8) HEAVY-SHA (`<src>/heavy.py`; `df9add82...` MEASURED by the drafter): ____
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): STAMPED 18:27 AEDT 2026-12-01 by Tuesday s354: the kit read whole (Read tool, 217 lines); re-printed at source (gh api -X GET raw at 21764321, command printed 18:26:46): Onboarding README.md:7 '... The port is not bound to a device yet: this module references no other project, opens no ...' and :76 '- The binding of `IOxpd1OnboardingDevice` to the OXPd 1.x client.'; Oxpd1Writer.cs:620 'public async Task<Oxpd1WriteResult> WriteAsync(Oxpd1WriteCall call, ...' and :653 'public async Task<Oxpd1CaStore> ReadCaStoreAsync(...'; BASE's hosted3.py run by Tuesday in this session: 'HOSTED 21764321695af27d50539d0b32dceed20dce7e28: PASS', 'hosted rc=0'; heavy.py prefix df9add82469e. One sentence of THE TOOLS carries the drafter's estimated clock for its hash read: it is the drafter's, not a reading to match.
+- (S2) BASE (`main`'s head; the owned folders and the named Adapters.Oxpd1 members unchanged since `21764321`; `matching-refs/heads/b2388`): main 21764321695af27d50539d0b32dceed20dce7e28 (read 18:26:46); matching-refs/heads/b2388 0 rows at 18:25:52; the owned folders and the named Adapters.Oxpd1 members unchanged (it IS main). X165 (launched 18:26:36) may land first; it is additive in Adapters.Oxpd1 by its own kit.
+- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes allowed beside this one; X165's state; `<lane>` absent; `heavy-slots`): allowed beside this seat: Datasec/OXPd2-X165 (pane %970, Adapters.Oxpd1 and its tests only, additive), and later X162/X163 (disjoint by plan B2388D); <lane> .tools/b2388-x164 absent (ls); heavy-slots reads '2' and a line feed (od -c at 18:25:52).
+- (S4) Q-ANSWERS (Q-B1, Q-B3, Q-B4, Q-B5, Q9): Q-B1 yes (a catalogue of payloads keyed by the engine's keys); Q-B3 yes (the strict shape rule over the client's masked Answer); Q-B4 yes (an item not held is No, nothing sent); Q-B5 yes (MaxListed 64); Q9 as written. All Tuesday's calls as coordinator, none the product owner's.
+- (S5) LAUNCH WINDOW: now.
+- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level opus; both variables inside the quotes): none of its own (the stub binds 127.0.0.1:0); model claude-opus-5-5, level opus; CLAUDE_CONFIG_DIR and BRIEF_SEAT_LEVEL inside the quotes as the kit's launch line.
+- (S7) HARD STOP: 23:57 AEDT 2026-12-01 (stamp plus 5.5 hours, printed by date -v+330M).
+- (S8) HEAVY-SHA (`<src>/heavy.py`; `df9add82...` MEASURED by the drafter): df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 (prefix df9add82469e re-hashed by Tuesday at 18:25:52).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X164 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-01_B2388D1_SEAT-X164_oxpd2-onboarding-binding.md'"`.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s354 at 18:27 (Read tool, whole kit)
