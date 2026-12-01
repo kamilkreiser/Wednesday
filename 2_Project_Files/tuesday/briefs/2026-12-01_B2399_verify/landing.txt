@@ -1,0 +1,31 @@
+PR TITLE
+OXPd card path: decode the HID reports of an owned reader through the cards library
+
+PR BODY
+Second slice of the OXPd 1.x card path. Every line cited is at 404719b112c9e303e50a99d187506cafc4efa661.
+
+What changes
+- New `Oxpd1CardDecoder` (src/Datasec.Suite.Adapters.Oxpd1.Agents/Accessories/Oxpd1CardDecoder.cs): one cards-library `CardReadAssembler` per reader of each device, keyed by device key, vendor id, product id and serial number (:80, :160); only `Input` reports are fed (:100), with the event ordinal as the sequence number (:107). A reader opens only on ordinal 1 of a server context id (:83); an event with no server context id is not decoded (:75); a new server context id with ordinal 1 replaces the state (:81, :93). `ContextCreated` and `ContextRevoked` forget the reader, `ContextResent` does not (:124-134). At most `MaxReaders` = 64 readers are held (:20, :88). Every member that reads or changes the readers runs under one lock (:55, :71, :122, :144) and the monotonic time is taken inside it (:73, :146, :171).
+- New `Oxpd1CardRead` (same file, :198-226): the reader's key and the library's `CardRead`; its text is the type and outcome only (:225).
+- New `IOxpd1CardSink` and `Oxpd1CardReportHandler` (Accessories/Oxpd1CardReportHandler.cs): decodes each HidReportEvent (:36) and hands each read to the sink in order, outside the decoder's lock (:37-40); each OwnedAccessoryEvent goes to the decoder (:46). No exception handler: a throw reaches the endpoint's Receiver fault.
+- The checked accessories endpoint is unchanged: it verifies the device's callback credential before any byte of the body is read (Accessories/Oxpd1CheckedAccessoriesEndpoint.cs:121-126).
+- Accessories/README.md: a Decoding section (:48) and Limits lines for the endpoint's two looser schema forms (:75-76), a lost ordinal 1 (:82), a restart under the same server context id (:83), no stale-read guard yet (:85) and unmeasured reader bytes (:79-81).
+- The Agents project references the cards project (Datasec.Suite.Adapters.Oxpd1.Agents.csproj, one ItemGroup, +3 lines). Four lock files change by lock entries only: a new `datasec.suite.cards` Project entry and, where the Agents project is listed, its new dependency on `Datasec.Suite.Cards` (src/Datasec.Suite.Adapters.Oxpd1.Agents, src/Datasec.Suite.Server, tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests, tests/Datasec.Suite.Server.Tests). No package and no version changes. The Server publish gains the cards assembly (release guard 40 files on linux, 41 on windows).
+
+Tests
+- tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests/Accessories/CardDecodeTests.cs: 12 cells, 19 cases (CD01 at :41 to CD12 at :280): one tap, split and reordered taps, a hole refused by the window, input reports only, two readers by serial and by device, unknown and conditional readers refused, opening only on ordinal 1 of a context, a new context starting a new read, created/revoked/resent, the 64-reader bound, the endpoint-to-sink path only with the device credential (wrong password 401), and no card string or serial number in any text or reply body. CardFakes.cs: a test clock and a recording sink. Every report, key, serial and context id is synthetic.
+- Hosted at the head (run 46639132195): linux and windows each 3879 tests, 0 failed; rules 968 files clean; 121 build tests; secret scan clean.
+
+Not in this change
+- No reader or device has been used; every cell runs on synthetic reports.
+- Still owed: the stale-read guard; the host's start of reading with a fresh server context id per start; the timer that calls Tick; the user lookup, the reserve and the pre-prompt answer; the host route of the endpoint; whether the host holds one decoder per device or per host, and eviction of idle readers; a cell for the revoke path through the handler.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM
+- Open the pull request: head `b2390/x166-card-decode` (404719b112c9e303e50a99d187506cafc4efa661), base `main` (300c825abcbd34640adb65365094582ae95918e7 at review; the branch is 1 behind, on Mailflow paths only, no shared file).
+- Wait for the PR's own checks to read success: linux, windows, rules, secret-scan, Analyze and CodeQL. Expected on the merge ref: totals 3879 + main's Mailflow additions per leg, failed 0. A new CodeQL alert means NO merge and NO dismissal; bring it back.
+- Confirm the PR head is still 404719b112c9e303e50a99d187506cafc4efa661 (no push after review).
+- Land by squash pinned to the reviewed head (<project>/CLAUDE.md line 82):
+  gh pr merge <n> --squash --match-head-commit 404719b112c9e303e50a99d187506cafc4efa661
+- After landing: read back `commits/main` (one parent), and record the owed items of FINDINGS 1 and 2 in the backlog.
