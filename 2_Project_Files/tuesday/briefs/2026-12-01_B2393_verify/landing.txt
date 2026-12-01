@@ -1,0 +1,33 @@
+PR TITLE
+OXPd 1.x client: end the user session on a device's panel (HP's EndUserSession) as guest, and check the sign-in agent body the stub received against HP's schema
+
+PR BODY (draft; every line cites the file at head 29fff40d3d477669cd04ce917ab60b4e52177c3d)
+## What
+- New file `src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Session.cs`: a closed one-member enum `Oxpd1SessionKind` (`:15`), a one-row internal catalogue copied from the committed UIConfiguration binding (`:34-44`; `UIConfigurationSoap12Binding.wsdl:107`), the call `Oxpd1EndUserSessionCall` (`:51`), the result `Oxpd1SessionResult` (`:74`) and `Oxpd1SessionCaller.EndUserSessionAsync` (`:135`, `:149`).
+- The call takes only a UI context id of HP's `common:Nonce` form and refuses anything else with a fixed text that holds no value (`Oxpd1Session.cs:56-59`); its `ToString` is the type name only (`:69`).
+- A dry run unless `Execute` is set: nothing is sent and no setting is read (`Oxpd1Session.cs:156-159`).
+- Executed: a canceled token throws `OperationCanceledException` before any send (`:161`), then ONE request with HTTP Basic `guest` and the client's fixed guest value through the context calls' sender, which reads no setting (`:162`; `Oxpd1Client.cs:38`, `:168-170`). HP: "This method requires the caller to supply either guest or device administrator credentials in the HTTP request header" (`contracts/oxpd1/hp/http__www.hp.com_schemas_imaging_OXPd_service_uiconfiguration_2010_04_14/uiconfiguration.wsdl:491`).
+- `Answered` only for HP's empty `EndUserSessionResponse`: one element alone in the body, in the service namespace, no attribute but a namespace declaration, no child, no text but XML white space (`Oxpd1Session.cs:184-210`). `Applied` is Yes when answered, No on a refused pin, 401 or 403, Unknown otherwise (`:170-175`). No undo (HP: the UI resets and returns home).
+- A fault code is shown with the call's UI context id replaced by `[removed:id]`, ignoring case (`Oxpd1Session.cs:176`). The result's `Request` and the client's record hold the envelope as sent, id included (`:111-113`, `:132`).
+- README: the intro, the call table, a "One session call, as guest" bullet and two Limits lines (`src/Datasec.Suite.Adapters.Oxpd1/README.md:10`, `:33`, `:137-151`, `:195-201`).
+- Test stub, additions only: the whole body of each request as received (`tests/Datasec.Suite.Adapters.Oxpd1.Tests/StubDevice.cs:145`, `:161-163`, `:283`).
+
+## Cells (21 new cases; every answer is the stub's)
+- `tests/Datasec.Suite.Adapters.Oxpd1.Tests/EndUserSessionTests.cs`: ZS01 the row equals the committed binding and its action is in no other catalogue (`:67`); ZS02 the id rule (`:97`); ZS03 a dry run sends nothing, reads no setting, and its body validates against `uiconfiguration.xsd` with a 31-character-id control that must not (`:129`); ZS04 one POST, the binding's action, Basic `guest`, the received body valid (`:160`); ZS05 401/403/fault/500/non-empty answer/wrong pin are not Yes, and a fault code never shows the id (`:197`); ZS06 a canceled token sends nothing (`:247`); ZS07 no setting read and no `ToString` holds the id (`:264`).
+- `tests/Datasec.Suite.Adapters.Oxpd1.Tests/AgentBodySchemaTests.cs`: ZS08 the sign-in agent register body AS THE STUB RECEIVED IT validates against HP's committed schema with no credential, a 16-character and a 43-character password (letters, digits, `-` and `_`) and sign-out notification on (`:40`, `:66-67`); control: the credential after `connectionTimeout` must not validate (`:91-93`).
+
+## Not changed
+- No landed line of `src/Datasec.Suite.Adapters.Oxpd1/*.cs`; no landed enum, catalogue or public member; no project or lock file. The public API change is additive only (four new public types in `Oxpd1Session.cs`).
+
+## Not measured
+- Whether a FutureSmart 5 device honours `EndUserSession`, accepts the guest user and the fixed guest value for it, and when its panel is back at home (`README.md:198-201`). Nothing calls it yet; the host's sign-out does not.
+- Owed: rows of ZS05 for an answer with an attribute, with text, and with a wrong element name (the reader refuses them at `Oxpd1Session.cs:207-208`; no cell yet).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM
+- Squash, pinned to the reviewed head, one parent (`<project>/CLAUDE.md:82`, the landing rule).
+- Command, only after the PR's own checks (CodeQL among them) read success on the merge with main 27dc6b2d0b5f5354ed45bc12350c4fe86417f926:
+  gh pr merge <n> --squash --match-head-commit 29fff40d3d477669cd04ce917ab60b4e52177c3d
+- A new CodeQL alert means NO merge and NO dismissal.
+- If main moves past 27dc6b2d before the merge, the checks must be read again on the new merge; a head other than 29fff40d is not this review.
