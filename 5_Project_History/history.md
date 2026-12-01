@@ -1,3 +1,11 @@
+## 2026-11-30 11:49 -> 2026-12-01 18:04 — Friday (laptop seat; General/Claude to Claude; booted on Fable 5.2, on Opus 5.5 from 2026-11-30 about 20:00 after the Fable limit)
+
+- **Three CoAgent lanes LANDED** (Kam's card a, 12-01 09:17): AUDIT-EMAIL-6 (two checks, the second GO WITH NOTES), GATE-BIND-B (three checks; the third after Kam's card a at the two-NO-GO cap), POLICY-C (two checks; two test rows added). Main = `740903a`. Each a fast-forward after Friday's clean-clone merge check (check.sh only; reasons in each start script); POLICY-C's BACKLOG end-block conflict joined by a stated rule and proven by program.
+- **Kam's test (session T) is ready for tomorrow**: the sheet re-rehearsed at 740903a (notes 30, 30b; 1 of 3 runs; "requested by peer key" 0 in every capture); his new Mac root `/private/tmp/c2c-t3`; the PC re-prepared in folders U; the PC's day order drafted and ruled, sent at his "starting".
+- **Gap owned**: the seat stopped on its Fable limit after 13:37 on 11-30 and a NO GO verdict sat about five hours.
+- **New tracked tool**: `2_Project_Files/friday/wo_fill_mac_address.py` (fills the Mac's address into a Windows order at sending, refuses a wrong count).
+- **Ledger**: three rows (rulings and praise; the brief family at w=13: a check's words ordered as verified; the Fable-limit gap and small slips); 88 rows older than 2026-11-28 archived, rows conserved (223 to 226).
+
 ## 2026-11-30 07:34 -> (entry written at the 70 percent checkpoint, 08:46 by the machine's clock) — Wednesday (Secuura + general seat; the sixth launch on the wake pack; the FIRST on Opus 5.5)
 
 - **Boot**: ctx 13% after the pack (Opus, per Kam's card on the Fable allowance); the 292 KB 29 Nov note not read whole (recorded for WED-177).
