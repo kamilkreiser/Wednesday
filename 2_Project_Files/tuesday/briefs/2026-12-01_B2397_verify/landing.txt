@@ -1,0 +1,23 @@
+PR TITLE
+Teams module: refuse a channel message's web address that holds a character outside printable ASCII
+
+PR BODY
+What changes
+- `src/Datasec.Suite.Teams/TeamsMessages.cs:218-232`: `ContentUrlOf` now requires the cut text (the text that is posted) to hold only characters 0x21 to 0x7E, through the private helper `IsPrintableAscii` (`:237`). A space, a tab, a line break, a no-break space, a bidi override or an accented letter, at an end or inside, now ends the post as `MalformedFileItem` with no message sent. Text removed by the cut at `&action=default` is not checked.
+- `src/Datasec.Suite.Teams/README.md` (the channel-message rule, about lines 76-83, and the Limits bullet, about lines 128-137): says what the code does; marks UNMEASURED whether Graph ever answers a raw non-ASCII web address (such an address fails closed), and tells the first tenant run to read its form.
+- `tests/Datasec.Suite.Teams.Tests/TeamsMessageTests.cs`: 8 new M05 rows (weblead, webtrail, webtab, weblf, webcrlf, webnbsp, webbidi, webaccent) and 2 new M07 rows (a tail after the cut with an accented letter and CR LF is cut away; `!` and `~` are taken). No existing assertion changed.
+
+Evidence
+- All 8 new M05 shapes fail under a mutant that disables the check (the base code took them); 6 of 6 mutants of the new lines are caught.
+- Hosted run at the head: linux and windows total 3836, failed 0; rules clean over 956 files; secret-scan success.
+
+Not covered
+- Whether Microsoft Graph ever sends a non-ASCII web address is UNMEASURED.
+- DEL and C1 controls are refused by the bound but no cell holds them.
+- The upload session address and the OneDrive and SharePoint address readers are unchanged.
+
+LANDING FORM
+1. Precondition: the pull request's own checks (linux, windows, rules, secret-scan and every CodeQL Analyze run) read success at head 61a102782544ba9fe33edb8c8fc5cdf4f3a36b14 (main read as 074cd373 at review; if main has moved, only Mailflow or Server paths landed, none shared). A new CodeQL alert means no merge and no dismissal.
+2. Land: gh pr merge <n> --squash --match-head-commit 61a102782544ba9fe33edb8c8fc5cdf4f3a36b14
+   (squash pinned to the reviewed head, <project>/CLAUDE.md line 82)
+3. Read back: main has one new commit with one parent whose tree has the three files as at the head; hosted run on the new main reads success.
