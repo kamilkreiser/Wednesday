@@ -1,0 +1,42 @@
+TITLE: Pin the typescript-estree minimatch override to 11.0.8 (clears Dependabot alert 12)
+BASE: main
+HEAD: b2506/m184-minimatch-override
+---BODY---
+One pin moves. The existing minimatch override under @typescript-eslint/typescript-estree goes from 11.0.1 to 11.0.8, and npm regenerates the lockfile. This clears Dependabot alert 12 (GHSA-cf2h-pxjq-68xw, high, development, transitive). It changes the development toolchain only: the production dependency tree and the built bundle are unchanged. Nothing is deployed.
+
+What changes (2 paths, 1 commit on main 52121bed)
+- web/package.json: one line inside the existing overrides entry, "minimatch": "11.0.1" -> "minimatch": "11.0.8". The parsed JSON is otherwise equal to main, with the key order unchanged.
+- web/package-lock.json: written by npm 11.19.1 at Node v24.22.2, never by hand. Exactly one entry changes: node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch 11.0.1 -> 11.0.8 (version, resolved, integrity, its @isaacs/nonrecursive-glob-match range ^1.0.1 -> ^1.1.0, engines.node "20 || >=22"). There are 298 entries before and after, with 0 added and 0 removed. lockfileVersion stays 3. The minimatch copies under eslint (3.1.5) and @redocly/openapi-core (5.1.9) are unchanged.
+
+Why move the pin instead of removing the override
+- typescript-estree 8.71.1 is the version this lockfile holds (typescript-eslint is pinned exactly to 8.71.1). It still declares minimatch ^10.2.2, and the 10.x line is inside the earlier advisory's range. Removing the override alone would put 10.2.6 back.
+- typescript-estree 8.73.0 and 8.74.0 (latest) declare ^11.0.1, so the override can go once typescript-eslint is bumped. That bump is a separate, later change: a trial before this change measured 16 changed lock entries for it, against 1 for this pin move, and it puts a new parser under lint.
+
+Why 11.0.8 and not 11.0.7
+- 11.0.7 is the alert's first patched version. Two moderate minimatch advisories also cover 11.0.7: GHSA-c859-jr93-m5j4 (>= 7.4.0, <= 11.0.7) and GHSA-hqmv-qgp3-jx75 (>= 11.0.3, <= 11.0.7), and both are patched in 11.0.8. So 11.0.8 is the oldest release outside all three, and it is the same one-line change. Neither of the two is an open Dependabot alert today.
+
+What was measured locally (Node v24.22.2, npm 11.19.1, CI=true; base = main 52121bed, head = this branch)
+- No-change control: npm install --package-lock-only over main's two files left the lock byte-equal.
+- Lock check by program: 298 -> 298 entries, 0 added, 0 removed, 1 changed. Minimatch copies inside alert 12's range: 1 at base, 0 at head. There are 5 minimatch consumers at both base and head, and each resolves to the same copy path. All 297 resolved URLs are on registry.npmjs.org, and there are 0 non-ASCII lines. The changed entry's integrity equals the registry's integrity for minimatch 11.0.8.
+- npm audit --package-lock-only: base lists minimatch (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4); head lists no minimatch advisory.
+- The non-Playwright steps of the web job in .github/workflows/ci.yml returned rc 0 at both base and head: npm ci (added 273 packages, audited 274); npm audit --omit=dev --audit-level=high (found 0 vulnerabilities); npm run lint (no problem printed; lint runs every TypeScript file through the changed copy); npm test, which is vitest run (Test Files 149 passed (149), Tests 1750 passed (1750) at both; test names lost 0, changed 0, added 0); VITE_MPSCALC_AUTH=entra npm run build && node scripts/check-bundle.mjs dist (dist: 8 files, 1112909 bytes; markers found 0/57 at both).
+- npm ls minimatch at head: minimatch@11.0.8 overridden under @typescript-eslint/typescript-estree@8.71.1.
+- The production tree (npm ls --omit=dev --all) is equal at base and head, and dist/ is byte-equal (diff -r -q printed nothing).
+- Secret scan (gitleaks 8.30.1) of the two committed files found no leaks, and a planted canary was caught.
+
+Not addressed
+- This change addresses alert 12 only, plus the two npm-audit minimatch advisories that the same pin clears. No other alert is addressed. Out of scope: removing the override; cross-spawn (GHSA-ghv9-86vm-4v8m, development, seen by the full audit at base and head, not a Dependabot alert); every other package.
+
+Not run locally; read on this PR
+- The ci workflow runs on pull_request and on push to main only, so the branch push started no run. On this PR it runs the dotnet, web, python and package jobs. The web job includes both Playwright modes ("e2e, dev stub on" and "e2e, dev stub off, no API"), which were not run locally. The package job runs scripts/package.sh. CodeQL is the organisation's default setup, not a job in ci.yml, and it also runs on this PR. The changed copy can be reached only from inside typescript-estree, the parser that lint runs; Vite, Vitest and Playwright do not load it.
+
+No deployment.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+
+Run only after: the PR exists; the ci workflow's dotnet, web (both e2e steps included), python and package jobs, and the four CodeQL Analyze runs, have all completed with conclusion success on head 3c1cb86b56ba98c1192d8f294baee33425c7dbee; and the PR head still reads that sha.
+
+gh pr merge <PR-NUMBER> -R datasecau/MPS-Commercial-Calculator --squash --match-head-commit 3c1cb86b56ba98c1192d8f294baee33425c7dbee --subject "$(cat '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator/1_Project_Definition/Briefs/2026-12-03_B2506_evidence/squash-subject.txt')" --body "$(cat '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator/1_Project_Definition/Briefs/2026-12-03_B2506_evidence/squash-body.txt'; printf '\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n')"
+
+After landing: gh api -X GET repos/datasecau/MPS-Commercial-Calculator/dependabot/alerts/12 must read state "fixed" at the new main, and the squash commit's message must end with exactly one Co-Authored-By line (as #190's 3fb06085 and #234's 52121bed do).
