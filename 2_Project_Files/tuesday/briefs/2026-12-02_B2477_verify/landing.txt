@@ -1,0 +1,34 @@
+LANDING ORDER (not the gate's to act on): open and land this pull request only AFTER the panel shell lane X192 (branch b2474/x192-panel-shell-v2) is READY or has landed; X192's pre-push rule stops it on this lane's paths. Read the pull request's own pull_request ci run (started after X192 landed) and its CodeQL green before the merge command. <n> is the pull request number, not yet opened at review time.
+
+TITLE: OXPd panel tests: three empty panel test projects (the sign-in hub, the common pages, Universal Print), each with one skeleton cell and the lock file its restore wrote, their solution lines and the panel project's InternalsVisibleTo lines
+BASE: main 4d19333ac10e218f140677ea294006b5324d4d5e
+HEAD: b2475/x193-panel-scaffold 97e84e32d91dc90f9b8d1fde245bfab44e60bef2
+---BODY---
+## What changes
+- `tests/Datasec.Suite.Panel.Hub.Tests/`, `tests/Datasec.Suite.Panel.Common.Tests/`, `tests/Datasec.Suite.Panel.UniversalPrint.Tests/` (new): three test projects in the form of the four landed per-app panel test projects.
+  - Each project file is byte-equal to `tests/Datasec.Suite.Panel.Teams.Tests/Datasec.Suite.Panel.Teams.Tests.csproj` (`OutputType` Exe, `IsPackable` false, one `ProjectReference` to the panel, `PackageReference` `xunit.v3`).
+  - Each `SkeletonTests.cs` is Teams' with only its `namespace` line changed: one cell, `Panel_assembly_carries_its_name`, which asserts that `AssemblyMarker`'s assembly is named `Datasec.Suite.Panel`. One cell each because a test run that discovers no test at all ends red.
+  - Each `packages.lock.json` was written by an unlocked restore and then accepted unchanged by the locked restore; each is byte-equal to the landed panel lock file (`tests/Datasec.Suite.Panel.Tests/packages.lock.json`): the same packages and versions.
+- `Datasec.Suite.slnx`: three project lines in the `/tests/` folder, kept in ordinal order (59 project lines, was 56).
+- `src/Datasec.Suite.Panel/Datasec.Suite.Panel.csproj`: three `InternalsVisibleTo` lines for the new test assemblies (8, was 5). `AssemblyMarker` is internal, so the skeleton cell needs them.
+
+No other file changes: no panel `.cs` file or README, no landed test file, no landed lock file, no package, no `Directory.*` file, no Server file, no workflow.
+
+## Evidence
+- Each new cell's red proof is a single-edit mutant that plants an `AssemblyName` in the panel project file: each turned its own suite's one cell red and nothing else, `MUTANTS: 3 of 3 MATCH, 3 of 3 undone equal`. At this head each new test executable reads `Total: 1, Failed: 0`.
+- CI on this head (run 46823841294, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), which restored the three new projects against their committed lock files, built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4087`, `failed: 0`, `succeeded: 4083`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `4d19333a` read `total: 4084`; the three new cells passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4087`, `failed: 0`, `succeeded: 4066`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows; the OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (996 files)` (987 + the nine new files).
+- The secret-scan job (`:122` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow, including the panel shell change that lands before it (no shared file).
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The three projects hold no page cell yet; the lanes that build the sign-in hub, the common pages and the Universal Print pages fill them and do not edit the solution file or the panel project file again.
+- No copy of `PageScan.cs` is added; each filling lane copies the then-current one from `tests/Datasec.Suite.Panel.Tests`.
+- Nothing here ran against a device.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 97e84e32d91dc90f9b8d1fde245bfab44e60bef2
