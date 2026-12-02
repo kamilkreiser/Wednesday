@@ -207,19 +207,19 @@ This kit (at its final size, the report); the deploy STATUS (41603 bytes); the v
 
 ## Stamp
 Tuesday fills each slot at launch; one word, clock, list or quoted line each. The unstamped copy reads one four-underscore line per slot below plus the last line.
-- STAMP: ____
-- LAUNCH WINDOW: ____
-- BASE (root `main` head, code `main` head, each 40 hex, read by Tuesday): ____
-- CARD-1 (the 2026-11-30 deploy card: id, status, choice and `ruled_ts`, as Tuesday prints them with `decision_queue.sh show`): ____
-- CARD-2 (the two-looks card: the same four): ____
-- CARD-3 (the Word-footer card: the same four): ____
-- BOARD (the product owner's 13:51 words as Tuesday read them on the board, verbatim, or `NOT READ`): ____
-- JIRA (`WRITE` or `DRY`; the drafter recommends `WRITE`): ____
-- COMMENTS (`ALL` or `NONE`; approves TEXT-8 byte for byte, `model-routing.md:97`): ____
-- RECORDS (`WRITE` or `DRY`): ____
-- REC-MERGE (`MERGE` or `HOLD`; default `HOLD`): ____
-- STATE-ROWS (`APPEND` or `NONE`; default `NONE`; the drafter recommends `APPEND`): ____
-- DEPLOY-ROW (`ADD` or `NONE`; default `NONE`; the drafter recommends `ADD`, the form of row #488): ____
-- HARD STOP (clock; READY aimed at your Step-0 date plus 90 minutes; the earlier wins): ____
+- STAMP: Tuesday s362 stamped at 14:37 AEDT Wed 02 Dec 2026, after reading this kit whole with the Read tool (two pages, lines 1-115 and 116-226). Re-printed in the stamp action: the deploy STATUS sha256 prefix e337ce732d4e5890 and its last line (DEPLOYED AND REBUILT: B2437 demo @ 58ccf1343afd...); its text facts (Released 1.0.0 at 2026-12-02T02:37:03.808Z 1, f675a022-... 3, 2b7f6904-... 3, exports 16 of 16 pass 1, equal 993/993 1, control qjxzkw7 0); the verdict sha256 prefix 3b6c6ae7d98a43b9, 'GATE B2454: GO WITH FINDINGS @ 58ccf13' 1 and '**M1 (Major)' 1; the three cards by decision_queue.sh show. Answers to the drafter's report: Q-1 yes, his 13:51 words are recorded verbatim and NOT read as authority (the swap rests on the three cards); Q-2 one comment on PCOMP-8 and no move; Q-4 the entry carries the STATUS clocks (12:55:55 launched, 13:12:55 Part D green), and Tuesday has already posted the same correction to him on the board; Q-5 root main is the records ref (no remote); Q-6 pull request 135 named as open, not recorded; Q-7 Tuesday runs --delivered on datasec-composer-demo-deploy-new-release-1130 after READY with the merge sha and the C number.
+- LAUNCH WINDOW: until the HARD STOP slot; 0 Composer panes live at the stamp (the live panes are OXPd2-X183 to X186, OXPd2-X190, MPS-R364, MPS-M183 and tuesday: none writes Jira PCOMP or a Composer record file).
+- BASE (root `main` head, code `main` head, each 40 hex, read by Tuesday): root main c93c80c43df74dffdb54cd10bc5a571d9a5f680a; code main 58ccf1343afd7550cbf320c4c02862276575c6bd
+- CARD-1 (the 2026-11-30 deploy card: id, status, choice and `ruled_ts`, as Tuesday prints them with `decision_queue.sh show`): id datasec-composer-demo-deploy-new-release-1130, status ruled, choice a, ruled_ts 2026-11-30T21:33:42.708608+11:00
+- CARD-2 (the two-looks card: the same four): id datasec-composer-two-looks-ride-on-deploy-1130, status ruled, choice a, ruled_ts 2026-12-02T10:03:27.004179+11:00
+- CARD-3 (the Word-footer card: the same four): id datasec-composer-word-footer-same-look-1202, status ruled, choice a, ruled_ts 2026-12-02T12:15:54.429456+11:00
+- BOARD (the product owner's 13:51 words as Tuesday read them on the board, verbatim, or `NOT READ`): fantastic.  thank you.  once the review finishes and its all good, please deploy
+- JIRA (`WRITE` or `DRY`; the drafter recommends `WRITE`): WRITE
+- COMMENTS (`ALL` or `NONE`; approves TEXT-8 byte for byte, `model-routing.md:97`): ALL
+- RECORDS (`WRITE` or `DRY`): WRITE
+- REC-MERGE (`MERGE` or `HOLD`; default `HOLD`): MERGE
+- STATE-ROWS (`APPEND` or `NONE`; default `NONE`; the drafter recommends `APPEND`): APPEND
+- DEPLOY-ROW (`ADD` or `NONE`; default `NONE`; the drafter recommends `ADD`, the form of row #488): ADD
+- HARD STOP (clock; READY aimed at your Step-0 date plus 90 minutes; the earlier wins): 17:30 AEDT Wed 02 Dec 2026
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 14:37 AEDT Wed 02 Dec 2026 (Tuesday s362, Read tool, two pages, every line printed)
