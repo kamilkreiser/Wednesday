@@ -1,0 +1,17 @@
+# COMMISSION B2478 (Tuesday s363, 2026-12-02): decompile HP's Button Manager and report how it builds the home-screen button request
+
+**You are a read-only analyst.** Write ONLY `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2478_ANALYSIS.md` and scratch under `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s363/d2478/` (make it). Model: Opus. Time box about 45 minutes.
+
+## The authority (live board, verbatim)
+His ruling 2026-12-02 17:29:20 (view=tuesday): "Decision datasec-oxpd-button-manager-decompile-1202: b — Decompile it anyway". Option b's detail on the card: "An agent downloads the free ILSpy command-line decompiler, decompiles the app in a scratch folder without running it, and reports how it builds the button request; HP library code is read in doing so (R32)." Read first: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2476_ANALYSIS.md` whole (the identification: .NET Framework 4.6, unsigned, HP OXPdLib 1.7.2 merged in), and its copy of the file at `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s363/d2476/in/ButtonManager.exe` (sha256 `1555ed63...f636b313` as B2476 printed; re-hash it).
+
+## The one download this ruling allows
+`ICSharpCode.ILSpyCmd` from nuget.org, installed with the OXPd project's drive-local dotnet (`/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools/dotnet/dotnet`) as `dotnet tool install ICSharpCode.ILSpyCmd --tool-path '<scratch>/tools'` (a tool path inside your scratch, never global, never `~/.dotnet`). Print the installed version and the package's sha512 or the restore log lines. If it needs `DOTNET_ROLL_FORWARD=Major` to run on the 10.0.404 SDK, set it for that command only. No other download of any kind. If the install fails, STOP and report the exact error.
+
+## The work
+1. Copy the exe into a NEW empty `<scratch>/in/` (`cp -n`, hashes equal). Decompile the copy to `<scratch>/decompiled/` with ilspycmd (it reads metadata and IL; it does not run the program). **Never execute the exe, never load it into a process that runs its code.**
+2. Report, citing decompiled file and line for each: (a) how a home-screen button is created, updated and removed (the `RegisterTopLevelButton` / `UnregisterTopLevelButton` / `GetTopLevelButtonRecords` calls, every request field and how it is filled, defaults included: icon format and size, position, browser target, credentials, `initialPostQueryFormatString` macros); (b) how it connects and signs in (URL, port, SOAP version, WS-Addressing version, auth scheme, which user, its TLS certificate check); (c) the Web Jetadmin export format (its file layout); (d) anything it does that our client (`src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Writer.cs` at OXPd main, read via `gh api -X GET` under `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'`) does differently, as a table: field or behaviour, HP's tool, ours, matters for the M577 test (yes/no, why).
+3. **Licence (R32):** quote any licence or copyright text the decompiled code or its embedded resources carry. Do NOT copy HP library source into any project file or our briefs beyond short quotes needed to cite a behaviour; the decompiled tree stays in your scratch.
+
+## Fences
+No `cd`; quote every path. Never send stderr to /dev/null. No write outside your two paths. No message to any person. No secret value printed: credential fields by name only. Report everything not tested.

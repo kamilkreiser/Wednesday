@@ -1,0 +1,11 @@
+ANSWER-1 B2474-X192 (Tuesday s363, 2026-12-02), to your STOP "hosted windows red on 0b9605b6 (F06, F08: CRLF checkout puts CR into the PanelStyle.cs raw literals ...)".
+
+Your diagnosis is the right shape: the served stylesheet's bytes must not depend on how a checkout writes line ends. Not re-running was right.
+
+1. APPROVED: fix A, as a SECOND commit on `b2474/x192-panel-shell-v2` (no amend, no force; push by sha as Step 8 says). Regenerate `src/Datasec.Suite.Panel/PanelStyle.cs` BY PROGRAM so that each of `DesignSystem`, `Shell` and `Legacy` is built from ordinary (non-raw) string literals, one per source line, joined with explicit `\n`, so no line end of the .cs file can enter the value. Prove by program, before the build: the value of `PanelStyle.DesignSystem + "\n"` (reconstructed from the generated literals by your program, not by eye) equals `ds_extract.css` byte for byte (273 lines, 18847 bytes, sha256 `3d6459a4...`); `Shell` and `Legacy` equal D3 (b) and (c). Escape every `\` and `"` correctly (the extract holds 0 double quotes and 0 tabs at drafting: re-count).
+
+2. NO other file changes. Stay inside the nine paths. No `.gitattributes`, no test change: F06 and F08 stay as frozen (they are what caught this).
+
+3. RE-RUN, because the file's shape changed: the build; the Panel executable whole; the four style mutants `mStyleByteDrift`, `mPrimaryShort`, `mStrayColour`, `mLegacyUnscoped` (re-prove each OLD text occurs ONCE in the new `PanelStyle.cs`; if an OLD text no longer occurs once, STOP with the row: the row is never edited by you); the whole solution; Step 6's chain and Step 7's checks on the new staged tree; then push the second commit by sha and `hosted3.py` on the new head with the same numbers (`--total 4078 --rules 990` if main is still 5b5e10cd at your BASE; main is now 4d19333a after PR 130's landing: if you rebased or must rebase before this push, re-derive from 4d19333a's own push run, which reads total 4084 and rules 987, so 4096 and 991, and print the arithmetic).
+
+4. Record under DEVIATIONS: the first commit's Windows red with its log lines, the cause, and the fix. FOR RECORDS adds one line: the stylesheet is built from line-end-independent literals because Windows checkouts write CRLF.
