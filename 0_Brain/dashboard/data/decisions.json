@@ -100128,7 +100128,7 @@
   "id": "datasec-oxpd-oxpdlib-check-failed-1202",
   "client_project": "Datasec/OXPd",
   "title": "OXPd: HP's OXPdLib could not connect to the M577; keep our own client for older printers?",
-  "bluf": "Datasec/OXPd. The check you asked for ran this morning and OXPdLib FAILED: it could not set up the printer's secure connection on port 7627 (a trust error), both with its defaults and with the printer's own certificate pinned, which its SOAP channel ignored. In the same minutes our own client read the M577 normally (model, firmware, serial). This matches HP's own forum report of OXPdLib failing secure connections on newer .NET, still unresolved. I recommend c, since you lean towards OXPdLib: one more short check by an agent for a PUBLIC setting that makes OXPdLib trust the printer's own certificate (HP's documentation names none; not tested beyond it); if it finds none or it still fails, the adapter stays on our own client (a), which your note of 23 November (C-74) already covers. Changing the library's insides is not allowed by HP's licence, so that is not on offer.",
+  "bluf": "Datasec/OXPd. Your question, answered: the process was followed for what was done, and the failure is our side, not the printer. HP's strict deploy steps (signed packages, approval) are for OXPd 2 printers; for 1.x HP's own support says nothing is installed or signed on the device, and the check installed nothing. The error is this Mac's .NET rejecting the printer's certificate (its name does not match the address and the chain is not trusted), not the printer refusing; our own client read the same printer on the same port seconds earlier. Confidence about 85 to 90%. HP's library gives no setting we can reach to trust that certificate on port 7627, and HP's own fix is a CA-issued certificate on the printer, which is a change to the printer. I recommend c: two cheap reads first, a full search of HP's library documentation for a public trust setting and one TLS handshake read that shows the printer certificate's name and issuer (no change to the printer); then a short answer with what would make OXPdLib work. Until then the adapter stays on our own client.",
   "default_action": "c: the one more check runs (reads only); if it fails, the adapter stays on our own client and nothing goes to HP.",
   "options": [
    {
@@ -100144,7 +100144,7 @@
    {
     "key": "c",
     "label": "One more check",
-    "detail": "An agent looks for a PUBLIC OXPdLib or .NET setting that trusts the printer's own certificate, and makes one more read only if it finds one; otherwise a."
+    "detail": "Two reads, nothing changed on the printer: search HP's library documentation for a public trust setting, and one TLS handshake read of the printer's certificate (name, issuer). Then a short answer: what would make OXPdLib work, and its cost. Until then a."
    }
   ],
   "recommended": "c",
@@ -100263,6 +100263,21 @@
    "CARD datasec-oxpd-screen-design-review-back-1202",
    "CARD datasec-oxpd-host-cert-watch-1202",
    "CARD datasec-oxpd-q32-oxpdlib-or-own-client-1202"
-  ]
+  ],
+  "amendments": [
+   {
+    "ts": "2026-12-02T12:23:04.071321+11:00",
+    "reason": "Kam's 12:14 note asked whether HP's deploy process was followed and whether the failure is our method or the printer; analysis B2448 (tuesday/briefs/2026-12-02_B2448_ANALYSIS.md) answers it, checked at source by Tuesday (C1:405, the l02 log)",
+    "changed": [
+     "bluf",
+     "option:c"
+    ],
+    "before": {
+     "bluf": "Datasec/OXPd. The check you asked for ran this morning and OXPdLib FAILED: it could not set up the printer's secure connection on port 7627 (a trust error), both with its defaults and with the printer's own certificate pinned, which its SOAP channel ignored. In the same minutes our own client read the M577 normally (model, firmware, serial). This matches HP's own forum report of OXPdLib failing secure connections on newer .NET, still unresolved. I recommend c, since you lean towards OXPdLib: one more short check by an agent for a PUBLIC setting that makes OXPdLib trust the printer's own certificate (HP's documentation names none; not tested beyond it); if it finds none or it still fails, the adapter stays on our own client (a), which your note of 23 November (C-74) already covers. Changing the library's insides is not allowed by HP's licence, so that is not on offer.",
+     "option:c": "An agent looks for a PUBLIC OXPdLib or .NET setting that trusts the printer's own certificate, and makes one more read only if it finds one; otherwise a."
+    }
+   }
+  ],
+  "amended_ts": "2026-12-02T12:23:04.071354+11:00"
  }
 ]
