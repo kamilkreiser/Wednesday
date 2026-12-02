@@ -1,0 +1,110 @@
+dbff4251 | gh api -X GET repos/datasecau/Reporting_Dashboard_Au/commits/15e5c1c0.../check-runs --jq names=conclusions (05:3x) -> 11 runs: audit-production-deps=success, build=success, scan=success, six Analyze=success, build=skipped, deploy=skipped
+2f60a585 | /usr/bin/grep -c -i -E 'claude-(opus|sonnet|haiku)|BRIEF_SEAT_LEVEL' NexusAI/CLAUDE.md -> 0
+e0134689 | /usr/bin/grep -c -i 'nexusai' NexusAI/CLAUDE.md -> 21 (positive control)
+fd55a2d1 | gh api -X GET .../git/ref/heads/main --jq .object.sha (05:21:51) -> 15e5c1c0cb186f50ce38d21776fbe97ea6c0033c
+383a5c63 | gh api -X GET .../contents/.github/workflows/deploy-demo.yml?ref=15e5c1c0 --jq .sha -> 597b3487c59e73fa8ffb518578a3e044a80a47e4 (= git hash-object of the raw file); awk on/jobs: lines 26-32 push main + paths-ignore **.md, docs/**, tests/**; grep -n CI_DEPLOY_ENABLED -> lines 16 (comment), 53, 91
+ad86405a | gh api -X GET .../actions/workflows/deploy-demo.yml/runs?per_page=5 -> 46808001495 15e5c1c0, 46780963395 f2981bd1, 46758385475 d7105916, 46697835808 768b7c1c, 46673377942 2a6363b7: all push completed skipped; .../actions/variables --jq .total_count -> 0
+d005c605 | gh api -X GET .../pulls/288 --jq merge_commit_sha -> f2981bd177fa0fd341371fc9e13b05bb9283b105 (merged 2026-12-02T00:41:01Z, tar 8 kit); its deploy-demo run 46780963395 -> skipped
+cf1e20ea | python over package-lock.json at 15e5c1c0 (617 entries): keys ending node_modules/cross-spawn -> exactly 1, node_modules/cross-spawn 7.0.6 dev
+ace17962 | /usr/bin/grep -n -F '"node_modules/cross-spawn"' package-lock.json at 15e5c1c0 -> 2953 only; awk NR==2954 -> '      "version": "7.0.6",'
+b28a9925 | TRIAL in trial/upd (copy of main's two files): /usr/bin/env -C <dir> npm update cross-spawn --package-lock-only --no-audit --no-fund -> rc 0, 'up to date in 176ms' + install-scripts warning (fsevents@2.3.3, fsevents@2.3.2, sqlite3@6.0.1); cmp package.json rc 0; numstat 3 3; blob bb714b0544ea5dd44f474ef8bae0870fdca575dd
+e1944c2b | TRIAL upd.out -> 'npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:' then fsevents@2.3.3, fsevents@2.3.2, sqlite3@6.0.1
+548bff5f | TRIAL: cmp main/package.json trial/upd/package.json -> rc 0; ctl: npm --prefix trial/ctl install --package-lock-only --ignore-scripts --no-audit --no-fund rc 0, cmp main lock vs ctl lock rc 0
+a96a7d67 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+663d5849 | drafter read lib/parse.js of the 7.0.6 and 7.1.2 tarballs (npm pack): 7.0.6 line 27-30 'function parseNonShell(parsed) {' / 'if (!isWin) {' / 'return parsed;'; 7.1.2 lines 44-47 the same; git diff --no-index index.js 7.0.6 vs 7.1.2 rc 0, lib/enoent.js rc 0 (byte-equal)
+f3ab6a25 | verify-suite.sh at 15e5c1c0 lines 307-310 (grep -n): jest rc, success=false, FAILED, passed != total fail lines; jcompare checks success true (word, not a seat literal)
+c35287a2 | /usr/bin/grep -n -E '"(tests|suites)"' scripts/verify-expected-counts.json at 15e5c1c0 (blob b3a69d85557ffe768dae268ddc920b00b25c3c4a) -> 4: "tests": 6901,
+ea89eabf | same grep -> 5: "suites": 446
+671eddf1 | same grep -> line 4 "tests": 6901 and line 5 "suites": 446
+5441d4c9 | shasum -a 256 session-tools/nexusai-lock.sh (05:26:50) -> 46ee88418749597e339d76fdb231fd2c22b2788580dcf0d41c33f5b01280f9b3
+4563292f | od -c locks-laptop-1017/slots-jest -> '2  \n' (2 bytes)
+cee751b1 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+87844da1 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+54f357c5 | for each origin b24* head: gh api -X GET compare/15e5c1c0...<sha> --jq files[].filename select(test("package")) -> empty for all six; b2419a diverged ahead 2 behind 13, others behind (ahead 0)
+729854b3 | python3 -I -B lockcheck2509c.py main lock, trial lock -> last line LOCKCHECK PASS (rc 0); controls: main vs main -> LOCKCHECK FAIL rc 1; planted execa 5.1.2 -> LOCKCHECK FAIL rc 1
+1a3aeee7 | names2252.py | xargs -0 static2509c.py <stand-in repo, expected lock staged> C-A msg-A.txt -> 19 OK lines, last line STATIC C-A PASS; planted message + staged package.json -> 5 FAIL, STATIC C-A FAIL
+762ff67e | gh api -X GET .../dependabot/alerts/151 -> state open, GHSA-ghv9-86vm-4v8m, cross-spawn, '>= 7.0.0, < 7.1.0', first patched 7.1.0 (saved alert151.json)
+1648a0a6 | state value Dependabot uses for a closed-by-fix alert: paged all-state list -> 121 rows read 'fixed' (control: 1 'open', alert 151); post-landing reading is Tuesday's
+4e557b15 | jq.py issue <NexusAI> RD-1077 (05:27:00) -> '## RD-1077 To Do Dev-only: cross-spawn 7.0.6 ...'
+b9b36e24 | /usr/bin/grep -c -i 'cross-spawn' over CLARIFICATIONS.md, HISTORY.md, 2_Project_Files/BACKLOG.md, 2_Project_Files/JIRA.md -> 0 0 0 0 (controls 'RD-' 1378 31 5 60)
+ec00ac2c | /usr/bin/grep -c -i 'GHSA-ghv9' over the same four -> 0 0 0 0
+d7eb626f | /usr/bin/grep -c -i 'RD-1077' over the same four -> 0 0 0 0
+81389a5d | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+08d990c8 | ls -d NexusAI/.tools/b2430 -> present; ls -d .tools/b2509c, b2509c-nodot, Briefs/2026-12-03_B2509C_STATUS.md -> 'No such file or directory' each
+bfb992e1 | gh api -X GET user --jq .login | /usr/bin/grep -c -i datasec under that GH_CONFIG_DIR (05:21:51) -> 1
+d6e9afc7 | gh api -X GET .../git/matching-refs/heads/b2509 --jq length -> 0
+ef38ce01 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+a4ef306d | gh api -X GET .../git/matching-refs/heads/b2430 --jq length -> 1
+9040cc0c | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+65f5cd2f | PREDICTED for the seat's clone path (it holds one dot-segment, '.tools'); the drafter's arithmetic: the path /Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/.tools/b2509c/clone has 1 segment starting with '.'
+d68a3aa9 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+b94193c1 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+269bef3a | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+6bd205bc | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+91cf6e6d | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+d092967a | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+9559b3ee | not a match literal: the command the seat prints in READY; its output is the seat's (equal to its configured email)
+074ea00b | check-run names on main 15e5c1c0 -> build=success and audit-production-deps=success among 11
+e9ec5954 | same read -> audit-production-deps=success
+e56e3972 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+7631f0b2 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+3b2586cd | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+767504d8 | jrun2509c.sh label case: bash jrun2509c.sh foo /x -> 'REFUSED: label' rc 2 (labels base|head only)
+877ef94e | same refusal test; head is the second accepted label
+d53d085c | node -v with the PATH of Step 1 (05:22:39) -> v24.22.2
+1f281836 | node -v -> v24.22.2
+f7d7c7d6 | npm -v -> 11.19.1
+d13c2e1e | npm -v -> 11.19.1
+4237a0f2 | cat .tools/b2095/runlane.sh line 2 -> export NEXUSAI_LOCK_BASE='/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/session-tools/locks-laptop-1017'; ls -la that folder -> queue-docker, queue-jest, released, slots-jest
+4afe67d1 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+74951967 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+31040b32 | ls NexusAI/.tools/b2430 -> _quarantine aud clone cq frozen logs raw run-verify-plain.sh statusadd.py wt (clone present; identity lengths are the seat's read)
+6832a7ef | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+fd750f5f | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+511a0210 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+b3a8d15d | TRIAL: bash audit2509c.sh aud2/base base; /usr/bin/grep -c '^ADV ' -> 1: 'ADV cross-spawn GHSA-ghv9-86vm-4v8m critical >=7.0.0 <7.1.0'; audit-high rc=1, npm-audit rc=0, audit-prod rc=0
+1ed2845c | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+90db84c4 | TRIAL: the update changed package-lock.json only (cmp package.json rc 0); the seat's porcelain is its own read (PREDICTED ' M package-lock.json')
+e1d172cb | npm view cross-spawn@7.1.2 dist.integrity -> sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg== = lockcheck INTEGRITY line
+842089f4 | TRIAL: bash audit2509c.sh aud2/head head -> 'audit2509c head audit-high rc=0'
+72c16351 | TRIAL aud2-head.out: no ADV line printed (count 0); control over aud2-base.out 1
+13ee1780 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+f9a5333e | TRIAL aud2-head.out -> 'audit2509c FULL counts {"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}'
+bfd2e96c | TRIAL aud2-head.out -> 'audit2509c head npm-audit rc=0' and 'audit2509c head audit-prod rc=0'
+1c3a0fab | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+b1d29822 | python3 -I -B names2252.py session-tools/b1375/scanlib1114.py 2> names.err -> 'names2252 count 4'
+f3043d84 | static-A.out on the stand-in: /usr/bin/grep -c '^OK ' -> 19; last line STATIC C-A PASS
+783961dd | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+04850670 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+5c8b4d8c | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+185ac892 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+a436669a | shasum -a 256 frozen/msg-A.txt -> 5d6ff395...; wc -l -> 24; static2509c 'message names the version npm wrote 7.1.2' OK
+03379155 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+e3f8a9f0 | TRIAL: diff <(tail -n +2 trial/ib.prodtree.txt) <(tail -n +2 trial/ih.prodtree.txt) -> no output, rc 0 (510 lines each)
+fbd519a9 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+3a844829 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+4e0dcd84 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+eb2541a9 | PREDICTED for the seat's jrun line 'cross-spawn in tree <v>': TRIAL ex2509c ib/ih printed cross-spawn 7.0.6 (base lock) and 7.1.2 (trial lock) from the same node -p read jrun uses
+3a1638fc | same: 7.1.2 at the trial head
+f5bb2997 | jcompare2509c.py on the saved b1739 pair -> COMPARE PASS with 'controls: flip (0, 1, 0) | drop (1, 0, 0) | add (0, 0, 1)'; planted fail -> COMPARE FAIL; wrong tree -> COMPARE FAIL ('387 outside'). The seat's compare.out is UNMEASURED (no jest run by the drafter)
+41acc69e | not run by the drafter (no jest run); B2430 STATUS line 223 relays 'EADDRINUSE count 0 (control: VERDICT count 1)' for its plain verify: RELAYED
+e8d52950 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+fd4c0549 | pr_codeql_check.sh header (sed -n 1,30p) -> '# rc 0 pass | rc 1 would block (KEPT high+ or NEW high+) | rc 2 tool error.'
+cc422b2f | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+fee75047 | gh api -X GET .../git/matching-refs/heads/b2509 --jq length (05:2x) -> 0
+b7f79fa8 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+8a345692 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+30946cb1 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+10f28465 | RELAYED: kit B2430 PUSH step names this command; B2430 STATUS reports gitleaks-range.out clean; /opt/homebrew/bin/gitleaks version -> 8.30.1. Not run by the drafter on this change
+e718f05e | RELAYED from B2430 STATUS line 135 ('no leaks found' on its staged diff with gitleaks 8.30.1); the seat's run is its own
+1a0bb77e | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+8d5eb317 | cat -n npm-audit.yml at 15e5c1c0 -> lines 8-10 'on:' 'push:' "branches: ['**']"; lines 44, 46 the audit and audit-prod commands
+3060cdf0 | npm-audit.yml line 20 'name: audit-production-deps'; at main 15e5c1c0 that check read success
+0ae38278 | PREDICTED success: TRIAL audit2509c head npm-audit rc=0, audit-prod rc=0 on the trial lock
+31901604 | build.yml at 15e5c1c0 line 93 -> 'run: npm run verify -- --maxWorkers=2'
+7173d69c | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+ed998b5e | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+1cd52207 | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+45aa655f | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
+863a7395 | ls tuesday/briefs | /usr/bin/grep -c 'SEAT-N215_nexusai-cross' -> 2 after --init (this kit and its .measured); the .pre-stamp copy is Tuesday's
+6d2ecafb | not a match literal (a word, command, path or fragment between code spans that the seat types; no count or output is claimed)
