@@ -38,4 +38,7 @@ lock="$HERE/log/.night_run.lock/pid"; running="idle"; [ -f "$lock" ] && kill -0 
 LINE="Ornith daily receipt for $DAY: $rounds model rounds — $pass passes, $fail fail rounds (harness/brief rounds included), $unresolved_n ticket(s) still unresolved${unresolved:+ ($unresolved)}, $refused build-refusals; $newtoday new pins held today; $pins pins across $tickets tickets held for Sunday in total ($files files); $rows harness improvement rows written today; the model is $running now; Claude allowance at ${gauge}%."
 [ "$retracted" -gt 0 ] && LINE="$LINE $retracted verdict(s) stand retracted in done.md."
 echo "$LINE"
-if [ "$POST" = 1 ]; then if [ "${RECEIPT_DRY:-0}" = 1 ]; then echo "DRY (would post): $LINE"; else bash "$W/2_Project_Files/tools/chat_reply.sh" "$LINE" > /dev/null 2>&1 && echo "posted to the panel" || echo "post FAILED" >&2; fi; fi
+# B2530 (2026-12-03, Tuesday's ruling): every number in LINE is counted above at run time, so the post names that
+# listing as COUNT_SOURCE (chat_reply.sh refuses a count without one, rc 6). A literal; it goes to the receipt, not the message.
+RECEIPT_COUNT_SOURCE='daily_receipt.sh at run time: grep of local-model/night/done.md rows "| done <day> ", ls of night/READY_* filenames, grep of local-model/IMPROVEMENTS.md rows for the day, usage_wednesday.json pct'
+if [ "$POST" = 1 ]; then if [ "${RECEIPT_DRY:-0}" = 1 ]; then echo "DRY (would post): $LINE"; else COUNT_SOURCE="$RECEIPT_COUNT_SOURCE" bash "$W/2_Project_Files/tools/chat_reply.sh" "$LINE" > /dev/null 2>&1 && echo "posted to the panel" || echo "post FAILED" >&2; fi; fi

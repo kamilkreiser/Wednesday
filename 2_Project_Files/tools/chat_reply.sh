@@ -167,6 +167,26 @@ if [ "$_ab_rc" -ne 0 ]; then
     exit 6
   fi
 fi
+# ── A COUNT NAMES ITS LISTING (B2530, Tuesday s368 2026-12-03; ledger w=3 REGRESSION: boot-greeting counts
+# to Kam s346 11-30, s365 12-02, s368 12-03, plus s357/s358 count rows; lesson 2026-08-15_a-cap-is-never-neutral.md) ──
+# A NUMBER within three words before agent(s)/seat(s)/card(s)/PR(s)/pull request(s)/ticket(s)/item(s) wait/page(s)
+# REFUSES the send (rc 6) unless COUNT_SOURCE='<the listing the number came from>' is set (non-blank). With it set the
+# message is NOT changed; "COUNT_SOURCE: <value>" goes to stderr as the receipt. A checker that errors also refuses.
+# Sits before every write (stream, live board, file drawer) and before CHAT_DRY, so a dry run shows the refusal too.
+_cs_hits="$(printf '%s' "$MSG" | python3 "$SELF_DIR/count_source_check.py")"; _cs_rc=$?
+_cs_src="$(printf '%s' "${COUNT_SOURCE:-}" | tr -d '[:space:]')"
+if [ "$_cs_rc" -eq 10 ] && [ -n "$_cs_src" ]; then
+  echo "chat_reply: count [$(printf '%s' "$_cs_hits" | paste -sd ';' -)] sent on COUNT_SOURCE: $COUNT_SOURCE" >&2
+elif [ "$_cs_rc" -eq 10 ]; then
+  echo "chat_reply: REFUSED (rc 6) — a count without its source: [$(printf '%s' "$_cs_hits" | paste -sd ';' -)]" >&2
+  echo "  Nothing was posted, no file shared. A count to Kam must name the listing it came from (ledger w=3, B2530)." >&2
+  echo "  Fix: run the listing now and re-send with COUNT_SOURCE='<command + time: result>'," >&2
+  echo "  e.g. COUNT_SOURCE='tmux list-panes 10:17: 2 Datasec panes' — or say it without the number." >&2
+  exit 6
+elif [ "$_cs_rc" -ne 0 ]; then
+  echo "chat_reply: REFUSED (rc 6) — count_source_check.py itself FAILED (rc=$_cs_rc); nothing was posted." >&2
+  exit 6
+fi
 # ADVISORY (Friday ledger w=3, 2026-09-27): flag a COUNT typed beside the list it counts when they disagree
 # ("Five tickets depend on this answer (HPSM-12/19/25/32/35/41)" — six). Same contract: stderr only, never blocks,
 # never changes the exit code. Arms: 2_Project_Files/tests/count_list_check_arms.sh

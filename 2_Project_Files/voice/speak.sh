@@ -49,6 +49,32 @@ if [ -n "$SEAT_LOG_DIR" ]; then
 else
   echo "speak: seat note directory not resolved — fell back to logging in the shared $LOG_DIR" >&2
 fi
+
+# ── A COUNT NAMES ITS LISTING (B2530, Tuesday s368 2026-12-03; ledger w=3 REGRESSION: boot-greeting
+# counts to Kam s346 11-30, s365 12-02, s368 12-03; lesson 2026-08-15_a-cap-is-never-neutral.md) ──
+# A message holding a NUMBER within three words before agent(s)/seat(s)/card(s)/PR(s)/pull request(s)/
+# ticket(s)/item(s) wait/page(s) is REFUSED (rc 6, nothing logged as spoken, nothing spoken) unless
+# COUNT_SOURCE='<the listing the number came from>' is set; then the message is unchanged and a
+# "COUNT_SOURCE: <value>" line goes to .spoken.log. Runs BEFORE the [spoken] log line and the mute /
+# browser-speaks / quiet-hours branches, so every path is covered. This is the ALERTING channel, so a
+# checker that itself errors (rc not 0/10) WARNS loudly and lets the message through — it never mutes Wednesday.
+CS_CHECK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/count_source_check.py"
+_cs_hits="$(printf '%s' "$MSG" | python3 "$CS_CHECK")"; _cs_rc=$?
+_cs_src="$(printf '%s' "${COUNT_SOURCE:-}" | tr -d '[:space:]')"
+if [ "$_cs_rc" -eq 10 ]; then
+  if [ -n "$_cs_src" ]; then
+    printf '%s COUNT_SOURCE: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$COUNT_SOURCE" >> "$LOG_DIR/.spoken.log" || echo "speak: could not write the COUNT_SOURCE line to $LOG_DIR/.spoken.log" >&2
+    echo "speak: count [$(printf '%s' "$_cs_hits" | paste -sd ';' -)] passed on COUNT_SOURCE: $COUNT_SOURCE" >&2
+  else
+    echo "speak: REFUSED (rc 6) — a count without its source: [$(printf '%s' "$_cs_hits" | paste -sd ';' -)]" >&2
+    echo "  Nothing was spoken or logged. A count to Kam must name the listing it came from (ledger w=3, B2530)." >&2
+    echo "  Fix: run the listing now and re-send with COUNT_SOURCE='<command + time: result>'," >&2
+    echo "  e.g. COUNT_SOURCE='tmux list-panes 10:17: 2 Datasec panes' — or say it without the number." >&2
+    exit 6
+  fi
+elif [ "$_cs_rc" -ne 0 ]; then
+  echo "speak: ⚠ count_source_check.py FAILED (rc=$_cs_rc, $CS_CHECK) — count guard NOT applied to this message" >&2
+fi
 printf '%s [spoken] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$MSG" >> "$LOG_DIR/.spoken.log" 2>/dev/null || true
 
 if [ "${WEDNESDAY_MUTE:-0}" = "1" ]; then

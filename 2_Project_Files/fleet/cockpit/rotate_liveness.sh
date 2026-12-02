@@ -258,17 +258,21 @@ else
   PANEL="${SEAT_NAME}: pane loss during my rotation ($(date '+%H:%M')) — $WHAT. No relaunch (session alive). Alarm: $(basename "$ALARM")."
 fi
 
+# B2530 (2026-12-03, Tuesday's ruling: never let the count guard silence an alarm): every number in SPOKEN/PANEL
+# is counted HERE, at fire time, so each call names that listing as COUNT_SOURCE (speak.sh/chat_reply.sh refuse a
+# count without one, rc 6). The value is a literal; it adds nothing to the message, it only goes to the receipt.
+LIVENESS_COUNT_SOURCE='rotate_liveness.sh at fire time: tmux has-session + list-panes -s on the respawned session, compared row by row with the rotate_before_<ts>.txt pane inventory and pane_agent_live.sh per pane (same lists as the ROTATE_LOSS_<ts>.txt alarm file)'
 # speak + mirror. TEST MODE never reaches the real scripts.
 if [ "$TEST_MODE" = 1 ]; then
   if [ -n "$STUB_DIR" ] && [ -x "$STUB_DIR/speak.sh" ]; then
-    WEDNESDAY_SPEAK_URGENT=1 WEDNESDAY_SPEAK_LOCAL=1 bash "$STUB_DIR/speak.sh" "$SPOKEN" >>"$LOG" 2>&1 || log "speak STUB failed rc=$?"
+    COUNT_SOURCE="$LIVENESS_COUNT_SOURCE" WEDNESDAY_SPEAK_URGENT=1 WEDNESDAY_SPEAK_LOCAL=1 bash "$STUB_DIR/speak.sh" "$SPOKEN" >>"$LOG" 2>&1 || log "speak STUB failed rc=$?"
   else log "test mode: speak.sh stub missing in '${STUB_DIR:-unset}' — speak SKIPPED (never the production action from a test)"; fi
   if [ -n "$STUB_DIR" ] && [ -x "$STUB_DIR/chat_reply.sh" ]; then
-    bash "$STUB_DIR/chat_reply.sh" --project WED "$PANEL" >>"$LOG" 2>&1 || log "chat_reply STUB failed rc=$?"
+    COUNT_SOURCE="$LIVENESS_COUNT_SOURCE" bash "$STUB_DIR/chat_reply.sh" --project WED "$PANEL" >>"$LOG" 2>&1 || log "chat_reply STUB failed rc=$?"
   else log "test mode: chat_reply.sh stub missing in '${STUB_DIR:-unset}' — panel mirror SKIPPED (never the production action from a test)"; fi
 else
-  WEDNESDAY_SPEAK_URGENT=1 WEDNESDAY_SPEAK_LOCAL=1 bash "$PROJECT_DIR/2_Project_Files/voice/speak.sh" "$SPOKEN" >>"$LOG" 2>&1 || log "speak failed rc=$? (see log)"
-  bash "$PROJECT_DIR/2_Project_Files/tools/chat_reply.sh" --project WED "$PANEL" >>"$LOG" 2>&1 || log "panel mirror failed rc=$? (see log)"
+  COUNT_SOURCE="$LIVENESS_COUNT_SOURCE" WEDNESDAY_SPEAK_URGENT=1 WEDNESDAY_SPEAK_LOCAL=1 bash "$PROJECT_DIR/2_Project_Files/voice/speak.sh" "$SPOKEN" >>"$LOG" 2>&1 || log "speak failed rc=$? (see log)"
+  COUNT_SOURCE="$LIVENESS_COUNT_SOURCE" bash "$PROJECT_DIR/2_Project_Files/tools/chat_reply.sh" --project WED "$PANEL" >>"$LOG" 2>&1 || log "panel mirror failed rc=$? (see log)"
 fi
 
 # relaunch the COORDINATOR only, and only when the whole session is gone
