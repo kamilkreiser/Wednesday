@@ -1,0 +1,36 @@
+TITLE: OXPd panel OneDrive: the folder list, scan and print pages on the design system by profile inside the shell frame, added beside the served pages; the list paged at the rows the frame shows; cells
+BASE: main (a62cbf97e0149246723902294eb99571c20a7c36 at the gate's read; the branch was cut from c1feee8270158d10695a9ec3f1ee6bf36cf43508, compare main...head diverged ahead 1 behind 1, no shared path)
+HEAD: b2481/x194-panel-onedrive-v2 2d0f40346efe96ffc36396bec1d8a7c2b45a5aad
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/OneDrive/BrowsePage.cs`: adds `PageSize(PanelProfile)` (Compact 2, Standard 5, Large 7) and `Render(FolderView, PanelProfile)`. The v2 folder page is the shell's frame at one profile: one row per entry with its type tag and name, a folder's name links its page, a PDF's name and its visible Print button link its print page, Up one folder and Next in the footer's left place, Scan to this folder as the primary action. The profile is read first; every handle is checked before any text is built; more entries than the page size is refused. Lines added only: the served overload, `MaxEntries` (25) and `Address` are unchanged.
+- `src/Datasec.Suite.Panel/Apps/OneDrive/ScanPage.cs` and `PrintPage.cs`: each adds a `Render` overload taking a `PanelProfile`. One card with the place or the document, Cancel in the footer's left place, and the same POST form (the folder or the document, and the form key) as the primary action. Print stays PDF only. Lines added only.
+- `src/Datasec.Suite.Panel/Apps/OneDrive/OneDriveStrings.cs` (new): the folder's one text, `Next`, in the per-app strings pattern. It is none of the module's texts; no shell text is added.
+- `src/Datasec.Suite.Panel/Apps/OneDrive/README.md` (new): both forms of each page, the page size and why, the one text, how the host reads a v2 folder page, the limits and what is not built.
+- `tests/Datasec.Suite.Panel.OneDrive.Tests/OneDriveV2Tests.cs` (new): cells OV01 to OV13, 10 facts and 3 theories with 9 rows, so 19 cases. The Standard folder, scan and print pages are pinned whole as ordinary string literals; the page size and the control heights are read from the design system's stylesheet text.
+- `tests/Datasec.Suite.Panel.OneDrive.Tests/PageScan.cs`: becomes the panel tests' copy as it stood at the branch's base, byte for byte, which admits `div` (the shell's frame).
+
+No other file changes: no root file of the panel module, no other app folder, no Server file, no project, lock or solution file, no package, no `Directory.*` file, no workflow. Nothing calls the new overloads outside the new test file, and the host still serves the landed pages.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the committed code: the Standard page size changed, the profile not read first, Print offered on any file, the Print button left out, the scan link not primary, Up linked to the current folder, a name wrapped inside its link, the scan form without its key, the print form without its file, the served folder page's Up link changed, and the folder's text changed. Each turned its expected cells red: `MUTANTS: 11 of 11 MATCH, 11 of 11 undone equal`.
+- The three landed files keep every line: 0 removed lines each, and every line of each at the base occurs in order in the new file.
+- At this head the OneDrive panel test executable reads `Total: 54, Failed: 0` (35 before, plus 19).
+- CI on this head (run 46842503642, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4118`, `failed: 0`, `succeeded: 4114`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `c1feee82` read `total: 4099`; the 19 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4118`, `failed: 0`, `succeeded: 4097`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file was added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (1003 files)` (1000 + the three new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The v2 pages are not served. The host serves the landed pages until its OneDrive switch passes a profile and pages by `BrowsePage.PageSize`.
+- The sizes are the design system's px, provisional until the M577 is measured. No page has been drawn by the panel browser or shown on a printer.
+- At the Large profile the list keeps the design's split beside a preview pane that is not built, so the right-hand column stays empty and names are cut sooner than at Standard.
+- The type tag shows `Folder` or `File`, not the file's format. Print stays PDF only. No size, date or count reaches a row, and the page count is not shown.
+- Not built: the Select mode, tiles, the menu, item actions and rename, search, shared library sites and libraries, the library fields, and the scan's file name, sides, preview and options.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 2d0f40346efe96ffc36396bec1d8a7c2b45a5aad
