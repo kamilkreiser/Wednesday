@@ -36,6 +36,10 @@
 # his ring + this seat's key). The att=N flag is real for [live] rows; --fetch-attachments <dir> downloads + decrypts them
 # with this seat's key (dashboard-cloud/seat/get_files.py --fetch) and prints the local paths under each message.
 #
+# FETCH-SINCE FIX (B2528, 2026-12-03; ledger _ledger_laptop_datasec.md rows s359 2026-12-02 + s367 2026-12-03, w=2): the fetch
+# passed no --since/--limit, so get_files.py's default 200-cap over an OLDEST-first listing cut the newest files: "fetched 0", rc 0.
+# Now: fetch only the SHOWN live rows' ids with --since <oldest shown row's UTC minute> --limit 1000; fetched < att sum -> stderr + rc 4.
+#
 # Usage: kam_msgs.sh [n] [--brief] [--source live|local|both] [--fetch-attachments <dir>]   last n Kam messages (default 6)
 set -u
 N=6; MODE=""; SOURCE="${KAM_MSGS_SOURCE:-live}"; FETCH_DIR=""
@@ -58,19 +62,11 @@ if [ "$SOURCE" != "local" ]; then
   # (measured 14:25 today: a 14-day/400 read lost the 02:48Z rows). get_kam_messages warns on stderr if a partition hits the cap.
   LIVE_JSON="$(kam_live_json --limit 1000 --since "$(date -u -v-3d +%Y-%m-%dT%H:%M 2>/dev/null || date -u +%Y-%m-%dT00:00)")" || exit 2
 fi
-FETCHED_JSON="{}"
-if [ -n "$FETCH_DIR" ] && [ "$SOURCE" != "local" ]; then
-  # the ids of the live rows shown are fetched with this seat's key; get_files.py prints one JSON, its rc is the fetch verdict
-  _ids="$(printf '%s' "$LIVE_JSON" | python3 -c 'import json,sys;print(",".join(a["id"] for m in json.load(sys.stdin) for a in m.get("attachments",[])))')"
-  if [ -n "$_ids" ]; then
-    FETCHED_JSON="$("$ROOT/2_Project_Files/dashboard-cloud/.venv/bin/python" "$ROOT/2_Project_Files/dashboard-cloud/seat/get_files.py" --seat "${WED_AGENT:-}" --cert-dir "$ROOT/4_Credentials/dashboard-cloud" --ids "$_ids" --fetch "$FETCH_DIR" --json ${KAM_LIVE_BASE:+--base "$KAM_LIVE_BASE"} ${KAM_LIVE_INCLUDE_SYNTHETIC:+--include-synthetic} 2>"$FETCH_DIR.kam_msgs_fetch.err")" || echo "kam_msgs: ⚠️  attachment fetch reported failures (see $FETCH_DIR.kam_msgs_fetch.err)" >&2
-  fi
-fi
-python3 - "$ROOT" "$N" "$MODE" "$SOURCE" "$LIVE_JSON" "$FETCHED_JSON" <<'PY'
+# SELECTION (B2528): which rows are SHOWN is decided once, here, so the fetch below asks for exactly their attachments.
+# Prints {"total": <rows>, "shown": [<last n rows>]}; the display block reads the same JSON.
+SEL_JSON="$(python3 - "$ROOT" "$N" "$SOURCE" "$LIVE_JSON" <<'PY'
 import json,sys,os,datetime
-root,n,mode,source,live_json=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4],sys.argv[5]
-try: fetched={f["id"]:f for f in json.loads(sys.argv[6]).get("files",[])}
-except Exception: fetched={}
+root,n,source,live_json=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4]
 def utc_minute(ts):
     try: return datetime.datetime.fromisoformat(str(ts).replace("Z","+00:00")).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M")
     except Exception: return str(ts)[:16]
@@ -92,7 +88,26 @@ if source=="both":
     rows=out
 rows.sort(key=lambda m: utc_minute(m.get('ts','')))
 ks=rows[-n:]
-print(f"# source={source}" + (f" · seat={os.environ.get('WED_AGENT','unset')}" if source!='local' else "") + f" · showing last {len(ks)} of {len(rows)} Kam messages")
+print(json.dumps({"total":len(rows),"shown":ks,"oldest_utc_minute":(utc_minute(ks[0].get('ts','')) if ks else "")}, ensure_ascii=False))
+PY
+)" || exit 2
+FETCHED_JSON="{}"
+if [ -n "$FETCH_DIR" ] && [ "$SOURCE" != "local" ]; then
+  # the attachment ids of the SHOWN live rows, fetched with this seat's key. --since = the oldest shown row's UTC minute and
+  # --limit 1000, so the newest files are inside the listing (B2528). get_files.py prints one JSON; its rc is the fetch verdict.
+  _ids="$(printf '%s' "$SEL_JSON" | python3 -c 'import json,sys;print(",".join(a["id"] for m in json.load(sys.stdin)["shown"] if m.get("source")=="live" for a in m.get("attachments",[])))')"
+  _since="$(printf '%s' "$SEL_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["oldest_utc_minute"])')"
+  if [ -n "$_ids" ]; then
+    FETCHED_JSON="$("$ROOT/2_Project_Files/dashboard-cloud/.venv/bin/python" "$ROOT/2_Project_Files/dashboard-cloud/seat/get_files.py" --seat "${WED_AGENT:-}" --cert-dir "$ROOT/4_Credentials/dashboard-cloud" --ids "$_ids" --since "$_since" --limit 1000 --fetch "$FETCH_DIR" --json ${KAM_LIVE_BASE:+--base "$KAM_LIVE_BASE"} ${KAM_LIVE_INCLUDE_SYNTHETIC:+--include-synthetic} 2>"$FETCH_DIR.kam_msgs_fetch.err")" || echo "kam_msgs: ⚠️  attachment fetch reported failures (see $FETCH_DIR.kam_msgs_fetch.err)" >&2
+  fi
+fi
+python3 - "$N" "$MODE" "$SOURCE" "$SEL_JSON" "$FETCHED_JSON" "$FETCH_DIR" <<'PY'
+import json,sys,os
+n,mode,source=int(sys.argv[1]),sys.argv[2],sys.argv[3]
+sel=json.loads(sys.argv[4]); ks=sel["shown"]; total=sel["total"]; fetch_dir=sys.argv[6]
+try: fetched={f["id"]:f for f in json.loads(sys.argv[5]).get("files",[])}
+except Exception: fetched={}
+print(f"# source={source}" + (f" · seat={os.environ.get('WED_AGENT','unset')}" if source!='local' else "") + f" · showing last {len(ks)} of {total} Kam messages")
 if not ks: print('no Kam messages found'); raise SystemExit(0)
 for m in ks:
     ts=m.get('ts','')
@@ -122,4 +137,13 @@ for m in ks:
 # A cap on the store is a frame: say so rather than let a full-length message read as complete.
 capped=[m for m in ks if len(str(m.get('text','')))>=2000]
 if capped: print('WARNING: %d of these are >=2000 chars — the OLD input cap was exactly 2000. If one ends mid-sentence it was truncated at source.' % len(capped))
+# FETCH CHECK (B2528): every attachment of the shown LIVE rows must be fetched (local rows carry paths, nothing to fetch).
+# Printed AFTER the messages so the reader still sees them; rc 4 when fetched < asked.
+if fetch_dir and source!='local':
+    want=[a.get('id') for m in ks if m.get('source')=='live' for a in (m.get('attachments') or [])]
+    got=[i for i in want if (fetched.get(i) or {}).get('fetched')]
+    if len(got)<len(want):
+        sys.stdout.flush()
+        sys.stderr.write('kam_msgs: ⚠️  FETCHED %d OF %d ATTACHMENTS: %s\n' % (len(got), len(want), ",".join(i for i in want if i not in got)))
+        raise SystemExit(4)
 PY
