@@ -1,0 +1,69 @@
+TITLE: OXPd release guard: the pipeline binding keeps a folder as written and never binds one named by an expression or a variable; Dockerfile ADD and non-plain COPY lines are findings; docker image, buildx and builder build are packaging; a guard line is the guard alone; G3 reads more archive variants
+BASE: main
+HEAD: b2513/x210-oa1-release-round2 @ 6698c54e85672c67687a100dafc484c2765fda6a
+---BODY---
+## What changes
+- `build/tests/test_oxpd1_edition.py`: the pipeline helpers that bind a step to the folder its guard judged.
+  - `folder()` keeps a folder as written. It no longer folds case, so `out/Linux` and `out/linux` are different folders. A folder that holds `$` or `%` (and so `${{ }}`) is named by an expression or a variable: its value is not its text, so it is unread.
+  - An upload or packaging step with any unread folder is a finding.
+  - The packaging check reads every Dockerfile line whose instruction is `COPY` or `ADD`, in any case. A line that is not a plain `COPY` of one source to one target makes the step unread, and so a finding: `ADD`, a `COPY` with an option, a `COPY` of two sources, or lower case.
+  - `docker image build`, `docker buildx build` and `docker builder build` are packaging, as `docker build` is.
+  - A guard step judges its folder only when its run line is `python3 -I build/release_guard.py <folder>` (or `python -I`), with the guard's own options alone after it. A line with `|| true`, an `echo` of the guard or a second command judges nothing. The old `GUARD_SCRIPT` constant is removed; its only reader was the old helper.
+  - The upload helper's docstring names the limits of upload detection: `docker buildx build --push`, `docker/build-push-action`, `docker image push` and `az acr build` are not seen as uploads; a step between a guard and an upload may change the folder; a guard step's `if:`, `continue-on-error:` and `working-directory:` keys are not read.
+- `build/release_guard.py`:
+  - Rule G3 also refuses lzip version 0, xar at any header size, squashfs's LZMA variants (`qshs`, `shsq`) and a pipable WIM (`WLPWM` and three zero bytes). A tar without `ustar` is also found when its checksum is the sum of signed bytes.
+  - The docstring names new limits: an ISO 9660 image and an archive appended after other bytes are not seen, and a text file that starts with one of the new magic values is a finding (fail closed). For rule G4 it names a route template without its leading slash, and a slash written as `%2F`, as the JSON escape, as an XML character reference or as a fullwidth slash, and `/oxpd2` split by a byte.
+- `build/tests/test_release_followups.py`: cells K08 to K13 (6 cases), appended after K07. K01 to K07 are unchanged.
+  - K08: an expression, a shell variable, a Windows variable and a Dockerfile build argument are never bound.
+  - K09: folder names that differ only in case are different folders, for an upload and for packaging.
+  - K10: a Dockerfile line that the packaging check cannot read is a finding.
+  - K11: `docker image build`, `docker buildx build` and `docker builder build` are packaging.
+  - K12: a guard line that does more than the guard judges nothing.
+  - K13: the new G3 variants fire, and two near-miss text files stay quiet.
+- `.github/workflows/ci.yml`: one line. `FLOOR` moves from 140 to 146 (`:253`). `REVIEWED_WORKFLOW` is unchanged and equals the file's fingerprint, because the fingerprint reads the number after `FLOOR=` as a letter.
+
+No other file changes: no product file, no .NET test file, no project, lock or solution file, no package, no `Directory.*` file, no Dockerfile and no deny-list value. `build/repo_rules.py` and `build/tests/test_pipeline_controls.py` are unchanged. No guard step gains `--release`: release mode exits 2 while the development CA deny-list holds 0 fingerprints.
+
+## Evidence
+- Each new behaviour has a single-edit mutant: `MUTANTS: 16 of 16 MATCH`. Each one turned exactly its expected cell red, on exactly its expected rows:
+  - the `$` clause removed (K08: expression, shell variable, Dockerfile build argument)
+  - the `%` clause removed (K08: Windows variable)
+  - case folded again (K09: both rows)
+  - an unread upload folder kept (K08: three rows)
+  - an unread packaged folder kept (K08: Dockerfile build argument)
+  - an unread Dockerfile line skipped (K10: four rows)
+  - `ADD` not read (K10: ADD)
+  - Dockerfile lines matched case-sensitively (K10: lower case)
+  - the other build verbs unseen (K11: three rows)
+  - the end-of-line clause of the guard line dropped (K12: three rows)
+  - any text allowed before the guard script (K12: the echo)
+  - and for K13, one mutant per G3 variant. Each misses exactly its own planted file(s).
+- Before the product edits, the new cells alone turned 17 failures red: the floor cell, the 16 named rows and K13.
+- The new guard was run on the four publish folders of this tree before the commit. It printed the same lines as the base guard. With `--edition oxpd1` on the default linux publish, it still fires G4 on five files.
+- CI on this head (run 46980386082, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job:
+  - Loaded `actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73` (`:37`).
+  - Restored with `dotnet restore --locked-mode` (`:41`) and built with `dotnet build -c Release --no-restore` (`:43`).
+  - Tested under a 480 s bound (`:46`, `:49`). It read `total: 4378`, `failed: 0`, `succeeded: 4374`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job:
+  - Loaded the same `actions/setup-dotnet` commit (`:102`).
+  - Ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4378`, `failed: 0`, `succeeded: 4357`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No `GUARD: G` line appeared on either leg, so the widened G3 magic and the signed checksum fire on no published file.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 146, floor 146` and `RULES: clean (1025 files)`, the same count as main, since no file is added.
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree with main's current head.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`).
+
+## Limits (named, not built)
+- The packaging check reads each Dockerfile line on its own. A `COPY` whose first line holds a source and a target and then continues onto the next line (`\`, or the character a `# escape=` directive sets) has its later sources unread.
+- A guard step is read line by line, not as the step's run value as YAML parses it. A run value continued onto a more-indented line (for example `|| true`), a `run:` key under `with:` or `env:`, and a step's `shell:` key are not read.
+- The build verb pattern does not see `docker buildx b`, `docker buildx bake`, a global docker option before the verb, `docker compose build` or `podman build`.
+- The packaging check does not read the build context argument, a `RUN --mount=type=bind` or an `ONBUILD` line.
+- Uploads are seen by `actions/upload-artifact`, `docker push`, `docker save`, `gh release` and the word `upload` only. `docker buildx build --push`, `docker/build-push-action`, `docker image push` and `az acr build` are not seen. A step between a guard and an upload may change the folder. A guard step's `if:`, `continue-on-error:` and `working-directory:` are not read.
+- Rule G4 does not read a route template written without its leading slash, nor a slash written as `%2F`, the JSON escape, an XML character reference or a fullwidth slash, nor `/oxpd2` split by a byte.
+- Rule G3 reads a format from a file's first bytes only, so an ISO 9660 image and an archive appended after other bytes are not seen. The new archive magic values are taken from the formats' public descriptions and are not measured on real files.
+- No guard step runs in release mode. That waits on the development CA's fingerprint.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit 6698c54e85672c67687a100dafc484c2765fda6a

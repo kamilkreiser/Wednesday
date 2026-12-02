@@ -1,0 +1,3 @@
+# B2517 lane L REPORT (saved by Tuesday s367; the agent could not write report files)
+
+DONE. landing.txt in this folder. MPS PR 236 opened from it (https://github.com/datasecau/MPS-Commercial-Calculator/pull/236, head 9af7263f), waiter --min-checks 9 (PR 235's set: dotnet, web, python, package, CodeQL, Analyze x4). Squash is MPS's form (PRs 233-235 by GET). No file overlap with main's 2 newer commits (#234 engine, #235 web/package*). OWED after landing: two WORDS-PENDING comments now false or doubtful after the names ruling: web/src/screens/Lifecycle.tsx:19 'not approved until ruled' (false) and src/MpsCalc.Api/Quotes/QuoteEndpoints.cs:1345 (C-45 word pack: Tuesday's call) -> a records/words follow-up.

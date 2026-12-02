@@ -1,0 +1,542 @@
+---
+title: "Datasec OXPd Suite Server: Security Architecture"
+subtitle: "Server-hosted HP Authentication Suite for OXPd printers | Customer-tenant deployment | Built, designed and open, marked line by line"
+---
+
+# Datasec OXPd Suite Server
+
+## Security Architecture and Reference Design
+
+Server-hosted sign-in and Microsoft 365 apps for HP OXPd printers | Deployed in the customer's own Azure and tenant | Every statement marked Built, Designed or Open
+
+| DOCUMENT ID | VERSION / DATE | STATUS |
+|---|---|---|
+| DS-OXPD-SEC-ARCH-01 (proposed) | 0.1, 3 December 2026 | FIRST DRAFT FOR INTERNAL REVIEW |
+
+Datasec Solutions Pty Ltd | Version 0.1 | Engineering and security review edition
+
+| DOCUMENT-USE NOTE: This is a reference design and a record of what is built. It is not a product compatibility statement, a certification or an approval of any customer tenant. Nothing in it has run against a printer, a customer tenant or a Microsoft service unless the line says so. |
+|---|
+
+### Document control
+
+| Version | Date | Change | Author |
+|---|---|---|---|
+| 0.1 | 2026-12-03 | First draft, written from the design documents, the code on main and the review records of 2026-12-03 | Datasec engineering (drafting agent) |
+
+### How to read this document
+
+Every statement carries one of three marks.
+
+| Mark | Meaning | Citation form |
+|---|---|---|
+| **Built** | In the code on the `main` branch of the product repository at commit `0fc4f43e` (2026-12-02 21:44 UTC), read for this draft. Built means written and unit-tested. It does not mean run on a printer or a tenant: no part of the server has yet run against a real printer or a customer tenant (Server README:11-13) | `main file:line` |
+| **Designed** | Written in the architecture or plan, or ruled by the product owner, and not built yet | `doc:line` (02 = architecture, 03 = plan, 05 = readiness, CL = clarifications register) |
+| **Open** | A question with an owner, listed again in section 16 | owner named |
+
+Code paths are given relative to the repository root. `PERM` is the Microsoft 365 permissions review of 2026-12-03, approved by the product owner on 2026-12-03; `UPA` is the Universal Print analysis of 2026-12-03; `GV-n` are the independent gate reviews of 2026-12-03; all are listed in SOURCES.md. UNMEASURED marks a statement no one has tested.
+
+# Executive design position (BLUF)
+
+- **What it is.** One server product, the Datasec Suite Server, gives OXPd printers (HP FutureSmart printers that cannot run Workpath apps) the HP Authentication Suite: sign-in, the OneDrive, SharePoint, Teams and Mailflow apps, and Universal Print. The printer shows pages served by our server and sends card taps, scans and sign-in events to it; the server does everything else (02:13). **Designed.**
+- **Where it runs.** In the customer's own Azure subscription and tenant, one server per site, in Phase 1 (02:14). The customer's tenant secret, the users' Microsoft tokens and the printer credentials live once, encrypted, on that server, never on a printer (02:18; 02:591). **Designed**; the encrypted store and the rule that no secret goes to a device are **Built** in part (section 8).
+- **What is built today.** The OXPd 1.x path from end to end in code: the printer's sign-in agent route behind a per-device credential, the Microsoft sign-in started from the printer panel (authorization code with PKCE, `prompt=login`), the token broker, and the OneDrive pages (browse, scan to My Drive, print a PDF) with sign-out (main `src/Datasec.Suite.Server/README.md:3-13`). The OXPd 2 callback routes are built behind a per-device bearer credential. SharePoint, Teams and Mailflow pages are built as libraries but are not served by the host (Server README:216, 380-381). Universal Print registration material and the registration call are built; nothing calls Microsoft yet (section 6). No admin console is built (Server README:10).
+- **Microsoft 365 permissions.** All delegated, so the server acts as the signed-in user and can reach only what that user can reach. The approved set mirrors HP's own setup guide for the current suite: `openid profile offline_access email`, `User.Read`, `Files.ReadWrite.All`, `Sites.ReadWrite.All`, `Team.ReadBasic.All`, `Channel.ReadBasic.All`, `ChannelMessage.Send`, `Mail.ReadWrite`, `Mail.Send`, with `People.Read` on the registration list only (PERM:69-83). **Designed** (approved by the product owner 2026-12-03). The code on main still asks for `User.Read Files.ReadWrite` by name (main `src/Datasec.Suite.Server/Composition/LibraryWiring.cs:154`); the change to request `https://graph.microsoft.com/.default` is owed (PERM:85).
+- **Server hardening that is built and reviewed.** HTTPS-only checks on every printer and panel route; the build refuses the framework's forwarded-headers switch; no-store on every panel answer; a path guard against dot segments and encoded separators; logging categories that would carry codes, states or header values are switched off (section 10). Each landed with named limits, listed in section 16.
+- **Release chain.** Every push runs build, tests, a release guard over the published files (no HP OXPd 2 library, no HP development CA, no OXPd 2 code in the OXPd 1.x edition), a secret scan with planted controls and a unit-test floor, on pinned actions (section 14). Round 2 of the release-guard change is in review.
+- **Biggest open items.** Whether Microsoft lets a third-party server register printers it does not run on for Universal Print (UPA:12-13); the network path from the server in Azure to the printers (N-5, 05:221); a context id of the OXPd 1.x sign-in that is not yet bound to its device (Server README:391-405); the first printer and tenant tests, which have not run.
+
+# 0A. Customer-tenant deployment and data-location baseline
+
+The server is deployed into the customer's Azure subscription and signs in against the customer's Entra tenant: one customer tenant per installation (02:573). **Designed.** The test environment template already has this shape: a virtual network whose server subnet denies every inbound flow, a key vault, a Log Analytics workspace, a storage account without shared-key access, and an Ubuntu VM with a managed identity and Trusted Launch (main `deploy/azure/README.md:5-31`). **Built** as a template checked with what-if only; nothing is deployed from that folder (deploy README:81).
+
+## Figure 0A. Component execution, persistent data and operator matrix
+
+| Component | Runs where | Persistent data and its boundary | Status |
+|---|---|---|---|
+| OXPd printer and panel browser | The customer's printer, on the site network | No tenant secret and no Microsoft token is sent to the printer; the printer holds only the per-device callback credential and our server address in its solution context or agent record (02:591; 02:659) | Designed |
+| Datasec Suite Server | A VM (or Windows service) in the customer's Azure subscription | Encrypted secret store on the server's disk; scan spool wiped per job (section 8) | Built in part |
+| Microsoft Entra ID and Custom Security Attributes | Microsoft-operated, the customer's tenant | Users, card-to-user records (shared with the Workpath fleet), sign-in logs (02:805) | Microsoft service |
+| Microsoft Graph and Microsoft 365 | Microsoft-operated, the customer's tenant | The user's files, sites, channels and mail; the server keeps none of it (02:373) | Microsoft service |
+| Universal Print | Microsoft-operated, the customer's tenant | Print queues and jobs; the server keeps per-printer keys and certificates (section 6) | Microsoft service |
+| Customer gateway (SignalR and Function App), if used | The customer's Azure | Phone-app sign-in messages; reused from the Workpath deployment (02:16) | Existing customer component |
+| Log Analytics | The customer's workspace | Job statistics and supply records, same tables as Workpath (02:377) | Designed |
+| Licence service | Datasec-hosted, or the Marketplace licence server in the customer's Azure (02:16) | Licence state per printer serial; no user data (02:638) | Designed |
+
+## Which side starts each connection
+
+| From | To | Port and protocol | Purpose | Status |
+|---|---|---|---|---|
+| Printer (OXPd 2) | Server | HTTPS, the server's port | Callbacks `/oxpd2/devices/{serial}/...` and notifications | Built (Server README:20-21) |
+| Printer (OXPd 1.x) | Server | HTTPS | Sign-in agent `/oxpd1/agents/authentication` | Built (Server README:22, 98-125) |
+| Printer panel browser | Server | HTTPS | Panel pages under `/panel/`, the sign-in start `/oxpd1/signin` | Built (Server README:23-35) |
+| Printer (scan job) | Server | HTTPS | Scan upload to `/jobs/scan/{scan}/{secret}` | Built (Server README:37) |
+| Server | Printer | TCP 443 | OXPd 2 REST; OXPd 1.x discovery tree | Designed (02:843); OXPd 1.x reads built, lab only (02:887) |
+| Server | Printer | TCP 7627 | OXPd 1.x SOAP services | Built (Server README:337) |
+| Server | Printer | IPP over TLS, 631 or 443 by model | Print, and Universal Print delivery | Built for panel print (Server README:261-263); port per model is Open (02:562) |
+| Server | Microsoft Entra, Graph, Universal Print, Log Analytics | HTTPS 443, outbound | Sign-in, Graph calls, print registration, reporting | Designed (02:843); Entra and Graph calls built |
+| Server | Licence service, customer gateway | HTTPS 443, outbound | Licence checks; phone sign-in messages | Designed (02:843) |
+| User's phone | Microsoft Entra | Internet | Authenticator number match | Microsoft flow (02:17) |
+
+No printer talks to another printer, and the printer never talks to Microsoft 365 for our apps: every Microsoft call is made by the server (02:676). **Designed.**
+
+# 1. Requirements and scope
+
+## 1.1 In-scope outcomes
+
+- A user signs in at an OXPd printer with Microsoft's own sign-in page, with a card, or with the HP Secure Authentication phone app (02:425-439). **Designed**; the panel sign-in on OXPd 1.x is **Built** (Server README:127-169).
+- Scan to and print from OneDrive, SharePoint and Teams; scan to mail and print mail with Mailflow; Universal Print Direct, Secure and Pull (02:551-569). **Designed**; OneDrive on OXPd 1.x is **Built** (Server README:171-281).
+- One server per site in the customer's Azure, run by the customer, with the release scope split: the 20 December delivery is OXPd 1.x only and carries no OXPd 2 adapter, proven by a build switch and a release check; OXPd 2 follows for 12 January (02:23). The switch and the check are **Built** (Server README:81-94; section 14).
+
+## 1.2 Explicit exclusions and constraints
+
+- Nothing of ours sits inside Microsoft's sign-in or token handling: Microsoft's page runs as a full page of the printer's browser, never in a frame (02:17). **Designed** (ruled).
+- No claim that a printer is a compliant or Intune-managed device, and no claim that a card tap or the phone app is Microsoft MFA (02:429). **Designed.**
+- One sign-in stack per printer: Workpath or OXPd, never both, and no other vendor's sign-in solution beside ours (02:24; 02:812). **Designed** (ruled).
+- No offline function is advertised (02:543). **Designed.**
+- Two weaknesses of the existing product are carried by ruling, documented as accepted risks: the No-MFA refresh token stored in the directory, and one shared card and QR key (02:18; 02:723-724). **Designed** (ruled).
+
+## 1.3 Design principles
+
+| Principle | What it means here | Source |
+|---|---|---|
+| Secrets live once, on the server | No tenant secret, token or Universal Print key on a printer | 02:18, 02:591, 02:722 |
+| A source address is never an identity | Every printer call presents its own per-device credential | 02:642 |
+| Delegated access only for user data | The server acts as the signed-in user and reaches nothing that user cannot | PERM:1 |
+| Mirror the customer's consent, do not narrow | The permission set matches what HP's guide already has customers grant | PERM:67-83 |
+| Fail closed | A lookup or refresh that fails is an error, never "unknown card" or a stale token | 02:731; Entra README:54-58 |
+| Say what is not proven | Every limit is named in the module README beside the code | e.g. Server README:378-482 |
+
+# 2. Logical architecture
+
+## 2.1 Component catalogue
+
+| # | Component | Function and boundary | Status on main |
+|---|---|---|---|
+| C2 | OXPd 2 adapter | Receives the printer's callbacks; checks the per-device bearer credential before reading the body (02:365) | Built: routes and credential check (Server README:20-79); callback sink not wired (Server README:294-295) |
+| C3 | OXPd 1.x adapter | SOAP client to the printer on 7627; agent endpoints for the printer's calls (02:366) | Built: client written from HP's service descriptions, lab use; agent route built (Server README:96-125) |
+| C5 | Sign-in state machine | One actor per printer; card paths; binding of card user to token user | Built as a library (main `src/Datasec.Suite.SignIn/README.md:1-30`); not wired into the host |
+| C6 | Session and token broker | Holds each session's tokens; refreshes; checks token subject equals session user | Built (main `src/Datasec.Suite.Sessions/README.md:5-40`) |
+| C7 | Identity service (Entra) | Authorization code with PKCE as a confidential client; refresh; app-only token | Built (main `src/Datasec.Suite.Identity.Entra/README.md:8-20`) |
+| C9 | Panel web front end | Server-rendered pages, no third-party scripts, state on the server | Built for OneDrive on OXPd 1.x (Server README:171-281) |
+| C10 | App modules | OneDrive, SharePoint, Teams, Mailflow Graph calls | OneDrive served; others built, not served (Server README:380-381) |
+| C11 | Job service | Scan receiver, spool, IPP sender | Built for scan to My Drive and PDF print (Server README:237-265) |
+| C12 | Universal Print connector | Registration, device tokens, job polling and delivery | Registration material and calls built; loop not built (section 6) |
+| C15 | Secret store | Encrypted local store; Key Vault provider designed | Built, local provider only (main `src/Datasec.Suite.Secrets/README.md:1-42, 153-160`) |
+| C16 | Admin console and API | Entra sign-in for administrators, roles, Universal Print registration | Not built (Server README:10) |
+| C19 | OXPd 2 solution bundle | HP-signed manifest; all hosts and credentials bound to the solution context | Designed (02:382) |
+
+## 2.2 Trust boundaries
+
+| Boundary | What crosses it | Rule | Status |
+|---|---|---|---|
+| B1 Printer and panel | HID bytes, callbacks, page requests: untrusted input | Every call presents the per-device credential; the server never trusts a source address | Designed (02:632, 642); built for OXPd 2 callbacks and the OXPd 1.x agent route |
+| B2 Customer LAN or relay path | Any host may imitate a printer; OXPd 2 has no device client certificate | Per-device credential plus TLS; certificate pinning toward the printer | Designed (02:633-635) |
+| B3 The server | Holds every high-value secret of the site | Encrypted store; outbound-only to Microsoft | Designed (02:636); store built |
+| B4 Microsoft cloud and customer Azure | Tokens, Graph data, print jobs | Verified public TLS, no trust-all anywhere | Designed (02:637, 672) |
+| B5 Licence service | Licence answers only | Receives no user data | Designed (02:638) |
+
+Text diagram (who starts each connection; arrows point from the caller):
+
+```
+ [User's phone] --internet--> [Microsoft Entra ID]
+                                      ^
+                                      | outbound HTTPS 443 (sign-in, token, Graph, Universal Print)
+ [OXPd printer]                       |
+   callbacks, agent calls --HTTPS--> [Datasec Suite Server, customer Azure] --HTTPS--> [Graph, Universal Print,
+   panel browser pages    --HTTPS-->   - secret store (encrypted)                         Log Analytics, licence]
+   scan upload            --HTTPS-->   - token broker, sign-in, panel
+                          <--443 / 7627 / IPPS 631-or-443, pinned device certificate--
+ B1 printer | B2 site network or relay | B3 server | B4 Microsoft and customer Azure | B5 licence
+```
+
+# 3. Identity and card sign-in
+
+## 3.1 Card-to-user records
+
+A card is mapped to a user through the Entra Custom Security Attribute set `HPAuthenticationSuite`, with the same key and algorithm the Workpath fleet uses, so a card enrolled at a Workpath printer works at an OXPd printer and the reverse (02:805; 02:16). **Designed.** The server holds no card numbers at rest (02:370). **Designed.** The key that derives the stored card value is one shared key today, carried by ruling and to be versioned for a later per-tenant key (02:653; 02:724). **Designed** (ruled). Whether the key in the source library is the live key is **Open** (OQ-8, 02:653; owner: Datasec engineering).
+
+## 3.2 Privileged attribute writes
+
+Reading and writing card records needs app-only Graph permissions and two directory roles (Attribute Assignment Administrator and Attribute Definition Administrator) on the application's service principal; the exact permission names are inferred, not read from code: `User.Read.All`, `CustomSecAttributeAssignment.ReadWrite.All`, `CustomSecAttributeDefinition.ReadWrite.All` (02:789). **Designed.** These were outside the permissions review of 2026-12-03 (PERM:89) and are **Open** (owner: Datasec engineering). The app-only token source is **Built** (Entra README:16, 31, 59-61), with the client secret read from the secret store under `entra/client-secret` at every request (Entra README:75-78).
+
+What changes from the existing product: today the tenant-wide client secret sits on every printer (02:722, weakness W1). In this design it is only on the server, and a certificate credential is preferred (02:652). Certificate client credentials are **Built** (Entra README:79-83).
+
+## 3.3 Card sign-in
+
+**Built as a library, not wired into the host.** The sign-in actor runs one event at a time per printer. The same card again signs the user out; another user's card signs the first user out, then signs the second in; a failed lookup changes nothing and is never treated as an unknown card (SignIn README:12-30). A user is signed in only when the object id of the token equals the object id of the card's user (SignIn README:28-30), which is the design's binding rule (02:443).
+
+**Designed, not built:** decoding the card reader's HID reports, the directory lookup, the printer side of the tap on OXPd 2 (`hidRead` callback) and OXPd 1.x (`HidReportEvent`), rate limits and lockout on card lookups (02:371, 445-533, 685). In No-MFA mode a stored refresh token is redeemed with no user step; this is carried as is, off by default (02:680; 02:723). The swim lane is WF-02 in section 15.
+
+**What the customer's administrator does:** nothing new for card records if Workpath is already deployed; the server uses the same attribute set and the same app registration (02:775, 780-781). **Designed.**
+
+# 4. Phone-app sign-in (HP Secure Authentication)
+
+The phone app signs itself in and publishes a message through the customer's SignalR gateway; the server treats the message's `secret` as a card id (02:429). **Designed.** The gateway does not bind the published message to its caller, and every message reaches every listener of the hub (02:685; 02:726, weakness W5). Whether a tenant user could replay another user's message in No-MFA mode is **Open** (OQ-10, 02:685; owner: the product owner). In MFA mode the phone-app step alone never completes a sign-in (02:429, 685). **Designed** (ruled). Nothing of the phone path is built.
+
+# 5. Authentication, Conditional Access and tokens
+
+## 5.1 The panel sign-in
+
+**Designed:** the user starts sign-in at the printer; Microsoft's page opens as a full page of the panel browser; the number is shown on the panel and entered in Authenticator; nothing of ours sits in Microsoft's flow (02:17; 02:423).
+
+**Built (OXPd 1.x route):**
+
+- The prompt page `GET /oxpd1/signin` takes the printer's authentication context id from exactly one `OXPd.AuthenticationContextId` header line (32 to 128 letters or digits), never from the address or a body, and answers `302` to Microsoft's page with `Cache-Control: no-store` (Server README:137-143).
+- A caller address starts at most 6 sign-ins a minute; at most 64 sign-ins are held, each for 10 minutes (Server README:139-147).
+- The sign-in is authorization code with PKCE by a confidential client: state and nonce 16 random bytes each, verifier 64 random bytes, `S256` challenge, `prompt=login` on every sign-in so two users of one printer never share a Microsoft session, every address under the tenant, never a shared alias (Entra README:10, 28-35, 40-43).
+- The callback takes the state first, so a second callback of the same state is refused; the code is redeemed once; the id token must name our client, our tenant, the nonce sent and a GUID object id (Server README:150-153; Entra README:45-51).
+- The user is read by one Graph call, `GET me?$select=displayName,mail,userPrincipalName` (Server README:153-155).
+- The ending page carries a Content Security Policy of `default-src 'none'` and allows its one script, `window.close();`, by hash (Server README:158-160).
+
+**Limits (built, named):** the id token's signature is not checked; the TLS connection to the token address is the trust (Entra README:107-109). Started sign-ins live in memory: a restart drops them and two server processes do not share them (Server README:406-407). The context id is not bound to its device yet (section 16, L-01).
+
+## 5.2 Conditional Access
+
+Token redemption and refresh come from the server's address in the customer's Azure, while the interactive sign-in comes from the printer's panel browser (02:778). **Designed.** How a Conditional Access policy keyed on device platform sees the OXPd panel browser is **UNMEASURED** and is a first-test item (02:778; owner: Datasec engineering with the customer). The design does not claim device compliance and does not bypass Conditional Access (02:758, SEC-03). Claims challenges are not yet designed (02:758).
+
+**What the customer's administrator does:** review the sign-in log entries of the first pilot sign-ins for the client id, resource and policy result, and adjust Conditional Access under normal governance. **Designed** (this draft's recommendation, drawn from 02:778).
+
+## 5.3 Token custody
+
+| Item | Where it lives | Rule | Status |
+|---|---|---|---|
+| User access and refresh tokens | Server memory; persisted encrypted only for the session | Never sent to a printer or browser; erased at sign-out and expiry | Designed (02:659); broker built (Sessions README:5-40) |
+| OXPd 1.x session handle | Given to the printer as its opaque token | 32 random bytes; the broker keeps only its SHA-256; a lookup also needs the right device serial | Built (Sessions README:15-18) |
+| OXPd 2 session | No handle on the printer | Found by (device id from the authenticated callback, platform session id) | Designed (02:676); broker built (Sessions README:18) |
+| Every token handed out | Broker | Token subject compared with session user before the bytes leave; a difference ends the session | Built (Sessions README:38-39) |
+| Refresh | Broker calls the Entra refresher | Refresh at most 5 minutes before expiry; an id token naming another user fails closed | Built (Sessions README:20-22; Entra README:52-58) |
+| App-only token | Entra module memory | Kept until 5 minutes before expiry | Built (Entra README:59-61) |
+
+## 5.4 Session end and sign-out
+
+**Built:**
+
+- Panel session: 32 random bytes, cookie `__Host-dspanel` with `Secure; HttpOnly; SameSite=Strict`; dropped after 330 seconds idle (the printer's 300 seconds plus 30) (Server README:192-197).
+- Every page asks the broker again for the session's token; any refusal ends the panel session, forgets its open scan and wipes its spool jobs (Server README:198-201).
+- Every POST carries a per-session form key compared in fixed time (Server README:202-203).
+- Sign-out order: the broker's session ends first, then the panel session, its scan and its spool; only after everything on the server has ended does the server ask the printer to end its user session (`EndUserSession`), and the answer is the same whatever the printer does (Server README:266-276). The gate review pinned this order with a test and found no path that writes the printer's UI context id to a log (GV-1, (e)).
+- The printer's sign-out notification ends the broker's session for that context (Server README:119-122).
+
+**Limits (built, named):** a copy of the panel cookie works until the broker session ends, the session idles out or sign-out (Server README:434). Whether the printer honours `EndUserSession` is UNMEASURED (Server README:423-426). Local sign-out does not revoke tokens Microsoft has already issued; the server simply forgets them (02:659).
+
+## 5.5 Admin console sign-in
+
+**Designed, not built:** Entra sign-in for administrators with roles Site Admin, Operator and Auditor; no anonymous first run (a bootstrap code printed at install); lockout and rate limits; an audit log (02:379; 02:646; 02:846).
+
+# 6. Universal Print
+
+The server stands in for the printer as a Universal Print connector: it registers each printer, asks Microsoft for jobs over outbound HTTPS and delivers each job to the printer's secure print port (UPA:7). **Designed**, recommended by the analysis of 2026-12-03 (UPA:9).
+
+## 6.1 Registration
+
+**Designed:** a Printer Administrator signs in once in the admin console; the token is used for a batch of registrations and nothing is stored (02:561). Three cloud printers per device, `_Direct`, `_Secure` and `_Pull`, by ruling (02:561; CL:82-86).
+
+**Built:**
+
+- Per registration, an RSA-2048 key pair made in process, kept only through the secret store under `uprint/<random id>`; no public member returns private-key bytes (main `src/Datasec.Suite.UniversalPrint/Registration/README.md:12-13, 33-50`).
+- The issued certificate is attached once, after checks: byte-exact DER, public key equal to the stored key, inside its validity window, chaining to a configured issuer with downloads off; with no issuer configured every certificate is refused (Registration README:52-83).
+- The registration submit and poll calls, built and reading their answers under strict rules; no answer text, id or certificate byte reaches a message (main `src/Datasec.Suite.AdminApi/UniversalPrint/README.md:13-68`).
+
+**Not built:** the admin sign-in, the wait loop, sending the device-token request, the job loops, the send to the printer (UPA:48; AdminApi UP README:5-9).
+
+## 6.2 Device tokens and keys per printer
+
+**Built:** the device-token messages are built and read but never sent (AdminApi UP README:27-40). The token holder renews at 90% of the stated lifetime on a monotonic clock, one renewal per registration at a time, bounded at 30 seconds (Registration README:96-123).
+
+**Designed:** up to three private keys per printer make the Universal Print store "the single most valuable store in the product" (02:567). With the Key Vault provider the keys are non-exportable; with the local provider they are wrapped under an escrowed key, an accepted risk (02:658). **Built today:** local provider only; no Key Vault, HSM or TPM provider (Registration README:130; Secrets README:158-160).
+
+**Limits:** the device certificate's real issuer is not yet known, so every real certificate is refused until it is configured (Registration README:131-132); the device token is in memory and lost at restart (Registration README:153); no certificate renewal without re-registering is known (UPA:73, question M7).
+
+## 6.3 Job path
+
+**Designed:** Direct jobs are polled per printer, fetched with resume, and pushed by IPP over TLS on 631 or 443 with the printer's certificate pinned, passing any PIN (02:562, 565). Pull jobs are released only after a verified panel sign-in on that printer, because the device token can fetch any user's jobs; the user match is exact, never a substring (02:563; 02:681). Secure jobs are listed on a page for the signed-in user (02:564).
+
+**Open:** whether Microsoft accepts a third-party server registering printers it does not run on, which route and which client id (UPA:12, 66-69; OQ-9, 02:783; owner: Datasec with Microsoft). Whether a card sign-in can be the integrated release method on a printer registered through a connector (UPA:39, 70). The Workpath-era reference design records that connector-registered printers sit outside Microsoft's badge-release integration; this draft has not read Microsoft's page on it (UNMEASURED; owner: Datasec with Microsoft). Two server nodes on one registration would clash like cloned connectors, so a pair polls from one node only (UPA:49; question M6).
+
+**What the customer's administrator does (designed):** a Printer Administrator signs in in the console to register; shares the printers in the Universal Print portal from the server's registration report; deletes cloud printers in the portal from the server's orphan report when a printer is removed (02:561, 799).
+
+# 7. Microsoft 365 apps and permissions
+
+## 7.1 What the pages call
+
+| App | Graph calls (code) | Least privileged delegated permission | Served by the host |
+|---|---|---|---|
+| OneDrive | `GET me/drive/...children`, upload session, download | `Files.Read` / `Files.ReadWrite` | Yes (Server README:27-31) |
+| SharePoint | site search, drives, lists, columns, upload session, `PATCH .../items/{i}/fields` | `Sites.Read.All`; the column write has no lower option than `Sites.ReadWrite.All` | No (Server README:216) |
+| Teams | `me/joinedTeams`, channels, `filesFolder`, upload into the channel drive, `POST .../messages` | `Team.ReadBasic.All`, `Channel.ReadBasic.All`, `Files.ReadWrite.All`, `ChannelMessage.Send` | No |
+| Mailflow | list and read messages, draft, delete, send | `Mail.ReadBasic` / `Mail.Read` for reads; `Mail.ReadWrite` for drafts; `Mail.Send` | No |
+
+Source: PERM:23-46, read against Microsoft's per-call permission tables on 2026-12-03.
+
+## 7.2 The approved set
+
+Approved by the product owner on 2026-12-03: mirror the permissions customers already grant; do not narrow unless customers do (PERM:67-83). **Designed** (ruled). All are delegated Microsoft Graph permissions.
+
+| # | Permission | Why | Microsoft reference |
+|---|---|---|---|
+| 1 | `openid`, `profile`, `offline_access` | Sign-in; `offline_access` gives the refresh token. Already sent (main `src/Datasec.Suite.Identity.Entra/EntraOptions.cs:15`) | learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc |
+| 2 | `email` | In HP's guide as mandatory, so already granted where the suite runs | same |
+| 3 | `User.Read` | The `/me` read; least privileged | learn.microsoft.com/en-us/graph/permissions-overview |
+| 4 | `Files.ReadWrite.All` (in place of `Files.ReadWrite`) | HP's guide grants `.All` (for Teams) and never `Files.ReadWrite`; also needed for upload into a channel's drive | learn.microsoft.com/en-us/graph/permissions-reference |
+| 5 | `Sites.ReadWrite.All` | The only permission for the SharePoint column write; covers site search and uploads | learn.microsoft.com/en-us/graph/api/listitem-update |
+| 6 | `Team.ReadBasic.All` | Least for `me/joinedTeams` | learn.microsoft.com/en-us/graph/api/user-list-joinedteams |
+| 7 | `Channel.ReadBasic.All` | Least for listing channels | learn.microsoft.com/en-us/graph/api/channel-list |
+| 8 | `ChannelMessage.Send` | The only way to post as the user | learn.microsoft.com/en-us/graph/api/chatmessage-post |
+| 9 | `Mail.ReadWrite` | Drafts and deletes have no narrower option | learn.microsoft.com/en-us/graph/api/user-post-messages |
+| 10 | `Mail.Send` | Send; no alternative. Also used by SharePoint and OneDrive "Send to e-mail" (02:792) | learn.microsoft.com/en-us/graph/api/message-send |
+| 11 | `People.Read` | On the registration list only, to match HP's Mailflow list; no call needs it today | learn.microsoft.com/en-us/graph/permissions-reference |
+
+Because every permission is delegated, "the application can't access anything the signed-in user couldn't access" (Microsoft, permissions overview, as quoted at PERM:50). Not offered unless a customer narrows: `Sites.Selected` (it cannot search sites and does not serve the column write), Teams resource-specific consent, `Group.ReadWrite.All`, `Mail.Send.Shared` (PERM:87).
+
+## 7.3 The `.default` request
+
+**Built today:** the sign-in names its scopes: `openid profile offline_access` plus `User.Read` and `Files.ReadWrite` (EntraOptions.cs:15; LibraryWiring.cs:154; Server README:319-323). **Designed:** the sign-in asks for `https://graph.microsoft.com/.default`, so the token carries exactly what that customer's administrator granted (PERM:85). Reason: under Microsoft's default consent policy for new tenants, users cannot consent to `Files.ReadWrite.All`, `Sites.ReadWrite.All`, `Mail.ReadWrite` or `People.Read`; naming them stops every user at sign-in in a tenant that granted only some apps (PERM:1, 85). Whether `openid profile offline_access` combine with `.default` in one request is general knowledge, UNMEASURED (PERM:85). **Open** as a build item (owner: Datasec engineering).
+
+## 7.4 Pages that switch off when a permission is missing
+
+**Designed:** each page checks the token's granted scopes and switches itself off when its permissions are missing; the first-run check compares granted scopes with the enabled apps, and a tenant that consented to a subset is never asked for the full union (PERM:85; 02:795). Not built. Today the launcher shows OneDrive and marks the other apps "not available" regardless of consent (Server README:216).
+
+## 7.5 Admin consent: what the customer's administrator does
+
+1. **A customer already running HP's suite with SharePoint, Teams and Mailflow, reusing its "HP Authentication Manager" registration (the ruled option, 02:781):** no new permission and no new consent. Add the server's Web redirect URI (`https://<server name>/oxpd1/signin/callback`, Server README:319) and a credential for the server (PERM:94; 02:775).
+2. **A customer with only some HP apps:** in Entra ID, App registrations, the registration, API permissions, add the missing permissions of section 7.2, then select Grant admin consent. Grant the whole list in one action: Microsoft notes that granting tenant-wide consent may revoke permissions already granted for that application (PERM:95; learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent).
+3. **Who can grant:** for delegated Graph permissions, a Cloud Application Administrator or Application Administrator; Privileged Role Administrator is needed only for application permissions (PERM:93).
+4. **Where user consent is restricted:** either turn on the admin consent workflow so users can request it, or pre-grant (PERM:96; learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow).
+5. **Application permissions for card records** need Privileged Role Administrator or Global Administrator consent (PERM:89); the list is Open (section 3.2).
+
+The swim lane is WF-07 in section 15.
+
+# 8. Data handled and where it rests
+
+| Data | Where it rests | Protection | Status |
+|---|---|---|---|
+| Entra client secret | Secret store, `entra/client-secret` | Read at each token request; never on a printer | Built (Entra README:75-78) |
+| OXPd 2 per-device callback credential | Only its SHA-256, under `oxpd2/callback-hash/<hash of serial>` | 32 random bytes, shown once to onboarding; compared in fixed time | Built (main `src/Datasec.Suite.Adapters.Oxpd2/README.md:38-45, 111-112`) |
+| OXPd 2 solution refresh token | Secret store, `oxpd2/solution-refresh/<hash of serial>` | Encrypted | Built (Oxpd2 README:111) |
+| OXPd 1.x callback credential | Only its hash, under `oxpd1/callback-hashes/` | Checked before any body byte is read | Built (Server README:111-114) |
+| OXPd 1.x printer admin password | Secret store, by a name in the device table | Read per call; never in configuration | Built (Server README:340, 343-346) |
+| OXPd 2 printer admin password | Not stored; held for the install job and discarded | By ruling; a stored copy is Open (OQ-2) | Designed (02:655) |
+| Server TLS certificate and key | Secret store, two named secrets | Key text never becomes a string; buffers zeroed | Built (Server README:348-359) |
+| Universal Print keys and certificates | Secret store, `uprint/<id>` | RSA-2048, per (printer, flavour) | Built (Registration README:43-50) |
+| User tokens | Server memory; session records through the secret store | Section 5.3 | Built (Server README:298) |
+| Scanned documents | Spool on the server, per job | Wiped at upload, sign-out, broker refusal or the 30-minute scan window | Built (Server README:200-211, 249-252) |
+| Printed documents | Memory, for one print | Bytes zeroed when the printer returns | Built (Server README:264) |
+| Card numbers | Not stored | Lookup only | Designed (02:370) |
+| User files, mail and sites | In Microsoft 365, never copied to the server beyond one job | Delegated access | Designed (02:373) |
+
+**The secret store (Built):** each value encrypted and authenticated by ASP.NET Core Data Protection, bound to its partition, name and version; the key ring protected by DPAPI-NG on Windows, and elsewhere by a 256-bit key file with AES-256-GCM; files owner-only on Unix (Secrets README:17-35, 57-60). **Limits:** the Linux key file is owner-only and not sealed to the machine; no TPM, no Key Vault provider, no escrow tool for a server pair or a restore (Secrets README:155-160). The design wants a key both nodes of a pair can open and an escrowed key for the 15-minute restore (02:578; 02:847).
+
+**Log hygiene (Built):** the host's own code writes no log line (Server README:463). Framework categories that would carry the sign-in callback's code and state, the scan receiver's secret path, or a malformed header's value are switched off (main `src/Datasec.Suite.Server/ServerHost.cs:64-66`). A logging deny-list library exists (main `src/Datasec.Suite.Logging/DenyList.cs:5-11`) and is not yet referenced by the host (no `Datasec.Suite.Logging` reference in `ServerHost.cs`). **Designed:** structured logs with a field deny-list (tokens, session handles, card strings, mail content, file names, passwords) and a correlation id per device session (02:585).
+
+# 9. Network and deployment
+
+## 9.1 What must reach what
+
+The table in section 0A lists every connection. In short (02:843):
+
+- **Inbound to the server:** printers on the server's HTTPS port.
+- **Outbound from the server to printers:** TCP 443 (OXPd 2 REST and OXPd 1.x discovery), TCP 7627 (OXPd 1.x services), and the IPP-over-TLS port of the model (631 on Workpath-era firmware, 443 by HP's specifications). IPP must be enabled on the printer (02:843).
+- **Outbound from the server to the internet:** HTTPS 443 to the Microsoft endpoints of the tenant's cloud, the customer's gateway, Log Analytics and the licence service, through the customer's proxy where one is required; NTP.
+- **DNS:** an FQDN in the customer's DNS that printers can resolve; the server certificate is issued for that name, never an IP address, because OXPd 1.x printers require an exact name match (02:844; 02:667).
+
+**Open:** how the printers of a site reach a server in the customer's Azure and how the server reaches them (N-5, 05:221; owner: the product owner, with the customer's network team). OXPd 1.x forbids address translation between printer and server (02:906).
+
+## 9.2 The customer's Azure
+
+**Built as a template, checked by what-if only:** the server subnet's security group denies every inbound flow; outbound is 443 to the private endpoint subnet, to the Entra, Key Vault and Storage service tags, then 443 to the internet, then deny all; no rule allows port 80 (deploy README:5-8, 33-36). The VM signs in by SSH key only, has a managed identity and Trusted Launch; the storage account has no shared-key and no anonymous access, TLS 1.2 minimum (deploy README:19-31). **Named differences** (deploy README:83-121): the outbound rule to the internet is wider than the service tags because no service tag names Microsoft Graph; the key vault has public network access and no purge protection; the Relay namespace keeps Azure's default shared access rule; the copy of staged secrets into the server's encrypted store is not built; role assignments are not in the template.
+
+**What the customer's administrator does (designed):** provide the subscription and resource group, the DNS name, a server certificate from the customer's CA, and the outbound allow-list above (02:843-846).
+
+## 9.3 The test set-up (HP M577)
+
+The one printer in hand is an HP M577, an OXPd 1.x (FutureSmart 5) printer; its first test is Microsoft's sign-in on its panel (02:25). In the lab, the printer reaches the server in Azure through Microsoft's Azure Relay Bridge: one end on the lab host listens on port 443 where the server name resolves on the lab network, the other on the server VM passes each stream to the server's HTTPS port on loopback; each end signs in with its own Entra identity and the files hold no key or connection string (main `deploy/azure/site/azbridge/README.md:3-17`). Only the printer-to-server direction is configured (azbridge README:3-4). The Relay's public endpoint admits one address, the lab connector's (deploy README:9-12, 87-90). No secret value appears in this document; the values live in a parameters file kept with the deployment (deploy README:71-75).
+
+# 10. Shared-device controls, server hardening and certificates
+
+## 10.1 Shared-device session termination
+
+See section 5.4 (built) and WF-08. Next-user browser caching and the native Home and Back cases are not yet designed (02:756, SEC-01). Every panel answer carries `Cache-Control: no-store` (section 10.2), which is the server's part of it.
+
+## 10.2 Server hardening (landed 2026-12-02, pull requests 143 to 145)
+
+| Control | What it does | Status and named limit |
+|---|---|---|
+| HTTPS-only checks | Every OXPd 2 route, the OXPd 1.x agent route, every panel route and the scan receiver answer `403` to a request that did not come over HTTPS, before anything else is read (Server README:43-45, 101, 184, 237) | Built |
+| Forwarded-headers refusal | Any value of `ForwardedHeaders_Enabled` (or `ASPNETCORE_FORWARDEDHEADERS_ENABLED`), even `false`, refuses the build by its key, because forwarded headers would let a plain request pass as HTTPS (ServerHost.cs:94-101; Server README:317) | Built. **Limit:** the IIS out-of-process integration, turned on by its `PORT` and `TOKEN` host settings, also puts the forwarded-headers middleware in front; it takes headers only from loopback and needs a pairing token, and the build does not refuse it (GV-1 finding M1; pull request 143 body, Limits) |
+| Bad-request log category | Kestrel's `BadRequests` category, which writes a malformed header line's value, is off (ServerHost.cs:62-66; Server README:463-470) | Built. **Limits:** a logging rule scoped to one provider below `None` writes it again (Server README:467-468); only one malformed shape on HTTP/1.1 is measured; HTTP/2 and HTTP/3 log in their own categories (GV-1 finding I2) |
+| `Cache-Control: no-store` on `/panel` | Every answer the pipeline writes to a `/panel` path carries `no-store`, the framework's own `404` and `405` included (main `src/Datasec.Suite.Server/Panel/PanelPathGuard.cs:5-11, 61-74`; Server README:185-186) | Built. **Limits:** an unhandled exception's `500`, and requests Kestrel rejects before the pipeline, carry no `Cache-Control`; none of them has a body (GV-1 finding M2) |
+| Panel path guard | A `/panel` request whose raw target is not in origin form, holds a backslash, an encoded dot, slash or backslash (`%2e`, `%2f`, `%5c`, any case), an empty segment or a `.` or `..` segment is `404` before any route; the query is not judged (PanelPathGuard.cs:21-43; Server README:36) | Built. Path parameters (`;`) and overlong UTF-8 are not refused by the guard, but every panel route is an exact literal, so they match no route (GV-1 (d)) |
+| Page-link rule | Every link a panel page may write is a path under `/panel/` of lower-case segments, no dot or empty segment, no final slash, no backslash or `%` escape, with only handle values in the query (main `src/Datasec.Suite.Panel/States/StateAction.cs:15-23`); the test scanners of all five panel test projects read links by this same rule, and planted bad links in the OneDrive and SharePoint pages are refused (GV-2 answers 2-6; GV-3 answers 5-6) | Built |
+| Page headers | Every page: its own Content Security Policy, `no-store`, `X-Content-Type-Options: nosniff`; no third-party scripts or CDN (Server README:277-279; 02:372) | Built |
+| Item ids never exposed | A Graph item id is never rendered or read from a request; pages use per-session random handles (Server README:212-215) | Built |
+| Request bounds | Form bodies over 8192 bytes refused; agent bodies over 65536; notification bodies over 1048576; scan bodies to the spool's per-job cap (Server README:76-77, 187, 238-246, 456-457) | Built |
+
+## 10.3 Certificates and trust
+
+| Item | Rule | Status |
+|---|---|---|
+| Server certificate | Issued for the server's FQDN, never an IP; the host refuses to start unless the certificate is valid now, allows server authentication and names the host exactly, with no wildcard (Server README:360-374) | Built |
+| Server certificate renewal | Read once at start; a renewed certificate is served after a restart; no renewal alert yet (Server README:474-477). The design alerts 30 days before expiry (02:660) | Built / Designed |
+| Printer certificate pinning | The server trusts a printer by the SHA-256 of its certificate and nothing else; any other certificate ends the handshake before a request is sent (Oxpd2 README:86-88; device table `CertificateSha256`, Server README:338) | Built |
+| Pin limits | A printer that renews its certificate is refused until the pin changes (Oxpd2 README:175-176); pinning exists in four copies that share no code and no device record stores a fingerprint, so "recorded, admin-confirmed" and the change alert are not built (02:645) | Built with limits / Designed |
+| The customer's CA on the printer | Onboarding pushes the customer CA into each printer's store so the printer trusts our server: OXPd 1.x `ImportCertificate`; OXPd 2 into the solution's own store before the install code is exchanged (02:668; 02:858-859; 02:879) | Designed; the OXPd 1.x import and its undo are built for the lab (Oxpd1 README:25-27) |
+| The customer's CA and the deployment tool | Ruled by the product owner on 2026-12-03: the customer's CA is kept out of the first change to the AuthSuite Manager deployment tool; recorded as a named scope line | Designed (ruled); the records line is owed |
+| HP's SDK development CA | Never trusted outside the lab; its private key ships in every SDK copy (02:671). The release guard refuses any file carrying its name or, once the deny-list holds its fingerprint, the certificate itself (release_guard.py:12-26). Release mode exits 2 while the deny-list is empty (Server README:92-93); the fingerprint card is open (CL:2934) | Built; the fingerprint is Open |
+| Universal Print device certificate | Attached once after strict checks; refused until the real issuer is configured (section 6.1) | Built with limit |
+| Microsoft and licence endpoints | Normal public-CA validation; no trust-all anywhere (02:672) | Designed |
+| TLS protocol | TLS 1.2 minimum; 1.3 only where the printer's firmware clears it (FS 5.5 to 5.7 fault) (02:669) | Designed |
+
+# 11. Logging, analytics and governance evidence
+
+- Microsoft Entra's sign-in logs are the authority for sign-in and Conditional Access outcomes; the server's own logs are not (02:778, design inference). **Designed.**
+- The server writes no log line today; the framework categories that could leak codes, states, scan paths or header values are off (section 8). **Built.**
+- **Designed:** reporting of job statistics and supplies to the customer's Log Analytics through the Logs Ingestion API with an app-only token, the same tables as Workpath, with OXPd 2 `customAttributes` dropped before forwarding (02:377); the support bundle is redacted (02:585); the feedback's logging requirement (safe support ids, no tokens, passwords or document content, names and recipients excluded by default) is partly designed (02:762, SEC-07).
+- **Designed:** an admin audit log in the console (02:379) and the server's own audit of QR sign-ins, since the gateway keeps none (02:685).
+
+# 12. Resilience and responsibility split
+
+**Designed:** HA is one name in front of an active and passive pair on a moving virtual IP, a shared database and a key both nodes can open; per-printer actors run on the active node only (02:577-579). When the server is down, users cannot use the suite but the printer's own functions keep working (02:581). A card tap delivered after an outage is discarded if it is stale (02:581). **Built today:** sessions, panel sessions, open scans and started sign-ins live in memory; a restart drops them, and two processes do not share them (Server README:406-407, 432-433).
+
+## 12.1 Responsibility split
+
+| Area | Customer | Datasec |
+|---|---|---|
+| Entra app registration, consent, Conditional Access | Grants consent (section 7.5); owns policies | States the permission set and redirect URI |
+| Azure subscription and network path | Provides subscription, DNS, certificate, network path to printers | Template, packaging, sizing |
+| Printers | Admin passwords, IPP enabled, firmware | Onboarding, pinning, repair |
+| Universal Print | Printer Administrator sign-in; shares printers | Registration, delivery |
+| Release and support | Applies updates | Signed release, guard and scans (section 14) |
+
+# 13. National clouds
+
+**Built:** the Entra authority presets are Commercial and GCC `login.microsoftonline.com` and GCC High `login.microsoftonline.us`; DoD has no preset and must be configured (Entra README:70-71); the Graph cloud is a setting (`Commercial`, `Gcc`, `GccHigh`, `DoD`, `Custom`) (Server README:311-312). **Designed:** sovereign clouds need the customer's own Universal Print registration and tenant id (02:567; 02:783). Nothing has been tested in any government cloud (UNMEASURED).
+
+# 14. Release, supply chain and validations
+
+All of section 14 is **Built** on main unless marked.
+
+| Control | What it does | Source |
+|---|---|---|
+| Least-privilege workflow | The pipeline token is read-only (`permissions: contents: read`); checkouts keep no credentials | main `.github/workflows/ci.yml:11-12, 33-35` |
+| Pinned actions | `actions/checkout` and `actions/setup-dotnet` pinned by full commit; the secret scanner is downloaded at a fixed version and checked by SHA-256 before use | ci.yml:33, 37, 98, 102, 136-141 |
+| Locked restore | `dotnet restore --locked-mode` on both legs | ci.yml:41, 106 |
+| Release guard on every publish | G1: no HP OXPd2Lib file or build against it; G2: no deny-listed certificate and no file named for the HP development CA; G3: a file or archive the guard cannot read is a finding, never a skip; G4: with `--edition oxpd1`, no OXPd 2 adapter file, name or `/oxpd2` route text, ASCII or UTF-16LE, ZIP members included | main `build/release_guard.py:1-77`; ci.yml:80-81, 86-87, 115-116, 119-120 |
+| Pipeline folder binding | The rules check that a guarded folder is the one uploaded or packaged | Gate review GV-4 (c) |
+| Two editions | The OXPd 1.x edition leaves out the OXPd 2 adapter at build; the pipeline publishes and guards both editions on Linux and Windows | Server README:81-94 |
+| Secret scanning | Gitleaks over the full history, the working tree, and every stored object under a neutral name, each run with planted controls that must be found | ci.yml:122-237 |
+| Unit-test floor | The rules job fails if fewer than 140 unit tests ran | ci.yml:251-258 |
+| Repository rules | `build/repo_rules.py` over the whole repository | ci.yml:259-260 |
+| CodeQL | Runs on pull requests and on main (C#, Python, Actions); not in the push run of a branch | GV-2 F3; GV-1 conditions |
+| Nothing deployed | The container image is built and not pushed; release mode (`--release`) is not used in the pipeline yet | ci.yml:82-83; GV-4 (f) |
+
+**Named limits (built):** G4 does not see a route assembled at run time from parts (release_guard.py:62-64). The gate review of the first release-guard round found that the folder binding accepts a folder named by an expression or variable and folds case (Major), reads only a plain two-word `COPY`, misses some upload forms, and that G3 and G4 have format and route shapes that slip (GV-4 F1-F5). **Round 2 of that change is in review** and is not described here as built.
+
+## 14.1 Validations owed before production
+
+| Id | Validation | Owner |
+|---|---|---|
+| V-01 | First printer test: Microsoft's sign-in on the M577 panel, memory and certificate trust; then success, cancel, MFA and Conditional Access denial (02:421; 02:441) | Datasec engineering |
+| V-02 | Per-device credential sent by each printer browser on first and sub-requests (02:643, R23) | Datasec engineering |
+| V-03 | Tenant test of the approved permission set, the `.default` request, Teams upload and `Mail.ReadWrite` reads (PERM report) | Datasec engineering with a test tenant |
+| V-04 | Network path printer to server and back (N-5) | The product owner with the customer |
+| V-05 | Universal Print registration by a third-party server (OQ-9) | Datasec with Microsoft |
+
+# 15. Detailed end-to-end workflow swim lanes
+
+Each lane is a party; arrows run from the caller. The mark under each diagram says what of it is built.
+
+## WF-01. Panel sign-in on an OXPd 1.x printer
+
+Built on main (Server README:127-169), except the agent record that tells the printer where to call, which the landed writer does not yet fill (Server README:388-390). Not run on a printer.
+
+![WF-01. Panel sign-in on an OXPd 1.x printer](diagrams/WF-01.png){width=100%}
+
+## WF-02. Card sign-in
+
+Designed (02:445-533). The sign-in actor and binding rule are built as a library, not wired (SignIn README:12-30).
+
+![WF-02. Card sign-in](diagrams/WF-02.png){width=100%}
+
+## WF-03. OneDrive page calls (scan and print)
+
+Built on main for OXPd 1.x (Server README:184-265). Not run on a printer.
+
+![WF-03. OneDrive page calls (scan and print)](diagrams/WF-03.png){width=100%}
+
+## WF-04. SharePoint, Teams and Mailflow page calls
+
+Designed for the host; the app libraries are built and not served (Server README:380-381). Permissions per section 7.
+
+![WF-04. SharePoint, Teams and Mailflow page calls](diagrams/WF-04.png){width=100%}
+
+## WF-05. Universal Print registration
+
+Partly built: key and request material, the submit and poll calls, the certificate checks (section 6.1). The admin sign-in and console are designed.
+
+![WF-05. Universal Print registration](diagrams/WF-05.png){width=100%}
+
+## WF-06. Universal Print job path
+
+Designed (02:562-565). The device-token messages are built, not sent (AdminApi UP README:27-40).
+
+![WF-06. Universal Print job path](diagrams/WF-06.png){width=100%}
+
+## WF-07. Admin consent
+
+Microsoft's flow, performed by the customer's administrator (PERM:91-97).
+
+![WF-07. Admin consent](diagrams/WF-07.png){width=100%}
+
+## WF-08. Shared-device sign-out
+
+Built (Server README:266-276).
+
+![WF-08. Shared-device sign-out](diagrams/WF-08.png){width=100%}
+
+# 16. Named limits and open questions
+
+| # | Limit or question | Why accepted or open | Owner | Where tracked |
+|---|---|---|---|---|
+| L-01 | OXPd 1.x sign-in context id is not bound to its device: a client that learns a device's context id could start or answer a sign-in for it | Binding waits on the agent record carrying a server context id; CodeQL's two alerts closed as won't fix meanwhile | Datasec engineering | Server README:391-405 |
+| L-02 | OXPd 1.x agent record carries no callback credential and sign-out notification is off, so a real printer is answered `401` | Writer not finished | Datasec engineering | Server README:388-390 |
+| L-03 | Forwarded headers via IIS integration (`PORT` and `TOKEN`) not refused | Loopback only and pairing token required; not the deployment form | Datasec engineering | GV-1 M1; pull request 143 Limits |
+| L-04 | No-store absent on an unhandled exception's 500 and on Kestrel's own rejections | No body in any of them | Datasec engineering | GV-1 M2; pull request 143 Limits |
+| L-05 | Provider-scoped logging rule can re-enable categories that carry codes, states and header values | No settings file is shipped; deployment must not add such a rule | Datasec engineering, deployment guide | Server README:414-422 |
+| L-06 | Id token signature not checked | Token comes straight from the token endpoint over TLS | Datasec engineering | Entra README:107-109 |
+| L-07 | Linux secret-store key file not sealed; no Key Vault, TPM or escrow | Not built yet | Datasec engineering | Secrets README:155-160 |
+| L-08 | Panel cookie copy valid until session end or 330 s idle | Cookie is host-only, Secure, HttpOnly, SameSite=Strict | Datasec engineering | Server README:434 |
+| L-09 | Sessions and sign-ins in memory; one server process only | HA pair not built | Datasec engineering | Server README:406-407, 432-433 |
+| L-10 | Printer certificate pins: four copies, no stored fingerprint, no change alert | Design not yet built | Datasec engineering | 02:645 |
+| L-11 | Server certificate: no renewal alert, read once at start | Not built | Datasec engineering | Server README:474-477 |
+| L-12 | Release-guard folder binding and format gaps | Round 2 in review | Datasec engineering | GV-4 F1-F5 |
+| L-13 | HP development CA fingerprint not yet in the deny-list | Card open; release mode refuses to run until it is | The product owner | CL:2934 |
+| L-14 | No-MFA refresh token in the directory and one shared card and QR key | Carried by ruling as accepted risks | The product owner | 02:723-724 |
+| Q-01 | Can a third-party server register printers for Universal Print, by which route and client id? | Blocks the Universal Print loop | Datasec with Microsoft | OQ-9 (02:783); UPA:66-69 |
+| Q-02 | Can card sign-in be the integrated release method for connector-registered printers? | Decides whether users release once | Datasec with Microsoft | UPA:70 |
+| Q-03 | Network path between site printers and the server in Azure | Needed for every printer call | The product owner with the customer | N-5 (05:221) |
+| Q-04 | Is the IPP-over-TLS port open on each model and does it take a PIN job from a server? | Needed for print and Universal Print | Datasec with HP | UPA:78 (H2); 02:562 |
+| Q-05 | Sign-in requests `.default`; pages switch off on missing scopes | Approved, not built | Datasec engineering | PERM:85 |
+| Q-06 | App-only permissions for card records | Not reviewed | Datasec engineering | PERM:89; 02:789 |
+| Q-07 | How Conditional Access sees the panel browser | First test | Datasec engineering with the customer | 02:778 |
+| Q-08 | Is the card and QR key in the source library the live key? | Affects key handling | Datasec engineering | OQ-8 (02:653) |
+| Q-09 | Phone-app message replay in No-MFA mode | Gateway does not bind sender | The product owner | OQ-10 (02:685) |
+| Q-10 | Stored OXPd 2 admin password for unattended repair | Depends on whether the solution token survives a reboot | The product owner | OQ-2 (02:655) |
+| Q-11 | Next-user browser cache and Home and Back cases on the panel | Not designed | Datasec engineering | SEC-01 (02:756) |
+| Q-12 | Universal Print certificate renewal without re-registering | Unknown | Datasec with Microsoft | UPA:73 (M7) |
+
+# References and provenance
+
+Microsoft pages, read 2026-12-03 for the permissions review and the Universal Print analysis (full list in SOURCES.md):
+
+- Graph permissions reference: https://learn.microsoft.com/en-us/graph/permissions-reference
+- Overview of Graph permissions: https://learn.microsoft.com/en-us/graph/permissions-overview
+- Manage app consent policies: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies
+- Grant tenant-wide admin consent: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent
+- Admin consent workflow: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow
+- Scopes and the `.default` scope: https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc
+- Selected permissions in OneDrive and SharePoint: https://learn.microsoft.com/en-us/graph/permissions-selected-overview
+- Universal Print connector overview: https://learn.microsoft.com/en-us/universal-print/fundamentals/universal-print-connector-overview
+- Printer create (Graph): https://learn.microsoft.com/en-us/graph/api/printer-create
+
+Project sources: the product repository at main `0fc4f43e`, the architecture (02), plan (03), readiness (05) and clarifications register (CL) of the OXPd project, the permissions review and Universal Print analysis of 2026-12-03, and four gate reviews of 2026-12-03. Each is listed in SOURCES.md with the claims it supports.

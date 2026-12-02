@@ -1,0 +1,60 @@
+TITLE: OXPd panel Teams pages: the channels page writes its back link, labelled My teams, in the shell's context before the breadcrumb mark and the team's name; More stays alone in the footer; the unused All teams text is removed; cells pin each page's places and fence the scanner copy
+BASE: main (0fc4f43e8e14dd3bf94a4d199878888dbfce5c94)
+HEAD: b2505c/x206-teams-round2 (d3e597c565b1e456adeab4bf8976695a1039e084)
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/Teams/TeamsLayout.cs`: a new `Back(href, encodedLabel)` writes the context's back link as the design system's quiet button, `<a class="btn btn-q" href="…">…</a>`. `RowsPerPage`, `Row` and `Button` are unchanged.
+- `ChannelsPage.cs` (v2 screen T2):
+  - The way back to the joined teams leaves the footer and becomes the shell's context back link. The shell writes the breadcrumb mark after it, then the team's name.
+  - Its label is `My teams`, the joined teams page's own title, as the approved T2 draws it. Its address is unchanged (`/panel/teams/joined`).
+  - The footer's left place holds More alone when there is a next page, and nothing otherwise.
+  - The order of refusals is unchanged.
+- `TeamsStrings.cs`: the text `All teams` is removed, because no page shows it any more (8 texts).
+- `README.md`:
+  - The Pages paragraph says which page gives which place.
+  - The T2 bullet says where the back link now sits.
+  - `## Not built` names the approved header's Search, Refresh and More, which are not written. The Teams module has no search, a page's view carries the next page's cursor but not its own, and no menu of more actions is built.
+- The joined teams page (T1) and the scan page (T5) are unchanged byte for byte. They pass no place, because their approved context is the title alone.
+- Tests, in `tests/Datasec.Suite.Panel.Teams.Tests/`:
+  - `TeamsPlacesTests.cs` (new): TP01 to TP04, 2 facts and 2 theories with 6 rows, 8 cases.
+    - TP01: the channels page's whole context, footer-left and header-right places at three profiles, and the whole Standard page.
+    - TP02: the joined teams and scan pages have a title-only context and no header control, at three profiles.
+    - TP03: the back link's label and its order (context, back link, mark, title, content), also with no channel and no cursor.
+    - TP04: every page passes this project's page scanner at each profile. A dot-segment link planted in the back link is in the page once and well-formed, and the scanner refuses it. The same link with a legal path passes.
+  - Four landed cells change only where the markup moved: TM02, TM09 (9 to 8 texts), TV03 and TV07.
+  - `PageScan.cs` is unchanged. Its line 37 stays byte for byte line 23 of `src/Datasec.Suite.Panel/States/StateAction.cs`.
+
+No other file changes: no shell, state, route, view, project, lock or solution file, no package, no `Directory.*` file, no workflow.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the Teams renderers or this project's scanner line. The mutants cover:
+  - the channels page passing no places;
+  - the back link's label changed;
+  - the back link drawn as a plain button;
+  - the back link's address changed;
+  - the joined teams page passing a place;
+  - the scan page passing a header control;
+  - the scanner's old link pattern restored.
+
+  Each turned its expected cells red: `MUTANTS: 7 of 7 MATCH, 7 of 7 undone equal`. With the old pattern restored, TP04 alone was red.
+- At this head's tree the Teams test executable reads `Total: 45, Failed: 0` (37 before, plus 8). The Panel, Common, Hub, Mailflow, OneDrive, SharePoint and Universal Print test executables read `Failed: 0` at their totals on this base (167, 1, 1, 34, 63, 69, 1).
+- CI on this head (run 46979734128, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4386`, `failed: 0`, `succeeded: 4382`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `0fc4f43e` read `total: 4378`, and the 8 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4386`, `failed: 0`, `succeeded: 4365`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1026 files)` (1025 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- No host route serves the Teams pages yet, and the launcher shows Teams as not available. How the panel's browser draws the quiet button and the breadcrumb mark beside a long team name, above all on the Compact profile, is not measured on a printer.
+- The approved header's Search, Refresh and More, and the user's name, are not written.
+- The channel's file list (T3) and its context are not built.
+- The scan page's title reads `Scan to Teams`, where the approved T5 reads `Scan to this channel`. That is a text, not a place, and it is left for a later change.
+- The Panel module README's shell line still says no landed page uses the shell's places. The SharePoint pages and now the Teams channels page do.
+- A later change to this project's scanner line alone is caught only for the planted dot-segment shape.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit d3e597c565b1e456adeab4bf8976695a1039e084

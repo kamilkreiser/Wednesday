@@ -1,0 +1,26 @@
+# COMMISSION B2520 (Tuesday s367, 2026-12-03): the OXPd security architecture document, first draft
+
+**Kam, live board 2026-12-03 09:12:33 view=tuesday, verbatim:** "The permissions document is fantastic. Thank you for putting this together. Can you please start creating a security architecture document which captures all these details, and this will also be very relevant when we get to help guides and deployment guides down the track.  I do not have any additional feedback or changes to the permission structure, and I agree with what you have proposed."
+
+**You are a read-only drafter (Opus).** Write ONLY under `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2520_security-architecture/` (make it): `OXPd_Security_Architecture_DRAFT.md` (the document) and `SOURCES.md` (every claim's source, a line each). If your harness refuses a file write, return that file's full content in your reply. No write anywhere else; no git write; GitHub by `gh api -X GET` only (`GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'`, repo `datasecau/OXPd_2`, read at main as it is when you start: print its sha); no Jira, card, mail, tenant, Azure, device or printer call. Never type `cd`; quote every path (`!CODING` holds `!`). Never read `Source_Documents/`, `3_Access_Keys/` or any `4_Credentials/` beyond naming the GH config dir; **no secret value, key, password, tenant secret or certificate content in the document: locations and names only.**
+
+## What the document is
+The security architecture of the OXPd product (the Datasec server, its OXPd 1.x and OXPd 2 printer integrations, the panel apps OneDrive, SharePoint, Teams, Mailflow, Universal Print, card sign-in, and the admin console), as BUILT on main today and as DESIGNED where not built yet, each statement marked **Built (main <sha>, file:line)**, **Designed (doc:line)** or **Open (question, owner)**. Written so later help guides and deployment guides can lift sections from it: plain words, one topic per section, a short "What the customer's administrator does" part wherever the client acts.
+
+## Sections (at least; add what the sources hold)
+1. Scope, components and trust boundaries (a diagram in text: printer, server, client tenant, Microsoft services, HP services; which side starts each connection, ports).
+2. Identity and sign-in: Entra sign-in for the panel, card sign-in, the admin console sign-in, tokens, refresh, session ends (sign-out ordering, ids kept out of logs).
+3. **Microsoft 365 permissions (Kam approved 09:12):** the set and its reasons from `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2517G_graph-permissions/PERMISSIONS.md` (copy its decisions, cite Microsoft URLs), the `.default` request, pages that switch off when a permission is missing, admin consent steps.
+4. Universal Print: registration, device tokens, the job path, keys per printer (from `..._B2517U_universal-print-on-oxpd/ANALYSIS.md` and the design).
+5. Certificates and trust: the printer's certificate pinning, the development CA, the client CA (Kam ruled 08:28: kept out of the first AuthSuite change, a named line), the deny-list, renewal.
+6. Server hardening: HTTPS-only checks, the forwarded-headers refusal and its named limit (IIS integration), the bad-request log category, `Cache-Control: no-store` on `/panel` and its named limits, the panel path guard (dot segments, encodings), the page-link rule (from today's landed PRs 143-145 and gate verdicts `tuesday/briefs/2026-12-03_B2514_verify/`, `..._B2515_verify/`, `..._B2516_verify/`).
+7. Release and supply chain: the release guard (G3 archive formats, G4 OXPd 2 route text), the pipeline folder binding, CodeQL, secret scanning, the unit-test floor, pinned actions (gate B2511's verdict; round 2 X210 is in review: describe main as it is and mark round 2 "in review").
+8. Data handled and where it rests: what the server stores (registrations, keys, logs), what it never stores, log hygiene.
+9. Network and deployment: what must reach what (outbound to Microsoft, inbound to the printer's 443/7627/631), the client's Azure, the M577 test set-up (no secrets).
+10. Named limits and open questions (one table: limit, why accepted, owner, where tracked).
+
+## Sources (read; cite file:line)
+`/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/` (CLARIFICATIONS.md; Design/02_architecture.md security sections; Design/03 plan; Analysis/ A3, A6 (HP's suite as documented, section 4.8 permissions); 05_readiness-to-build.md); the code at main (the Server's README, `ServerHost.cs`, `Panel/PanelPathGuard.cs`, the sign-in and Entra options (`Composition/LibraryWiring.cs`), the UniversalPrint READMEs, `build/release_guard.py` docstring, `.github/workflows/ci.yml`); the gate verdicts named above and `..._B2511_verify/VERDICT.md`.
+
+## Rules
+Every sentence traceable to a source line or marked UNMEASURED. No HP-facing or customer-facing promise beyond what is built or ruled; mark design as design. No person's name except as "the product owner"; no seat ids or B-numbers in the document itself (SOURCES.md may name brief files). Draft length: what the material needs (aim 12-25 pages when rendered), BLUF at the top.
