@@ -185,16 +185,16 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 12 such lines (11 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): ____
-- BASE (code main, the two audit jobs, the RD-1071 and RD-1072/1073 heads not on main, RD-1004's state and the RD highest key, as Tuesday reads them): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- CREATE-A (exactly `NEW` or `NONE`; default NONE; NEW-A, the four advisories; the drafter proposes NEW): ____
-- CREATE-M (exactly `NEW` or `NONE`; default NONE; NEW-M, the column mapping builder; the drafter proposes NEW): ____
-- CREATE-K (exactly `NEW` or `NONE`; default NONE; NEW-K, the kept link swapped during the run; the drafter proposes NEW): ____
-- CREATE-X (exactly `NEW` or `NONE`; default NONE; NEW-X, the dev-only cross-spawn advisory; the drafter proposes NEW): ____
-- COMMENT-1004 (exactly `POST` or `NONE`; default NONE; the one comment on RD-1004; the drafter proposes POST): ____
-- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): Tuesday s360 read this kit WHOLE with the Read tool (201 lines) and the drafter report; THE TEXTS read whole as client-board bodies, and their evidence printed in the stamp action at 11:07 by the drafter's evidence.sh over the raw files (76 lines, rc 0): escapeHtml at 2946, the raw writes at 3324, 3341 and 3345, the assignment at 3369 (first-run-setup.js at d7105916); _snapshotKeptLinks 571, the clear at 588 and 589, the settle call at 1616 (dataErasure.js at 9fc6b39f); audit-prod.js line 9 (no entry without a new ruling), 14 (EXCEPTIONS empty), 64 (main); lock line 2974 cross-spawn; main vs RD-1071 head differ on 3251, 3616, 3621, 3625, 3629 only; unlinkSync(t.canary 0 against unlinkSync(t.link 5; cells 8 + 7 = 15; the d7105916 audit job FAIL minimatch 0, ws 0, tar 1, NOTE 0; the 26ade811 job FAIL 4, NOTE 1. The raw copies were checked against GitHub by Tuesday: first-run-setup.js at d7105916 blob db40c3c5 and dataErasure.js at 9fc6b39f blob 73583ad4, each EQUAL to git hash-object of the saved copy. Gate B2440 VERDICT line 152 (N213's range, head 4180a03c, read by Tuesday): 'Gate B2425's F1 (a kept link replaced inside a run) and F3 (no cell for the same-link clear) are NOT addressed by this range', so NEW-K stays a live defect after N213 lands.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): NOW. NexusAI panes at the stamp: none (N213 and N214 ended READY and their panes are closed). NexusAI's landing queue in order: PR 288 (N214, tar, open, its checks running), then N213's PR (carries the RD-1072/1073 change), then N209's PR (carries the RD-1071 change). If either of the last two lands on main before your create of NEW-K or NEW-M, that create HOLDS as the kit says; ask.
+- BASE (code main, the two audit jobs, the RD-1071 and RD-1072/1073 heads not on main, RD-1004's state and the RD highest key, as Tuesday reads them): code main d7105916672b49431898e36657de0f01ed98350d (commits/main GET by Tuesday); open pull requests: 288 only (head 79ed6e8f, b2430/audit-tar8); audit jobs 142948797294 (26ade811, FAIL 4) and 143040105835 (d7105916, FAIL tar 1 only); RD-1071 head 1bb07421 and RD-1072/1073 head 9fc6b39f, neither on main; RD-1004 To Do, 0 comments, 0 links (Jira GET by Tuesday); highest RD key RD-1074 (created 2026-12-02); the five markers 0 (control DSSUMVALS-283-02DEC 1, RD-1071).
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- CREATE-A (exactly `NEW` or `NONE`; default NONE; NEW-A, the four advisories; the drafter proposes NEW): NEW
+- CREATE-M (exactly `NEW` or `NONE`; default NONE; NEW-M, the column mapping builder; the drafter proposes NEW): NEW
+- CREATE-K (exactly `NEW` or `NONE`; default NONE; NEW-K, the kept link swapped during the run; the drafter proposes NEW): NEW
+- CREATE-X (exactly `NEW` or `NONE`; default NONE; NEW-X, the dev-only cross-spawn advisory; the drafter proposes NEW): NEW
+- COMMENT-1004 (exactly `POST` or `NONE`; default NONE; the one comment on RD-1004; the drafter proposes POST): POST
+- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): Q-1 Sonnet (claude-sonnet-5-5), the texts are frozen and approved here; Q-2 High, no move; Q-3 fold as drafted; Q-4 yes, left to that change's landing records; Q-5 launch now, before N213's and N209's landings; a landing first means the create HOLDS and you ask.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): 2026-12-02 13:00 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
