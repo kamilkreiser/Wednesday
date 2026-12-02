@@ -1,0 +1,43 @@
+LANDING TEXT B2452 (prepared by the G1 reviewer for Tuesday; HELD until the product owner taps the ONE names card, R3 (b) WIDE).
+Re-read the head and main with gh api -X GET before using it. Hosted check runs on the head at review time: 0 (no PR yet); the PR's own run is the first hosted build.
+
+TITLE: Issued status, the acceptance record on Won and an authorisation reference on approve (MPSCALC-237, 236, 274, 275)
+BASE:  main (52121bed16c65a65c9d221b480b50d93260bf4d1 at review; the branch is on 10b7bbdc, behind 1 by #234, engine files only, merge clean)
+HEAD:  b2435/m182-mps-lane4-issued-acceptance = a2cb2fd3001661aa9c17e55557fd14f119c0baed (3 commits: 5b6184f5, 617d65f6, a2cb2fd3)
+
+BODY:
+## Why
+
+The product owner's ruling D-12 (a) ("Issued + PO yes, footer C-13 stays") puts an Issued status and a PO / acceptance record on Won in scope. How a quote reaches Issued is the coordinator's 2026-12-02 ruling R2 (a) (a non-draft proposal printed from the approved snapshot issues the quote), not a new ruling of the product owner. The new contract member names below were put to the product owner on his names card before this lands (R3 (b)); the new screen and message words go to his word pack before any hosted deploy (C-45).
+
+## What changed
+
+- `src/MpsCalc.Api/Quotes/QuoteEvents.cs`: `Issued(q, v)` and `PublicStatus(q, v)`. A version reads `Issued` when it is Approved and the quote holds a `proposal-generated` event with `isDraft` false for its number, the same fact the Home screen already calls exported. Read, never stored: no new `VersionStatus` member, no stored field, no file-format change. `Record` takes the three new event members, appended.
+- `src/MpsCalc.Api/Quotes/QuoteEndpoints.cs`, `QuoteFigures.cs`: the quote's `status`, each `versions` entry and the quote-list row read `Issued`; the list filter (`status=approved` still lists an issued quote), the groups, the follow-up rule and the Home figures keep the internal status, so no figure moves. The approve answer stays `Approved`.
+- `POST …/outcome` takes optional `acceptanceReference` and `acceptanceDate`, both or neither, with `won` only (400 `BAD_REQUEST` otherwise; the reference 1 to 100 UTF-16 code units, no control character). Both are held on the quote's outcome and returned on the quote, and one `accepted` event follows `outcome-recorded` with the same time and approved snapshot. Neither sent: exactly as before, no `accepted` event. A Draft or Submitted version keeps the existing 409 `OUTCOME_NOT_APPROVED`. A correction removes them from the quote; the `accepted` event keeps them.
+- `POST …/approve` takes an optional `authorisationReference` (at most 100 code units, no control character; blank is none), written to the `approved` event. The approver recorded (the event's `by`, the approved snapshot's `createdBy`, the answer's `approvedBy`) stays the signed-in caller whatever is typed.
+- `src/MpsCalc.Api/Contracts/Dtos.cs`: the new members, appended. `src/MpsCalc.Api/Quotes/Proposal.cs`: the three new event members classified internal in the proposal allow list (never on the proposal).
+- `docs/api/openapi.json`, `docs/API.md`: `Issued` in the quote, version-entry and quote-list-row status enums; the new members; the `accepted` kind's description (`info.version` unchanged). `web/src/api/generated/*`: regenerated from the contract commit.
+- `web/src/screens/Lifecycle.tsx`, `web/src/api/client.ts`, `types.ts`, `stub/stubApi.ts`: the approve panel offers the authorisation reference beside the comment; Won offers the acceptance reference and date (optional; sent only when both are filled; one without the other holds Record outcome back); the outcome badge shows them.
+- Tests: 18 new Api cells (`QuoteApiTests.B2435Lane4.cs`, both hosts) and 5 web cells (`Lifecycle.b2435.test.tsx`). Five existing Api test files change: four re-read a quote after its own non-draft print before comparing (it now reads `Issued`), and the event-field count is 18.
+
+New member names: `Issued` (status value), `RecordOutcomeRequest.acceptanceReference`, `.acceptanceDate`, `Quote.acceptanceReference`, `.acceptanceDate`, `QuoteEvent.acceptanceReference`, `.acceptanceDate`, `ApproveRequest.authorisationReference`, `QuoteEvent.authorisationReference`.
+
+On deploy (a separate step, not this pull request): every stored quote that was approved and printed non-draft before this change reads `Issued` on its next read. No number, filter or group moves.
+
+## Proof (local)
+
+- Api tests: base 3713 passed; head 3749 (3713 + 2 x 18). The new cells on the old code: 28 failed, 8 passed (the four pinning cells green under both hosts). Engine 743 and Import 198 passed; Release build 0 warnings, 0 errors. The head merged with main (#234) in a scratch tree (no conflict; the merge adds only #234's five engine files): Engine 755, Import 198 and Api 3749 passed.
+- Web: vitest 1750 at base, 1755 at head (150 files); the new web cells on the old code: 4 failed, 1 passed. Lint and type check clean; the contract sync regenerates the three generated files byte for byte; `npm audit --omit=dev` 0; the production build and bundle check rc 0 (the seat's run).
+- Planted faults, each turning its named cells red: the status never reads Issued, a draft print issues, no `accepted` event, the one-of-two rule removed, a correction keeps the acceptance, the approver taken from the typed reference (event and snapshot), the web pair sent when one is filled.
+- An independent review re-ran the Api projects at head, the new cells on the old code, five planted faults and the web checks.
+
+## Scope
+
+Nothing is deployed. The repository's one workflow, `.github/workflows/ci.yml` (unchanged by this pull request), builds, tests and packages and has no deploy job (`ci.yml:1-3`). It runs on pull requests (`ci.yml:13`). Its dotnet job runs `dotnet build MpsCalc.slnx -c Release` and `dotnet test MpsCalc.slnx -c Release --no-build` (`ci.yml:42-43`); its web job runs `npm ci`, `npm audit --omit=dev --audit-level=high`, `npm run lint`, `npm test`, two Playwright runs and `VITE_MPSCALC_AUTH=entra npm run build && node scripts/check-bundle.mjs dist` (`ci.yml:61-93`); a python job runs the tools, infra and scripts tests (`ci.yml:95-117`). Only on `main` does the package job keep the package as a 7-day artifact (`ci.yml:142-149`). CodeQL is the org's default setup, not a job in this file (`ci.yml:5`). This pull request's checks are the first hosted build, test and analysis of the head. MPSCALC-237, 236, 274 and 275 stay open until the records pass reads them; MPSCALC-275's e2e clause is not run here.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+GATE TO LAND: 9 checks green on the head (dotnet, web, python, package, CodeQL, Analyze csharp / javascript-typescript / python / actions: the set PR #234 landed on), the names card tapped, no new CodeQL alert.
+
+gh pr merge <n> --squash --match-head-commit a2cb2fd3001661aa9c17e55557fd14f119c0baed

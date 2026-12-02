@@ -1,0 +1,32 @@
+TITLE: OXPd Server tests: every test host loads the Kestrel section with reload-on-change off, so no host runs the certificate file watcher whose lock cycle stalled starts; census cell
+BASE: main (41a465f8c46001e39118b97ffcdba54fb92aa157 at the gate read, 2026-12-02 13:00 AEDT; the branch is one commit on eb3a3efcfdcaa5023b5ddb279b13367b1002a9e2, ahead 1 behind 1; main's one new commit touches only the two Onboarding folders)
+HEAD: b2431/x182-rigs-no-certificate-watch = 0b6d96daf4b86f572ad2cd4bcc44d19400194a8c
+BODY:
+## What changes
+- `tests/Datasec.Suite.Server.Tests/CertificateWatch.cs` (new): an internal helper `CertificateWatch.Off(IServiceCollection)` that loads the framework's `Kestrel` configuration section again with reload-on-change off (`KestrelServerOptions.Configure(section, reloadOnChange: false)` through an options callback). That loader replaces the web defaults' own, so Kestrel takes no watch on the certificate file a host names by path.
+- The five test rigs (`HostRig.cs`, `AgentRig.cs`, `CompositionRig.cs`, `SignInFakes.cs`, `PanelFakes.cs`): one added line each, `CertificateWatch.Off(services);`, the first statement of the rig's `ServerHost.Build` services callback, so a cell's own registrations still come after it. No argument list changes: every rig still names its certificate by path and still serves it.
+- `tests/Datasec.Suite.Server.Tests/CertificateWatchCensusTests.cs` (new): cell CW01, six cases. Rows `host`, `agent`, `signin`, `panel` and `composition` start that rig with its defaults and assert that no log line of Kestrel's certificate path watcher category was captured. Row `control` starts the host rig with the section loaded again with reload-on-change on and asserts that such lines were captured, so the census can see a watcher.
+
+No other file changes: no `src/` file, csproj, lock file, landed cell, slnx, props or workflow.
+
+## Evidence
+- Before the fix (the census file alone on the previous rigs), CW01's five rig rows were red with `Expected: 0`, `Actual: 5` and the `control` row was green; at this head all six are green and the Server test executable reads `Total: 294, Failed: 0`.
+- Six single-edit mutants (the helper's switch turned back on, and each rig's line removed) each turned CW01 red; each rig's mutant reddened exactly that rig's row. In the sign-in rig's mutant one sign-in cell also stalled at its host start, the failure this change removes, in the one rig whose watcher that mutant turned back on.
+- Twelve local runs of the whole Server test executable at this head under load printed no stalled-start watch line.
+- CI on this head (run 46783432775, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4009`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 4009`, `failed: 0`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (978 files)`.
+- The secret-scan job (`:114` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The product host is unchanged: a deployment that names its certificate by path under the `Kestrel` section still runs the framework's certificate file watcher. That is a separate decision.
+- Whether the stalled start has any cause other than the certificate watcher is not proved: the local runs and one hosted linux job showed none, which is weak evidence on its own for an intermittent stall.
+- Every local run was on macOS; the hosted linux and windows jobs are the only other platforms read.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+END BODY
+
+LANDING NOTE: no pull request was open at the gate read (latest issue/PR number 125); 126 below is the next free number and must be checked against the number GitHub assigns at open. Land only after the pull request's own checks (the 4 workflow jobs plus CodeQL and Analyze actions/csharp/python, 8 in all) are green on its merge ref, which is the whole solution on the tree merged with main 41a465f8.
+gh pr merge 126 --squash --match-head-commit 0b6d96daf4b86f572ad2cd4bcc44d19400194a8c

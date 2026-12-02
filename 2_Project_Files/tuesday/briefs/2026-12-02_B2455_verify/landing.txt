@@ -1,0 +1,73 @@
+TITLE: RD-1072 RD-1073 RD-845: erasure never certifies a reshaped hard-linked store or a vanished or replaced kept link (Linux inode reuse included), and the first-run status withholds kept-link targets whole
+BASE: main
+HEAD: b2449/rd1073-kept-link-is-a-link   (bb8751146b0c84fbf9473a34dc165b15779d261c)
+
+BODY:
+## What this carries (six commits, merged as they are)
+
+This pull request replaces pull request 289. It carries 289's four commits unchanged and adds two.
+
+- `6d5f7fb0` RD-1072 RD-1073 (`backend/dataErasure.js` and two new test files):
+  - A hard-linked live store is a permanent failure that carries its earlier inode when it is absent, a link or a folder by the time the purge reaches it. A store with one name is still purged, and the text for a replaced file is unchanged.
+  - A live store or recovery copy that is kept as an unresolvable link records two things: its own identity (`keptLink`, a device:inode) and the resolver's lexical answer (`unverifiedTarget`). If that link is later removed or replaced between runs, the failure is carried.
+- `9fc6b39f` suite counts 6891 tests in 444 suites, written by the project's own command.
+- `5400bb07` RD-845 (`backend/server.js`, 9 added and 1 removed lines inside `withholdOutsidePaths`, and one new test file):
+  - In the first-run window with no admin signed in, `GET /api/admin/erasure-status` now withholds whole paths. It replaces the whole `unverifiedTarget`, the carried text's `(the resolver named <target>, unverified)`, and the path a carried entry's quoted earlier text names after its own last `": "`.
+- `4180a03c` suite counts 6897 tests in 445 suites, written by the project's own command.
+- `bfb4ca97` RD-1073 (`backend/dataErasure.js`, 4 added and 1 removed lines inside `_snapshotKeptLinks`, and one new test file):
+  - The snapshot of a kept link's name now holds a key only when `lstat` reads a symbolic link. Anything else at the name gets null, so the earlier failure is carried.
+  - Before this, the Linux build certified `purged` for a regular file written at the name. On ext4 the inode number freed by removing the link is handed at once to the next file made, so that file read the link's own device:inode. This was the red `build` on pull request 289: rd1073-a cell L3, `purged` for `purged_incomplete`.
+  - `_settleKeptLinks`, `_keptLinkEntry`, every record field and every text are unchanged.
+- `bb875114` suite counts 6901 tests in 446 suites, written by the project's own command.
+- No new unlink, no link followed, no read beyond a name the purge already visits.
+
+## Tests
+
+- RD-1072/RD-1073: 15 cells in two files, red-first, with ten mutants, each caught on exactly its row.
+- RD-845: 6 cells. H1 to H4 lift the shipped functions; R1 and R2 boot the real server over a record the product's own purge wrote. Three mutants.
+- RD-1073 round 2: 4 cells in the new rd1073-b file.
+  - K1: a regular file at the name reads the kept key, and the failure is carried. Red before the change.
+  - K2 (control): the same link, removed by this run, clears the failure.
+  - K3 (control): nothing at the name, and the failure is carried.
+  - P1 (control): the outside target is removed and the dangling link is left. Run 2 certifies `purged`.
+  - Two mutants: M1 is caught on exactly K1. M2 (`stat`, which follows the link) is caught on exactly K2 and P1.
+- On real Linux (`node:24-bookworm`, an ext4 volume), a regular file written at the name after the link was unlinked took the link's inode number in 20 of 20 rounds. On those runs:
+  - At the earlier head: rd1073-a red on exactly L3, rd1073-b red on exactly K1.
+  - With this change: both files green.
+  - With M1: L3 and K1 red again.
+- Local whole suite: `VERDICT: PASS - 6901/6901 tests passed across 446 suites`, in both the Linux shape and plain.
+- Local CodeQL over `4180a03c..bb875114`: NEW 0. gitleaks: no leaks found.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` to main (lines 3-9). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93).
+  - That gate compares the suite against `scripts/verify-expected-counts.json` exactly, so it expects 6901/446 on the merge ref.
+  - Main's commits since the merge base add no test.
+  - This is the first hosted reading of the Linux fix.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every push and pull request (lines 8-12, 19-20).
+  - The push run on this branch's own tree is red, because the branch carries the lockfile from before pull request 288 (`tar` 7.5.22, `minimatch` 11.0.3, `ws` 8.21.3).
+  - The pull request run uses the merge ref, which holds main's lockfile.
+  - This pull request changes no dependency.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (lines 31-37).
+- **CodeQL** runs from the repository's default setup. Main's ruleset holds a code-scanning rule (errors, and security high or higher).
+- **arm-ttk.** `.github/workflows/arm-ttk.yml` does not run here: its `pull_request` trigger is limited to `azure-marketplace/**` and its own files (lines 23-27).
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `backend/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-33).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91). The deploy job is also bound to the `demo` environment's required reviewer (line 95).
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- A NEW symbolic link made at a kept link's name after the old one was removed still reads as that link and is certified `purged`. On ext4, unlink followed by a new link reuses the inode number. The record holds no link text.
+- A kept link replaced inside a run, after the pre-hook snapshot, is still certified purged, as before (RD-1076).
+- musl (`node:24-alpine`, the product's base image) was not run.
+- RD-845's other blind spots of the free-text backstop: a path holding `": "`, a nested value, a Windows path, a non-normalised path, other leading characters, and the reason field.
+- An inside path in a carried entry's quoted text has no cell (fail-closed).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING (after the hosted build, CodeQL and npm-audit on this pull request read green; HOLD 23; never squash, never rebase, CLARIFICATIONS.md:2067):
+gh pr merge <n> --merge --match-head-commit bb8751146b0c84fbf9473a34dc165b15779d261c
