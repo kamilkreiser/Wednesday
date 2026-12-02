@@ -1503,6 +1503,15 @@ else
   warn "CodeQL CLI missing or broken at tools/codeql/" "gates fall back to the pre-scan rows only — reinstall per PORTABILITY.md 29${CQL:+ (last output: $(printf '%s' "$CQL" | head -1))}"
 fi
 
+# --- Local speech-to-text, drive-local (PORTABILITY 32; Kam 2026-12-02 card datasec-oxpd-steve-part2-local-transcribe-1202 = a, B2485):
+# the check RUNS the venv's python and imports mlx_whisper (Apple silicon only), so a venv lost in a sync or built on another arch fails here.
+TR="$(cd "$(dirname "$0")" && pwd)/tools/transcribe"
+if [ -x "$TR/.venv/bin/python" ] && TRO=$("$TR/.venv/bin/python" -c "import mlx_whisper" 2>&1); then
+  ok "local transcribe tool (mlx-whisper imports; tools/transcribe/transcribe.sh <media> <out-dir>)"
+else
+  warn "local transcribe tool missing or broken" "rebuild the venv per PORTABILITY.md 32 (python3 -m venv tools/transcribe/.venv && pip install mlx-whisper)${TRO:+ (last output: $(printf '%s' "$TRO" | tail -1))}"
+fi
+
 if [ "$HARD_FAIL" = "1" ]; then
 
   echo "PREFLIGHT: HARD FAILURES above — fix before relying on this machine."
