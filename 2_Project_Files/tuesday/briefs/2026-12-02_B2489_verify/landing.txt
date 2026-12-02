@@ -1,0 +1,36 @@
+TITLE: OXPd panel Teams pages: the joined teams, a team's channels and the scan page render in the v2 shell at a profile, in the design system's markup; a list shows at most the rows its profile shows; cells
+BASE: main 0b4fc00f0a6a6fcf7509a470c3b5e311041acdc8
+HEAD: b2481/x196-panel-teams-v2 4c4a075c56d2e0590a5a66f9081b5b21d7c68a6d
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/Teams/TeamsListPage.cs`, `ChannelsPage.cs`, `ChannelScanPage.cs`: each renderer takes a last `PanelProfile` parameter and renders in the shell (`PanelShell.Render`) at that profile; none uses the landed `.v1` frame any more. The joined teams (titled My teams) and a team's channels write one row per entry with its kind (Team, or Files for a channel's files place) and an Open button; the button back to the joined teams and the More button of the next page's cursor sit in the footer's left place. The scan page is one POST form (the team and channel handles and the form key) holding one card with the destination in full and the line that a message is posted in the channel, with the Scan button right after the card; Cancel back to the channels sits in the footer's left place. The profile is read first, then every handle is checked before any text is built; a list with more entries than the rows its profile shows is refused. `TeamsListPage.MaxEntries` (25) and the old footer helper are removed; nothing outside the Teams folder and its test project used them.
+- `src/Datasec.Suite.Panel/Apps/Teams/TeamsLayout.cs` (new): the rows a list page shows at a profile (Compact 2, Standard 5, Large 7, the same table as the OneDrive and SharePoint pages), one list row and one button.
+- `src/Datasec.Suite.Panel/Apps/Teams/TeamsStrings.cs`: four texts added after the landed five: My teams, Team, Files, Open. None is a shell text; no shell text is added.
+- `src/Datasec.Suite.Panel/Apps/Teams/README.md`: the pages in the shell by profile, the rows per page, the provisional sizes, and what is not built.
+- `tests/Datasec.Suite.Panel.Teams.Tests/TeamsV2Tests.cs` (new): cells TV01 to TV07, 4 facts and 3 theories with 9 rows, so 13 cases: the shell and profile of each page, the rows per profile and the refusal of one more, each page's design skeleton part by part, every class in the design system's stylesheet text, every text from the strings files or the view, the control heights read from the stylesheet, and the place of Scan, Cancel and the footer buttons.
+- `tests/Datasec.Suite.Panel.Teams.Tests/TeamsPageTests.cs`, `TeamsNameCutTests.cs`: every landed cell keeps its label and its meaning with the new markup at the Standard profile; the list bound reads 5 render and 6 are refused; the budget's worst case uses the Standard page size.
+- `tests/Datasec.Suite.Panel.Teams.Tests/PageScan.cs`: becomes the panel tests' copy as it stood at `c1feee82`, byte for byte, which admits `div` (the shell's frame). It is the copy the OneDrive and Mailflow test projects landed with.
+
+No other file changes: no root file of the panel module, no other app folder, no Server file, no project, lock or solution file, no package, no `Directory.*` file, no workflow. The host still serves no Teams route.
+
+## Evidence
+- Each behaviour has a single-edit mutant: the Large page size changed, a value that names no profile accepted, the back button moved into the content, the channel-message line dropped, Cancel moved to the footer's right place, an unknown row class, the teams page in the old frame, and a team name not cut. Each turned its expected cells red: `MUTANTS: 8 of 8 MATCH, 8 of 8 undone equal`. The run was on the branch's code before the rebase; the code lines are the same at this head, and four doc-comment lines were reworded after it.
+- At this head the Teams panel test executable reads `Total: 37, Failed: 0` (24 before, plus 13).
+- CI on this head (run 46853416587, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4168`, `failed: 0`, `succeeded: 4164`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `0b4fc00f` read `total: 4155`; the 13 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4168`, `failed: 0`, `succeeded: 4147`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file was added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (1013 files)` (1011 + the two new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The host routes are not built: no Teams page is served yet, and the host must ask for at most `TeamsLayout.RowsPerPage` entries a page.
+- The sizes and the rows per page are the design system's, provisional until the M577 is measured. No page has been drawn by the panel browser or shown on a printer.
+- The context bar shows the title only (the shell has no place for a breadcrumb), so the back and More buttons sit in the footer.
+- Not built: the channel's file list (the Teams module lists no channel folder yet), a channel's permission line, the scan's file name, sides and preview, the choice not to post the message, and quick access (not in the first release).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 4c4a075c56d2e0590a5a66f9081b5b21d7c68a6d
+# <n>: no pull request exists from this branch at review time (GET pulls?state=all&head=datasecau:b2481/x196-panel-teams-v2 returned none); Tuesday fills in the number she opens. Before merging: read the pull request's own run and its CodeQL check (VERDICT F5).
