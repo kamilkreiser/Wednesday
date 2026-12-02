@@ -1,0 +1,55 @@
+TITLE: OXPd Mailflow pages: the inbox writes Refresh in the shell's header and one message's page writes Inbox before its subject; the form and the page after a send pass no control; cells pin each page's places and fence the scanner copy
+BASE: main
+HEAD: b2505d/x207-mailflow-round2 @ 712deb8dd86add41d8c8c8e1fa35c51599186278
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/Mailflow/MailListPage.cs` (v2 screen M1): the inbox passes one header control to the shell, `Refresh`, written before Sign out as the approved header control, `<a class="hb no-c" href="/panel/mailflow/inbox">Refresh</a>`.
+  - It links the inbox's first page, newest first: the view carries the next page's cursor but not the shown page's.
+  - The new `RefreshLink()` writes it. The context stays the title alone.
+- `MailMessagePage.cs` (v2 screen M2): one message's page passes `Inbox` as the context's back link, `<a class="btn btn-q" href="/panel/mailflow/inbox">Inbox</a>`.
+  - The shell writes the breadcrumb mark after it, then the subject.
+  - Back stays in the footer. The header passes no control.
+- `MailComposePage.cs` is unchanged byte for byte: the new-email form (M3) and the page after a send pass no place.
+- `MailflowStrings.cs`: one new text, `Refresh` (26 texts). It equals no text of the shell.
+- `README.md`:
+  - The Pages bullets say where Refresh and the Inbox back link sit.
+  - `## Not built` names the header's Search and More on every page, and Refresh on the message page and the form. The shell's Apps link stands for Menu, and the user's name is not shown. The inbox's Folders and Show all mail stay not built.
+- Tests, in `tests/Datasec.Suite.Panel.Mailflow.Tests/`:
+  - `MailflowPlacesTests.cs` (new): MP01 to MP06, 2 facts and 4 theories with 13 rows, 15 cases.
+    - MP01 to MP03: the whole header line and the whole context line of the inbox (with messages and empty), of one message, of the form and of the pages after a send, at Standard and Large. MP02 also pins the footer and counts the two inbox links.
+    - MP04: no page writes Search, More, Folders, Show all mail, Menu, the user's name, an inert button or the context's right place. Sign out is written once on each page.
+    - MP05: seven link shapes (dot segments, an empty segment, a final slash, a final line feed), each planted in place of Refresh's link on a real inbox page. Each planted page is well-formed, and this project's page scanner refuses the link. The clean page passes.
+    - MP06: this project's scanner and the state pages' link rule give the same answer on the 24 refused and 21 legal rows of the link rule's own cells.
+  - Two landed cells change only where the markup moved: V07 (each page's header and context skeleton) and MF10 (25 to 26 texts).
+  - `PageScan.cs` is unchanged. Its line 37 stays byte for byte line 23 of `src/Datasec.Suite.Panel/States/StateAction.cs`.
+
+No other file changes: no shell, state, route, view, project, lock or solution file, no package, no `Directory.*` file, no workflow.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the Mailflow renderers or this project's scanner line. The mutants cover:
+  - Refresh left out, moved to the context's right place, relabelled `Reload` or `Search`, or linked to the form;
+  - the Inbox back link left out, moved to the context's right place, relabelled `Back`, or linked to the form;
+  - Refresh passed on the message page, on the form, and a back link passed on the page after a send;
+  - the scanner's old link pattern restored.
+
+  Each turned its expected cells red: `MUTANTS: 13 of 13 MATCH, 13 of 13 undone equal`. With the old pattern restored, MP05 and MP06 were red.
+- At this head's tree the Mailflow test executable reads `Total: 49, Failed: 0` (34 before, plus 15). The Panel, Common, Hub, OneDrive, SharePoint, Teams and Universal Print test executables read `Failed: 0` at their totals on this base (167, 1, 1, 63, 69, 37, 1).
+- CI on this head (run 46983502863, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4393`, `failed: 0`, `succeeded: 4389`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `0fc4f43e` read `total: 4378`, and the 15 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4393`, `failed: 0`, `succeeded: 4372`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1026 files)` (1025 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- No host route serves the Mailflow pages yet (the server answers a bare 404 for `/panel/mailflow/inbox`), so Refresh and the Inbox back link, like every Mailflow link, lead nowhere until a host route serves them. The launcher shows Mailflow as not available.
+- How the panel's browser draws Refresh beside Sign out, and the quiet button and the breadcrumb mark beside a long subject, is not measured on a printer.
+- On a later inbox page, Refresh goes back to the first page.
+- The header's Search and More, Refresh on the message page and the form, and the inbox's Folders and Show all mail are not written. The Mailflow module has no search, no filter and no folder list, no menu of more actions is built, the message view carries no handle of its own message, and a reload of the form would drop what was typed.
+- The Panel module README's shell line, and the shell's own summary, still say no landed page uses the shell's places. The SharePoint and Teams pages and now the Mailflow inbox and message pages do.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit 712deb8dd86add41d8c8c8e1fa35c51599186278

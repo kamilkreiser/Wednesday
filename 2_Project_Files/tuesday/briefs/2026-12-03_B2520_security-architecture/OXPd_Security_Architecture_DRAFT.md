@@ -1,8 +1,3 @@
----
-title: "Datasec OXPd Suite Server: Security Architecture"
-subtitle: "Server-hosted HP Authentication Suite for OXPd printers | Customer-tenant deployment | Built, designed and open, marked line by line"
----
-
 # Datasec OXPd Suite Server
 
 ## Security Architecture and Reference Design
@@ -13,7 +8,7 @@ Server-hosted sign-in and Microsoft 365 apps for HP OXPd printers | Deployed in 
 |---|---|---|
 | DS-OXPD-SEC-ARCH-01 (proposed) | 0.1, 3 December 2026 | FIRST DRAFT FOR INTERNAL REVIEW |
 
-Datasec Solutions Pty Ltd | Version 0.1 | Engineering and security review edition
+Datasec | Version 0.1 | Engineering and security review edition
 
 | DOCUMENT-USE NOTE: This is a reference design and a record of what is built. It is not a product compatibility statement, a certification or an approval of any customer tenant. Nothing in it has run against a printer, a customer tenant or a Microsoft service unless the line says so. |
 |---|
@@ -30,11 +25,11 @@ Every statement carries one of three marks.
 
 | Mark | Meaning | Citation form |
 |---|---|---|
-| **Built** | In the code on the `main` branch of the product repository at commit `0fc4f43e` (2026-12-02 21:44 UTC), read for this draft. Built means written and unit-tested. It does not mean run on a printer or a tenant: no part of the server has yet run against a real printer or a customer tenant (Server README:11-13) | `main file:line` |
+| **Built** | In the code on the `main` branch of the product repository at commit `a0b323bf` (2026-12-02 22:26 UTC, pull request 147), read for this draft. Built means written and unit-tested. It does not mean run on a printer or a tenant: no part of the server has yet run against a real printer or a customer tenant (Server README:11-13) | `main file:line` |
 | **Designed** | Written in the architecture or plan, or ruled by the product owner, and not built yet | `doc:line` (02 = architecture, 03 = plan, 05 = readiness, CL = clarifications register) |
 | **Open** | A question with an owner, listed again in section 16 | owner named |
 
-Code paths are given relative to the repository root. `PERM` is the Microsoft 365 permissions review of 2026-12-03, approved by the product owner on 2026-12-03; `UPA` is the Universal Print analysis of 2026-12-03; `GV-n` are the independent gate reviews of 2026-12-03; all are listed in SOURCES.md. UNMEASURED marks a statement no one has tested.
+Code paths are given relative to the repository root. `PERM` is the Microsoft 365 permissions review of 2026-12-03, approved by the product owner on 2026-12-03; `UPA` is the Universal Print analysis of 2026-12-03; `GV-1` to `GV-5` are the independent gate reviews of 2026-12-03; all are listed in SOURCES.md. UNMEASURED marks a statement no one has tested.
 
 # Executive design position (BLUF)
 
@@ -43,7 +38,7 @@ Code paths are given relative to the repository root. `PERM` is the Microsoft 36
 - **What is built today.** The OXPd 1.x path from end to end in code: the printer's sign-in agent route behind a per-device credential, the Microsoft sign-in started from the printer panel (authorization code with PKCE, `prompt=login`), the token broker, and the OneDrive pages (browse, scan to My Drive, print a PDF) with sign-out (main `src/Datasec.Suite.Server/README.md:3-13`). The OXPd 2 callback routes are built behind a per-device bearer credential. SharePoint, Teams and Mailflow pages are built as libraries but are not served by the host (Server README:216, 380-381). Universal Print registration material and the registration call are built; nothing calls Microsoft yet (section 6). No admin console is built (Server README:10).
 - **Microsoft 365 permissions.** All delegated, so the server acts as the signed-in user and can reach only what that user can reach. The approved set mirrors HP's own setup guide for the current suite: `openid profile offline_access email`, `User.Read`, `Files.ReadWrite.All`, `Sites.ReadWrite.All`, `Team.ReadBasic.All`, `Channel.ReadBasic.All`, `ChannelMessage.Send`, `Mail.ReadWrite`, `Mail.Send`, with `People.Read` on the registration list only (PERM:69-83). **Designed** (approved by the product owner 2026-12-03). The code on main still asks for `User.Read Files.ReadWrite` by name (main `src/Datasec.Suite.Server/Composition/LibraryWiring.cs:154`); the change to request `https://graph.microsoft.com/.default` is owed (PERM:85).
 - **Server hardening that is built and reviewed.** HTTPS-only checks on every printer and panel route; the build refuses the framework's forwarded-headers switch; no-store on every panel answer; a path guard against dot segments and encoded separators; logging categories that would carry codes, states or header values are switched off (section 10). Each landed with named limits, listed in section 16.
-- **Release chain.** Every push runs build, tests, a release guard over the published files (no HP OXPd 2 library, no HP development CA, no OXPd 2 code in the OXPd 1.x edition), a secret scan with planted controls and a unit-test floor, on pinned actions (section 14). Round 2 of the release-guard change is in review.
+- **Release chain.** Every push runs build, tests, a release guard over the published files (no HP OXPd 2 library, no HP development CA, no OXPd 2 code in the OXPd 1.x edition), a secret scan with planted controls and a unit-test floor, on pinned actions (section 14). Round 2 of the release-guard change landed as pull request 147 (squash, 2026-12-02 22:26 UTC), with four limits named by its gate review (section 14; L-12).
 - **Biggest open items.** Whether Microsoft lets a third-party server register printers it does not run on for Universal Print (UPA:12-13); the network path from the server in Azure to the printers (N-5, 05:221); a context id of the OXPd 1.x sign-in that is not yet bound to its device (Server README:391-405); the first printer and tenant tests, which have not run.
 
 # 0A. Customer-tenant deployment and data-location baseline
@@ -269,6 +264,8 @@ The server stands in for the printer as a Universal Print connector: it register
 
 Source: PERM:23-46, read against Microsoft's per-call permission tables on 2026-12-03.
 
+The Teams pages are built and not served. Since pull request 146 (2026-12-02 22:19 UTC) the channels page writes its back link to the joined teams, labelled My teams, in the page's context before the team's name, and keeps More alone in the footer (main `src/Datasec.Suite.Panel/Apps/Teams/README.md:11-18`). **Built.**
+
 ## 7.2 The approved set
 
 Approved by the product owner on 2026-12-03: mirror the permissions customers already grant; do not narrow unless customers do (PERM:67-83). **Designed** (ruled). All are delegated Microsoft Graph permissions.
@@ -421,16 +418,21 @@ All of section 14 is **Built** on main unless marked.
 | Least-privilege workflow | The pipeline token is read-only (`permissions: contents: read`); checkouts keep no credentials | main `.github/workflows/ci.yml:11-12, 33-35` |
 | Pinned actions | `actions/checkout` and `actions/setup-dotnet` pinned by full commit; the secret scanner is downloaded at a fixed version and checked by SHA-256 before use | ci.yml:33, 37, 98, 102, 136-141 |
 | Locked restore | `dotnet restore --locked-mode` on both legs | ci.yml:41, 106 |
-| Release guard on every publish | G1: no HP OXPd2Lib file or build against it; G2: no deny-listed certificate and no file named for the HP development CA; G3: a file or archive the guard cannot read is a finding, never a skip; G4: with `--edition oxpd1`, no OXPd 2 adapter file, name or `/oxpd2` route text, ASCII or UTF-16LE, ZIP members included | main `build/release_guard.py:1-77`; ci.yml:80-81, 86-87, 115-116, 119-120 |
-| Pipeline folder binding | The rules check that a guarded folder is the one uploaded or packaged | Gate review GV-4 (c) |
+| Release guard on every publish | G1: no HP OXPd2Lib file or build against it; G2: no deny-listed certificate and no file named for the HP development CA; G3: a file or archive the guard cannot read is a finding, never a skip; G4: with `--edition oxpd1`, no OXPd 2 adapter file, name or `/oxpd2` route text, ASCII or UTF-16LE, ZIP members included | main `build/release_guard.py:1-87`; ci.yml:80-81, 86-87, 115-116, 119-120 |
+| Pipeline folder binding | The rules check that a guarded folder is the one uploaded or packaged. Since round 2 (pull request 147): a folder is kept as written, case included, and a folder named by an expression or variable is never bound; a Dockerfile `ADD` line or a `COPY` that is not a plain copy is a finding; more `docker build` forms count as packaging; a guard line must be the guard alone; G3 reads more archive variants | Gate reviews GV-4 (c), GV-5 (a)-(d), (f) |
 | Two editions | The OXPd 1.x edition leaves out the OXPd 2 adapter at build; the pipeline publishes and guards both editions on Linux and Windows | Server README:81-94 |
 | Secret scanning | Gitleaks over the full history, the working tree, and every stored object under a neutral name, each run with planted controls that must be found | ci.yml:122-237 |
-| Unit-test floor | The rules job fails if fewer than 140 unit tests ran | ci.yml:251-258 |
+| Unit-test floor | The rules job fails if fewer than 146 unit tests ran (raised from 140 by pull request 147) | ci.yml:251-258 (`FLOOR=146` at 253) |
 | Repository rules | `build/repo_rules.py` over the whole repository | ci.yml:259-260 |
 | CodeQL | Runs on pull requests and on main (C#, Python, Actions); not in the push run of a branch | GV-2 F3; GV-1 conditions |
 | Nothing deployed | The container image is built and not pushed; release mode (`--release`) is not used in the pipeline yet | ci.yml:82-83; GV-4 (f) |
 
-**Named limits (built):** G4 does not see a route assembled at run time from parts (release_guard.py:62-64). The gate review of the first release-guard round found that the folder binding accepts a folder named by an expression or variable and folds case (Major), reads only a plain two-word `COPY`, misses some upload forms, and that G3 and G4 have format and route shapes that slip (GV-4 F1-F5). **Round 2 of that change is in review** and is not described here as built.
+**Named limits (built):** G4 does not see a route assembled at run time from parts, nor a route written without its leading slash or with an encoded or fullwidth slash; an ISO 9660 image and an archive appended after other bytes are not seen (release_guard.py:64-73). Round 2 of the release-guard change **landed as pull request 147** (squash, 2026-12-02 22:26 UTC). It closes the first round's findings F1 to F5 as fixed or as limits named in the code (GV-5 N6), and its gate review (GO WITH FINDINGS) names four limits that none of today's `ci.yml` or Dockerfile reaches (GV-5 N1-N4):
+
+- N1: a Dockerfile `COPY` continued onto the next line by a backslash or backtick hides its later sources.
+- N2: a guard line is matched per physical line of the step, not as the step's YAML `run` value (a continued `run` value, or a `run:` under `with:` or `env:`, passes).
+- N3: `docker buildx b` and `docker buildx bake` are not seen as packaging (nor `docker --debug build`, `docker compose build` or `podman build`).
+- N4: the build context argument, `RUN --mount` and `ONBUILD` are not read.
 
 ## 14.1 Validations owed before production
 
@@ -448,7 +450,9 @@ Each lane is a party; arrows run from the caller. The mark under each diagram sa
 
 ## WF-01. Panel sign-in on an OXPd 1.x printer
 
-Built on main (Server README:127-169), except the agent record that tells the printer where to call, which the landed writer does not yet fill (Server README:388-390). Not run on a printer.
+Built on main (Server README:127-169), except the agent record that tells the printer where to call, which the landed writer does not yet fill (Server README:388-390). Not run on a printer. Drawn in two parts so each prints legibly; the step numbers run on from part 1 to part 2.
+
+### WF-01a. Sign-in start (steps 1 to 9)
 
 ```mermaid
 sequenceDiagram
@@ -458,7 +462,6 @@ sequenceDiagram
   participant H as HP device services
   participant S as Datasec server
   participant E as Entra ID
-  participant G as Microsoft Graph
   U->>P: Choose sign in
   H->>S: Pre-prompt call with callback credential
   S-->>H: Continued, prompt needed
@@ -468,11 +471,23 @@ sequenceDiagram
   P->>E: Microsoft sign-in page, prompt=login
   U->>E: Number match in Authenticator
   E-->>P: Redirect with code and state
+```
+
+### WF-01b. Sign-in finish (steps 10 to 19)
+
+```mermaid
+sequenceDiagram
+  autonumber 10
+  participant P as Printer panel (OXPd 1.x)
+  participant H as HP device services
+  participant S as Datasec server
+  participant E as Entra ID
+  participant G as Microsoft Graph
   P->>S: GET /oxpd1/signin/callback
-  S->>E: Redeem code once with verifier and client credential
+  S->>E: Redeem code once<br/>with verifier and client credential
   E-->>S: Access, refresh and id token
-  S->>S: Check id token audience, tenant, nonce, object id
-  S->>G: GET me with displayName, mail, UPN
+  S->>S: Check id token<br/>audience, tenant, nonce, object id
+  S->>G: GET me<br/>displayName, mail, UPN
   G-->>S: User record
   S-->>P: Fixed page that closes the window
   H->>S: Post-prompt call
@@ -685,7 +700,7 @@ sequenceDiagram
 | L-09 | Sessions and sign-ins in memory; one server process only | HA pair not built | Datasec engineering | Server README:406-407, 432-433 |
 | L-10 | Printer certificate pins: four copies, no stored fingerprint, no change alert | Design not yet built | Datasec engineering | 02:645 |
 | L-11 | Server certificate: no renewal alert, read once at start | Not built | Datasec engineering | Server README:474-477 |
-| L-12 | Release-guard folder binding and format gaps | Round 2 in review | Datasec engineering | GV-4 F1-F5 |
+| L-12 | Release-guard packaging check after round 2 (pull request 147): N1 a Dockerfile `COPY` continued by backslash or backtick hides later sources; N2 a guard line is matched per line, not as the YAML `run` value; N3 `docker buildx b` and `bake` not seen; N4 build context, `RUN --mount` and `ONBUILD` not read | None is reached by today's `ci.yml` or Dockerfile; the image is not pushed; carried as follow-up | Datasec engineering | GV-5 N1-N4 |
 | L-13 | HP development CA fingerprint not yet in the deny-list | Card open; release mode refuses to run until it is | The product owner | CL:2934 |
 | L-14 | No-MFA refresh token in the directory and one shared card and QR key | Carried by ruling as accepted risks | The product owner | 02:723-724 |
 | Q-01 | Can a third-party server register printers for Universal Print, by which route and client id? | Blocks the Universal Print loop | Datasec with Microsoft | OQ-9 (02:783); UPA:66-69 |
@@ -715,4 +730,4 @@ Microsoft pages, read 2026-12-03 for the permissions review and the Universal Pr
 - Universal Print connector overview: https://learn.microsoft.com/en-us/universal-print/fundamentals/universal-print-connector-overview
 - Printer create (Graph): https://learn.microsoft.com/en-us/graph/api/printer-create
 
-Project sources: the product repository at main `0fc4f43e`, the architecture (02), plan (03), readiness (05) and clarifications register (CL) of the OXPd project, the permissions review and Universal Print analysis of 2026-12-03, and four gate reviews of 2026-12-03. Each is listed in SOURCES.md with the claims it supports.
+Project sources: the product repository at main `a0b323bf`, the architecture (02), plan (03), readiness (05) and clarifications register (CL) of the OXPd project, the permissions review and Universal Print analysis of 2026-12-03, and five gate reviews of 2026-12-03. Each is listed in SOURCES.md with the claims it supports.

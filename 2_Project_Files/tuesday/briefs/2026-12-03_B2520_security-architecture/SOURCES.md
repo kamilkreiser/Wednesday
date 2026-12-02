@@ -1,9 +1,9 @@
 # SOURCES for OXPd_Security_Architecture_DRAFT.md (commission B2520, 2026-12-03)
 
 Drafted read-only between about 09:00 and 09:40 AEDT 2026-12-03. Repository read by `gh api -X GET` only
-(`GH_CONFIG_DIR` = the OXPd project's own), at main **`0fc4f43e8e14dd3bf94a4d199878888dbfce5c94`**
+(`GH_CONFIG_DIR` = the OXPd project's own), at main **`0fc4f43e8e14dd3bf94a4d199878888dbfce5c94`**, then **re-pinned at about 09:45 AEDT to main `a0b323bfdcd858d5e3655ccaa5d88fec6105603f`** (2026-12-02T22:26:57Z, pull request 147, squash; its parent `c2e8a815` is pull request 146, merged 22:19:29Z). Compare `0fc4f43e...a0b323bf` (by GET) changes 11 files: `ci.yml` (only `FLOOR=140` to `FLOOR=146` at line 253), `build/release_guard.py` (docstring now lines 1-87; lines 12-26 unchanged), two `build/tests/` files, and seven Teams panel files. No other file cited by this draft changed, so every other line number holds at both commits. At the first read
 (2026-12-02T21:44:25Z, pull request 145; the commits list showed `15ff0000` (144) and `030e7ac3` (143) below it;
-one pull request open, 146). Nothing was written outside this folder except the drafter's session scratchpad (fetched
+one pull request open, 146; both 146 and 147 have since merged). Nothing was written outside this folder except the drafter's session scratchpad (fetched
 files, a pandoc conversion of the reference document and a test render of this draft with it as `--reference-doc`,
 rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Documents/`, `3_Access_Keys/` and
 `4_Credentials/` were not read.
@@ -12,7 +12,7 @@ rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Docum
 
 | Short name | Source |
 |---|---|
-| main `<path>:<line>` | `datasecau/OXPd_2` at `0fc4f43e`, raw file by `gh api -X GET repos/datasecau/OXPd_2/contents/<path>?ref=0fc4f43e...` |
+| main `<path>:<line>` | `datasecau/OXPd_2` at `a0b323bf`, raw file by `gh api -X GET repos/datasecau/OXPd_2/contents/<path>?ref=a0b323bf...` |
 | Server README | main `src/Datasec.Suite.Server/README.md` (481 lines) |
 | Entra README | main `src/Datasec.Suite.Identity.Entra/README.md` |
 | Secrets README | main `src/Datasec.Suite.Secrets/README.md` |
@@ -23,7 +23,7 @@ rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Docum
 | AdminApi UP README | main `src/Datasec.Suite.AdminApi/UniversalPrint/README.md` |
 | deploy README / azbridge README | main `deploy/azure/README.md`, `deploy/azure/site/azbridge/README.md` |
 | ServerHost.cs, PanelPathGuard.cs, LibraryWiring.cs, EntraOptions.cs, StateAction.cs, DenyList.cs | main, `src/Datasec.Suite.Server/ServerHost.cs`, `.../Panel/PanelPathGuard.cs`, `.../Composition/LibraryWiring.cs`, `src/Datasec.Suite.Identity.Entra/EntraOptions.cs`, `src/Datasec.Suite.Panel/States/StateAction.cs`, `src/Datasec.Suite.Logging/DenyList.cs` |
-| release_guard.py, ci.yml | main `build/release_guard.py` (docstring lines 1-77), `.github/workflows/ci.yml` (260 lines) |
+| release_guard.py, ci.yml | main `build/release_guard.py` (docstring lines 1-87 at `a0b323bf`), `.github/workflows/ci.yml` (260 lines) |
 | 02 | `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Design/02_architecture.md` (1453 lines) |
 | 05 | `.../Design/05_readiness-to-build.md` |
 | CL | `.../1_Project_Definition/CLARIFICATIONS.md` |
@@ -34,8 +34,10 @@ rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Docum
 | GV-2 | gate review of the OneDrive round 2 change (pull request 144): `.../2026-12-03_B2515_verify/VERDICT.md` |
 | GV-3 | gate review of the SharePoint round 2 change (pull request 145): `.../2026-12-03_B2516_verify/VERDICT.md` |
 | GV-4 | gate review of the release-guard change round 1: `.../2026-12-03_B2511_verify/VERDICT.md` |
+| GV-5 | gate review of the release-guard change round 2 (pull request 147), GO WITH FINDINGS @ 6698c54, findings N1-N6: `.../2026-12-03_B2519_verify/VERDICT.md` |
+| Teams README | main `src/Datasec.Suite.Panel/Apps/Teams/README.md` (59 lines at `a0b323bf`; the back link at 11-18, from pull request 146) |
 | Ruling of 08:28 on the client CA | `/Volumes/Datasec_DEV/TUESDAY/0_Brain/daily_tuesday/2026-12-03.md:86` (card `datasec-oxpd-client-ca-out-of-first-change-1202` = a, "Keep it out of the first change") |
-| Round 2 in review | commission `.../2026-12-03_B2519_G1-GATE-X210_COMMISSION.md` exists and no `B2519_verify/` folder existed when read (directory listing at about 09:02) |
+| Round 2 landed | pull request 147 by GET: `merged_at` 2026-12-02T22:26:57Z, `merge_commit_sha` `a0b323bf...`, one parent (squash); gate GV-5 |
 | REF | the reference document named in section 4 below |
 
 ## 2. Claims, a line each (by document section)
@@ -45,7 +47,7 @@ rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Docum
 - Product shape, printer shows server pages: 02:13. Customer Azure, one server per site: 02:14. Secrets once on server: 02:18, 02:591.
 - What is built on the OXPd 1.x path: Server README:3-13. Other apps not served: Server README:216, 380-381. No admin console: Server README:10.
 - Approved permission set: PERM:69-83; approval: commission B2520 line 3. Code still names scopes: LibraryWiring.cs:154 (and 119-120). `.default` owed: PERM:85.
-- Release chain: ci.yml; release_guard.py:1-77. Round 2 in review: see catalogue.
+- Release chain: ci.yml; release_guard.py:1-87. Round 2 landed as pull request 147: see catalogue; limits GV-5 N1-N4.
 - Biggest open items: UPA:12-13; 05:221; Server README:391-405.
 
 ### 0A
@@ -118,19 +120,20 @@ rc 0). No Jira, card, mail, tenant, Azure, device or printer call. `Source_Docum
 - Entra README:70-71; Server README:311-312; 02:567, 02:783.
 
 ### 14
-- ci.yml:11-12, 33-35, 37, 41, 82-83, 98, 102, 106, 122-237, 251-260; release_guard.py:1-77 (limits 51-64); Server README:81-94; GV-4 (VERDICT.md:25, 31, 38-79); GV-2 F3 (VERDICT.md:51-54); GV-1 conditions (VERDICT.md:70). Round 2 in review: catalogue row.
+- ci.yml:11-12, 33-35, 37, 41, 82-83, 98, 102, 106, 122-237, 251-260; release_guard.py:1-87 (limits 51-73, G4 and format limits 64-73); ci.yml:253 `FLOOR=146`; Server README:81-94; GV-4 (VERDICT.md:25, 31, 38-79); GV-5 (a)-(d), (f), N1-N4, N6; GV-2 F3 (VERDICT.md:51-54); GV-1 conditions (VERDICT.md:70). Round 2 landed: catalogue row.
+- Section 7.1 Teams line: Teams README:11-18; pull request 146 by GET (`merged_at` 2026-12-02T22:19:29Z).
 - Validations: 02:421, 441, 643; PERM report (`.../B2517G_graph-permissions/REPORT.md`, OWED line); 05:221; 02:783.
 
 ### 15 (swim lanes)
 - WF-01: Server README:119-122, 127-169, 388-390. WF-02: 02:445-533; SignIn README:12-30. WF-03: Server README:184-265. WF-04: PERM:23-46; Server README:380-381; PERM:85. WF-05: 02:561; Registration README; AdminApi UP README. WF-06: 02:562-565; AdminApi UP README:27-40. WF-07: PERM:91-97. WF-08: Server README:266-276.
-- The diagrams are the drafter's drawing of those sources in Mermaid; they were not rendered by Mermaid here (no `mmdc` on this machine); the blocks hold no `;` or `#`.
+- The diagrams are the drafter's drawing of those sources in Mermaid; the blocks hold no `;` or `#`. **Now rendered** with mermaid 10.9.1 (jsDelivr CDN, headless Chrome) to `render/diagrams/`: all 9 blocks parse (WF-01 drawn in two parts, WF-01a and WF-01b, for legibility at A4 width).
 
 ### 16
 - Each row cites its source in the table itself.
 
 ## 3. What was not checked (UNMEASURED by this drafter)
 - No Microsoft page was re-read; every Microsoft statement is as the permissions review and the Universal Print analysis recorded it on 2026-12-03.
-- No code was built or run; line numbers are of the raw files at `0fc4f43e`.
+- No code was built or run; line numbers are of the raw files at `a0b323bf` (identical to `0fc4f43e` for every cited file except `release_guard.py` and `ci.yml`, see the header).
 - Whether CodeQL is configured as GitHub default setup (no CodeQL workflow file is in `.github/workflows/`; the tree holds `ci.yml` only): the gate reviews record its `Analyze (csharp|python|actions)` checks on pull requests and main.
 - The 02 line numbers used by PERM (e.g. 02:737 for the first-run check) differ from the current file; this draft cites the current file (02:795).
 

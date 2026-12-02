@@ -14817,5 +14817,33 @@
   "project": "Datasec",
   "ts": "2026-12-03T09:22:50.626843+11:00",
   "text": "Got your Universal Print questions. I'm checking which ports are already open on our M577 now, from this machine and read-only. I'm also starting an analysis of three things: whether an admin can open the print port through Web Jetadmin or the printer's web page; whether OXPd itself lets the printer pull a job from our server, which would mean no new port at all; and how a button on the printer changes the design. You'll get answers with sources and a recommendation before you chase HP, Microsoft and Steve."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:31:17.484387+11:00",
+  "text": "Answers to your Universal Print questions, six pages attached. Good news: we don't need HP to open a port. Option one uses the printer's standard print service, which is already on on our M577, and the project's records show none of our agents changed it. HP still needs to confirm it is on by default, not open anything. An admin can switch it on or off through the printer's web page, Web Jetadmin, or HP Security Manager. Your button idea works well for held jobs. A button page on the printer can tell the printer to fetch the document from our server itself, so for release at the printer, our server never connects in. A deployment button can also register the printer: it shows a Microsoft sign-in code and the admin finishes on a phone. What a button cannot do is make the printer check Microsoft for new jobs by itself, so our server still does that. My recommendation: our server stays the connector, held jobs are released by the button, and only direct jobs are sent to the printer's secure print port. The sharpened questions for HP, Microsoft and Steve are in the document. Under your printer grant I'll run three small tests on the M577 to prove it.\n📎 file in the live drawer: OXPd_Universal_Print_ports_and_printer_button_2026-12-03.pdf (id f-da6afaeda0)"
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:36:39.666075+11:00",
+  "text": "The first draft of the OXPd security architecture document is attached here, in Word and PDF, and in your Datasec inbox. It follows the WorkPath whitepaper's layout, with Datasec branding. Every statement is marked as built, designed or open, and the built ones point at today's code. It has nine swim-lane diagrams, the permissions you approved with the admin consent steps, and a table of known limits and open questions. Eleven statements were checked against the code at random, all correct. In Word, right-click the table of contents and choose Update Field to fill it.\n📎 files in the live drawer: OXPd_Security_Architecture_v0.1_DRAFT.pdf OXPd_Security_Architecture_v0.1_DRAFT.docx (id f-10d343862c,f-7515887d52)"
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:38:58.436928+11:00",
+  "text": "Thanks Kam. In the meantime I'll keep building the parts that don't depend on their answers, and run the three printer tests on the M577. When their answers come back, I'll fold them into the Universal Print design and the security document."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:39:27.749237+11:00",
+  "text": "One correction to this morning's Universal Print answer, from a test I just ran on the M577. The printer does support printing from a link. But it says it can only fetch that link over plain web, not secure web: it lists only http, not https. So the line saying the printer fetches the document over HTTPS isn't proven. HP's own extension may still allow secure links. Please add one question for HP: on the M577, can a print-from-link job use an https link, since the printer advertises http only? Until we know, the button design would need a protected link our server issues once, or a different route. I'll test what the printer actually accepts."
  }
 ]
