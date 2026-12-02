@@ -159,11 +159,11 @@ Model: the routing row is C2 (`fleet/specs/model-routing.md` line 92, "Multi-fil
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 8 slot lines (the seven slots and the READ-WHOLE line, each ending with a colon, a space and four underscores).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd words on the board after the ruling of 2026-12-02 this kit quotes, and the ruled OXPd cards after it: none, or each named with what it gets): ____
-- MODEL-AND-LEVEL: ____
-- PLACE (HOLD or WRITE): ____
-- JIRA (WRITE as JIRA says, or NONE: then Step 4c is not run and the READY line's last part reads `jira none`): ____
-- HARD-STOP (absolute clock): ____
-- NOTES (any default of Q1 to Q7 changed, with the re-draft it needs, or none): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s360 read this kit WHOLE with the Read tool (169 lines) and the drafter report, then re-measured at source at 11:01: SOURCES rows 1 to 11 each sha256 EQUAL to the kit's table (python over the kit's own rows, 11 of 11; row 11 CLARIFICATIONS unchanged since drafting); stamp_check.py rc 0 (71 claims, 71 measured); the target folder Embedded_Design_System_v1 absent (ls refuses; control Design present); .tools x187 count 0 (control x18 3); Briefs B2438 count 0; contrast re-computed by Tuesday's own program: action blue on selected 4.47, selected on surface 1.13, white on navy 15.0 (control black on white 21.0); controls.py over the drafter's sample/proto read 'controls: 22 planted, 22 fired' (Tuesday's own run; a first run pointed at the wrong folder printed 'the unplanted prototype does not pass', which is the tool refusing a wrong input, not a failure of the kit). The product owner's note on the ruling of 2026-12-02 is now MEASURED, not relayed: Tuesday's kam_rulings_today read of the live board shows it verbatim at 10:02 with choice c, exactly as THE AUTHORITY quotes it.
+- RULINGS-NEW (his OXPd words on the board after the ruling of 2026-12-02 this kit quotes, and the ruled OXPd cards after it: none, or each named with what it gets): His OXPd words on the board after the 10:02 ruling, all read verbatim by Tuesday: 10:37 (the question list v2 for the Workpath team, his answers document), 10:55 (sent to the Workpath contact), 10:56 and 10:57 (a colleague's solution zip). None names OXPD2-68, the design system, colours, type or screens; his answers document (KAM-ANSWERS.md of B2439) holds architecture answers only (its Q38 approves design differences DEV-14 to DEV-19 of the architecture, not the panel design). No ruled OXPd card after it. Nothing changes for this kit.
+- MODEL-AND-LEVEL: Opus, claude-opus-5-5 (models_latest.json line 17), BRIEF_SEAT_LEVEL=opus, as THE LAUNCH states; Tuesday's 7d gauge 31% at the stamp.
+- PLACE (HOLD or WRITE): WRITE
+- JIRA (WRITE as JIRA says, or NONE: then Step 4c is not run and the READY line's last part reads `jira none`): WRITE as JIRA says (one comment J-68 on OXPD2-68, nothing else)
+- HARD-STOP (absolute clock): 2026-12-02 16:30 AEDT (absolute; the kit's Step-0 plus 240 if that is earlier)
+- NOTES (any default of Q1 to Q7 changed, with the re-draft it needs, or none): none: Q1 to Q7 defaults all accepted as written. Lane OL5's records seat R379 is not launched at this stamp; if it is launched while you run it is NOT a bar (REFUSE 5 already says so).
+READ-WHOLE-BY-TUESDAY: DONE
