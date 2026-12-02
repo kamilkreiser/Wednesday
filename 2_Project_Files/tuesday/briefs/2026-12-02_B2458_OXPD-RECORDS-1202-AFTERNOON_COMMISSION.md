@@ -1,0 +1,24 @@
+# COMMISSION B2458 (Tuesday s362, 2026-12-02): draft the kit for seat R383, the OXPd records pass for the afternoon of 2026-12-02
+
+**You are a read-only drafter.** Read `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` whole first; it binds you. Write ONLY: the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2458_SEAT-R383_oxpd2-records-afternoon.md`, its REQUIRED `.measured` sidecar (`python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, exit 0), your report `..._B2458_DRAFTER-REPORT.md` (first line `STARTABLE: YES` or `STARTABLE: NO <why>`), scratch under `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s362/d2458/`. **The form** is the last OXPd records kit, R382's: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2446_SEAT-R382_oxpd2-records-kam-answers-and-day.md` with its ANSWER-1 and its STATUS (`<OXPd_2>/1_Project_Definition/Briefs/2026-12-02_B2446_R382_STATUS.md`, READY 4fd24e93). Read them whole. `<OXPd_2>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`.
+
+## FIRST: where the records stand (read at source, cite lines)
+The newest C-number in `<OXPd_2>/1_Project_Definition/CLARIFICATIONS.md` and the newest history entry, read from `origin/main` (R382 wrote C-191 and C-192). State "recorded through C-N and PR N" in the kit from that read; a range from this commission is a pointer, never the frame.
+
+## What the records pass writes (each item checked at its source by you; anything you cannot source is a Q, never a guess)
+1. **Kam's 13:21:17 approval, verbatim** (live board): "Thank you for the updated document with the OXPd designs. You are right to push back and clarify. I just wanted to make sure the relative sizing was right. From the document, I could not see many actions required other than 1)changes or 2)approval. I approve the mock ups, designs as proposed. the sizing based on screen and relative measurements makes sense." A C-entry; tick approval point B wherever the project records it (find it); record Tuesday's reading posted back (bf-d2a5e76c5436) as Tuesday's, not his: v1.0 is the base for OXPD2-67 v2 screens, sizing relative per panel in mm with the M577 as reference, screens back to him before build.
+2. **The OXPdLib thread, verbatim:** 11:09 card `datasec-oxpd-q32-oxpdlib-or-own-client-1202` = a "OXPdLib, after a check on the M577"; 12:14 note on `datasec-oxpd-oxpdlib-check-failed-1202` ("There is a strict process to deploying things to the printer. Is this being followed? Please check if the issue is our deployment methodology or the printer"); 13:22 notes and choice c "One more check" (his words: "should I do a manual deploy? We will not get HP to fix their code as their backlog is 8months or more. If further tests don't work, we will use our own client"). Plus B2448's finding as Tuesday's analysis (`tuesday/briefs/2026-12-02_B2448_ANALYSIS.md` BLUF), named as analysis, not a ruling. The one-more-check (B2456) result is NOT yet in: leave a Q-slot the stamp fills or leaves out.
+3. **Landings since R382's read:** OXPd PR 125 and PR 126 (and any other merged PR after R382's newest), each from GitHub GET (`pulls/<n>`, its merge commit, files list); main's hosted verdict for each landing as the waiter read it (main bdd69839: 7 of 7 success, per today's note line stamped 13:58).
+4. **X189's design folder and Jira OXPD2-68 comment 41632**, and gate B2451's (G2) and B2445's open Minor and Info findings, from their VERDICT files under `tuesday/briefs/`.
+5. Anything else Kam said on OXPd today that R382 did not record: run `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/kam_rulings_today.sh` and compare with R382's kit; list each row R382 lacks.
+6. Owed items the pass ticks or opens, per R382's form (owed 247 stays OPEN).
+7. Jira: the comments R382's form writes for an approval (OXPD2-68, OXPD2-1 as applicable), texts frozen in the kit; every sentence in a posted text that says what code does or what a review measured carries its source line in the sidecar.
+
+## After the seat's READY (for Tuesday, not the seat)
+`decision_queue.sh --delivered datasec-oxpd-design-system-approval-b-1202` once the C-entry is on origin/main. Say this in the kit's FOR TUESDAY.
+
+## Partition
+Live OXPd seats now: X183, X184, X185, X186 (code clones under `<OXPd_2>/.tools/`), and possibly X190 (only `1_Project_Definition/Panel_Screens_v2/`). R383 owns only the records files R382 wrote (name them) and its own lane folder. Name both sides.
+
+## Binding lines
+No `cd`; quote every path. Every recursive search under `<OXPd_2>` carries `--exclude-dir=Source_Documents --exclude-dir=3_Access_Keys --exclude-dir=4_Credentials`. Never type a clock. GETs only on GitHub and Jira at drafting. Seat model per `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/specs/model-routing.md` (records: name the row). Pane `Datasec/OXPd2-R383`.
