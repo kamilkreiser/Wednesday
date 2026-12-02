@@ -1,0 +1,36 @@
+TITLE: OXPd panel SharePoint pages: the site list, libraries, folder and scan pages render in the v2 shell at a profile in the design system markup, a list shows at most the rows its profile shows, the scan button follows the destination; cells
+BASE: main
+HEAD: b2481/x195-panel-sharepoint-v2
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/SharePoint/SharePointLayout.cs` (new): `RowsPerPage(PanelProfile)` (Compact 2, Standard 5, Large 7; any other value is refused), `Row` (the kind, the name and, with an address, one Open button) and `Button` (a link drawn as the design system's button, or its primary action).
+- `SitesPage.cs`, `LibrariesPage.cs`, `LibraryFolderPage.cs`, `LibraryScanPage.cs`: each `Render` takes a last `PanelProfile` argument and writes the page through the shell (`PanelShell.Render`); no SharePoint page uses the legacy frame any more. The profile is read first, then every handle, then the bound. The site list carries the search form, the scope line and one row per site, at most one fewer than the profile's rows (the form takes one row's height). The libraries and folder pages show at most `RowsPerPage` rows; the way back and More sit in the footer's left place; Scan to this folder is the folder page's primary action in its right place. The scan page is one POST form: the destination card, the Scan button right after it, then a card with one field per column (at most 10); Cancel in the footer. `SitesPage.MaxEntries` and the page-owned Apps and Sign out footer are removed (the shell's header carries both). `Address` and `ScanAddress` are unchanged.
+- `SharePointStrings.cs`: six texts appended (`Sites`, `Site`, `Library`, `Item`, `Open`, `Searching site names only.`); none is a shell text. No shell text is added.
+- `README.md`: each page names its v2 screen, the rows per page and why, the limits, and what is not built.
+- `tests/Datasec.Suite.Panel.SharePoint.Tests/SharePointV2Tests.cs` (new): cells SV01 to SV08, 5 facts and 3 theories with 9 rows, so 14 cases (the shell at each profile, the rows per page, the skeleton of each part, the design system's classes, the texts, the control heights read from the stylesheet text, the scan button's place, the folder page's footer).
+- `SharePointPageTests.cs` and `SharePointNameCutTests.cs`: every landed cell takes the profile and the new markup with its meaning kept; no label moves and no cell is deleted. The bound cell now counts 4 sites and 5 libraries and items at Standard (5 and 6 refused); the budget cell's worst case is at the Standard bound.
+- `tests/Datasec.Suite.Panel.SharePoint.Tests/PageScan.cs`: becomes the panel tests' copy as it stood at `c1feee82`, byte for byte, which admits `div` (the shell's frame).
+
+No other file changes: no root file of the panel module, no other app folder, no Server file, no project, lock or solution file, no package, no `Directory.*` file, no workflow. Nothing outside the SharePoint folder and its test project calls these renderers.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the committed product code: the Standard rows changed, the site list's one-fewer bound dropped, the profile guard dropped, the way back moved into the content, the Scan button moved after the fields, the scan link not primary, an unknown row class, the site list in the legacy frame, and a library name not shortened. Each turned its expected cells red: `MUTANTS: 9 of 9 MATCH, 9 of 9 undone equal`.
+- At this head's tree the SharePoint panel test executable reads `Total: 51, Failed: 0` (37 before, plus 14).
+- CI on this head (run 46853842622, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4169`, `failed: 0`, `succeeded: 4165`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `0b4fc00f` read `total: 4155`; the 14 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4169`, `failed: 0`, `succeeded: 4148`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file was added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (1013 files)` (1011 + the two new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The host does not serve these pages at a profile yet: its SharePoint routes must pass a profile and ask for at most `RowsPerPage` entries (the site list one fewer).
+- The rows per page and every size are the design system's px, provisional until the M577 is measured. No page has been drawn by the panel browser or shown on a printer. On a small panel the column fields past the visible content may be cut by the stylesheet.
+- At 1024 x 768 the design shows 7 rows; the shell writes the Standard profile there, so the page shows 5.
+- The context bar holds the title only: the breadcrumb and the context controls have no place in the shell yet, so the way back sits in the footer and the site search at the top of the content.
+- Not built: the column chooser, recent sites and search terms, Print, Select, Columns and Group on a library, the scan's file name and preview, and the destination's site and library names on the scan page.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 80a76dc2c659381adf5f00191dc27f0599a9f5f1
