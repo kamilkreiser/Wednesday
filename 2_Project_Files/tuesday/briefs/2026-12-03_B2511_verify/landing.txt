@@ -1,0 +1,66 @@
+TITLE: OXPd release guard: the OXPd 2 route rule reads /oxpd2 at any boundary; lzip, xar, squashfs, WIM, OLE and a tar without ustar are findings; uploads and packaging are bound to the folder their guard judged; a block after an expression is refused; setup-dotnet moves to its newest release
+BASE: main
+HEAD: b2509a/x208-oa1-release @ 1a277e8c629a5aeec292cf2161fbea188749b55f
+---BODY---
+## What changes
+- `build/release_guard.py`:
+  - Rule G4 (with `--edition oxpd1`) now reads an OXPd 2 route as `/oxpd2` followed by any byte that is not an ASCII letter or digit, or at the end of the file, in ASCII and in UTF-16LE. Before, it read only `/oxpd2/`, so `/oxpd2` at the end, or before a quote, a NUL or `?`, read clean. `/oxpd2x`, `/oxpd21` and `oxpd2/` stay quiet.
+  - Rule G3 also refuses lzip, xar, squashfs (both byte orders), WIM and OLE compound files by their magic. It also refuses a tar without `ustar` (an old v7 tar), found by the checksum of its first 512-byte header.
+  - The docstring names zlib, lzma-alone and brotli as limits, and a route put together at run time from parts. What is inside an archive that is not a ZIP is not read: it is a G3 finding.
+- `build/repo_rules.py`: rule R6 refuses a line outside a block scalar whose block indicator (`|` or `>`) is read only once its expressions are taken out, that is, an expression followed by a bar.
+- `build/tests/test_oxpd1_edition.py`: the pipeline helpers now bind each step to the folder its guard judged.
+  - An upload needs a release-mode guard, at an earlier step, on the same folder it sends. That folder is an `upload-artifact` `path:`, or for `docker push` the `COPY` sources of the job's last `docker build`.
+  - A `docker build` needs a guard, in any mode, on each folder its Dockerfile copies.
+  - A folder that cannot be read is a finding. E10's guarded plant gains `path: out/linux`; its assertion is unchanged.
+- `build/tests/test_release_followups.py` (new): cells K01 to K07 (7 cases).
+  - K01 and K02: the G4 route shapes, in ASCII and UTF-16LE.
+  - K03: every Server source outside `Oxpd2/`, `bin/` and `obj/` names OXPd 2 only inside the edition switch.
+  - K04: the new archive formats and the v7 tar.
+  - K05: an upload bound to its folder.
+  - K06: a packaging step bound to its folder, on the checked-out workflow.
+  - K07: R6's block indicator after an expression.
+- `.github/workflows/ci.yml`: changes three lines.
+  - Both `actions/setup-dotnet` steps (`:37`, `:102`) move from `a98b56852c35b8e3190ac28c8c2271da59106c68` (tag `v6.0.0`) to `0f4a354dd5547a28c70b7853dbd95d5b67886e73`. That is the commit tag `v6.1.0` names, the newest release.
+  - `FLOOR` moves from 133 to 140 (`:253`).
+- `build/tests/test_pipeline_controls.py`: `REVIEWED_WORKFLOW` is set to the workflow's new fingerprint. It is the only line changed.
+
+No other file changes: no product file, no .NET test file, no project, lock or solution file, no package, no `Directory.*` file, no Dockerfile and no deny-list value. No guard step gains `--release`: release mode exits 2 while the development CA deny-list holds 0 fingerprints.
+
+## Evidence
+- Each new behaviour has a single-edit mutant: `MUTANTS: 8 of 8 MATCH, 8 of 8 undone equal`. Each mutant turned exactly its expected cell red:
+  - G4's ASCII route back to `/oxpd2/` (K01)
+  - the route without its boundary (K01)
+  - the UTF-16LE boundary back to a slash (K02)
+  - the six new magic values removed (K04)
+  - the v7 tar check removed (K04)
+  - the upload check accepting a guard on any folder (K05)
+  - the packaging check accepting a guard on any folder (K06)
+  - R6's new finding switched off (K07)
+- Before the product edits, the new cells alone turned K01, K02, K04, K07 and the floor cell red. The pin change alone, before the fingerprint moved, turned `test_the_whole_workflow_is_the_reviewed_text` red.
+- The new guard was run on the four publish folders of this tree before the commit and printed the same lines as the base guard. With `--edition oxpd1` on the default linux publish, it still fires G4 on the adapter's files, the Server's dll, pdb and deps.json.
+- CI on this head (run 46947018085, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job:
+  - Loaded `actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73` (`:37`).
+  - Restored with `dotnet restore --locked-mode` (`:41`) and built with `dotnet build -c Release --no-restore` (`:43`).
+  - Tested under a 480 s bound (`:46`, `:49`). It read `total: 4306`, `failed: 0`, `succeeded: 4302`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job:
+  - Loaded the same `actions/setup-dotnet` commit (`:102`).
+  - Ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4306`, `failed: 0`, `succeeded: 4285`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No `GUARD: G` line appeared on either leg. The new rules fire on no published file.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1020 files)` (1019 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree with main's current head.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`).
+
+## Limits (named, not built)
+- The folder binding compares folder text. A folder named by an expression or a shell variable binds by its text, not its value. A folder whose name differs only in case is read as the same folder.
+- The packaging check reads only a plain two-word `COPY` line of the Dockerfile. `ADD`, `COPY --chown` and multi-source `COPY` lines are not read. `docker image build` is not seen as packaging.
+- Uploads are seen by `actions/upload-artifact`, `docker push`, `docker save`, `gh release` and the word `upload` only. `docker buildx build --push`, `docker/build-push-action` and `docker image push` are not seen.
+- Rule G4 does not read a route template written without its leading slash, nor a slash written as `%2F`, a JSON `/` or an XML character reference.
+- The new archive magic values are taken from the formats' public descriptions and are not measured on real files. A v7 tar with a signed checksum, xar with another header size, lzip version 0 and squashfs's LZMA variants are not seen.
+- What is inside a non-ZIP archive is not read (a finding by design). zlib, lzma-alone and brotli have no magic the guard reads.
+- No guard step runs in release mode. That waits on the development CA's fingerprint.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit 1a277e8c629a5aeec292cf2161fbea188749b55f
