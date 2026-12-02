@@ -303,14 +303,14 @@ No Jira write outside the closed list: **creates only; no comment, no transition
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands.
-- STAMP (what Tuesday read whole and re-printed, with the clock and the session): ____
-- LAUNCH WINDOW (until; no `Datasec/MPS-R` pane at the stamp): ____
-- BASE (root main, its newest heading, code main, open pull requests, as Tuesday reads them): ____
-- ORDER (exactly `AFTER-B2350` or `B2350-NOT-RUN`; AFTER-B2350 = launch only after B2350's READY line and its commit on root main; B2350-NOT-RUN = Tuesday has marked kit B2350 not to run, or to run after this one with its numbers re-derived, and says which here): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- CREATE (exactly `NONE`, `ALL`, or a list of NEW numbers such as `1,2,3`; default NONE; each named NEW is created only after its own searches and E-new): ____
-- RECORDS (exactly `WRITE` or `HOLD`; default HOLD; HOLD drops the branch, the entries and the appends; the creates stand): ____
-- REC-MERGE (exactly `FF` or `HOLD`; default HOLD; FF lands `records/b2464` into root main by `merge --ff-only` under the lock): ____
-- Hard stop (the absolute outer limit AEDT; JIRA DONE 30, RECORDS COMMITTED 50, HARD STOP 80 minutes after your own Step-0 clock, whichever is earlier): ____
+- STAMP (what Tuesday read whole and re-printed, with the clock and the session):  Tuesday s363 read the kit whole at 15:48 with the Read tool in three pages (lines 1-120, 121-220, 221-316; no cut), and the drafter report B2464 whole. Re-printed in the stamp action (15:48:19 by date): code main 52121bed16c65a65c9d221b480b50d93260bf4d1; open pull requests 0; root main d6a37f7fc3823e039f320a8e5da68db18f7a7b6c, newest heading ### C-195; root status exactly the three M lines; refs holding b2464 or b2435c 0; .tools/b2464 and .tools/b2435c absent; Datasec/MPS panes 0 (control: tuesday 1). The NEW3-P2 sentence on the supplier models rests on card datasec-mps-supplier-models-1202, read by decision_queue.sh show: status ruled, choice a (Model them) at 2026-12-02T13:52:20, client project MPS Commercial Calculator. Q-answers: Q1 the drafter's wording; Q2 no own BACKLOG row; Q3 slots as below; Q4 as written; Q5 B2435C is already moved aside as _superseded_2026-12-02_B2435C_SEAT-R381_by-B2464.md (never launch); Q6 re-read now: no open pull request, so E-new (c) holds at the stamp and the seat re-reads it. Two product-owner MPS rulings arrived after drafting (approval policy a: defer, owner self-approval stays; scale-plus-pool a: per tier pool); neither touches any text of this kit and neither is recorded by it: they are owed to the next MPS records pass, not yours.
+- LAUNCH WINDOW (until; no `Datasec/MPS-R` pane at the stamp):  until 17:00 AEDT 2026-12-02; no Datasec/MPS-R pane at the stamp (0 MPS panes at all).
+- BASE (root main, its newest heading, code main, open pull requests, as Tuesday reads them):  root main d6a37f7fc3823e039f320a8e5da68db18f7a7b6c, newest ### C-195; code main 52121bed16c65a65c9d221b480b50d93260bf4d1; open pull requests 0.
+- ORDER (exactly `AFTER-B2350` or `B2350-NOT-RUN`; AFTER-B2350 = launch only after B2350's READY line and its commit on root main; B2350-NOT-RUN = Tuesday has marked kit B2350 not to run, or to run after this one with its numbers re-derived, and says which here):  AFTER-B2350
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing):  WRITE
+- CREATE (exactly `NONE`, `ALL`, or a list of NEW numbers such as `1,2,3`; default NONE; each named NEW is created only after its own searches and E-new):  ALL
+- RECORDS (exactly `WRITE` or `HOLD`; default HOLD; HOLD drops the branch, the entries and the appends; the creates stand):  WRITE
+- REC-MERGE (exactly `FF` or `HOLD`; default HOLD; FF lands `records/b2464` into root main by `merge --ff-only` under the lock):  FF
+- Hard stop (the absolute outer limit AEDT; JIRA DONE 30, RECORDS COMMITTED 50, HARD STOP 80 minutes after your own Step-0 clock, whichever is earlier):  17:45 AEDT 2026-12-02
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s363 at 15:48 (Read tool, three pages, 316 lines).
