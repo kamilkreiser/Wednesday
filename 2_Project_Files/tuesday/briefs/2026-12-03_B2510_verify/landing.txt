@@ -1,0 +1,38 @@
+TITLE: Clear Dependabot alert 29: drop the minimatch overrides, update eslint and typescript-eslint
+BASE: main 58ccf1343afd7550cbf320c4c02862276575c6bd
+HEAD: b2509d/composer-minimatch-alert-29 67522b6e6512d04eb95d90dddfe134c1607e2159
+---BODY---
+BLUF: this clears Dependabot alert 29 (minimatch, GHSA-cf2h-pxjq-68xw, high, development scope, transitive). It removes the root package.json overrides block that pull request #127 added, and lets npm update eslint and typescript-eslint inside their existing ranges. Two paths change, both development-only. The production dependency tree is unchanged, the content release is unchanged, and nothing is deployed.
+
+What changes (one commit 67522b6e6512d04eb95d90dddfe134c1607e2159 on main 58ccf1343afd7550cbf320c4c02862276575c6bd):
+- package.json: the whole "overrides" block is removed (0 lines added, 8 removed). That block pinned minimatch 11.0.1 under eslint and @typescript-eslint/typescript-estree. The new file is blob 7e6304c142dd19b84c3e6e044d7f9a2c17ad0872, byte-equal to the root manifest before #127 added the block. Nothing else in the file changes.
+- package-lock.json: written by npm 11.19.1 at Node v24.22.2 with "npm update eslint typescript-eslint --package-lock-only", never by hand (blob d1b88edf6de573150aba844dc5d26647e67fd411; 97 lines added, 125 removed). Entries go from 351 to 349: 1 added, 3 removed and 14 changed, 18 in all:
+  - added node_modules/minimatch 11.0.10 (one hoisted copy);
+  - removed the three nested minimatch 11.0.1 copies under eslint, @eslint/config-array and @typescript-eslint/typescript-estree;
+  - changed eslint 10.10.0 -> 10.16.0, @eslint/config-array 0.23.5 -> 0.23.7, ignore under @typescript-eslint/eslint-plugin 7.0.9 -> 7.0.17, and the eleven typescript-eslint packages 8.70.0 -> 8.74.0 (typescript-eslint, eslint-plugin, parser, project-service, scope-manager, tsconfig-utils, type-utils, types, typescript-estree, utils, visitor-keys).
+  - Every changed entry is "dev": true, and the root entry is unchanged. The minimatch 5.1.9 under @redocly/openapi-core is unchanged.
+
+Why remove the override and update the parents, not move the pins:
+- The override's own removal condition is now met. The stable parents that the root ranges resolve to declare minimatch 11 themselves: eslint 10.16.0 and @eslint/config-array 0.23.7 declare ^11.0.5, and typescript-eslint and @typescript-eslint/typescript-estree 8.74.0 declare ^11.0.1. Each is inside the root ranges (eslint ^10.10.0, typescript-eslint ^8.70.0).
+- Moving the two pins (11.0.1 -> 11.0.8) was tried on scratch copies. npm hoisted one 11.0.8 for eslint and @eslint/config-array but left the copy under typescript-estree at 11.0.1. The result was an invalid tree ("npm ls" ELSPROBLEMS) that still matched the alert. The same held under update, dedupe, a full install, npm 11.21.3 and other pin forms, so no pin-move gives a valid lock without a hand edit.
+- Removing the block alone is not enough either: "npm install --package-lock-only" leaves the lock byte-equal, with the three 11.0.1 copies still in place.
+
+What was measured:
+- Lock checks (by program, against the alert's own range): base has 4 minimatch copies, 3 of them in range. Head has 2 copies (5.1.9 and 11.0.10), 0 in range. The 4 consumers at base and the 4 at head all resolve: the three lint parents to node_modules/minimatch 11.0.10. Results: 326 resolved URLs, all on registry.npmjs.org; 11 workspace links; 0 non-ASCII lock lines. The 11.0.10 integrity equals the registry's. The production tree ("npm ls --package-lock-only --omit=dev --all", 163 lines) is equal at base and head. Idempotent: a plain "npm install --package-lock-only" over the result leaves the lock byte-equal.
+- npm audit --package-lock-only: base total 2 (minimatch: GHSA-cf2h-pxjq-68xw high and GHSA-c859-jr93-m5j4 moderate; cross-spawn: GHSA-ghv9-86vm-4v8m critical). Head total 1 (cross-spawn only).
+- CI image (docker/Dockerfile --target ci, node v22.23.2, npm 10.9.8): the head image builds with rc 0. Its "npm ci --ignore-scripts" (added 304 packages) accepts this lock with the image's own npm 10.9.8.
+- The ci:node steps one by one, at base and head in the image (--network none): lint, format:check, typecheck, build, content:check and the demo content check are rc 0 at both. Lint printed no problem at either; at head ESLint 10.16.0 parses through typescript-estree 8.74.0.
+- The whole vitest run (Vitest v5.0.5), at both: Test Files 1 failed | 325 passed (326); Tests 2 failed | 3342 passed | 1 skipped (3345). The two red rows are the same at both: packages/content/src/citations.test.ts, which needs a withheld source text that is not mounted. Compare by (file, test name, status): lost 0, changed 0, added 0 (its flip, drop and add controls fired).
+- "npm ls minimatch --all" in the image is rc 0 at both. At base it lists the three 11.0.1 copies as "overridden"; at head it lists one minimatch 11.0.10, deduped to @eslint/config-array and @typescript-eslint/typescript-estree.
+- Exercise: at head, minimatch resolves from eslint, @eslint/config-array and @typescript-eslint/typescript-estree to node_modules/minimatch 11.0.10 and matches as expected. The TypeScript parser loads.
+- Database suites (scripts/test-db.sh, throwaway Postgres on an internal network), rc 0 at both with the same counts: Test Files 39 passed (39) / Tests 674 passed (674), and Test Files 83 passed (83) / Tests 1563 passed (1563).
+- Web image (docker/Dockerfile --target web): rc 0 at head.
+- Content release: no path under content/ changes. The two CONTENT_HASH blobs are equal at base and head (release-demo blob 23cd95f5, release-draft blob 09d597c6, as at main). The project's own content checks print the same two "is current" lines at base and head.
+- This is a dependency change. It adds no behaviour and no test, so red/green does not apply. The proof is the install, the build, the compare, the content checks and the alert check above.
+
+Alert 29 is cleared, and the moderate npm-audit advisory GHSA-c859-jr93-m5j4 goes with it. No other alert is addressed: cross-spawn (GHSA-ghv9-86vm-4v8m) is seen by npm audit and left as it is. The hosted CodeQL run and the checks are for the reviewer to read on this pull request. Nothing is deployed.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+
+gh pr merge <PR-NUMBER> -R datasecau/Datasec-Security-Composer --squash --match-head-commit 67522b6e6512d04eb95d90dddfe134c1607e2159 --subject "$(cat '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec Security Composer/1_Project_Definition/Briefs/2026-12-03_B2509D_evidence/squash-subject.txt')" --body-file '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec Security Composer/1_Project_Definition/Briefs/2026-12-03_B2509D_evidence/squash-body.txt'
