@@ -1,0 +1,67 @@
+TITLE: OXPd panel docs: the module, OneDrive and SharePoint READMEs and summaries say which pages the host serves and that the v2 pages use the shell, drop not-built lines for what is built, and say no page shows two SharePoint texts
+BASE: main 7e2c053c87471b9c8101e32e0d009231b1ac1b3d
+HEAD: b2523c/x212-panel-docs d54b0336f61d2f3983d3e7b2e911d4796032b4de
+---BODY---
+## What changes
+Text only: README sentences and XML doc summaries. No code token, no test assertion, no name and no line count of any `.cs` file changes.
+- `src/Datasec.Suite.Panel/README.md`:
+  - The opening says the host serves the launcher, the sign-out pages, the error page and the OneDrive pages (their v2 forms), and no SharePoint, Teams, Mailflow or States page yet. It no longer says the pages are not served.
+  - The Pages list gains one bullet: the SharePoint, Teams and Mailflow folders (v2 pages only) and `States/`.
+  - The shell's line drops "no landed page uses it yet".
+  - The tag-list rule says each app's test project copy (OneDrive, SharePoint, Teams, Mailflow) holds `div` too.
+  - The profile limit says the host passes the profile the device table names for the session's device, Standard when the table has no record of it, and that the landed pages take no profile.
+  - `## Not built` drops what is built (the app pages, the handle table, the form-key check, the states and dialog templates, the per-device profile, the v2 pages). It names the host routes of the SharePoint, Teams, Mailflow and States pages.
+- `States/README.md`: the limit that pointed at the module's old Not built line is removed.
+- `PanelShell.cs:7`: the summary says the v2 pages of the apps use the shell.
+- `Apps/OneDrive/BrowsePage.cs`, `ScanPage.cs` and `PrintPage.cs`: each v2 renderer's summary says the host serves the page. The folder page's summary adds "a folder paged by `PageSize`".
+- `Apps/OneDrive/README.md`:
+  - The served form names the Standard fallback.
+  - `## Not built` drops "the host's switch to the v2 forms".
+- `Apps/SharePoint/README.md`:
+  - The Pages paragraph says that on S3 and S4 the page also writes the context's back link.
+  - `## Not built` names S4's Select, Columns and Group once.
+- `Apps/SharePoint/SharePointStrings.cs`: the summaries of `AllSites` and `FindSite` say no page shows them. A site's libraries page links back with the site's name, or the sites title at Compact.
+- `tests/Datasec.Suite.Panel.OneDrive.Tests/OneDriveV2Tests.cs`: OV12's summary says the landed folder page is no longer served. The method name is unchanged.
+
+No other file changes: no route, text value, view, project, lock or solution file, no package, no `Directory.*` file, no workflow.
+
+## Evidence
+- 10 files, all modified, 32 insertions and 28 deletions.
+  - In every `.cs` file, each changed line is a `///` line, and each file keeps its line count: PanelShell 89, BrowsePage 234, ScanPage 68, PrintPage 75, SharePointStrings 79, OneDriveV2Tests 415.
+- A census by program of the 16 old sentences over all 1027 files of the tree: each found once at base and none at this head. No test, tool, workflow or document elsewhere reads any of them. A planted copy of one old sentence fired the census.
+- Each new sentence rests on a source fact that a program checks on this head's tree: 11 of 11 OK, and each of its 11 planted controls fired. The facts:
+  - the host's routes for the launcher, the sign-out pages, the error page and the three OneDrive v2 forms;
+  - no SharePoint, Teams, Mailflow or States page in the server;
+  - the device table's profile with the Standard fallback;
+  - paging by `PageSize`;
+  - the places passed by S3 and S4;
+  - the v2 pages calling the shell;
+  - `div` in each app's scanner copy;
+  - the two SharePoint texts read only by their text map;
+  - the states and dialog templates;
+  - the handle table and form-key check;
+  - the per-device profile.
+- The Panel, OneDrive, SharePoint, Teams, Mailflow, Hub, Common and Universal Print test executables read `Failed: 0` at their totals on this head and on its base (167, 63, 69, 45, 49, 1, 1, 1).
+- CI on this head (run 46990774460, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+  - The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4401`, `failed: 0`, `succeeded: 4397`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `7e2c053c` read `total: 4401`: no case was added or removed.
+  - The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4401`, `failed: 0`, `succeeded: 4380`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+  - The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+  - The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 146, floor 146` and `RULES: clean (1027 files)`, the same as base.
+  - The secret-scan job (`:122` onward) found no leaks. Its planted control fired (`PLANTED-CONTROL secret-scan: rc 1`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not changed)
+- The module README still says "exactly three POST forms (sign-out, scan, print)". The SharePoint, Teams and Mailflow scan and compose pages add POST forms.
+- Some module documents still describe the landed folder page's bound as the host's:
+  - The module README's bounds line says "at most 25 entries a page (`BrowsePage.MaxEntries`; the host pages through a cursor)".
+  - `BrowsePage.MaxEntries`' summary says "the host pages through the rest with the cursor".
+  - The host serves the v2 folder page, paged by `PageSize`, and no longer serves the landed one.
+- The SharePoint README's opening still calls the host "not built yet". The host is built; its SharePoint routes are not.
+- The module README's Strings rule still says every text a page shows is in `PanelStrings`. The app and state pages keep their own texts in their folders' strings files.
+- OV12's method name keeps "served". Only its summary changes.
+- The Mailflow README's line 63 is 234 characters (a wrap, no false text).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit d54b0336f61d2f3983d3e7b2e911d4796032b4de

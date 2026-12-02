@@ -14880,5 +14880,19 @@
   "project": "Datasec",
   "ts": "2026-12-03T10:08:55.342832+11:00",
   "text": "Got both, thank you. My reading: once the M577 https print-from-link test has its results and the Universal Print design is written up, I start the build of the Universal Print release on OXPd (pull jobs sent at sign-in over port 443, and a Secure print page to pick jobs). If you meant something wider, say so. I'll keep as many agents running as the machine allows; the weekly gauge reads 74% now, so tomorrow's new account comes in good time."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T10:22:06.675718+11:00",
+  "text": "Universal Print: the build plan is done, and work packages for its first four parts are being written now. Those parts are the print-protocol messages, the release logic, the Secure print pick page and the admin sign-in for setting printers up. They don't depend on the printer test, so they start today. The recommended delivery is our server sending each job to the printer over port 443. Print-from-link stays a second option, used if today's https test prints. No new card from me: you ruled the test tenant's Universal Print set-up on 27 November (a separate test registration) and confirmed the licence on 29 November. I'll send you the consent link when an agent is ready to use it."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T10:25:12.451995+11:00",
+  "text": "Print-from-link over https works on your M577. When our server's certificate is signed by our lab CA, which is in the printer's certificate store, the printer fetched the document over encrypted TLS 1.3 and printed it. With a self-signed certificate or an unknown CA it refused before asking for the document, so it does check who it is talking to. Every request to the printer went over port 443. The one-time http link printed once and was refused when reused, and pushing a job straight to the printer over 443 printed too. That used 3 pages, the most the test allowed, and the printer's settings read the same before and after. Two points for the security document: the printer accepts a pushed job on 443 with no credential, and its list of fetch schemes says http only, which turns out not to be true. One thing is still to test: whether a CA put on the printer through OXPd's own import call is trusted the same way. That decides where our setup places the CA. I'll commission it next; it needs one or two more pages."
  }
 ]
