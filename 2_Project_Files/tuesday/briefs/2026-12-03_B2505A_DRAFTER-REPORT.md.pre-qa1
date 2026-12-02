@@ -1,0 +1,146 @@
+STARTABLE: YES
+
+Condition: PR 141 must have landed and S2 must name a main that holds it. Read Q-A1 first: the OneDrive v2 pages are already SERVED, so the inert controls would reach devices.
+
+# DRAFTER REPORT B2505A: lane L4, seat X204, OneDrive round 2 (shell places)
+
+Kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2505A_SEAT-X204_oxpd2-onedrive-round2.md` (348 lines). Sidecar: `...onedrive-round2.md.measured`. `stamp_check.py <kit>` printed rc=0 with 166 claims, 166 measured. Unfilled slot lines: 9 (S1 to S8 and READ-WHOLE). Scratch: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s366/d2505A/`. The drafter's first `date` was 03:20:26 AEDT. Its last before writing the kit was 03:30:46. The sidecar was finished at 03:38:06.
+
+## BLUF
+- **Scope.** Every v2 OneDrive page passes the approved O1/O12 controls through X200's places.
+  - Header, all three pages: Search, Refresh (no-c), More (no-c).
+  - Folder page only, context right: Select, Newest (no-c), List (sw-on no-c), Tiles (no-c).
+  - No back link on any page. No right place on the scan or print page.
+- **The controls are inert.** None has a route, so each is rendered byte for byte as the prototype draws it: `<button type="button">` outside any form.
+- **Size.**
+  - 2 new files: `OneDrivePlaces.cs` and `OneDrivePlacesTests.cs`, with OP01 to OP06 (17 cases).
+  - 6 changed files.
+  - Each of the three renderers changes 1 line.
+  - 6 new OneDriveText values.
+  - 4 landed cells change because they pin the old answer: OV02, OV05, OV06 and OV11.
+  - 9 mutants in 2 suites.
+  - OneDrive executable goes from Total 54 to 71 (PREDICTED).
+- **M-1 fence.**
+  - OP05 plants 8 dot-segment, empty-segment, final-slash and line-feed links into a real OneDrive page. The 8 are `/panel/../x` plus X202's G01 rows, taken by program.
+  - OP06 uses reflection to check that `PageScan.Origin` equals `StateRules.PanelLink` (pattern and options).
+  - Step 7 (4) does the byte check of line 37.
+  - The kit says that line 37 (in fact the whole `PageScan.cs`) is NOT the seat's.
+
+## Facts re-measured (instrument; control)
+- **Refs.**
+  - `main` = `8221dd32`. PR 141 is OPEN: head `78e7eeec`, CodeQL check `neutral` (gh GET 03:20/03:27).
+  - `compare 8221dd32...78e7eeec`: ahead 1, behind 0, 6 files.
+  - `diff -rq` of the two tarballs names exactly those 6.
+- **Tree of 78e7eeec.** 1020 blobs. 0 key-like paths.
+- **Hosted run on 78e7eeec** (push run 46918099683, job logs with ANSI stripped):
+  - linux and windows: `total: 4315` twice each, `failed: 0`.
+  - rules: `RULES: clean (1020 files)`, `UNIT-TEST FLOOR: ran 133, floor 133`.
+- **PLACES-CHECK** (`places_b2505a.py`, rc 0):
+  - O1 4 of 4 EQUAL, O12 4 of 4 EQUAL.
+  - The frozen header occurs verbatim once in each of the 8 prototypes. The folder-right text occurs verbatim once in each of the 4 O1 files.
+  - Both CONTROLS FIRED (order swapped, label changed).
+  - All 8 OP05 rows give new=False, old=True.
+  - LINE37 is True for all 5 copies at 78e7eeec.
+- **Line 37 marker.** `grep -c -F '[a-z/.-]+'` on the OneDrive copy gives 0 at 78e7eeec and 1 at 8221dd32 (this is the control).
+- **CENSUS** (`census_b2505a.py` over 298 `.cs` files, control FIRED):
+  - Old-answer pins: C1 OV02 :52, OV05 :103, OV06 :115; C2 OV11 :267 to :269.
+  - 35 Server C9 lines read served markup. Each one counts rows, reads `<a class="btn"`, or compares with the same renderer.
+  - HEADER+FOLDER_RIGHT contain 0 `</a>`, so the handle readers are unaffected.
+  - 0 landed cells outside `T/` change.
+- **Every class and tag used is already allowed.**
+  - `PageScan.cs:18`/`:23` already allow `button`, `type` and `class`.
+  - The DesignSystem selectors exist: hb 4, btn 7, sw-on 1, no-c 1; control zzq 0.
+  - `.p-c .no-c { display: none; }` is at `PanelStyle.cs:194`.
+- **The mutants' OLD texts.** Each OLD occurs exactly once (Python `count`) in the frozen D1 and D3 blocks, in the D2-applied renderers, and in the OneDrive `PageScan.cs`.
+- **Environment.**
+  - Toolchain: dotnet 10.0.404.
+  - heavy-slots `2\n`.
+  - matching-refs `heads/b2505` 0 (control `b25` 1).
+  - `.private` and `.permissions.push` both true.
+  - Load 1.40 / 2.02 / 2.39 at 03:27.
+
+## Findings for Tuesday (outside what the commission assumed)
+- **F1, the host already serves the v2 OneDrive pages.**
+  - PR 140 `8221dd32` ("the OneDrive pages are the v2 forms at the profile the device table names").
+  - `PanelRoutes.cs:220`, `:254` and `:397` call the v2 renderers.
+  - So every control this lane passes appears on a device.
+  - The OneDrive README (`:11`, `:14`) and three XML docs still say "not served". D6 corrects the README. Q-A5 covers the XML docs.
+- **F2, no control has an action.**
+  - PanelPaths holds only browse, scan and print. The library has no search or sort.
+  - Lane X200's own ROUNDS-AFTER said the controls go in "where a route exists" and Select goes in "with O4's route". That conflicts with "inert, named". It is Q-A1.
+- **F3.** Gate B2503 I-4 does not trigger. This lane needs no new tag, so `PageScan.cs` keeps every byte (Q-A4).
+
+## D-decisions (Tuesday's defaults, as written in the kit)
+- **D1.** `OneDrivePlaces.cs`, whole text frozen.
+- **D2.** One `return` line per renderer.
+- **D3.** `OneDriveStrings.cs`, whole text frozen.
+- **D4.** OV02/OV05/OV06 expected pages gain the places. OV11 goes to 7 texts.
+- **D5.** OP05 and OP06 (the M-1 fence).
+- **D6.** README:
+  - served wording;
+  - texts;
+  - a new "The shell's places" section;
+  - a Limits line saying the controls do nothing;
+  - Not built: the controls' actions.
+
+## Questions for Tuesday (each with its default)
+- **Q-A1.** Inert controls on a served page.
+  - Default: pass them, inert, as approved.
+  - Alternative: pass none until a route exists. This round would then be OP05, OP06 and the README only.
+- **Q-A2.** `no-c` at Compact.
+  - Default: same markup at every profile, with CSS hiding the `no-c` controls (as every approved size does).
+- **Q-A3.** Header More.
+  - Default: `PanelText.More` (OV11 refuses a duplicate text).
+- **Q-A4.** `PageScan.cs` summary lines 8 to 9.
+  - Default: unchanged.
+- **Q-A5.** Stale "does not serve" XML docs.
+  - Default: keep them. This keeps the numstat at `1 1`.
+- **Q-A6.** Titles.
+  - Default: keep the landed titles (`OneDrive`, `Scan to OneDrive`). The approved titles are `My Drive` and `Scan to this folder`.
+- **Q5.** Opus, one G2 gate.
+- **Q6.** Names:
+  - X204;
+  - `b2505a-x204`;
+  - branch `b2505a/x204-onedrive-round2`;
+  - pane `Datasec/OXPd2-X204`;
+  - READY at Step 0 + 210 minutes.
+
+## Chain inputs (each produced earlier or present at BASE)
+- **Step 1.** Uses `<src>` and heavy.py (Tuesday, S8) and S2.
+- **Step 3.** Uses `places_b2505a.py` and its BASE output (in `<src>`), plus the prototypes (design folder).
+- **Step 4.** Uses the two frozen text blocks (the Step-0 copy) and the `LITERAL` lines (Step 3).
+- **Step 5.** Uses the json written in Step 4 and the compiled tree.
+- **Step 7.** Uses `census-base.out` from Step 1 and the programs from Step 1.
+- **Step 8.** Uses `hosted3.py`.
+
+## NEVER RUN, UNMEASURED and limits
+- **NEVER RUN:**
+  - heavy.py, mutants_c3.py, hosted3.py, clone.py, run_step.py and words.py (copied with `cp -n`; sha256 equal to kit X202's).
+  - Any build, compile or test. The frozen C# (D1, D3, D2 lines, D4 lines, OP06 reflection) was NOT compiled; the kit makes a compile error a STOP.
+  - The `LIST: 9 mutants, 2 suites, 10 cells` line. It is derived from the tool's own print format.
+- **UNMEASURED:**
+  - How the panel browser draws the inert buttons and `no-c`.
+  - Whether a .NET `Regex.ToString()` equality holds. OP06 itself is the proof.
+- **PREDICTED:** hosted `S2 total + 17` and `rules + 2` (4332 and 1022 if S2 = 78e7eeec's numbers). Siblings X205 to X207 landing first change S2.
+
+## Outside the fences (disclosure)
+- **Wrote:**
+  - the kit;
+  - its `.measured` sidecar (via `stamp_check.py --init`, then filled);
+  - this report;
+  - in `fleet/state/s366/d2505A/`: `seat-tools/` (5 tools copied with `cp -n`, 2 own programs, 2 outputs), tarballs, extracted trees `main/` and `head/`, job logs, `tree_head.json`, `parts_O1_O12.out`, `places.out`, `census.out`, `tools/parts_b2505a.py`;
+  - scratchpad claims lists.
+- **Read:**
+  - DRAFTER_RULES, the commission, the kits of X194, X200 and X202 and their gates' VERDICTs (B2488, B2498, B2503) in full;
+  - X200's STATUS lines 248 to 258 and X194's STATUS (grep);
+  - the OXPd_2 CLAUDE.md lines 7 and 82;
+  - models_latest.json and model-routing.md lines 92 and 109;
+  - stamp_check.py's header;
+  - the approved prototypes O1 and O12 (4 sizes).
+- **GitHub:** only `gh api -X GET` under OXPd's GH_CONFIG_DIR. No Jira call.
+- **Not done:**
+  - no clone with a key, no git verb in the project repo, no lock, no build;
+  - no card store read, no `decision_queue`, no `briefs_staged`, no scoreboard, no ledger;
+  - no Source_Documents, `.env` or key folder.
+- **Ran one local binary:** `<project>/.tools/dotnet/dotnet --version`.
+- **Did not** read the sibling drafters' lanes (L5 to L7) or their files.
