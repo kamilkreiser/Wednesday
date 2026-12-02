@@ -1,0 +1,40 @@
+TITLE
+OXPd onboarding: an internal credentialed run that issues the sign-in agent's callback credential only after a dry run plans the agent as absent, registers the agent with it, and forgets it when the add was refused or not tried, on any failure after the issue and after the agent's remove; cells
+
+BASE
+main = eb3a3efcfdcaa5023b5ddb279b13367b1002a9e2
+
+HEAD
+b2422a/x181-onboarding-credentialed-runner = 562a78be728ae2b28d55458429243cd5b4cc7811 (one commit, one parent eb3a3efc)
+
+BODY
+## What changes
+- `src/Datasec.Suite.Onboarding/Oxpd1CredentialedOnboarding.cs` (new): an `internal sealed class Oxpd1CredentialedOnboarding` with two internal result records and an internal state enum. It makes ONE dry run first. Only when the dry run ends `Planned`, the sign-in agent is not already listed and the caller asked to execute, it issues the agent's callback credential through the Agents library's `Oxpd1CallbackCredentials.Issue`, gives a copy of the caller's agent record that credential as its network credential, and makes ONE executed run. The credential is kept when the agent's add was answered Yes or may have reached the device; it is forgotten when the add was refused or not tried, and on any exception between the issue and the run's end. Its undo forgets the credential once the agent's remove went through. The password is a local value only: no field, result, text or exception holds it.
+- `src/Datasec.Suite.Onboarding/Datasec.Suite.Onboarding.csproj`: one added `ProjectReference` to `Datasec.Suite.Adapters.Oxpd1.Agents`. The only `InternalsVisibleTo` is still the module's test project, so no other project can reach the new type, and nothing registers, routes or configures it.
+- `src/Datasec.Suite.Onboarding/packages.lock.json` and `tests/Datasec.Suite.Onboarding.Tests/packages.lock.json`: each gains the two `Project` entries `datasec.suite.adapters.oxpd1.agents` and `datasec.suite.cards`; the test lock's `datasec.suite.onboarding` entry gains the one dependency `Datasec.Suite.Adapters.Oxpd1.Agents`. No package is added.
+- `src/Datasec.Suite.Onboarding/README.md`: the "holds no credential" sentence now says no device administrator credential; a new section "The credentialed run (internal; no entry point)" states rules C1 to C6; Limits and Not built name what is still owed.
+- `tests/Datasec.Suite.Onboarding.Tests/CredentialedOnboardingTests.cs` (new): cells QC01 to QC09, 18 cases, against the landed loopback stub and in-memory fake only, with a dictionary hash store made in the file. Every key, id and password is synthetic.
+
+No other file changes: no Agents or OXPd 1.x adapter line, no other csproj or lock file, no landed test file, no slnx, props or workflow.
+
+## Evidence
+- Seven single-edit mutants (issue before the plan, run when the agent is listed, keep when not written, keep when cancelled, the agent without the credential, an undo that never forgets, a public runner) were applied, built, run and undone; each turned its own cells red.
+- CI on this head (run 46781231036, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4021`, `failed: 0`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 4021`, `failed: 0`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (978 files)`.
+- The secret-scan job (`:114` onward) was green.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- No host, route, service registration, configuration key, lab flag or device reaches this type; wiring it to anything real is a later step that needs its own go-ahead.
+- An agent the device already lists is refused, so rotating a listed agent's credential is not built.
+- A record another party adds between the dry run and the executed run is not seen; the issue then replaces any hash the store held for that device key.
+- How a device presents the callback credential, and whether it accepts the Basic form, is UNMEASURED.
+- Proved against the loopback stub and the in-memory fake only; no real hash store is used.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING FORM (after the pull request is opened from this head and its checks read green: the 4 push checks above plus CodeQL and Analyze (actions, csharp, python), 8 in all; <n> is its number)
+gh pr merge <n> --squash --match-head-commit 562a78be728ae2b28d55458429243cd5b4cc7811
+(The project's CLAUDE.md line 82: land by SQUASH, pinned to the reviewed head.)

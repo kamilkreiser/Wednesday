@@ -1,0 +1,33 @@
+TITLE: Add the UsageOnly quantity rule: a usage-only device line carries volume only into the deal usage (MPSCALC-360)
+BASE: main (10b7bbdcec0f0da1b9cb5754902a5f0f90ca0596)
+HEAD: b2435a/m181-mps-360-usage-only (2ce031e580dd9e1d29de96786a86d35eff27da54), one commit, one ahead of main, five paths
+
+BODY:
+## Why
+
+MPSCALC-360: under the product owner's ruling D-06 a (one deal-level calculation fed by group volumes), usage-only lines carry volume only. The counting below is the coordinator's 2026-12-02 confirmation of the ticket's reading, not a new ruling of the product owner. That includes the choice that, off a device group, the managed-service fee (X-38) does not count a usage-only line.
+
+## What changed
+
+- `src/MpsCalc.Engine/Input/PurchaseInput.cs` (+4 -1): `ComponentQuantityRule` gains `UsageOnly`, added at the end of the enum (integer 4), so stored numbers keep their meaning.
+- `src/MpsCalc.Engine/Calculation/PurchaseCalculator.cs` (+30 -7): a usage-only device line extends as a per-device line does (N x typed quantity on a group, `QuantityPerDevice` set) and counts in the deal usage (X-25 pages and devices, X-26, X-27 per-device shortfall, X-28 supplies profit). It counts 0 in line cost, margin and sell, so in no section or purchase total, rebate (X-11), class subtotal or hardware profit. It is not in the tier pool (R-03), the section's device quantity or the quote's device count, so off a group X-38's fee does not count it. On a group the fee still reads N. No unit price is formed for it and it raises no pricing issue. A usage-only line whose item is not a device gets the existing `INVALID QUANTITY RULE` code and text, and the quote prices nothing.
+- `src/MpsCalc.Engine/Reconciliation/PurchaseRecomputation.cs` (+3 -2): the independent reconciliation counts the line's pages with the per-device expression and leaves it out of every upfront measure.
+- `tests/MpsCalc.Engine.Tests/ComponentQuantityRuleTests.cs` (+116 -1): eight `X47_` cells (12 rows). The existing not-a-member name list now names `VolumeOnly` in place of `UsageOnly`. No other existing assertion changes.
+- `docs/ENGINE.md` (+2 -1): register row X-47; X-40 lists five members.
+
+Engine only: the Api does not spell the rule (its three names stand; MPSCALC-358 holds the Api half). No new customer-visible text.
+
+## Proof (local)
+
+- Engine tests: base 743 passed; head 755 passed, 0 failed. The `X47_` filter is 12 of 12 at head. The new cells run on the old code: 8 failed, 4 passed (the four non-device refusal rows already hold at base). Import 198 and Api 3713 passed and the Release build had 0 warnings (the seat's run).
+- Seven planted faults (tier pool, device quantity, priced line, no group extension, reconciler money, non-device not refused, reconciler not extending) each turn exactly their cells red.
+- An independent review checked that the diff equals the reviewed edit text byte for byte, and re-ran the Engine project (755), the red run (8 failed, 4 passed) and all seven planted faults (each equal to the expected red set). It also asked by name about the off-group fee cell `X47_off_a_group_the_fee_counts_only_the_devices_that_carry_money`.
+
+## Scope
+
+Nothing is deployed. The repository's one workflow, `.github/workflows/ci.yml` (unchanged by this pull request), builds, tests and packages and has no deploy job (`ci.yml:1-3`). It runs on pull requests (`ci.yml:13`). Its dotnet job runs `dotnet build MpsCalc.slnx -c Release` and `dotnet test MpsCalc.slnx -c Release --no-build` (`ci.yml:42-43`). Only on `main` does the package job keep the package as a 7-day artifact (`ci.yml:142-149`). CodeQL is the org's default setup, not a job in this file (`ci.yml:5`). This pull request's checks are the first hosted build, test and analysis of the head. MPSCALC-360 stays open until the records pass reads it.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+LANDING COMMAND (after the PR's checks and CodeQL are green; <n> = the PR number):
+gh pr merge <n> --squash --match-head-commit 2ce031e580dd9e1d29de96786a86d35eff27da54
