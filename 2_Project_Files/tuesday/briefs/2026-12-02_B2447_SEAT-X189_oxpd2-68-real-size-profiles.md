@@ -181,11 +181,11 @@ Model: the routing row is C2 (`fleet/specs/model-routing.md` line 92: Sonnet fir
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 8 slot lines (the seven slots and the READ-WHOLE line, each ending with a colon, a space and four underscores).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd design words on the board or by mail after his email of 2026-12-02 12:11, and the ruled OXPd cards after it: none, or each named with what it gets): ____
-- MODEL-AND-LEVEL: ____
-- PLACE (HOLD or WRITE): ____
-- JIRA (WRITE as JIRA says, or NONE: then Step 4b's post is not run and the READY line's last part reads `jira none`): ____
-- HARD-STOP (absolute clock): ____
-- NOTES (any default of Q1 to Q7 changed, with the re-draft it needs, or none): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s361, 2026-12-02 12:44 AEDT; kit read WHOLE (lines 1-192, Read tool) with the drafter report B2447_DRAFTER-REPORT.md whole. Re-printed at source by Tuesday: the product owner's email quote (today's note line 191: reply 2026-12-02T01:11:45Z, words equal to THE AUTHORITY's quote); approval card for point B status open, ruling none (decision_queue.sh show); contrast_check.py lines 2-15 (WCAG ratio, threshold 4.5 or 3.0), limits_check.py line 2 (the provisional OXPd 1.x limits) and controls.py line 9 (prints 'controls: <n> planted, <f> fired'), each backing a J-68R check sentence.
+- RULINGS-NEW (his OXPd design words on the board or by mail after his email of 2026-12-02 12:11, and the ruled OXPd cards after it: none, or each named with what it gets): none: the newest inbound in tuesday-agent@ is his 01:11Z reply itself (inbox_digest.sh --inbound, 0 new, newest 3 listed); his board rows after 12:11 are 12:14 (a note on the OXPdLib check, not a design word) and 12:15 (Composer), per kam_rulings_today.sh read at 12:41 (16 rows, TAPPED-BUT-OPEN none). The approval card stays open and is not touched by this pass.
+- MODEL-AND-LEVEL: model: claude-opus-5-5 -- row C2 line 92 overridden to Opus by the project CLAUDE.md line 7 and the commission -- P1 (the product owner's direct request of 12:11) -- Tuesday weekly gauge 35% (usage_tuesday.json ts 01:37:25Z); BRIEF_SEAT_LEVEL=opus, launched through launch_when_cool.sh by the kit's launch line.
+- PLACE (HOLD or WRITE): WRITE
+- JIRA (WRITE as JIRA says, or NONE: then Step 4b's post is not run and the READY line's last part reads `jira none`): WRITE as JIRA says
+- HARD-STOP (absolute clock): 19:30 AEDT 2026-12-02
+- NOTES (any default of Q1 to Q7 changed, with the re-draft it needs, or none): none: Q1 to Q7 defaults accepted as written.
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s361 12:44 AEDT 2026-12-02 (lines 1-192 with the drafter report)
