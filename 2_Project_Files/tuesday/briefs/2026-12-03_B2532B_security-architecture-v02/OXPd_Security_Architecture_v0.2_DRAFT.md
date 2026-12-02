@@ -362,11 +362,36 @@ The swim lane is WF-07 in section 15.
 The table in section 0A lists every connection. In short (02:843):
 
 - **Inbound to the server:** printers on the server's HTTPS port.
-- **Outbound from the server to printers:** TCP 443 (OXPd 2 REST and OXPd 1.x discovery), TCP 7627 (OXPd 1.x services), and the IPP-over-TLS port of the model (631 on Workpath-era firmware, 443 by HP's specifications). IPP must be enabled on the printer (02:843).
+- **Outbound from the server to printers:** TCP 443 (OXPd 2 REST and OXPd 1.x discovery), TCP 7627 (OXPd 1.x services), and the IPP-over-TLS port of the model (631 on Workpath-era firmware, 443 by HP's specifications). IPP must be enabled on the printer (02:843). Version 0.2 narrows the IPP port to 443 (below).
 - **Outbound from the server to the internet:** HTTPS 443 to the Microsoft endpoints of the tenant's cloud, the customer's gateway, Log Analytics and the licence service, through the customer's proxy where one is required; NTP.
 - **DNS:** an FQDN in the customer's DNS that printers can resolve; the server certificate is issued for that name, never an IP address, because OXPd 1.x printers require an exact name match (02:844; 02:667).
 
 **Open:** how the printers of a site reach a server in the customer's Azure and how the server reaches them (N-5, 05:221; owner: the product owner, with the customer's network team). OXPd 1.x forbids address translation between printer and server (02:906).
+
+### The port 443 stance (new in 0.2)
+
+**The product owner's words** (PO 09:52:55): "port 443 is almost always open on most networks so lets that would be a preference. Asking for new ports to be opened changes the sales process significantly".
+
+**The coordinator's design reading** (not a ruling of the product owner; written in the coordinator's log at 09:53, DN): Universal Print Direct pushes and any IPP from the server use port 443 only, and no new port is asked of customers. Applied to every leg on the customer network:
+
+| Leg | Direction | Port | Status |
+|---|---|---|---|
+| Panel pages, OXPd callbacks, sign-in agent calls, scan upload | Printer to server | 443 (the server's HTTPS listener; the deployed port is a host setting) | Designed (UPP:55); the lab already listens on 443 for the printer (section 9.3) |
+| OXPd 2 REST, OXPd 1.x discovery | Server to printer | 443 | Designed (02:843) |
+| IPP Print-Job push, and the print-by-reference request if that branch ships | Server to printer | 443 | Designed (UPP:56); **Measured** on the test printer (PT:22-23) |
+| Fetch of a one-use print-by-reference link, only if that branch ships | Printer to server | 443 | Designed (UPP:57); the https fetch **Measured** on test ports, not on 443 (PT:180) |
+| OXPd 1.x SOAP services (sign-in agent registration, UI configuration) | Server to printer | 7627 | Built (Server README:337); already needed by OXPd 1.x sign-in, not added by Universal Print (UPP:58) |
+| Universal Print, Entra, Graph, Log Analytics, licence | Server to Microsoft and the internet | 443 outbound | Designed (02:843) |
+
+Ports 631, 80, 9100 and 515 are not used by the design (UPP:60).
+
+**Measured on the test printer** (an HP M577 at the lab, from a lab computer, read-only):
+
+- At 09:22:55 a TCP connection test found 443, 80, 631, 9100, 515, 7627 and 3910 open, and 8080 and 8443 refused as controls; a TLS handshake completed on 631 (DN 09:22:55). Whether these are the printer's factory defaults or our earlier set-up is UNMEASURED (DN 09:22:55).
+- At 09:53:16 an IPP printer-attributes request to `ipps://<printer>:443/ipp/print` succeeded over TLS (DN 09:53:16).
+- From 10:17 to 10:23 every IPP request of the printer tests went to port 443; none failed at the transport, so 631 was never tried (PT:23).
+
+**What the customer's administrator does (designed, 0.2):** nothing for ports beyond keeping 443 open between printers and the server in both directions, and, for OXPd 1.x printers, 7627 from the server to the printers. Whether 7627 is open by default on every OXPd 1.x model is UNMEASURED.
 
 ## 9.2 The customer's Azure
 
@@ -377,6 +402,25 @@ The table in section 0A lists every connection. In short (02:843):
 ## 9.3 The test set-up (HP M577)
 
 The one printer in hand is an HP M577, an OXPd 1.x (FutureSmart 5) printer; its first test is Microsoft's sign-in on its panel (02:25). In the lab, the printer reaches the server in Azure through Microsoft's Azure Relay Bridge: one end on the lab host listens on port 443 where the server name resolves on the lab network, the other on the server VM passes each stream to the server's HTTPS port on loopback; each end signs in with its own Entra identity and the files hold no key or connection string (main `deploy/azure/site/azbridge/README.md:3-17`). Only the printer-to-server direction is configured (azbridge README:3-4). The Relay's public endpoint admits one address, the lab connector's (deploy README:9-12, 87-90). No secret value appears in this document; the values live in a parameters file kept with the deployment (deploy README:71-75).
+
+## 9.4 Print-by-reference and push on the test printer (new in 0.2)
+
+**Measured** on 2026-12-03, 10:17 to 10:23 AEDT, on the HP M577 on firmware `2510156_069175`, from a lab computer with the standard IPP test tool, every request to `ipps://<printer>:443/ipp/print`, with no credential (PT:179). The document servers ran on the lab computer on test ports, each for at most 300 seconds, serving a one-page PDF behind a one-use link. This was a test tool, not the product's code. Three pages were printed in all (PT:145).
+
+| Case | What the printer was given | Result | Source |
+|---|---|---|---|
+| Ha | Print-by-reference, `https` link, self-signed server certificate | The printer opened a TLS connection, sent the alert `unknown_ca`, made no HTTP request; job `aborted`, `document-access-error`, 0 pages | PT:73, 79-82 |
+| Hb | `https` link, server certificate from a CA the printer has never seen | Same: `unknown_ca`, no request, `aborted`, 0 pages | PT:85, 91-92 |
+| Hc | `https` link, server certificate signed by a lab CA placed earlier in the printer's CA store through its certificate page | TLS 1.3 (`TLS_AES_256_GCM_SHA384`), one `GET` answered `200`, job `completed`, 1 page | PT:97, 105-106, 110 |
+| T2a | `http` link, same one-use server | One `GET` `200`, job `completed`, 1 page | PT:118, 126 |
+| T2b | The same `http` link again | The server answered `410`; job `aborted`, `document-access-error`, 0 pages: the link is single use | PT:120, 128 |
+| T1 | A pushed job (IPP Print-Job) over TLS on 443 | Job `completed`, 1 page, with no credential: only a user name was sent | PT:22, 135; the request file sends only `requesting-user-name` |
+
+**What the printer advertises on 443** (PT:62-64): `reference-uri-schemes-supported` = `http` only, although it fetched over `https` (Hc); `printer-uri-supported` = `ipp://<printer>:443/ipp/print` and `ipps://<printer>:631/ipp/print`; `uri-security-supported` = `none, tls`, one to one, so `none` for the 443 address although that address answered over TLS; `uri-authentication-supported` = `requesting-user-name` for both. The attributes read the same before and after the tests (6 of 6 equal, PT:139). Nothing on the printer was changed by the tests except six finished jobs in its history (PT:187).
+
+**What it shows** (the test record's own reading, PT:151-155): the printer fetches over `https` and checks the server's certificate chain; an untrusted chain is refused before any request. With a CA in the store the certificate page writes, print-by-reference over `https` works with no new port and no other setting. A one-use link can be enforced by our server alone. The push on 443 needs no credential.
+
+**Not measured** (PT:180): a CA placed through OXPd's own certificate import (Q-13); whether the fetch checks the certificate's name against the link, its expiry or its revocation (every certificate here was valid and named for the lab computer's address); whether a public CA would be trusted; the printer's fetch to port 443 of a server; HP's own print-by-reference extension attributes; other models and firmware; a fetch across the lab's relay connection. Whether the printed pages were legible was not looked at (PT:186).
 
 # 10. Shared-device controls, server hardening and certificates
 
@@ -407,11 +451,23 @@ See section 5.4 (built) and WF-08. Next-user browser caching and the native Home
 | Printer certificate pinning | The server trusts a printer by the SHA-256 of its certificate and nothing else; any other certificate ends the handshake before a request is sent (Oxpd2 README:86-88; device table `CertificateSha256`, Server README:338) | Built |
 | Pin limits | A printer that renews its certificate is refused until the pin changes (Oxpd2 README:175-176); pinning exists in four copies that share no code and no device record stores a fingerprint, so "recorded, admin-confirmed" and the change alert are not built (02:645) | Built with limits / Designed |
 | The customer's CA on the printer | Onboarding pushes the customer CA into each printer's store so the printer trusts our server: OXPd 1.x `ImportCertificate`; OXPd 2 into the solution's own store before the install code is exchanged (02:668; 02:858-859; 02:879) | Designed; the OXPd 1.x import and its undo are built for the lab (Oxpd1 README:25-27) |
+| Our CA and the printer's print-by-reference fetch (new in 0.2) | The printer trusts an `https` document server only when its chain ends at a CA in the printer's store: a CA placed through the printer's certificate page was trusted, a self-signed certificate and an unknown CA were refused (section 9.4) | **Measured** (PT:19-20). Whether a CA placed by OXPd's own CA import, the route onboarding takes, is trusted by the same fetch is **Open** (Q-13; owner: Datasec engineering; a test is being prepared) |
 | The customer's CA and the deployment tool | Ruled by the product owner on 2026-12-03: the customer's CA is kept out of the first change to the AuthSuite Manager deployment tool; recorded as a named scope line | Designed (ruled); the records line is owed |
 | HP's SDK development CA | Never trusted outside the lab; its private key ships in every SDK copy (02:671). The release guard refuses any file carrying its name or, once the deny-list holds its fingerprint, the certificate itself (release_guard.py:12-26). Release mode exits 2 while the deny-list is empty (Server README:92-93); the fingerprint card is open (CL:2934) | Built; the fingerprint is Open |
 | Universal Print device certificate | Attached once after strict checks; refused until the real issuer is configured (section 6.1) | Built with limit |
 | Microsoft and licence endpoints | Normal public-CA validation; no trust-all anywhere (02:672) | Designed |
 | TLS protocol | TLS 1.2 minimum; 1.3 only where the printer's firmware clears it (FS 5.5 to 5.7 fault) (02:669) | Designed |
+
+## 10.4 Printer-side hardening points from the test printer (new in 0.2)
+
+The printer tests of 2026-12-03 (section 9.4) found four points that bear on security. Each is **Measured** on the test printer; the mitigation beside it is the coordinator's design reading, marked **Designed** where the design takes it and **Open** where it does not yet. No ruling of the product owner is stated here.
+
+| # | Point (measured) | Why it matters | Mitigation and status |
+|---|---|---|---|
+| H-1 | The printer's `https` fetch checks the server's chain against its CA store and refuses an untrusted chain before any request (PT:19-20, 82) | Print-by-reference over `https` is encrypted and server-authenticated; it works only if our CA is in the store the fetch reads | **Designed:** a print-by-reference link, if that branch ships, is `https` only, served by our server with a certificate under the CA onboarding places on the printer (UPP:37; section 10.3). **Open:** which store that is when onboarding uses OXPd's import (Q-13); whether the fetch checks the certificate's name, expiry or revocation (Q-14) |
+| H-2 | A one-use link was refused on its second use (`410`), and the printer's job ended `aborted` (PT:21, 120) | A link that leaks after use cannot fetch the document again | **Designed:** one-use links of 32 random hexadecimal characters, one `GET` then refused, short life, kept in server memory (UPP:48, 72). Not built. **Designed:** the plain-`http` link is not the default; the plan builds it only on the product owner's word, because the document would cross the network in clear (UPP:38) |
+| H-3 | A pushed job over IPP on 443 printed with no credential; only a user name was sent; the printer advertises `requesting-user-name` as its only client authentication (PT:22, 64) | Anyone who can reach a printer's 443 can print to it. This is the printer's own exposure, not one our server adds, but the design now relies on that port | **Designed:** our server pushes only over TLS with the printer's certificate pinned (Server README:261-262, the same text at `a0b323bf` and `7e2c053c`) and to an `ipps` or `https` address with a port (main `7e2c053c` `src/Datasec.Suite.Server/Panel/PanelDevices.cs:73-79`), so the server's side of the leg is authenticated and encrypted. **Designed:** held Pull and Secure jobs are released only for a verified sign-in on that printer (section 6.4). **Open:** whether the printer can require a credential for IPP that our server could present, and what the customer's administrator should restrict on the printer without stopping our push (Q-15; owner: Datasec engineering with HP) |
+| H-4 | The printer advertises `uri-security-supported` = `none` for its 443 address although that address answered over TLS; it also advertises `reference-uri-schemes-supported` = `http` only although it fetched over `https` (PT:62, 64, 70, 19) | A client that trusts the advertisement could fall back to plain IPP, or conclude that `https` fetch is impossible; a customer's scanner may report the port as unencrypted | **Designed:** the server never reads the advertisement to choose security: the device table holds only `ipps` or `https` addresses and pins the printer's certificate (PanelDevices.cs:73-79, as in H-3). **Open:** a line for the deployment guide explaining the advertisement (owner: Datasec engineering) |
 
 # 11. Logging, analytics and governance evidence
 
@@ -430,7 +486,7 @@ See section 5.4 (built) and WF-08. Next-user browser caching and the native Home
 |---|---|---|
 | Entra app registration, consent, Conditional Access | Grants consent (section 7.5); owns policies | States the permission set and redirect URI |
 | Azure subscription and network path | Provides subscription, DNS, certificate, network path to printers | Template, packaging, sizing |
-| Printers | Admin passwords, IPP enabled, firmware | Onboarding, pinning, repair |
+| Printers | Admin passwords, IPP enabled, firmware; port 443 reachable from the server (0.2) | Onboarding, pinning, repair |
 | Universal Print | Printer Administrator sign-in; shares printers | Registration, delivery |
 | Release and support | Applies updates | Signed release, guard and scans (section 14) |
 
@@ -472,6 +528,8 @@ All of section 14 is **Built** on main unless marked.
 | V-03 | Tenant test of the approved permission set, the `.default` request, Teams upload and `Mail.ReadWrite` reads (PERM report) | Datasec engineering with a test tenant |
 | V-04 | Network path printer to server and back (N-5) | The product owner with the customer |
 | V-05 | Universal Print registration by a third-party server (OQ-9) | Datasec with Microsoft |
+| V-06 | Print-by-reference over `https` with a CA placed by OXPd's own import, then the CA removed (Q-13) (new in 0.2) | Datasec engineering |
+| V-07 | The release flow on the test printer after the build lands: one Direct, one Pull and one Secure job, at most four pages (UPP:87-95) (new in 0.2) | Datasec engineering, with the product owner's consent for the test tenant and the printer window |
 
 # 15. Detailed end-to-end workflow swim lanes
 
@@ -646,7 +704,7 @@ sequenceDiagram
 
 ## WF-06. Universal Print job path
 
-Designed (02:562-565). The device-token messages are built, not sent (AdminApi UP README:27-40).
+Designed (02:562-565). The device-token messages are built, not sent (AdminApi UP README:27-40). Version 0.2 names port 443 for the push (section 9.1); the release of held jobs is drawn in WF-09.
 
 ```mermaid
 sequenceDiagram
@@ -663,7 +721,7 @@ sequenceDiagram
     Q-->>S: Job list
   end
   S->>Q: Fetch document with resume
-  S->>P: IPP Print-Job over TLS, pinned certificate, PIN passed
+  S->>P: IPP Print-Job over TLS on 443,<br/>pinned certificate, PIN passed
   S->>Q: Report job state
   Note over U,Q: Pull release only after a verified panel sign-in on that printer
   U->>P: Sign in at printer
@@ -714,6 +772,41 @@ sequenceDiagram
   Note over S,H: The printer is called only after the server has ended everything
 ```
 
+## WF-09. Universal Print release: Pull at sign-in, Secure on the pick page (new in 0.2)
+
+Designed, not built (section 6.4; UPP:23-39). Delivery by push over 443, the plan's default branch. Every leg on the customer network is port 443.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant P as Printer and panel
+  participant S as Datasec server
+  participant Q as Universal Print service
+  loop Background, one node per registration
+    S->>Q: Get jobs per cloud printer, outbound 443
+    Q-->>S: Pull and Secure jobs listed, held, not fetched
+  end
+  U->>P: Sign in at the printer
+  P->>S: Verified sign-in event, device and user
+  S->>S: Release key = this sign-in on this device only
+  alt Pull jobs
+    S->>Q: Count the user's held jobs, whole-value user match
+    S-->>P: Release dialog, or release at once by setting
+  else Secure jobs
+    U->>P: Open the Universal Print tile
+    P->>S: Pick page request on 443
+    S-->>P: The user's held jobs with tick boxes
+    U->>P: Tick jobs, Release
+    P->>S: Release the picked jobs
+  end
+  loop Each released job
+    S->>Q: Fetch the job and document
+    S->>P: IPP Print-Job over TLS on 443, pinned certificate
+    S->>Q: Report the job state
+  end
+```
+
 # 16. Named limits and open questions
 
 | # | Limit or question | Why accepted or open | Owner | Where tracked |
@@ -732,10 +825,12 @@ sequenceDiagram
 | L-12 | Release-guard packaging check after round 2 (pull request 147): N1 a Dockerfile `COPY` continued by backslash or backtick hides later sources; N2 a guard line is matched per line, not as the YAML `run` value; N3 `docker buildx b` and `bake` not seen; N4 build context, `RUN --mount` and `ONBUILD` not read | None is reached by today's `ci.yml` or Dockerfile; the image is not pushed; carried as follow-up | Datasec engineering | GV-5 N1-N4 |
 | L-13 | HP development CA fingerprint not yet in the deny-list | Card open; release mode refuses to run until it is | The product owner | CL:2934 |
 | L-14 | No-MFA refresh token in the directory and one shared card and QR key | Carried by ruling as accepted risks | The product owner | 02:723-724 |
+| L-15 | The test printer prints a job pushed over IPP on 443 with no credential (new in 0.2) | The printer's own exposure; our push is pinned TLS and held jobs are released only for a verified sign-in; a printer-side restriction is Q-15 | Datasec engineering with HP | Section 10.4 H-3; PT:22 |
+| L-16 | The test printer advertises `none` security for its 443 address and `http` as its only fetch scheme, both contrary to what it does (new in 0.2) | The server never reads the advertisement to choose security | Datasec engineering, deployment guide | Section 10.4 H-4; PT:62-64 |
 | Q-01 | Can a third-party server register printers for Universal Print, by which route and client id? | Blocks the Universal Print loop | Datasec with Microsoft | OQ-9 (02:783); UPA:66-69 |
 | Q-02 | Can card sign-in be the integrated release method for connector-registered printers? | Decides whether users release once | Datasec with Microsoft | UPA:70 |
 | Q-03 | Network path between site printers and the server in Azure | Needed for every printer call | The product owner with the customer | N-5 (05:221) |
-| Q-04 | Is the IPP-over-TLS port open on each model and does it take a PIN job from a server? | Needed for print and Universal Print | Datasec with HP | UPA:78 (H2); 02:562 |
+| Q-04 | Is IPP over TLS on 443 open on each model and does it take a PIN job from a server? (0.2: on the test printer 443 answered and a push printed; other models and PIN jobs not measured) | Needed for print and Universal Print | Datasec with HP | UPA:78 (H2); 02:562; PT:22-23; UPP:174 |
 | Q-05 | Sign-in requests `.default`; pages switch off on missing scopes | Approved, not built | Datasec engineering | PERM:85 |
 | Q-06 | App-only permissions for card records | Not reviewed | Datasec engineering | PERM:89; 02:789 |
 | Q-07 | How Conditional Access sees the panel browser | First test | Datasec engineering with the customer | 02:778 |
@@ -744,6 +839,10 @@ sequenceDiagram
 | Q-10 | Stored OXPd 2 admin password for unattended repair | Depends on whether the solution token survives a reboot | The product owner | OQ-2 (02:655) |
 | Q-11 | Next-user browser cache and Home and Back cases on the panel | Not designed | Datasec engineering | SEC-01 (02:756) |
 | Q-12 | Universal Print certificate renewal without re-registering | Unknown | Datasec with Microsoft | UPA:73 (M7) |
+| Q-13 | Does the printer's `https` fetch trust a CA placed by OXPd's own CA import (the onboarding route), as it trusts one placed through the certificate page? (new in 0.2) | Decides which store onboarding writes before print-by-reference over `https` can ship | Datasec engineering (a test is being prepared) | PT:184; section 10.3 |
+| Q-14 | Does the printer's fetch check the certificate's name against the link, its expiry and its revocation? (new in 0.2) | Every certificate in the tests was valid and named for the lab address | Datasec engineering | PT:180 |
+| Q-15 | Can the printer require a credential for IPP on 443 that our server could present, and what may a customer restrict without stopping our push? (new in 0.2) | Closes L-15 | Datasec engineering with HP | Section 10.4 H-3 |
+| Q-16 | How HP's own application delivers released jobs (port, push or fetch, user match) (new in 0.2) | Relayed answer only; not checked | Datasec engineering with HP | UPP:176; PO 09:55:44 |
 
 # References and provenance
 
@@ -759,4 +858,4 @@ Microsoft pages, read 2026-12-03 for the permissions review and the Universal Pr
 - Universal Print connector overview: https://learn.microsoft.com/en-us/universal-print/fundamentals/universal-print-connector-overview
 - Printer create (Graph): https://learn.microsoft.com/en-us/graph/api/printer-create
 
-Project sources: the product repository at main `a0b323bf`, the architecture (02), plan (03), readiness (05) and clarifications register (CL) of the OXPd project, the permissions review and Universal Print analysis of 2026-12-03, and five gate reviews of 2026-12-03. Each is listed in SOURCES.md with the claims it supports.
+Project sources: the product repository at main `a0b323bf`, the architecture (02), plan (03), readiness (05) and clarifications register (CL) of the OXPd project, the permissions review and Universal Print analysis of 2026-12-03, and five gate reviews of 2026-12-03. Each is listed in SOURCES.md with the claims it supports. Version 0.2 adds the test printer record (`PT`), the Universal Print release build plan (`UPP`), the coordinator's log of 2026-12-03 (`DN`) and the product owner's messages of 2026-12-03 (`PO`), with one code read at main `7e2c053c`; each new claim and its source is listed in CHANGES.md.

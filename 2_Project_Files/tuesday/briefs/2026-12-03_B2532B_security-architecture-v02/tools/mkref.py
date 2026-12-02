@@ -3,7 +3,7 @@ src,dst=sys.argv[1],sys.argv[2]
 zi=zipfile.ZipFile(src); zo=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)
 rep={'word/header1.xml':[('<w:t>HP AUTHENTICATION SUITE</w:t>','<w:t>DATASEC OXPd SUITE SERVER</w:t>')],
      'word/footer1.xml':[('<w:t xml:space="preserve">Customer technical review | </w:t>','<w:t xml:space="preserve">Internal review draft | </w:t>'),
-                         ('<w:t>v1.2  |</w:t>','<w:t>v0.1  |</w:t>'),('<w:t xml:space="preserve">  REF-</w:t>','<w:t xml:space="preserve">  DS-OXPD-SEC-ARCH-</w:t>')]}
+                         ('<w:t>v1.2  |</w:t>','<w:t>v0.2  |</w:t>'),('<w:t xml:space="preserve">  REF-</w:t>','<w:t xml:space="preserve">  DS-OXPD-SEC-ARCH-</w:t>')]}
 for it in zi.infolist():
     if it.filename.startswith('word/media/'): continue
     d=zi.read(it.filename)

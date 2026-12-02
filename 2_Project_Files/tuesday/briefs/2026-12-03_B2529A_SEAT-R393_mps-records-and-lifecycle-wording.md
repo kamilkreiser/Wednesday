@@ -84,7 +84,7 @@ Transition id 41 (Done) as GET `issue/MPSCALC-421/transitions` printed it (11 Ba
 - READ ONLY (GET, never written): MPSCALC-273, -358, -384, -434 to -441.
 **The marker date.** The markers end in 03DEC. At Step 0 run `date +%d%b`; if it does not print 03Dec, STOP with `STOPPED: NEEDS TUESDAY the clock reads <date>, the markers say 03DEC`; never edit a marker.
 **Searched first by the drafter (MEASURED-BY-DRAFTER, Jira GET, `project = MPSCALC AND ( text ~ "\"<phrase>\"" )`, each read to the end of the paginated result; you re-run each at the write; a key outside the expected set HOLDS the write it bears on and is named):**
-- the six markers above: 0 keys each (`REC-CORR-360-03DEC` is re-run by you; the drafter ran the other five); control `REC-LAND-234-02DEC` finds MPSCALC-360 alone; `zzqxnonexist` finds none.
+- the six markers above: 0 keys each (the drafter ran all six, the last at 10:29 AEDT); control `REC-LAND-234-02DEC` finds MPSCALC-360 alone; `zzqxnonexist` finds none.
 - cross-spawn 0; GHSA-ghv9 0 (no ticket owns alert 13); minimatch finds MPSCALC-421, -384, -376; picomatch finds MPSCALC-421 alone.
 - `updated >= "2026-12-02 22:00"` finds 0 keys: **no ticket has been created, commented or moved by anyone since kit B2496's pass.**
 - MPSCALC-237 Backlog, 0 comments; MPSCALC-274 Backlog, 0; MPSCALC-275 Backlog, 0; MPSCALC-236 Backlog, 5; MPSCALC-421 Backlog, 0; MPSCALC-360 Done, 1 (41658, holding the phrase `counts any device line`: 1 hit).
