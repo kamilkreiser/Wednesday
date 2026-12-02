@@ -1,0 +1,30 @@
+TITLE: Full audit clean: cross-spawn 7.1.2 in the lock (GHSA-ghv9-86vm-4v8m)
+BASE: main (15e5c1c0cb186f50ce38d21776fbe97ea6c0033c)
+HEAD: b2509c/cross-spawn-alert151 (097b2de50097b5b17c483e904b43b43ce53696d5)
+---BODY---
+## What
+The full npm audit (`npm run audit:high`, which is `npm audit --audit-level=high` with dev dependencies included) is red on main on one critical advisory, GHSA-ghv9-86vm-4v8m, in `cross-spawn` >=7.0.0 <7.1.0 (first patched in 7.1.0): command injection on Windows when spawning batch files. The lock holds cross-spawn 7.0.6. npm itself wrote this change (`npm update cross-spawn --package-lock-only`): one lock entry changes, `node_modules/cross-spawn` 7.0.6 -> 7.1.2 (version, resolved, integrity; 7.1.2 is the newest 7.x). No entry is added or removed, the entry stays `dev`, and its own dependency ranges are unchanged. One file changes: `package-lock.json` (+3 -3). `package.json` is unchanged.
+
+## Why no package.json change
+cross-spawn is a development dependency only: `jest` -> `@jest/core` -> `jest-changed-files` -> `execa` 5.1.1, which requires `cross-spawn ^7.0.3`. That range already admits 7.1.2, so no override and no parent bump is needed. `scripts/audit-prod.js` is unchanged and its exception list stays empty.
+
+## Runtime impact
+None. No product file requires `cross-spawn` or `execa`, and the production image installs without dev dependencies, so cross-spawn is not in it. The 7.1.x changes are on the Windows code path: on Linux and macOS cross-spawn still returns the command and its arguments unchanged.
+
+## CI and deploy (workflow lines read at this head)
+- `npm-audit.yml` lines 8-12 run the audit on every push and pull request. Line 34 installs with `npm ci --no-audit --no-fund` on `ubuntu-latest` with Node '24' (lines 21 and 29). Lines 44 and 46 run `npm audit --omit=dev --audit-level=moderate --json` and `node scripts/audit-prod.js audit.json`. This audit covers production dependencies only, so it was green before this change and stays green; its `audit-production-deps` run on this branch's head already reads success.
+- `build.yml` lines 3-9 run on pull requests to main and on push to main. It installs with `npm ci` (line 33) and runs the verify gate `npm run verify -- --maxWorkers=2` (line 93).
+- `deploy-demo.yml` lines 26-32 start on push to main. `package-lock.json` is not in its `paths-ignore`, so merging starts it. Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91); on the current main they read skipped, and skipped is expected here. If enabled, the build job runs `az acr build ... --file Dockerfile .` (lines 79-82), and the deploy job still waits on the `demo` environment's required reviewer (line 95).
+- `Dockerfile` line 2 (`FROM node:24-alpine`) and line 35 (`RUN npm ci --omit=dev`): cross-spawn is a dev entry, so the image's installed dependencies are the same before and after this change.
+
+## Verification
+- The full audit was reproduced red on main's lock (1 critical advisory, GHSA-ghv9-86vm-4v8m) and reads clean on this head (counts all 0). The production audit reads `production audit passed (0 allowed by a dated exception)` on both.
+- On a clean `npm ci` of each lock, `npm ls cross-spawn` shows the single dev path above at 7.0.6 and 7.1.2; the production tree is the same 510 lines with no cross-spawn; a spawn through cross-spawn and through execa returns the same output at both versions.
+- The full suite ran on main's tree and on this head's tree: 6901/6901 tests across 446 suites on each, the same counts as main, and no test lost, changed or added between the two runs.
+- A local CodeQL diff found no new results.
+
+Land with a merge commit only (no squash, no rebase).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <PR-NUMBER> -R datasecau/Reporting_Dashboard_Au --merge --match-head-commit 097b2de50097b5b17c483e904b43b43ce53696d5
