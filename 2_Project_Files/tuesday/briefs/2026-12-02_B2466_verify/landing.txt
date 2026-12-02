@@ -1,0 +1,42 @@
+TITLE: OXPd release artefact: the Server builds an OXPd 1.x edition without the OXPd 2 adapter and its routes; release guard rule G4 refuses the adapter in that edition; CI publishes and guards the edition on both legs
+BASE: main (bdd6983984ba7f8fc9a8e3820f5e69e3202f1d00)
+HEAD: b2432a/x183-oxpd1-edition-release-check = b0ba163fdaa07d032d8c8fd514104939d5bbb325 (one commit on main, ahead 1, behind 0, 9 files)
+---BODY---
+## What changes
+- `src/Datasec.Suite.Server/Datasec.Suite.Server.csproj`: the build property `SuiteEdition=oxpd1` builds the OXPd 1.x edition. The reference to `Datasec.Suite.Adapters.Oxpd2` becomes conditional on it, the `Oxpd2/` folder leaves the edition's compile, the constant `SUITE_EDITION_OXPD1` is defined and the edition restores from its own lock file `packages.oxpd1.lock.json`. A target stops the build when `SuiteEdition` is neither empty nor `oxpd1`. One unconditional item group keeps every `packages.*.lock.json` out of the published content, so neither publish carries a lock file.
+- `src/Datasec.Suite.Server/ServerHost.cs`: every line that names an OXPd 2 type, namespace or route (three usings, the device route root, the OXPd 2 registrations and the two `/oxpd2/` routes) sits inside `#if !SUITE_EDITION_OXPD1`. No other line changes.
+- `src/Datasec.Suite.Server/packages.oxpd1.lock.json` (new): written by restore; it equals `packages.lock.json` less the one `Project` entry of the adapter.
+- `build/release_guard.py`: a new option `--edition oxpd1` adds rule G4: a file whose base name starts with the adapter's name, a file that holds the adapter's name, or a file that holds `/oxpd2/`, ignoring case, in ASCII or UTF-16LE, ZIP members included. Without `--edition` every rule, line and exit is as before. Any other edition name, or the option with no name, is the usage line and exit 2. The base64 join of rule G2 also accepts escaped tabs (the characters backslash t) beside each line end.
+- `build/repo_rules.py`: rule R2 judges every lock file named `packages.<anything>.lock.json`, the edition's included.
+- `.github/workflows/ci.yml`: four added steps, two at the end of each of the linux and windows jobs (the edition's publish, then the guard with `--edition oxpd1` on that folder), and the unit-test floor 121 to 133. No other line changes.
+- `build/tests/test_pipeline_controls.py`: the whole-workflow fingerprint (`:29`) set to the new file's value. `build/tests/test_oxpd1_edition.py` (new): twelve planted cases for G4, the switch, the pipeline, the escaped-tab join and R2.
+- `src/Datasec.Suite.Server/README.md`: an Editions section; the two `/oxpd2/` route rows say they are not in the OXPd 1.x edition; the code-scanning sentence of the sign-in start now says the two alerts are closed as won't fix.
+
+No file under `tests/`, `packaging/`, `deploy/`, `contracts/` or `build/denylist/` changes, and no package, slnx or props line. `--release` appears on no line of the workflow, and the deny-list is unchanged.
+
+## Evidence
+- Red first: the new test file alone on the previous tree ran 133 cases with 10 failures (the nine new cases that need the new code, and the floor). After the code, `Ran 133 tests`, `OK`.
+- Eight single-edit mutants (each G4 test removed, G4 run without the option, the escaped tab removed, R2 back to the exact lock name, the windows edition guard step removed, an unguarded `/oxpd2/` route added to the host) each turned the expected cases red. The route mutant's real edition publish made the edition guard print `GUARD: G4 Datasec.Suite.Server.dll` and exit 1.
+- The same edition guard on the default publish exits 1 and names the adapter's `.dll` and `.pdb` and the Server's `.deps.json`, `.dll` and `.pdb`. So the check fires on a real artefact.
+- CI on this head (run 46807709775, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4027`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4027`, `failed: 0`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each default publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows, the same counts as main.
+- The edition's publish and guard (`:84` to `:87`, `:117` to `:120`) printed `GUARD: clean (38 files; edition oxpd1)` on linux and `GUARD: clean (39 files; edition oxpd1)` on windows. The edition folders are the default folders less the adapter's two files.
+- The rules job ran the unit-test floor (`:251` to `:258`) and the repository rules (`:260`): `Ran 133 tests`, `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (982 files)`.
+- The secret-scan job (`:122` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux`, `out/linux-oxpd1`, `out/windows` and `out/windows-oxpd1` folders (`:79`, `:85`, `:114`, `:118`); the container step builds an image locally from `out/linux` and does not push it (`:82` to `:83`).
+
+## Limits (named, not built)
+- The edition's release-mode publish (`--release`) waits for the development CA's fingerprint in `build/denylist/dev_ca_sha256.txt`; release mode exits 2 while the list holds none. No packaged or uploaded artefact of the edition is made here, and the container image is still built from the default edition.
+- No case starts the edition's host: that the edition runs is not measured here.
+- G4 reads the route text `/oxpd2/` with both slashes; a route written as `/oxpd2` alone, or put together from parts, is not seen by the guard. The edition leaves that code out at compile time, and in a local publish of the edition the text `oxpd2` appears only as one enum member name of the sessions library.
+- The pipeline case for uploads asks for a release-mode guard at an earlier step of the same job; it does not yet tie that guard to the folder that is uploaded, and no step uploads today.
+- G4 reads ASCII and UTF-16LE text, ZIP members included; not UTF-16BE, not inside a compressed file that is no ZIP.
+- Every local run was on macOS; the hosted linux and windows jobs are the only other platforms read.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+
+Landing (only after the pull request's own checks on b0ba163f, CodeQL Analyze csharp, python and actions among them, are read success; one OXPd landing at a time; main's hosted verdict after this landing read before the next). <n> is the number GitHub assigns when the pull request is opened (127 if nothing else is opened first; UNMEASURED):
+
+gh pr merge <n> --squash --match-head-commit b0ba163fdaa07d032d8c8fd514104939d5bbb325

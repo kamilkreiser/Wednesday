@@ -1,0 +1,31 @@
+TITLE: OXPd SharePoint: find the stored file by its path after an upload whose result is unknown, send a second session only when that find says the name is free, and pin that a failed column write keeps the stored item's ids
+BASE: bdd6983984ba7f8fc9a8e3820f5e69e3202f1d00
+HEAD: 535161e8816432df3d21c6e714c753e8777661a3
+---BODY---
+## What changes
+- `src/Datasec.Suite.SharePoint/StoredLookup.cs` (new): `StoredState` (`Absent`, `Stored`, `Differs`) and `StoredLookup` (state, and the item only when `Stored`; its text is the state only).
+- `src/Datasec.Suite.SharePoint/SharePointFiles.cs`: `FindStoredAsync` (ONE GET of the item by its path; a 404 is `Absent`; a file of exactly the length sent is `Stored`; a folder, another size or no size is `Differs`; any other failure leaves) and `UploadReconciledAsync` (after any failure of the pieces or of the stored read, ONE find; `Stored` and `Differs` are returned with no second session; only `Absent` gives ONE new upload, whose failure leaves; a failure of the session call, a refused argument and a cancellation make no find). `UploadAsync`'s refusals and calls are moved into private helpers with the same requests, results and exceptions.
+- `src/Datasec.Suite.SharePoint/README.md`: the calls table gains the find row, plus the reconciled upload and partial-success bullets and the Limits below.
+- `tests/Datasec.Suite.SharePoint.Tests/ReconcileTests.cs` (new): cells UR01 to UR09, 25 cases, over one scripted in-memory library behind the landed fake.
+
+No csproj, lock file, Graph file, landed test file or workflow changes.
+
+## Evidence
+- Cells UR02 to UR09 cover: a stored file adopted after each unknown result with no second session, one new session only after an absent find, another-size file, folder and no-size item never adopted, a failed find never read as absent, the find's address, refused arguments, and no find after a session failure or a cancellation. UR01 pins that a failed column write keeps the stored item's id and list-item key and is written again with the same key.
+- CI on this head (run 46809413024, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch. The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4052`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 4052`, `failed: 0`, `skipped: 21`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (982 files)`.
+- The secret-scan job found no leaks; its neutral scan found 25 of 25 planted names.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- Every Graph answer is the fake's assumption: the find's shape, 404 only for an absent name, and where the conflict rule `fail` is enforced are UNMEASURED against Microsoft Graph.
+- Any failure of the pieces, including a definite refusal such as a 409 at the last piece, is read as unknown, so a file another party stored at the same name with the same size is adopted (the size is the only check).
+- A read right after a lost answer may not yet show the stored file (UNMEASURED); the new session then meets the conflict rule and leaves as a failure with the file stored, and no second file is expected.
+- The session the lost try left open is not deleted. No caller in the app uses the reconciled upload yet.
+- Every run before the pull request was local or on the fakes; no tenant was called.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 535161e8816432df3d21c6e714c753e8777661a3

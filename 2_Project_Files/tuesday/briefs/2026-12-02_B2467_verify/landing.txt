@@ -1,0 +1,40 @@
+TITLE: OXPd Mailflow library: a send answered 500, 502 or 504 keeps its draft as an unknown outcome; an unknown send hands back the draft's reference, and a reconcile reads the draft once and sends again only when it is still a draft; cells
+BASE: main (bdd6983984ba7f8fc9a8e3820f5e69e3202f1d00 at the gate's read)
+HEAD: b2435f/x185-mailflow-send-reconcile = 62d01c2d6d25a2ea3862ab1a64b349f3f4401c92 (ahead 1, behind 0)
+
+BODY:
+## What changes
+- `src/Datasec.Suite.Mailflow/MailComposer.cs`: the refusal rule takes the Graph failure, not only its kind; a send answered 500, 502 or 504 is no longer a refusal, so its draft is kept and the send ends `SendOutcomeUnknown` (RFC 9110 section 15.6: after those three HTTP does not say whether the send went). Every other refusal is unchanged (a 401 that stood, and every other final status that is not a success and is not retried). The send and its settling move into one private method shared by `SendAsync` and the new `ReconcileSendAsync`; `SendAsync`'s request sequence is unchanged.
+- `ReconcileSendAsync(draft, tokens, ct)` (new, public): takes the reference a `SendOutcomeUnknown` failure carries and makes ONE `GET me/messages/{id}?$select=isDraft`. `isDraft` false is `SentBefore` and a 404 is `DraftGone`, each with nothing sent; `isDraft` true sends ONE more `POST me/messages/{id}/send`, settled as `SendAsync`'s send is, and is `SentNow` on success. Any other end of the read (another failure, a body without a boolean `isDraft`, a cancellation by the caller) sends nothing and leaves the reference able to reconcile again. A reference reconciles once per unknown send; any other reference is `DraftSpent` before any request.
+- `MailComposeException.cs`: a new `Draft` property, set only for `SendOutcomeUnknown`; the message is still built from the kind only. No enum member is added to `MailComposeFailure`.
+- `MailDraft.cs`: `MailDraftRef` gains an internal one-shot reconcile mark; its `ToString` still never holds the id.
+- `MailSendReconciled.cs` (new): the three outcomes.
+- `README.md`: the send rule now says 500, 502 and 504 keep the draft, and the sentence that called that rule unsettled is gone; a new rule for the reconcile; the reconcile read in Slice 2's table; Limits name what is UNMEASURED (see below).
+- `tests/Datasec.Suite.Mailflow.Tests/ComposeTests.cs`: C10 loses its `[InlineData(500)]` row; new cell C18 (500, 502, 504: `SendOutcomeUnknown`, two requests, no DELETE).
+- `tests/Datasec.Suite.Mailflow.Tests/MailHygieneTests.cs`: H04 loses its 502 and 504 rows (C18 now pins them the other way) and its summary drops the "not settled" clause.
+- `tests/Datasec.Suite.Mailflow.Tests/ReconcileTests.cs` (new): R01 to R08 (14 cases) over a file-local mailbox model on the landed compose rig.
+
+No other file changes: no Graph, Panel or Server file, csproj, lock file, slnx, props or workflow. The Mailflow library is referenced only by the slnx and its own test project, so the Server publish and both release guards are unchanged.
+
+## Evidence
+- Before the product change, C18 alone was red at the base's product (`Total: 142`, `Failed: 3`, each row reading `Actual: SendRefusedDraftDeleted`); at this head the Mailflow test executable reads `Total: 153, Failed: 0`.
+- Eight single-edit mutants (every 5xx a refusal again; `isDraft` false sent again; a 404 sent again; an unknown read sent; no re-arm after an unknown read; no re-arm after a cancelled read; any reference reconciles; no reference on an unknown send) each turned their named cells red: `MUTANTS: 8 of 8 MATCH, 8 of 8 undone equal`.
+- CI on this head (run 46808605971, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4041`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 4041`, `failed: 0`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (982 files)`.
+- The secret-scan job (`:114` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- Every Graph answer in the cells is the test's assumption. How Microsoft Graph answers the reconcile read after a send (a 404 because the sent message moved under a new id, `isDraft` false, or another) is UNMEASURED; a 404 is read as "do not send again".
+- A send Graph accepted but has not yet completed may still read `isDraft` true, and a reconcile in that window sends a second message. How long that window lasts is UNMEASURED, so no caller should reconcile at once after an unknown send. The tests show one message per ambiguous failure and retry against fakes only; that a send retry cannot transmit a second message against the real service is not proved.
+- Whether Graph acts on a send it answered 500, 502 or 504 is UNMEASURED.
+- A caller's cancellation during the reconcile's own send leaves the outcome unknown and the reference unable to reconcile again (no second message can follow).
+- `MailComposeFailure.SendRefusedDraftDeleted`'s summary still reads "a final status that is not a success and is not retried", wider than the rule; the README and `IsRefusal`'s summary state the rule.
+- No caller uses the reconcile yet; the Panel's outcome table does not name its three outcomes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+MERGE (after the pull request's checks, CodeQL included, are green on this head):
+gh pr merge <n> --squash --match-head-commit 62d01c2d6d25a2ea3862ab1a64b349f3f4401c92
