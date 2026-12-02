@@ -166,18 +166,18 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 14 such lines (13 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): ____
-- BASE (code main, pull request 290's merge commit, the merge Build run's state, RD-1072, RD-1073, RD-845 and RD-1076's state and the RD highest key, as Tuesday reads them): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- CREATE-F1 (exactly `NEW` or `NONE`; default NONE; NEW-F1, the new symbolic link shape; the drafter proposes NEW): ____
-- COMMENT-1072 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST): ____
-- COMMENT-1073 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST): ____
-- COMMENT-845 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST): ____
-- COMMENT-1076 (exactly `POST` or `NONE`; default NONE; the update on RD-1076; the drafter proposes POST, Q-4): ____
-- MOVE-1072 (exactly `MOVE` or `NONE`; default NONE; the drafter proposes MOVE, Q-3): ____
-- MOVE-1073 (exactly `MOVE` or `NONE`; default NONE; the drafter proposes NONE, Q-3): ____
-- Q-ANSWERS (Q-1 to Q-7 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 150 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source):  Tuesday s363 read the kit whole at 16:04 with the Read tool (184 lines, two pages: 1-127 and 128-184) and the drafter report B2465. Re-printed at source in the stamp action (date printed 16:03:22): code main 15e5c1c0cb186f50ce38d21776fbe97ea6c0033c; the merge commit's check-runs (build success, scan success, audit-production-deps success, three Analyze success, Deploy demo build and deploy skipped); 27 cited code lines printed by awk NR==n over the raw files at 15e5c1c0, each reading as THE EVIDENCE says (dataErasure.js 534 560 563 566 571 578 579 587 591 592 597 1269 1314 1382 1516 1541 1565 1585 1592 1619; server.js 19341 19349 19357 19363 19369 19377 19381). Jira GET: RD-1072, RD-1073, RD-845, RD-1076 each To Do with 0 comments; RD-1079 reads 404. RD-1076's own text read in full: 'not yet on main' sits ONLY in its BLUF paragraph (its Summary does not hold it), and 'same way today' sits in its Detail. C76-BLUF says the words are in 'the Summary and the BLUF': false as frozen, so COMMENT-1076 is NONE (below) and the corrected note is owed to the next NexusAI records pass. Project rule NexusAI CLAUDE.md line 302 read: 'Code change -> Testing'.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs):  now, until 18:00 AEDT 2026-12-02; 0 panes whose name holds NexusAI at the stamp (control: Datasec/OXPd2-X191 reads 1). The merge Build has already completed success, so Step 3b reads the FULL form at once.
+- BASE (code main, pull request 290's merge commit, the merge Build run's state, RD-1072, RD-1073, RD-845 and RD-1076's state and the RD highest key, as Tuesday reads them):  code main = PR 290's merge commit 15e5c1c0cb186f50ce38d21776fbe97ea6c0033c; merge Build run 46808001542 completed success (Tuesday's waiter printed 'BUILD 15e5c1c0...: completed success 46808001542'); RD-1072, RD-1073, RD-845, RD-1076 To Do, 0 comments each; RD-1079 404, so the highest key is RD-1078 as drafted.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing):  WRITE
+- CREATE-F1 (exactly `NEW` or `NONE`; default NONE; NEW-F1, the new symbolic link shape; the drafter proposes NEW):  NEW
+- COMMENT-1072 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST):  POST
+- COMMENT-1073 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST):  POST
+- COMMENT-845 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST):  POST
+- COMMENT-1076 (exactly `POST` or `NONE`; default NONE; the update on RD-1076; the drafter proposes POST, Q-4):  NONE
+- MOVE-1072 (exactly `MOVE` or `NONE`; default NONE; the drafter proposes MOVE, Q-3):  MOVE
+- MOVE-1073 (exactly `MOVE` or `NONE`; default NONE; the drafter proposes NONE, Q-3):  NONE
+- Q-ANSWERS (Q-1 to Q-7 of the drafter's report; defaults as the report says):  Q-1 Sonnet. Q-2 High. Q-3 MOVE-1072 MOVE (acceptance met; project rule line 302), MOVE-1073 NONE (the family stays open; a move waits for the next pass with NEW-F1 on the board). Q-4 NONE: C76-BLUF misplaces the stale words (see STAMP), so no RD-1076 note this pass; its C73 and NEW-F1 texts do not depend on C76. Q-5 no link. Q-6 one later records pass for the records files. Q-7 launch now (the merge Build is done).
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 150 minutes; no Jira write from 15 minutes before it):  18:30 AEDT 2026-12-02
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s363 at 16:04 (Read tool, 184 lines, two pages).
