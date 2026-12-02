@@ -14845,5 +14845,33 @@
   "project": "Datasec",
   "ts": "2026-12-03T09:39:27.749237+11:00",
   "text": "One correction to this morning's Universal Print answer, from a test I just ran on the M577. The printer does support printing from a link. But it says it can only fetch that link over plain web, not secure web: it lists only http, not https. So the line saying the printer fetches the document over HTTPS isn't proven. HP's own extension may still allow secure links. Please add one question for HP: on the M577, can a print-from-link job use an https link, since the printer advertises http only? Until we know, the button design would need a protected link our server issues once, or a different route. I'll test what the printer actually accepts."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:52:20.886142+11:00",
+  "text": "Thanks, noted. Steve's answer fits our recommended design: his services send jobs to the printer over IPP, and so would our server. It doesn't settle the open question, whether the printer can fetch a link over https. If you're asking Artur, that's the one question for him: on the M577, can a print-from-link job use an https link?"
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:53:34.953197+11:00",
+  "text": "Agreed, port 443 it is. I've just tested it on our M577: the printer accepts its print service over encrypted 443, and it lists that address itself. So the design uses 443 only, and the sales process doesn't need a new port opened. I'll write that into the Universal Print design and the next version of the security document."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:54:59.961772+11:00",
+  "text": "Will do, we'll test it ourselves. A test agent is being set up now to try print-from-link on the M577 with https links, all over port 443, with a plain http link as the comparison. You'll get the results with exactly what the printer accepted."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-03T09:56:35.416853+11:00",
+  "text": "Thanks, that helps a lot. Steve's answer maps straight onto our design. HP's background app on the printer does at sign-in what our server would do: our server sees the sign-in through OXPd, checks Universal Print for that user's pull jobs, and sends them to the printer over port 443. For Secure print, the user picks jobs on our page, which matches their console, and our server sends the chosen ones. So pull release needs no extra button; the button is only for choosing secure jobs. I'll write this into the Universal Print design and the security document."
  }
 ]
