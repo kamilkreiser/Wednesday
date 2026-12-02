@@ -1,0 +1,34 @@
+TITLE: OXPd Mailflow pages v2: the inbox, message, new email and after-send pages render in the shell frame at Standard and Large (Compact refused), the inbox bounded at 5 and 7 messages, four new texts
+BASE: main c1feee8270158d10695a9ec3f1ee6bf36cf43508
+HEAD: b2481/x197-panel-mailflow-v2 4e40a8eb39bd42705425fb21847da638a88dabb2
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/Mailflow/MailListPage.cs`, `MailMessagePage.cs`, `MailComposePage.cs`: the inbox, one message's header, the new-email form and the page after a send are written by the panel shell (`PanelShell.Render`: header, context with the title, content, footer, in one frame) in place of the landed frame. Each page takes a new `PanelProfile` argument; Standard and Large render, and any other value (Compact included) is refused with `ArgumentOutOfRangeException` before any other check (`MailListPage.CheckProfile`), because the approved screens leave Mailflow off the 480 x 272 panel.
+  - The inbox: one row per message (its kind, sender, subject with time and marks, Open); Next (footer left) and New email (footer right). At most 5 messages on Standard and 7 on Large (`MailListPage.MaxEntriesFor`, replacing the constant 25): what one frame holds, from the design system's fixed frame, content and row heights. More is `TooManyEntries`.
+  - The message page: one card with the sender, To and Cc (ten a line, the rest counted), the time, the marks and the line that the message text is not shown; Back in the footer. No body is rendered.
+  - The form: one POST form with the key and three empty fields (To, Subject, Message); Send is the form's last card; Cancel in the footer. The Cc field is dropped, as the approved screen shows one recipient field.
+  - The page after a send: its outcome's text; Inbox in the footer.
+- `MailflowStrings.cs`: four new texts (`Open`, `Back`, `Next`, `Mail`); `New message` becomes `New email`. 25 texts, none equal to a shell text; no shell text added.
+- `README.md` of the folder: the pages, the bound, the three fields and the not-built list corrected.
+- `tests/Datasec.Suite.Panel.Mailflow.Tests/`: the landed cells MF01 to MF11 and MN01 to MN04 rewritten in place to the new markup (labels kept); a new `MailflowShellTests.cs` with V01 to V08 (9 cases: the frame and profile class, the refusals, each page's whole content and footer, the 5 / 7 bound, each page's control skeleton, the target heights read from the design system); `PageScan.cs` is now byte-equal to `tests/Datasec.Suite.Panel.Tests/PageScan.cs` (sha256 `a5d028d7...`).
+
+No other file changes: no panel root file, no other app's folder or test project, no Mailflow library or Server file, no project or lock file, no package, no workflow.
+
+## Evidence
+- Each new behaviour's red proof is a single-edit mutant of the product code: Compact let through, the bounds set to 25 and 8, the key read before the profile, the message page back on the landed frame, Open pointing at the form, Next in the right place, the kind left out, Send outside the form, a Cc field back, the marks reordered, a not-sent outcome shown as sent. Each turned its expected cells red and nothing outside the Mailflow panel cells: `MUTANTS: 12 of 12 MATCH, 12 of 12 undone equal`. At this head the Mailflow panel test executable reads `Total: 34, Failed: 0` (was 25).
+- CI on this head (run 46839206170, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4108`, `failed: 0`, `succeeded: 4104`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `c1feee82` read `total: 4099`; the nine new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4108`, `failed: 0`, `succeeded: 4087`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows; the OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (1001 files)` (1000 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The pages are not served: no host route renders them yet, and the host decides the profile per device and asks the Mailflow module for a page of 5 or 7 messages.
+- Not built: attachments while composing and their print, search, saving a draft, reply, the message body, the header's Menu, Search, Refresh and More, the inbox's folders and Large reading pane, a page count.
+- Sizes are the design system's px, provisional until the M577 is measured; no page has been shown on a printer, so how the panel browser draws the frame, the rows and a long recipient line is unmeasured.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 4e40a8eb39bd42705425fb21847da638a88dabb2

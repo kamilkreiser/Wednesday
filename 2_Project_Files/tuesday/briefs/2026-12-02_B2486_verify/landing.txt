@@ -1,0 +1,40 @@
+TITLE: OXPd panel states: the 14 common states on one status template with the four declarations, and the message dialog laid over a v2 page; renderers in the new States folder with their cells; the tag rule of the panel tests admits h3 and b
+BASE: main (c1feee8270158d10695a9ec3f1ee6bf36cf43508)
+HEAD: b2481d/x198-panel-states-v2 (6243f825f302e2e218c8884476234a67a8a45e13)
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/States/` (new folder, namespace `Datasec.Suite.Panel.States`, every type internal):
+  - `StateKind.cs`: the 14 states, ST-01 to ST-14, and the five tag kinds. Both start at 1, so the default value names none and is refused.
+  - `StateStrings.cs`: the template's own 26 texts (the tag words, the 14 names, the four declaration labels, the sign-in place, and the severity and reference labels), in the per-app strings pattern. None equals a shell text.
+  - `StateAction.cs`: the action and detail records, and `StateRules`. A caller text is required, never empty, and encoded by the renderer. A link must be a path under `/panel/`, with an optional query of handle values and nothing after it. Actions are written as button links. The tag classes are set here.
+  - `StatePage.cs`: one template for all 14 states. It writes the header, then the full-height content holding the tag, the name, the message and the four declarations (operation phase, permitted next action, data committed, if you leave the device), then the footer with one primary action and at most one secondary action. Four states are drawn for a signed-out person, with the sign-in place and no control in the header. The others carry the shell's own header. The head, header and closing lines equal the shell's byte for byte.
+  - `MessageDialog.cs`: the message dialog laid over a page written in the design system's frame, inside the frame after its footer. It has a severity, a title, the cause, a support reference (a handle) and two recovery actions, never one. A page without the frame is refused.
+  - `README.md`: what the folder renders, its rules and its limits.
+- `tests/Datasec.Suite.Panel.Tests/StatePageTests.cs` (new): cells Y01 to Y11, 8 facts and 3 theories with 20 rows, so 28 cases. The Loading page and the dialog overlay are pinned whole as ordinary string literals.
+- `tests/Datasec.Suite.Panel.Tests/PageScan.cs`: the closed tag list admits `h3` (the state's name) and `b` (the declaration labels). The class comment says so. No other line changes. The app test projects' copies are unchanged.
+
+No other file changes: no root file of the panel module, no app folder, no landed test file, no project, lock or solution file, no package, no `Directory.*` file, no Server file, no workflow. Nothing calls the new renderers outside the new test file, and no route serves them.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the committed code: a tag class swapped, a signed-out state read as signed in, the header without its Apps link, the content without `cnt-full`, two declarations swapped, the message unencoded, an empty text allowed, any link allowed, the footer places swapped, the dialog written inside the content, a dialog with one action, the reference unchecked, a duplicated text, and the full-height content's top changed in the design system. Each turned its expected cells red: `MUTANTS: 14 of 14 MATCH, 14 of 14 undone equal`.
+- The page-rule cell (Y03) was red against the unwidened tag list (`tags: tag not allowed`) and green after the widening. The Loading page and the overlay in the test file hash to the values frozen before any code was written.
+- At this head the panel test executable reads `Total: 103, Failed: 0` (75 before, plus 28).
+- CI on this head (run 46838981694, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4127`, `failed: 0`, `succeeded: 4123`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `c1feee82` read `total: 4099`; the 28 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4127`, `failed: 0`, `succeeded: 4106`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file was added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (1007 files)` (1000 + the seven new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The message and the four declared values are each caller's, written per operation. No caller exists yet, and no route serves a state page or the dialog.
+- The signed-out header has no Help control (no help page exists yet). The landed error and signed-out pages are unchanged and remain the pages the host serves.
+- The mapping of the sign-in hub's codes AI01 to AI09 is not here.
+- An action link is checked by pattern; a dot segment such as `/panel/../x` is not refused yet.
+- The sizes are the design system's px, provisional until the M577 is measured. No page has been drawn by the panel browser or shown on a printer.
+- The module README's Not built line still names the states.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 6243f825f302e2e218c8884476234a67a8a45e13
