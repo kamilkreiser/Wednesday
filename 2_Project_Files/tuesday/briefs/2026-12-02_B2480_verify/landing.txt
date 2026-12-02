@@ -1,0 +1,39 @@
+TITLE: OXPd panel shell: a panel profile and the four-part frame of the design system for the v2 pages; the design system's stylesheet served as the one stylesheet, the landed pages' rules kept under .v1; the page tag rule admits div; cells
+BASE: main 4d19333ac10e218f140677ea294006b5324d4d5e
+HEAD: b2474/x192-panel-shell-v2 61e8098f95191e62d4c83339dbf9e5b876617028
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/PanelProfile.cs` (new): `public enum PanelProfile { Standard = 0, Compact = 1, Large = 2 }`. Standard is the 800 x 600 panel (the M577) and the 1024 x 768 panel, Compact the 480 x 272 panel, Large the 1280 x 800 panel.
+- `src/Datasec.Suite.Panel/PanelShell.cs` (new, internal): `BodyClass(profile)` gives `p-s`, `p-c` or `p-l` and refuses any other value with `ArgumentOutOfRangeException`. `Render(profile, encodedApp, encodedTitle, content, footerLeft, footerRight)` writes the design system's four-part frame (header with the Apps and Sign out links and the app's name, context with the title, content, footer with a left and a right place) inside one `frame`, at one profile class on the body. Every string argument is required. The profile is read first, so nothing is written for a bad value. The page carries the landed content security policy. No landed page uses the shell yet.
+- `src/Datasec.Suite.Panel/PanelStyle.cs` (new, internal): three constants. `DesignSystem` is lines 7 to 9, one empty line and lines 23 to 291 of the design system's `ds.css` (sha256 `ace1afaa...`), copied by program and byte-equal (with a final line feed: 273 lines, 18847 bytes, sha256 `3d6459a4...`). `Shell` is the one rule `a.hb { text-decoration: none; }`. `Legacy` is the five landed rules with `body` read as `.v1` and every other selector prefixed `.v1 `. Each constant is written as ordinary string literals joined by explicit line feeds, so the line ends a checkout writes (CRLF on Windows) never enter the served bytes.
+- `src/Datasec.Suite.Panel/PanelAssets.cs`: `Stylesheet` becomes `DesignSystem + "\n" + Shell + "\n" + Legacy + "\n"`. `Script` keeps every byte.
+- `src/Datasec.Suite.Panel/PanelFrame.cs`: the landed frame writes `<body class="v1">` in place of `<body>`. No other line changes.
+- `src/Datasec.Suite.Panel/README.md`: the shell, the new Style rule, the tag list, and new Limits and Not built lines.
+- `tests/Datasec.Suite.Panel.Tests/PageScan.cs`: `div` added to the closed tag list (this copy only; the app test projects' copies follow in their own changes). The attribute list is unchanged.
+- `tests/Datasec.Suite.Panel.Tests/PageRuleTests.cs`: R03 becomes "the stylesheet uses only the nine colours". It finds any `#` not followed by six hexadecimal digits, any six-digit colour outside the nine, and any of `rgb`, `hsl`, `url(`, `@import`, `gradient`, `transparent`, `opacity`, `shadow`. It fires on four plants.
+- `tests/Datasec.Suite.Panel.Tests/ShellFrameTests.cs` (new): cells F01 to F08 (12 cases): one body class per profile; refusals; the whole Standard page and the order of the parts; the footer places; the page rules at each profile with two plants; the design-system bytes and their sha256; the header and button heights per profile read from the rules, none under 44 px; the landed rules under `.v1` and the landed frame's `class="v1"`.
+
+No other file changes: no csproj, lock file, app folder, app test project, Server file, slnx, props or workflow.
+
+## Evidence
+- The new cells cannot run at the base (the types do not exist there). Their red proof is ten single-edit mutants: a profile swapped; the profile guard removed; the footer written before the content; the title dropped from the context; the footers swapped; a button height and a primary-button height changed in the design-system text; a tenth colour in the shell rule; a landed rule unscoped; the landed frame without `v1`. Each turned its named cells red: `MUTANTS: 10 of 10 MATCH, 10 of 10 undone equal`. After the line-end change to `PanelStyle.cs`, the four stylesheet mutants were run again on the new file: `MUTANTS: 4 of 4 MATCH, 4 of 4 undone equal`. The landed R03 turned red on the product change alone before R03 was rewritten. At this head the Panel test executable reads `Total: 75, Failed: 0`, and each app panel test executable reads its base total with `Failed: 0`.
+- CI on this head (run 46825176400, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4096`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`): `total: 4096`, `failed: 0`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`. This head's first commit had a red windows leg: two cells failed because the stylesheet was written as raw literals, which take a Windows checkout's CRLF line ends. The second commit fixed that, and both cells now pass on windows.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition outputs (`:85` to `:87`, `:118` to `:120`) printed `GUARD: clean (38 files; edition oxpd1)` and `(39 files; edition oxpd1)`.
+- The rules job ran the unit-test floor (`:251` to `:258`) and the repository rules (`:260`): `UNIT-TEST FLOOR: ran 133, floor 133`, `RULES: clean (991 files)`.
+- The secret-scan job (`:122` onward) found no leaks (`294 commits scanned`, `no leaks found`). Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- That push run is on the current `main`, so this branch is 2 ahead and 0 behind. The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`). Its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`), and the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The sizes are the design system's px, provisional until the M577 is measured. No page has been shown on a printer. How the panel browser draws absolute positioning, the frame's fixed size and the fonts is unmeasured, and so are the viewport, the device pixel ratio and the printer's own bar.
+- The profile is chosen by the caller. The host passes none yet, and no landed page uses the shell.
+- The design system's element rules (`body`, `h1`, `p`, `ul`, `a`) reach the landed pages too. The `.v1` rules keep their margins, padding, font and sizes. The landed pages' colours, line height and paragraph spacing follow the design system until each app moves its pages into the frame. Their markup and text are unchanged.
+- The landed `.v1` links and buttons keep their 40 px minimum height. The 44 px rule holds for the shell's targets now and for the landed pages when they move into the frame.
+- R03 reads six-digit colours and a word list. A named colour or an eight-digit colour with alpha is not found; the stylesheet holds neither.
+- The app test projects' copies of the tag rule do not hold `div` yet.
+- Not built: the states, modal, list and preview templates, the profile choice per device, and the v2 pages.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 61e8098f95191e62d4c83339dbf9e5b876617028
