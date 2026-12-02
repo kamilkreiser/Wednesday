@@ -1,0 +1,76 @@
+TITLE: OXPd Server: refuse the forwarded-headers key at build, hold Kestrel's bad-request log off, no-store on every /panel answer, wire rows for five more panel target forms, paging and sign-out cells, and the rigs' certificate-watch rule after a cell's own registrations
+BASE: main 81010b55eab9fd7929eb1b08beac888718c3b81d
+HEAD: b2509b/x209-oa2-server e03916386c131dc36e095aa9a836cddfdf8b868d
+---BODY---
+## What changes
+- `src/Datasec.Suite.Server/ServerHost.cs`:
+  - A new constant `ForwardedHeadersKey` = `ForwardedHeaders_Enabled`. The configuration key turns on the framework's forwarded headers; its environment form is `ASPNETCORE_FORWARDEDHEADERS_ENABLED`.
+  - `Build` throws `SuiteHostException(InvalidOptions, ForwardedHeadersKey)` when the key holds any non-empty value, `false` included. The throw comes before the options are read and before `builder.Build()`, so no host exists yet. The refusal names the key, never the value. Every HTTPS check of the host reads `Request.IsHttps`, and once the forwarded headers are on, a request header rewrites that scheme. The eight checks are unchanged.
+  - Kestrel's category `Microsoft.AspNetCore.Server.Kestrel.BadRequests` is set to `None`. That category writes the text of a malformed header line, its value included, at `Debug`.
+- `src/Datasec.Suite.Server/Panel/PanelPathGuard.cs`:
+  - The guard's test of whether a request is a panel request moves into `Applies`, and `Refuses` calls it. The refusals are unchanged.
+  - For every request the rule applies to, `InvokeAsync` registers an `OnStarting` callback that sets `Cache-Control: no-store`, replacing any other value. A route's answer, the guard's own 404 and the framework's own 404 and 405 all carry it. No other path registers it.
+- `src/Datasec.Suite.Server/README.md` changes:
+  - The Settings table gains a row for the key.
+  - The panel section gains a no-store bullet.
+  - The guard's row now says "an empty segment inside the path (`//`)", and says that a final `/` is not refused.
+  - The logging Limits name any prefix of the hosting category among the provider-scoped rules that write the callback's code.
+  - The Limits now say the bad-request category is off under the host's own configuration.
+- `tests/Datasec.Suite.Server.Tests/CertificateWatch.cs`: `Off` registers its reload-off loader with `PostConfigure`. It therefore runs after any `Configure` a cell adds.
+- Tests: 36 new cases, in two new files and four widened landed cells.
+  - `HostHardeningCellTests` (new): F01, F02, F03.
+    - F01: six values of the key in command-line form. Five are refused by the key and one empty value builds.
+    - F02: a plain request with `X-Forwarded-Proto: https` and `Forwarded: proto=https` gets 403 on the agent, callback and panel routes.
+    - F03: a header line with no colon gets 400, and its value reaches no captured log line.
+  - `PanelNoStoreCellTests` (new):
+    - NS01: seven `/panel` answers carry exactly one `no-store`. They are 403, 404, 405, 415, 400, a page and an asset.
+    - NS02: `/health` carries no `Cache-Control`.
+  - `PanelRouteCellTests`:
+    - R10: five more target forms are sent byte for byte. None is 200, and none reaches a panel route.
+    - R11: the browse pages show a 30-entry folder once, in order, at each profile.
+  - `PanelSignOutDeviceTests`:
+    - N18 gains a 401, a 403 and a SOAP fault answer from the device, and asserts that no log line holds the id.
+    - N24: the broker's session and the panel session are both gone when the device request arrives.
+    - N25: an id of 128 characters reaches the device; one of 129 does not.
+  - `SignInCellTests` S23 gains a provider-scoped rule for the prefix `Microsoft.AspNetCore`.
+  - `CertificateWatchCensusTests` CW01 gains three rows. Each passes a reload-on loader through a rig's own registrations, and no watcher runs.
+
+No other file changes. There is no project, lock or solution file, no package, no file under `build/**`, `.github/**` or `src/Datasec.Suite.Panel/**`, no route and no change to any HTTPS check.
+
+## Evidence
+- 9 of the 10 single-edit mutants MATCH, and all 10 undo to equal files. Each MATCHing mutant turned only its expected cells red:
+  - the key never refused (F01, 5 rows)
+  - the key refused only for `true` (F01, the `false` and `1` rows)
+  - the bad-request filter removed (F03)
+  - the no-store registration removed (NS01, 5 rows)
+  - the registration made on every path (NS02)
+  - a page slice that repeats one entry (R11 and R04)
+  - the broker's sign-out moved below the device call (N24)
+  - the id written to a log line (N18, 6 rows)
+  - the rigs' rule back to `Configure` (CW01, 3 rows)
+- The tenth mutant widened the route's own id-length test. It turned nothing red, because the adapter's `Oxpd1EndUserSessionCall` constructor also refuses an id over 128 characters (`Oxpd1Session.cs:54` to `:59`). The two checks hold that edge independently, and each is enough.
+- The new and widened cells, run against the base's product files, failed in exactly 14 cases: F01 (5), F03, NS01 (5) and CW01 (3). Every other case passed.
+- The local Server test executable read `Total: 399, Failed: 0` (363 at the base, plus 36).
+- CI on this head (run 46969145548, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job:
+  - Restored with `dotnet restore --locked-mode` (`:41`) and built with `dotnet build -c Release --no-restore` (`:43`).
+  - Tested under a 480 s bound (`:46`, `:49`). It read `total: 4351`, `failed: 0`, `succeeded: 4347`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4351`, `failed: 0`, `succeeded: 4330`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No `GUARD: G` line appeared on either leg, so no published file is added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1023 files)` (1021 + the two new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree with main's current head.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`). Its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`).
+
+## Limits (named, not built)
+- The build refuses only the framework's own forwarded-headers key. The IIS out-of-process integration (its `PORT` and `TOKEN` host settings) also puts the forwarded-headers middleware in front of the pipeline. That middleware takes the headers only from loopback, and the integration then needs a pairing token on every request. It is not refused or covered by a cell.
+- The no-store header is set only on answers the host's pipeline writes. An unhandled exception's 500, and requests Kestrel rejects before the pipeline, carry no `Cache-Control`. None of them has a body.
+- F01 passes the key on the command line. Its environment and JSON forms reach the same configuration, but no cell sets an environment variable.
+- F03 measures one malformed header shape on HTTP/1.1. HTTP/2 and HTTP/3 header errors log in Kestrel's own categories for those protocols, and no cell covers them.
+- A logging rule scoped to one provider, for the bad-request category, a prefix of it or `Default`, writes the line again (the README's Limits).
+- The route's own id-length test is held only together with the adapter's. No cell isolates it.
+- No device was called. Every device answer in the sign-out cells is the cell's assumption, and sending the signed-out page before the device call waits for a device run.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit e03916386c131dc36e095aa9a836cddfdf8b868d
