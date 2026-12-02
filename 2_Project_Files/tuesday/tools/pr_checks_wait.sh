@@ -30,7 +30,8 @@
 # --superseding <check-run id> (repeatable): after you POST a job re-run, name the run you replaced; that name stays
 # PENDING until a run with a larger id exists in the same suite, and that one failure is not MIXED. Arm the waiter
 # AFTER the re-run POST returns, never in the same message (ledger s353).
-# Exit codes: 0 green, 1 not green, 2 usage/refused input, 3 head moved, 4 gave up, 5 mixed, 6 mixed suites.
+# Exit codes: 0 green, 1 not green, 2 usage/refused input, 3 head moved, 4 gave up, 5 mixed, 6 mixed suites,
+# 8 CodeQL completed but not exactly success (neutral = no comparison made; 2026-12-03).
 POS=(); MIN=""; ACCEPT=0; SUP=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -76,6 +77,18 @@ while :; do
     SEL --info
     BAD=$(printf '%s\n' "$ROWS" | /usr/bin/grep -c -v -i -E '^completed	(success|neutral|skipped)	')
     [ "$BAD" -eq 0 ] || { echo "NOT GREEN: #$N $BAD check(s)"; exit 1; }
+    # CODEQL MUST BE SUCCESS (2026-12-03, ledger s365 row: on OXPd #141 this tool printed ALL GREEN with
+    # 'completed neutral CodeQL' in its own table; that neutral meant 'Code scanning cannot determine the alerts
+    # introduced by this pull request' = no comparison made, and GitHub held the PR). neutral/skipped stay green for
+    # other jobs; the CodeQL summary must read exactly success. rc 8, with its output title and summary printed.
+    CQBAD=$(printf '%s\n' "$ROWS" | awk -F'\t' '$3=="CodeQL" && !($1=="completed" && $2=="success")')
+    if [ -n "$CQBAD" ]; then
+      printf '%s\n' "$CQBAD"
+      CQID=$(printf '%s\n' "$CQBAD" | head -1 | sed -n 's/.*id=\([0-9][0-9]*\).*/\1/p')
+      [ -n "$CQID" ] && gh api -X GET "repos/$R/check-runs/$CQID" --jq '"CodeQL output title: \(.output.title)\nCodeQL output summary: \(.output.summary)"' 2>&1 | head -12
+      echo "NOT GREEN (CODEQL NOT SUCCESS): #$N the CodeQL check must conclude exactly 'success'; never merge on neutral, never seek a bypass"
+      exit 8
+    fi
     MIXED=$(SEL --mixed)
     if [ -n "$MIXED" ]; then
       printf '%s\n' "$MIXED"
