@@ -1,0 +1,18 @@
+# COMMISSION B2492 (Tuesday s365, 2026-12-02): draft the kit for build seat X199, making two load-flaky OXPd test cells robust under load (Lab PrintTests.R07, Server CompositionCellTests.W11)
+
+**You are a read-only drafter.** Read `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` whole first; it binds you. Write ONLY: the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-02_B2492_SEAT-X199_oxpd2-r07-w11-load-robust.md`, its REQUIRED `.measured` sidecar (`python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, exit 0), your report `..._B2492_DRAFTER-REPORT.md` (first line `STARTABLE: YES` or `STARTABLE: NO <why>`), scratch under `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s365/d2492/`. `<OXPd_2>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`. Model: Opus. Time box about 75 minutes.
+
+**The form**: the newest OXPd build kits, e.g. `<T>/2026-12-02_B2481D_SEAT-X198_oxpd2-panel-states-v2.md` (its STATUS, mutant table, hosted3 step, heavy-runner lines incl. `-p:NuGetAudit=false` on every restore and build). Read one whole.
+
+## The defect (sources; re-read each, they are pointers)
+- **R07**: Lab `PrintTests.R07` red under load (Assert.Single on an empty collection, PrintTests.cs:128 per the seats), five sightings on 2026-12-02 (X182, X183, X185, X198, X196), green on re-run. Tracked on Jira OXPD2-89 (read it whole by GET with the project's own `.env` key, read-only). ANSWER files: `<T>/2026-12-02_B2481D_ANSWER-1_x198-lab-r07-red.md`, `<T>/2026-12-02_B2481B_ANSWER-3_x196-lab-r07-red.md`.
+- **W11**: Server `CompositionCellTests.W11` timed out at 120 s in two separate lanes' whole runs at load1 39 and 35 (no CELL-WATCH line), green alone in about 9 s at load1 6.06 and 5.63. Sources: X195 and X196 STATUS files in `<OXPd_2>/1_Project_Definition/Briefs/` (find by B2481B), `<T>/2026-12-02_B2481B_ANSWER-4_x195-server-w11-timeout.md`, `<T>/2026-12-02_B2481B_ANSWER-5_x196-server-w11-timeout.md`. BACKLOG names a different hosted start-stall class (item 1886 per Tuesday s364's note): say whether W11 is that class or not, from the code.
+
+## What the kit must make
+Read both tests and the product code they drive at `origin/main` 068c15e87e9a376eaae860899b9b2bfa846cebe4 (GitHub GET or a read-only clone in your scratch). Find the ROOT of each: a fixed wait, a race in the fixture, or a real product race. If either is a PRODUCT race, say so loudly in the report and the kit fixes the product, not the test (a test that hides a product race is a defect). The kit's change: load-robust waits/fixtures (or the product fix), a red-proof per the stamp checklist (revert the fix: the cell must fail under an induced-load or delayed-condition fixture, not only "pass"), and a proof under load (the seat runs each cell N times under a CPU-load generator at load1 above 30; name N and the generator). No other cell's assertion weakened; a census of every landed cell the change touches.
+
+## Partition
+Files: only the two test files, their fixtures, and (if a product race) the product file(s) the root names. Name them exactly. Other OXPd lanes may run beside (B2493 shell lane: `src/Datasec.Suite.Panel/**` shell files and their Panel tests). If your file set overlaps PanelShell or the Panel test project, STOP and say so in the report.
+
+## Binding lines
+No `cd`; quote every path. Every recursive search under `<OXPd_2>` carries `--exclude-dir=Source_Documents --exclude-dir=3_Access_Keys --exclude-dir=4_Credentials`. Never type a clock. GETs only on GitHub and Jira at drafting. No Chrome. Pane `Datasec/OXPd2-X199`. Q-slots each with a default.
