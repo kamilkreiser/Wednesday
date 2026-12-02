@@ -1,0 +1,38 @@
+TITLE: OXPd print jobs: a reconciled send gives each Print-Job its own job name and, after an unknown outcome, looks for that job in the printer's job lists before it sends again; at most two sends; cells against a fake printer
+BASE: main (43e854cbb0e735aea5a50206a75c16209e7bf681 at the gate's read; the branch is cut from bdd6983984ba7f8fc9a8e3820f5e69e3202f1d00, 2 behind, no shared path)
+HEAD: b2435e/x184-print-reconcile = 21690c76220a769d155d6082653b87cebcaa5b78 (ahead 1, behind 0 of bdd69839)
+
+---BODY---
+## What changes
+- `src/Datasec.Suite.Jobs/PrintJobSender.cs`: two new public methods; no landed line changes (`SendAsync`, `TrackAsync`, the answer reader and the exchange keep every line).
+  - `FindJobAsync(printerUri, requestingUserName, jobName, ct)` sends two Get-Jobs requests for the user, `which-jobs` `not-completed` and then `completed` (RFC 8011 section 4.2.6), with `my-jobs` true and `requested-attributes` `job-id`, `job-name`, `job-state`. It matches a job only by the exact job name (ordinal). A job group without one `job-id`, one `job-state` and one `job-name` refuses the whole answer (`ResponseRefused`), and so do two matching groups, so a list that cannot be read whole is never a "not found". It returns the job, or null when neither list names it.
+  - `SendReconciledAsync(request, openDocument, ct)` gives each send its own job name: the request's job name, ` #` and 12 lower-case hexadecimal characters of 6 random bytes. A job name whose UTF-8 octets with that suffix pass 255 (RFC 8011 section 5.1.3) is refused before the opener or the transport is called. After `ResponseTimedOut` or `TransportFailed` it looks for that send's job first. A job found is the result. On a sure "not found" it sends once more under a new name. A find that fails or refuses, or a second unknown outcome, ends the call with the send's own reason, and nothing is sent again. At most two sends. Every other reason and the caller's cancellation leave at once, with no find and no new send.
+- `src/Datasec.Suite.Jobs/README.md`: one sentence in part 3, a new Behaviour rule "The reconcile", and Limits for what is UNMEASURED (see below). The count of 18 reasons is unchanged; no reason is added.
+- `tests/Datasec.Suite.Jobs.Tests/PrintReconcileTests.cs` (new): cells PR01 to PR09 (18 cases) against a file-local fake printer that holds the jobs it made.
+
+No other file changes: no caller, Server, Lab, transport or IPP file, csproj, lock file, landed test file, slnx, props or workflow. The panel's print and the Lab's print still call `SendAsync`.
+
+## Evidence
+- The new cells cannot run at the base (the methods do not exist there). Their red proof is eleven single-edit mutants: the find skipped; a found job ignored; a failed find read as "not found"; the same name reused; the token cut off before the match; the completed list dropped; the first of two matches taken; a nameless group skipped; a refusal reconciled; three sends; the 255-octet check removed. Each turned its named cells red: `MUTANTS: 11 of 11 MATCH, 11 of 11 undone equal`. At this head the Jobs test executable reads `Total: 170, Failed: 0`.
+- CI on this head (run 46810720116, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`). The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`): `total: 4045`, `failed: 0`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`.
+- The windows job ran the same restore, build and test (`:102`, `:104`, `:107`): `total: 4045`, `failed: 0`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:110` to `:112`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows.
+- The rules job ran the unit-test floor (`:245` to `:250`) and the repository rules (`:252`): `UNIT-TEST FLOOR: ran 121, floor 121`, `RULES: clean (981 files)`.
+- The secret-scan job (`:114` onward) found no leaks; its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- That push run was on the branch's base before two later landings on main (the OXPd 1.x edition release check and the Mailflow send reconcile), which share no file with this change. The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/linux` and `out/windows` folders (`:79`, `:110`); the container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- Every printer answer in the cells is the fake's assumption. The fake lists a job the moment it reads the Print-Job, keeps the job name whole, honours `which-jobs` and the requesting user, keeps completed jobs and never caps the list. None of this is measured on an HP device.
+- The find runs at once after an unknown outcome. A printer that lists a job only some time after its Print-Job, shortens or rewrites the job name, drops a completed job from its list, or returns only part of the list makes the "not found" wrong, and the second send then makes a second job. The tests show one job per ambiguous failure and retry against the fake only. That a retry cannot print a document twice on a real printer is not proved.
+- The second send's find looks only for the second send's name, so a first job listed late is not seen.
+- A job found is returned whatever its state, aborted or canceled included; the caller reads `State`.
+- A job name answered as `nameWithLanguage`, or hidden for privacy, makes every find refuse, so nothing is sent again (safe direction).
+- The Limits line "The host does not use the library yet" predates this change and is wider than true (the panel's print uses `SendAsync`); it is left for a wording change.
+- No caller uses the reconcile yet.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+
+MERGE (after the pull request's own run on the merge ref and its CodeQL are green on this head; <n> is not assigned yet):
+gh pr merge <n> --squash --match-head-commit 21690c76220a769d155d6082653b87cebcaa5b78
