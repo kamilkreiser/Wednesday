@@ -1,0 +1,40 @@
+TITLE: OXPd panel tests: the five page scanners read links by the states' rule (a dot or empty segment, a final slash or a trailing line feed in a page link is a finding); new cells plant each shape in a shell page
+BASE: main 8221dd3265ab1e1dc7e5c85d62b3b07a00b9687c
+HEAD: b2502/x202-pagescan-origin 78e7eeec1e89d634625f72f617742ab30890786a
+---BODY---
+## What changes
+- `tests/Datasec.Suite.Panel.Tests/PageScan.cs`, `tests/Datasec.Suite.Panel.OneDrive.Tests/PageScan.cs`, `tests/Datasec.Suite.Panel.SharePoint.Tests/PageScan.cs`, `tests/Datasec.Suite.Panel.Teams.Tests/PageScan.cs` and `tests/Datasec.Suite.Panel.Mailflow.Tests/PageScan.cs`: line 37, the pattern of `PageScan.Origin`, is now byte for byte line 23 of `src/Datasec.Suite.Panel/States/StateAction.cs` (`StateRules.PanelLink`). A page link must be `/panel` followed by one or more segments of `a` to `z` and `-`, a dot only between two such runs, an optional query of handle values, and nothing after it (`\z`). The old pattern admitted `/panel/../admin`, `/panel/.`, `/panel//x`, `/panel/apps/` and, through `$`, a value ending in a line feed. Each file changes in that one line only; the field keeps its name and its options.
+- `tests/Datasec.Suite.Panel.Tests/PageScanOriginTests.cs` (new): cells G01 to G03 (1 theory of 7 rows, 2 facts, 9 cases). G01 plants a link in the shell's header place (`/panel/../admin`, `/panel/.`, `/panel/apps/..`, `/panel//x`, `/panel/apps//x`, `/panel/apps/`, `/panel/apps` with a line feed). It asserts the planted tag is in the page exactly once and passes the tag rule, and that the origin rule and all the page rules refuse the page. G02 asserts the shell page with no plant, and the page with each of the 21 legal links planted, pass every page rule. G03 asserts the origin rule and `StateRules.Href` give the same answer on the 24 refused links of `StateLinkTests.K01` and the 21 legal links of `StateLinkTests.K02`, copied in order.
+
+No other file changes: no product file, no other test file, no project, lock or solution file, no package, no `Directory.*` file, no workflow.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the Panel test project's `PageScan.cs` line 37. The mutants cover:
+  - the old pattern restored, byte for byte the base file;
+  - `\z` turned back to `$`;
+  - a dot allowed anywhere in a segment;
+  - a final slash allowed;
+  - an empty segment allowed;
+  - a dot inside a segment refused (too strict).
+
+  Each turned its expected cells red: `MUTANTS: 6 of 6 MATCH, 6 of 6 undone equal`. With the old pattern restored, all 7 G01 rows and G03 were red. The too-strict mutant also turned red every landed Panel cell that scans a whole page (R05, R09, F05, P06, Y03, Y08), because every page links `/panel/assets/panel.css`.
+- At this head's tree the Panel test executable reads `Total: 167, Failed: 0` (158 before, plus 9). The OneDrive, SharePoint, Teams and Mailflow test executables read their base totals (54, 51, 37, 34), each `Failed: 0`: every landed page of the five projects passes the new rule.
+- CI on this head (run 46918099683, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4315`, `failed: 0`, `succeeded: 4311`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `8221dd32` read `total: 4306`, and the 9 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4315`, `failed: 0`, `succeeded: 4294`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 133, floor 133` and `RULES: clean (1020 files)` (1019 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The OneDrive, SharePoint, Teams and Mailflow copies carry the same line but have no cell of their own. A later change to one of those copies alone is caught by no cell. Each app's next page round adds a planted link to its own scan cell.
+- The scanners are test code. How the panel's browser reads a link is not measured on a printer.
+- The server's request guard for panel targets is a different rule and is not changed.
+- Links composed at run time (a path plus a query of handles) are proved by the five test executables, not by a static reading of the sources.
+- The four app copies' summary still says the Panel copy is ahead by one tag (`div`); it is also ahead by `h3` and `b`.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge 141 --squash --match-head-commit 78e7eeec1e89d634625f72f617742ab30890786a

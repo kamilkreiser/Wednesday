@@ -1,0 +1,50 @@
+TITLE: OXPd Server panel routes: the OneDrive pages at the device's panel profile, paged by its size; a guard for panel request targets
+BASE: main db4f369b0644f6b4ef1414b1a5bf3d1bd13784bc
+HEAD: b2494/x201-panel-host-routes 0f329d442f5a8c8ac6036c1e5f70e6e0a304fb72
+---BODY---
+## What changes
+- `src/Datasec.Suite.Server/Panel/PanelDevices.cs`: `PanelDevice` gains `Profile` (an init property, `Standard` by default), so the landed constructor calls are unchanged. `PanelDevices.Read` reads one more optional key per entry, `Suite:Devices:<i>:PanelProfile`, after `AdminPasswordSecret`. Absent or empty is `Standard`. Otherwise it must be exactly `Compact`, `Standard` or `Large`, compared ordinally (no other case, number, space or list), or the build is refused by the key, never the value.
+- `src/Datasec.Suite.Server/Panel/PanelRoutes.cs`: one helper, `ProfileOf`, reads the device table's record of the session's device. A device the table does not hold is `Standard`. The browse, scan and print pages now render the v2 forms (`BrowsePage.Render(view, profile)`, `ScanPage.Render(..., profile)`, `PrintPage.Render(..., profile)`). A folder is sliced by `BrowsePage.PageSize(profile)` (Compact 2, Standard 5, Large 7) in place of 25. The launcher, the sign-out pages, every error page, every POST answer and every status are unchanged.
+- `src/Datasec.Suite.Server/Panel/PanelPathGuard.cs` (new) and one line in `src/Datasec.Suite.Server/ServerHost.cs` (`app.Use(PanelPathGuard.InvokeAsync);`, before the first route). A request whose raw target starts with `/panel`, or whose path starts with the segment `/panel`, ignoring ASCII case, is refused when its raw target (up to the first `?`) is not in the origin form, or holds a backslash, `%2e`, `%2f` or `%5c` in any case, `//`, or a `.` or `..` segment. The refusal is `404` with `Cache-Control: no-store` and no body, before any route runs. The query is not judged. The guard reads only the raw target and the path. It logs nothing.
+- `src/Datasec.Suite.Server/README.md`: the Routes rows of the three OneDrive pages, one row for the guard, the browse paragraph, the Devices table's `PanelProfile` row and two Limits lines.
+- `tests/Datasec.Suite.Server.Tests/PanelRouteCellTests.cs` (new): cells R01 to R09 (2 facts and 7 theories, 51 cases). They cover the page at the profile the table reads (and `Standard` with no key), the three names accepted and six other texts refused by key, a device with no record drawn at `Standard`, paging to the last page and a 404 past it at each profile, the scan and print pages at each profile, the landed launcher, sign-out and error pages at a Compact device, six unknown `/panel/` paths as a bare 404 that ends no session, 16 raw targets sent byte for byte (12 refused, 4 served), and 8 rows of the guard's rule.
+- `tests/Datasec.Suite.Server.Tests/PanelCellTests.cs` (P07, P08, P10) and `tests/Datasec.Suite.Server.Tests/PanelDeviceCellTests.cs` (N07's `pdf` row): re-pinned to the v2 pages at `Standard`. P07 now reads page 6 and asserts exactly 7 handles, where it asserted at least 11.
+
+No other file changes: no panel module file, no stylesheet, no project, lock or solution file, no package, no `Directory.*` file, no workflow, no scope of the sign-in, no route added.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the committed product code. The mutants cover:
+  - the profile ignored, or `Large` for a device with no record;
+  - the names compared ignoring case, read by `Enum.TryParse`, or an empty text refused;
+  - each of the three pages rendered in the landed form;
+  - the guard's line removed;
+  - its prefix compared with case;
+  - its encoded-character check removed;
+  - the query judged;
+  - its `Cache-Control` dropped;
+  - a backslash admitted;
+  - a target that is not in the origin form admitted.
+
+  Each turned its expected cells red: `MUTANTS: 15 of 15 MATCH, 15 of 15 undone equal`. Without the guard's line, R08's 12 refused rows were red. At the base, `/panel/../health`, `/panel/%2e%2e/health` and `/oxpd1/../panel/apps` answered 200.
+- At this head's tree the Server test executable reads `Total: 345, Failed: 0` (294 before, plus 51).
+- CI on this head (run 46897108815, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4288`, `failed: 0`, `succeeded: 4284`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `db4f369b` read `total: 4237`, and the 51 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4288`, `failed: 0`, `succeeded: 4267`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file was added.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 133, floor 133` and `RULES: clean (1019 files)` (1017 + the two new files).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- No page has been shown on a printer. The profile of a real printer is not measured: no OXPd 1.x interface reports a panel's size, so the profile is written in the device table when the device is enrolled, and a record that names none is drawn at `Standard`.
+- The SharePoint, Teams, Mailflow and States pages are not served. Each needs its own round: module references, sign-in scopes and handle tables for the apps, and the panel module's state pages made visible to the host.
+- The launcher, sign-out and error pages stay the landed pages at every profile. No v2 form of them exists yet, and the launcher does not yet hide an app by profile.
+- How the server decodes an absolute-form target, an overlong UTF-8 sequence, a double-encoded dot or a trailing dot or space is not pinned by a cell. None of them reaches a panel route by a traversal, on a reading of the guard.
+- A trailing `/` (an empty last segment) is not refused. It names the same route.
+- With pages capped at 999, a folder shows at most 1998, 4995 or 6993 entries by profile.
+- `src/Datasec.Suite.Panel/Apps/OneDrive/README.md` still says the v2 forms are not served. The next lane that owns that folder updates it.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit 0f329d442f5a8c8ac6036c1e5f70e6e0a304fb72

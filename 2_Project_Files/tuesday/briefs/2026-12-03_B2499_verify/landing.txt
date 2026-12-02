@@ -1,0 +1,34 @@
+TITLE: OXPd tests: the Lab print cell R07 takes the 10 s bound of the other print cells, and the Server composition cell W11 is one row per shape, each within its own cell bound, so both hold on a loaded machine
+BASE: db4f369b0644f6b4ef1414b1a5bf3d1bd13784bc
+HEAD: def643ae5ea4bee7ec9b2414a6e84f511e101e59
+---BODY---
+## What changes
+- `tests/Datasec.Suite.Lab.Tests/Print/PrintTests.cs`: cell R07 (a printer that never answers) gives the print command the 10 s bound of every other print cell (`Args`) instead of `--timeout-seconds 2`. The command's send bound covers the connection, the TLS handshake and the request as well as the answer, so a 2 s bound could end on a loaded machine before the stub had read the request, and the count of requests seen then read nothing. The cell's name and its three assertions are unchanged: exit 7, `failed: ResponseTimedOut`, one request seen.
+- `tests/Datasec.Suite.Server.Tests/CompositionCellTests.cs`: cell W11 (no host name, secret name, address or key text reaches a refusal message) becomes a theory with one row per shape, 19 rows (`RefusalShapes`, from `AtBuild` then `AtFirstUse`, the same shapes in the same order). Each row builds its own host within its own cell bound. Before, one cell made nineteen host builds and their certificates within one 120 s bound. Each row keeps the arrange, build and resolve of its shape, the refusal form and the forbidden list (host names, secret names, `127.0.0.1`, `-----BEGIN` and the row's key lines). The count of messages and the key-line control are per row, and two controls are new: the lists hold 19 shapes, and the row's shape is in exactly one list. A row no longer compares its messages with other shapes' key lines. Every refusal message is built from the refusal's kind and a setting's key only.
+
+No other file changes: no product file, no fixture (`PrintStub.cs`, `CompositionRig.cs`), no cell bound, no `CellBoundTests.cs`, no project, lock or solution file, no package, no workflow.
+
+## Evidence
+- A delay planted in the silent stub (4 s before it reads the request) turned the earlier R07 red with the sighted failure (`Assert.Single() Failure: The collection was empty`). The changed R07 stayed green under it (`Total: 1, Failed: 0`).
+- A sleep planted before each host build (8 s) turned the earlier W11 into a time-out at 120000 ms. The 19 rows stayed green under it (`Total: 19, Failed: 0`, 161 s in all, each row inside its own bound). The plants were undone and never committed.
+- Under a CPU load generator (40 busy workers, every run started at a one-minute load above 30), R07 ran green 20 of 20 times and W11's 19 rows 10 of 10 times. The generator did not slow either cell, so these runs show no new red, not the end of the sighted class.
+- Two single-edit mutants over the product code turned their cells red: a refusal message that names the host (13 of W11's rows red) and a timed-out send reported as a transport failure (R07 red). `MUTANTS: 2 of 2 MATCH, 2 of 2 undone equal`.
+- At this head's tree the Lab test executable reads `Total: 355, Failed: 0` (unchanged) and the Server test executable `Total: 312, Failed: 0` (294 before, plus 18). `CellBoundTests.B01` is green with W11 a theory carrying the cell bound.
+- CI on this head (run 46896668301, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4255`, `failed: 0`, `succeeded: 4251`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `db4f369b` read `total: 4237`, and the 18 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4255`, `failed: 0`, `succeeded: 4234`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 133, floor 133` and `RULES: clean (1017 files)` (no file added).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- R07 does not yet wait on the stub's own signal: that needs a clock seam in the Lab command, a product change. A delivery stall over 10 s would still turn R07 red, as it would R02, R03 and R05. R07 also runs inside the Lab cells' 30 s guard, now with 10 s of it spent on the bound.
+- W11 no longer compares one shape's refusal with another shape's key lines. No state is shared between the hosts the rows build, and a refusal message carries no runtime text.
+- The load runs used a CPU busy-loop generator that did not reproduce the slowdown of a loaded whole-solution run. The planted delays are the deterministic proof.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --squash --match-head-commit def643ae5ea4bee7ec9b2414a6e84f511e101e59
+# <n> = the number of the pull request Tuesday opens from b2492/x199-r07-w11-load-robust (none open at 01:05 AEDT). Merge only after that pull request's own ci run and its CodeQL checks read green on def643ae5ea4bee7ec9b2414a6e84f511e101e59.
