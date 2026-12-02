@@ -1,0 +1,31 @@
+TITLE: OXPd panel OneDrive tests: a bad link planted in the served folder page's header is refused by this project's page scanner, whose link rule is the states' rule; the OneDrive README says the v2 pages are served
+BASE: main (030e7ac384e214f0e317d7aad23895aef4b6a422 at 08:25 AEDT, read by GET: pull request 143 landed on 81010b55, Server paths only); the branch's own base is 81010b55eab9fd7929eb1b08beac888718c3b81d (head ahead 1, behind 1 of 030e7ac3)
+HEAD: b2505a/x204-onedrive-round2 ceadc6541bd0caf5a91d82200328a072e58b7a84
+---BODY---
+## What changes
+- `tests/Datasec.Suite.Panel.OneDrive.Tests/OneDriveOriginTests.cs` (new): cells OG01 and OG02 (1 theory of 8 rows, 1 fact, 9 cases). OG01 renders the served v2 folder page (`BrowsePage.Render(FolderView, PanelProfile.Standard)`) and plants a header link immediately before the shell's Sign out link, inside `<div class="hdr-r">`, the place a later round's header controls will sit. The eight planted links are `/panel/../x`, `/panel/../admin`, `/panel/.`, `/panel/apps/..`, `/panel//x`, `/panel/apps//x`, `/panel/apps/` and `/panel/apps` with a line feed. It asserts the page without the plant passes every page rule, the plant sits in the header before Sign out exactly once, the planted page still passes the tag rule, and the origin rule and all the page rules refuse it. OG02 reads this project's `PageScan.Origin` and the module's `StateRules.PanelLink` by reflection and asserts the same pattern text, the same options (`CultureInvariant`) and a `\z` end.
+- `src/Datasec.Suite.Panel/Apps/OneDrive/README.md`: the v2 pages are now described as the ones the host serves, at the profile the device table names for the session's device, a folder paged by `BrowsePage.PageSize`; the landed forms are described as no longer served (the sentence of lines 10 to 12 and the table header of line 14).
+
+No other file changes: no product `.cs` file, no line of any `PageScan.cs` copy, no other test file, no project, lock or solution file, no package, no `Directory.*` file, no workflow. The OneDrive pages render exactly as before.
+
+## Evidence
+- One single-edit mutant over the OneDrive test project's `PageScan.cs` line 37: the old pattern (`^/panel/[a-z/.-]+...$`) restored. It turned exactly its expected cells red: all 8 OG01 rows and OG02, `Total: 63, Failed: 9`, `MUTANTS: 1 of 1 MATCH, 1 of 1 undone equal`. Line 37 was byte-equal to its base blob after the run.
+- At this head's tree the OneDrive test executable reads `Total: 63, Failed: 0` (54 before, plus 9). The Panel, SharePoint, Teams, Mailflow, Hub, Common and UniversalPrint test executables read their base totals (167, 51, 37, 34, 1, 1, 1), each `Failed: 0`. Line 37 of every `PageScan.cs` copy is byte-equal to line 23 of `src/Datasec.Suite.Panel/States/StateAction.cs`.
+- CI on this head (run 46971583213, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4324`, `failed: 0`, `succeeded: 4320`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `81010b55` read `total: 4315`, and the 9 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4324`, `failed: 0`, `succeeded: 4303`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1022 files)` (1021 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- The OneDrive pages keep the shell's own header and title-only context. The approved screens draw Search, Refresh and More in the header and Select, Newest, List and Tiles in the folder page's context; none of them has a route yet (the OneDrive paths are browse, scan and print), so none is written. Each enters its place in the round that gives it a route.
+- The README's `## Not built` list still ends with "the host's switch to the v2 forms", which has landed; the three v2 renderers' summaries still say the host does not serve the page; the module README and the shell's summary still say no page is served or uses the shell. Each is a later text change.
+- The README's served-profile sentence does not say that the host uses the Standard profile when its device table holds no record of the device.
+- The scanners are test code. How the panel's browser reads a link is not measured on a printer.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit ceadc6541bd0caf5a91d82200328a072e58b7a84

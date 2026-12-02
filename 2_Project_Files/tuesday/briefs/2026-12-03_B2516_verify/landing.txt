@@ -1,0 +1,66 @@
+TITLE: OXPd panel SharePoint pages: the way back of a site's libraries and of a library folder moves into the shell's context back place with the breadcrumb mark; the libraries page is titled Libraries; cells
+BASE: main
+HEAD: b2505b/x205-sharepoint-round2 933dfcb86f101ec88d2b4b2e051dde29351613e0
+---BODY---
+## What changes
+- `src/Datasec.Suite.Panel/Apps/SharePoint/SharePointLayout.cs`: a new `Crumb(href, encodedLabel)` writes the context's back link as the design system's quiet button, `<a class="btn btn-q" href="…">…</a>`. `RowsPerPage`, `Row` and `Button` are unchanged.
+- `LibrariesPage.cs` (v2 screen S3):
+  - The way back to the sites leaves the footer and becomes the shell's context back link. The shell writes the breadcrumb mark after it, then the title.
+  - Its label is the site's name (cut to the shell's length), or `Sites` on the Compact profile, as the approved S3 draws it.
+  - The page's title is now `Libraries`.
+  - The footer's left place holds More alone when there is a next page, and nothing otherwise.
+- `LibraryFolderPage.cs` (S4):
+  - The way up (`All libraries` at the library's root, `Up one folder` in a folder) leaves the footer and becomes the context back link, at every profile. Targets and labels are unchanged.
+  - The footer's left place holds More alone. Scan to this folder stays the primary action on the right. The title, the content and the addresses are unchanged.
+- `SharePointStrings.cs`: one text added, `LibrariesTitle` "Libraries" (16 texts).
+- `README.md`: the S3 and S4 bullets say where the back link now sits. `## Limits` names the folder page's back label: the folder view carries no site name, and on the Compact profile the link stays in the context. `## Not built` names the approved controls not written:
+  - the header's Search, Refresh and More;
+  - Search sites on the site list;
+  - Select, Columns and Group on a library.
+- The site list and the scan page are unchanged byte for byte: they pass no place.
+- Tests, in `tests/Datasec.Suite.Panel.SharePoint.Tests/`:
+  - `SharePointPlacesTests.cs` (new): SR01 to SR05, 1 fact and 4 theories with 17 rows, 18 cases.
+    - SR01: no page writes a header or context-right control, and the site list and scan page have a title-only context.
+    - SR02 and SR03: the libraries and folder pages' whole context and footer places, at three profiles.
+    - SR04: each way back occurs once in the whole page, in the order context, back link, mark, title, content.
+    - SR05: a dot-segment link and the seven escaping links of the Panel scanner's G01 cell, each planted in the libraries page's back link. Each plant is in the page once and well-formed, and this project's page scanner refuses it. The clean page passes.
+  - Seven landed cells change only where the markup moved: SP03, SP04, SP11 (15 to 16 texts), SN02, SV03, SV05 (the breadcrumb mark is an allowed text) and SV08.
+  - `PageScan.cs` is unchanged. Its line 37 stays byte for byte line 23 of `src/Datasec.Suite.Panel/States/StateAction.cs`.
+
+No other file changes: no shell, state, route, view, project, lock or solution file, no package, no `Directory.*` file, no workflow.
+
+## Evidence
+- Each behaviour has a single-edit mutant over the SharePoint renderers or this project's scanner line. The mutants cover:
+  - the libraries page passing no places;
+  - its back label ignoring the Compact profile;
+  - its title going back to the site's name;
+  - its old footer back link restored;
+  - the back link drawn as a plain button;
+  - the folder page passing no places;
+  - the folder page's back restored to the footer;
+  - the way up going to the library's root;
+  - the back passed as a context-right control;
+  - the scanner's old link pattern restored.
+
+  Each turned its expected cells red: `MUTANTS: 10 of 10 MATCH, 10 of 10 undone equal`. With the old pattern restored, all 8 SR05 rows were red.
+- At this head's tree the SharePoint test executable reads `Total: 69, Failed: 0` (51 before, plus 18). The Panel, Common, Hub, Mailflow, OneDrive, Teams and Universal Print test executables read their base totals (167, 1, 1, 34, 54, 37, 1), each `Failed: 0`.
+- CI on this head (run 46972012718, attempt 1) ran the workflow in `.github/workflows/ci.yml` on the push to this branch (`:4` to `:7`).
+- The linux job restored with `dotnet restore --locked-mode` (`:41`), built with `dotnet build -c Release --no-restore` (`:43`) and tested under a 480 s bound (`:46`, `:49`). It read `total: 4333`, `failed: 0`, `succeeded: 4329`, `skipped: 4`, `0 Warning(s)`, `0 Error(s)`. Base `81010b55` read `total: 4315`, and the 18 new cases passed.
+- The windows job ran the same restore, build and test (`:106`, `:108`, `:111`). It read `total: 4333`, `failed: 0`, `succeeded: 4312`, `skipped: 21`, `0 Warning(s)`, `0 Error(s)`.
+- The release guard over each publish output (`:79` to `:81`, `:114` to `:116`) printed `GUARD: clean (40 files)` on linux and `(41 files)` on windows. The OXPd 1.x edition guards (`:85` to `:87`, `:118` to `:120`) printed `(38 files; edition oxpd1)` and `(39 files; edition oxpd1)`. No published file changed.
+- The rules job ran the unit-test floor (`:253` to `:258`) and the repository rules (`:260`). It printed `UNIT-TEST FLOOR: ran 140, floor 140` and `RULES: clean (1022 files)` (1021 + the one new file).
+- The secret-scan job (`:122` onward) found no leaks. Its planted controls fired (`PLANTED-CONTROL secret-scan: rc 1`; neutral scan `found under a neutral name 25 of 25`).
+- The workflow also runs on `pull_request` (`:8`), so this pull request's own run checks the merged tree under main's current workflow.
+- Nothing is deployed. `.github/workflows/ci.yml` grants `contents: read` (`:11` to `:12`), and its only publish steps write to the runner's `out/` folders (`:79`, `:85`, `:114`, `:118`). The container step builds an image locally and does not push it (`:82` to `:83`). This change does not touch the workflow.
+
+## Limits (named, not built)
+- No host route serves the SharePoint pages yet. How the panel's browser draws the quiet button and the breadcrumb mark beside a long title is not measured on a printer.
+- The approved header's Search, Refresh and More, Search sites on the site list, and Select, Columns and Group on a library are not written. Each has no action of its own this round, or its action is already on the page.
+- The folder page's back link reads `All libraries` or `Up one folder`, not the site's name the approved S4 draws: the folder view carries no site name. On the Compact profile it stays in the context, where the approved screen draws none, so the page keeps its way up.
+- The module README's Pages paragraph still says a page writes only the content and the footer's two places. On S3 and S4 it now also writes the context's back link.
+- The text `All sites` is no longer shown by any page. It stays in the module's texts, like the unused search label before it.
+- A later change to this project's scanner line alone is caught only for the eight planted shapes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+---END BODY---
+gh pr merge <n> --repo datasecau/OXPd_2 --squash --match-head-commit 933dfcb86f101ec88d2b4b2e051dde29351613e0
