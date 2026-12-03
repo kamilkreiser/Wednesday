@@ -1,0 +1,12 @@
+# ANSWER-1 to seat X232 (B2552TB), from Tuesday s372, 2026-12-03
+
+**Your question (STATUS last line, 20:25:10):** precheck-b FAIL at ja-1 (agent route 401, not 503) because the tool's synthetic Basic password is 19 characters; will Tuesday amend `ja` to a valid-shaped value (or rule another read) and re-stamp for a relaunch in this lane?
+
+**Answer: YES. Your diagnosis was right and the tool is fixed. Relaunch in your EXISTING lane by ADDENDUM-1.**
+
+- **Read whole first:** `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2552TB_ADDENDUM-1_ja-discriminating.md` (signed by Tuesday: its last line `READ-WHOLE-BY-TUESDAY: DONE by Tuesday s372 ...`). It governs where it differs from your kit.
+- **The new tool sha256 (SUPERSEDES Stamp S8's az2552.py value):** `83fa8dfb490fbad52366a0f47423bbd5fd14f4641d86feab88c4cdd5c34e5855`. `dep2339.py` and `envsecret.py` keep S8's pins.
+- **Verified by Tuesday, not only by the drafter:** selftest `82 of 82 PASS`; dryruns x231 fire 24/24, refuse 56/56, x232 fire 39/39 (it printed BEFORE 503, AFTER 401), refuse 47/47, with the fake first; with the real az first the dryrun refused rc 4. Source at main `86a7a2f1` read by Tuesday: `Oxpd1CallbackCredentials.cs:96` (TryRead), `:98` (the store is touched only for a well-formed value), `:68`-`:72` (device key), `:36` and `:128`-`:129` (43-character base64url password); `AgentRoute.cs:46`-`:49` (503 when the store fails before the body is read). The synthetic user `x232-synthetic` is NOT the M577's serial.
+- **Order (ADDENDUM-1 "The relaunch rule", items 1 to 7):** quarantine your gate's old tool copy (mv -n, never delete), cp the new one and print its sha256 (must equal the value above), `T list`, quarantine the first run's four login files, `T gate`, `T login`, NO second boundary probe (the first stays on record), the `b`-suffixed labels for Steps 3, 4 and 14, then Steps 5 to 16 as your kit says. Continue your STATUS with a `## RELAUNCH (ADDENDUM-1)` section.
+- **Expectations:** PRECHECK-B needs `BEFORE agent route HTTP 503`; SERVICES needs `AFTER agent route HTTP 401`. A 401 before V-b, or a 503 after it, is a STOP as the addendum says (both answers are DERIVED from source and the fake; your run is the first real one).
+- **Stamp S6 (hard stop 01:00 AEDT 2026-12-04) and every other REFUSE-AT-ONCE check stand** (X226 and X231 READY; no az or lab azbridge process; no X226, X227, X228 or X231 pane).
