@@ -335,16 +335,16 @@ No Jira write outside the closed list; no statement that anything is built, depl
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands.
-- STAMP (what Tuesday read whole and re-printed, with the clock and the session; including the names card re-read by show and its board row): ____
-- BOARD-ROW (the product owner's board row for the names card, re-printed by Tuesday: time and words): ____
-- LAUNCH WINDOW (until; no Datasec/MPS-R pane at the stamp): ____
-- BASE (root main, its newest heading, code main, open pull requests, as Tuesday reads them): ____
-- JIRA (exactly WRITE or DRY; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- COMMENT (exactly NONE, ALL, or a list from 237,274,275,236,421,360; default NONE): ____
-- MOVE (exactly NONE, or a list from 421,237,274; default NONE; a move needs its comment of this pass): ____
-- WORDPACK (exactly YES or NO; default NO; picks E3's word pack sentence): ____
-- RECORDS (exactly WRITE or HOLD; default HOLD; HOLD drops the branch, the entries and the appends; the Jira writes stand): ____
-- REC-MERGE (exactly FF or HOLD; default HOLD): ____
-- Hard stop (the absolute outer limit AEDT): ____
+- STAMP (what Tuesday read whole and re-printed, with the clock and the session; including the names card re-read by show and its board row): STAMPED 11:02:44 AEDT 2026-12-03 by Tuesday s369. Read whole with the Read tool (lines 1-175 and 176-350 of 350) and the drafter report whole. Re-printed at code main beef60e8 by Tuesday (gh api contents, the project's GH_CONFIG_DIR): P01 Lifecycle.tsx:19 and P02 :25, P03 QuoteEndpoints.cs:1345 and P04 :1350 (the WORDS-PENDING B2435 lines as the kit quotes them), P05 :1691 and P06 :1693 (NoCountedDevice: a device line not optional and not a credit), the second overload at :1695 (COM-360 and E4 name :1691 and :1695), P08 web/package.json:50 minimatch 11.0.8; alert 13 open, the only open alert (10:59:30). The names card re-read by decision_queue.sh show datasec-mps-names-card-1202: status ruled (Datasec/MPS Commercial Calculator), choice a, ruled_ts 2026-12-03T08:29:35.789335+11:00, option a's label and detail as THE BASIS R1 prints them. WHO DECIDED: E3 quotes only his tap; every slot below is Tuesday's. Alert 13: kit M185 (the lock change) is stamped with JIRA NONE so this kit's sentence that no ticket owns alert 13 stays true.
+- BOARD-ROW (the product owner's board row for the names card, re-printed by Tuesday: time and words): 08:28 (his live-board row as kam_rulings_today.sh printed it at Tuesday's boot, minute only): Decision datasec-mps-names-card-1202: a — Approve all as proposed
+- LAUNCH WINDOW (until; no Datasec/MPS-R pane at the stamp): Until 16:00 AEDT 2026-12-03. No Datasec/MPS-R pane at the stamp (tmux list-panes: 0 MPS panes at 10:59). Build seat M185 (Datasec/MPS-M185) may run beside it: stamped JIRA NONE, it writes no Jira and no root record (REFUSE 7's property).
+- BASE (root main, its newest heading, code main, open pull requests, as Tuesday reads them): Root main 0ea6ebac676ffac8d0378ca0cebc5aa9a0c7ea07 (git rev-parse main), newest heading C-206 at line 3801; root working tree modified only BACKLOG.md, JIRA.md, 5_Project_History/history.md. Code main beef60e86bb9d1edee0bc73f9d0c10772d57147e (10:59:30); open pull requests 0.
+- JIRA (exactly WRITE or DRY; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- COMMENT (exactly NONE, ALL, or a list from 237,274,275,236,421,360; default NONE): ALL
+- MOVE (exactly NONE, or a list from 421,237,274; default NONE; a move needs its comment of this pass): 421
+- WORDPACK (exactly YES or NO; default NO; picks E3's word pack sentence): NO
+- RECORDS (exactly WRITE or HOLD; default HOLD; HOLD drops the branch, the entries and the appends; the Jira writes stand): WRITE
+- REC-MERGE (exactly FF or HOLD; default HOLD): FF
+- Hard stop (the absolute outer limit AEDT): 17:30 AEDT 2026-12-03
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 11:02 AEDT 2026-12-03 by Tuesday s369 (Read tool, lines 1-350 of 350)
