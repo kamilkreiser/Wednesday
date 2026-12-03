@@ -1,0 +1,33 @@
+TITLE: OXPd server: operator verbs secret-put and oxpd1-onboard-agent; the server issues the sign-in agent's credential
+BODY:
+BLUF: the server executable gains two operator verbs, run on the server's own machine and reached by no route. secret-put stores one file's bytes under oxpd1/admin/ in the server's secret store. oxpd1-onboard-agent runs the onboarding module's credentialed run for the sign-in agent alone over one entry of the server's device table, so the server itself issues the device's callback credential and keeps its hash where the agent route reads it. Proved against fakes and the in-memory store only; nothing has run on a device or on the VM.
+
+What changed (11 paths, 2 added, 9 modified):
+- src/Datasec.Suite.Server/Oxpd1/Oxpd1OnboardAgentVerb.cs (new): both verbs; exit codes 0, 2, 8, 10, 14; every line fixed words, never a value, hash, password, pin or path; a refusal never echoes an input.
+- src/Datasec.Suite.Server/Program.cs: a first argument that names a verb runs it in place of the host; the host path is otherwise unchanged.
+- src/Datasec.Suite.Onboarding/Datasec.Suite.Onboarding.csproj: one InternalsVisibleTo to Datasec.Suite.Server (the module's first grant to a non-test assembly; the run's types stay internal).
+- src/Datasec.Suite.Server/Datasec.Suite.Server.csproj: one ProjectReference to Onboarding (both editions); the three Server lock files gain only the Onboarding project entry and the server's dependency on it.
+- tests/Datasec.Suite.Server.Tests/Oxpd1OnboardAgentVerbTests.cs (new): OV01 to OV09, 20 cases.
+- tests/Datasec.Suite.Server.Tests/HostCellTests.cs: H12's expected reference list gains Datasec.Suite.Onboarding.
+- The Server and Onboarding READMEs describe the verbs and the run's one caller.
+
+Measured:
+- Server test executable: Total 437 (417 + 20), Failed 0.
+- Whole solution after the rebase: total 4688, failed 0, skipped 4.
+- Hosted run 47066572848 at this head: linux and windows total 4688, failed 0, skipped 4 and 21.
+- Rules: RULES clean (1083 files) = 1081 + 2; UNIT-TEST FLOOR ran 149, floor 149.
+- Release guard: clean on all four legs, 42 / 40 (oxpd1) linux and 43 / 41 (oxpd1) windows, each +2 over main: exactly Datasec.Suite.Onboarding.dll and .pdb.
+- Secret scan: 354 commits scanned; neutral scan, 0 objects of this commit missing.
+- Mutants: 9 of 9 MATCH, 9 of 9 undone equal (always-execute, wrong agent service, foreign and present agent mapped to failed, addressing dropped, prefix check removed, value-shape check removed, option echoed, hash printed).
+- Local checks: the 11-path property, one grant, no public type, no route or service registration, no secret value or 64-hex literal in added lines, gitleaks no leaks.
+
+NOT addressed:
+- The pull request's CodeQL had not run when this was reviewed.
+- RunAsync and the production port maker have no cell (compile only); neither verb has run on the VM or a device; how a device answers is UNMEASURED.
+- No cell yet for a value over 1024 bytes, a control byte other than a line feed, or the 2005 addressing word.
+- The README's "never prints the serial" also covers secret-put, whose stored line prints the secret name.
+- secret-put checks the file size before reading, then reads the whole file, so a file that grows between the check and the read is read in full and only then refused.
+- The Onboarding run's own doc comment still says no entry point reaches it.
+- No undo verb; the VM's environment (Secrets and device table values) and the Relay route are other steps.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

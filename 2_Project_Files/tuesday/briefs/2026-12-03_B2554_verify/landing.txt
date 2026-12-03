@@ -1,0 +1,30 @@
+TITLE: OXPd sign-in: clear a device-code body read on cancel; README names the byte copy; a cell pins Refused
+
+BODY:
+BLUF: The device-code admin sign-in now clears the bytes of a body read when a cancel ends the read, whatever the cancel's source. The exception and reason the cancel leaves with are unchanged. The module README now says that the device code's BYTE COPY is what is cleared, and its Limits name the two strings of the device code that cannot be cleared and the prompt that is never waited on. A new cell pins `Refused` for a 400 or 401 whose body does not read. Four files under the DeviceCode module and its tests; no csproj, lock, build or workflow line.
+
+What changed:
+- `DeviceCodeSignIn.cs`: `ReadBoundedAsync` gains `catch (OperationCanceledException) { ZeroMemory(buffer); throw; }` after its transport catch. `WaitAsync`'s summary now says the device code's bytes are cleared.
+- `DeviceCode/README.md`: the rule bullet names the byte copy; the body-buffer sentence adds "also when a cancel or the time-out ends a read"; a new Limits bullet covers the two strings and the never-waited prompt.
+- Tests: a scripted stream body in `DeviceCodeFakes.cs` (no socket, no real time, synthetic values); DC16 (1 Fact) and DC17 (3 rows) in `DeviceCodeTests.cs`. DC01 to DC15 are byte-equal.
+
+What was measured (from the seat's STATUS, logs re-read):
+- Red proof (tests at head, `DeviceCodeSignIn.cs` at base): Entra `Total: 99, Failed: 1`, which is DC16's every-byte-0 clause only.
+- Head: Entra `Total: 99, Failed: 0` (base 95 + 4). Whole solution locally: `total: 4655`, `failed: 0`.
+- Mutants: `MUTANTS: 3 of 3 MATCH, 3 of 3 undone equal`.
+- Hosted run 47060784241 at the head, every job attempt 1 success:
+  - linux and windows `total: 4655` (4651 + 4), `failed: 0`, skipped 4 and 21;
+  - guards clean 40/38 and 41/39;
+  - `UNIT-TEST FLOOR: ran 149, floor 149`, `RULES: clean (1081 files)`;
+  - secret scan clean with its planted controls firing.
+- Gate: GO WITH FINDINGS. Its own targeted runs: DC16 and DC17 green at head, DC16 red at base. Its probe: the caller's cancel and the time-out keep their base exception and reason 200 of 200, and the buffer is cleared within 1 s 200 of 200.
+
+What is NOT addressed:
+- `DeviceCodePrompt.cs:7-8` (class summary) still says the device code is cleared when the wait ends. That is true of the byte copy only, and is owed to the next round.
+- For the caller's cancel and the time-out, the buffer is cleared as the abandoned read unwinds, not always before the exception reaches the caller.
+- Exceptions other than transport and cancel still leave a read uncleared.
+- The admin-registration-only fence and redirect replay belong to the host-wiring lane.
+- The Entra module README's "no device code is built" belongs to the records lane.
+- The pull request's CodeQL had not run at review time. Main moved to 0b61c05 (Universal Print, disjoint paths) after the hosted run; the expected total after landing is 4672.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
