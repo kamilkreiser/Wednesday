@@ -1,0 +1,30 @@
+TITLE: OXPd libraries: cancel checks before 401 refresh and OneDrive download, no find after a 4xx piece, undo NotHeld
+
+BODY:
+BLUF: three owed library items, in one commit over four library folders (12 modified files, no file added). The Graph layer checks the caller's token before its one refresh after a 401. The OneDrive download checks it before requesting the download address. The SharePoint reconciled upload makes its find only after a failure of the pieces that leaves the result unknown, so a 4xx refusal of a piece adopts nothing. The credentialed onboarding's undo of a run that never wrote its agent says NotHeld and forgets nothing.
+
+What changed:
+- Graph (GraphClient.cs): one ThrowIfCancellationRequested before NewTokenAsync in the 401 branch. The SendAsync summary and the README Limits now name the refresh.
+- OneDrive (MyDriveFiles.cs): one check as the first statement of FetchAsync. The summary and README say a cancelled call requests no download address.
+- SharePoint (SharePointFiles.cs): the catch of the pieces is filtered by LeavesUnknown. These leave the result unknown and make ONE find: time-out, transport, upload session gone, throttled, HTTP 408 and 5xx. Every other failure (a 4xx refusal of a piece, an unreadable 2xx, no progress) leaves as it is, with no find. The summary and README are updated. The stale-absent Limits bullet is unchanged.
+- Onboarding (Oxpd1CredentialedOnboarding.cs): a new CallbackCredentialState.NotHeld. The undo returns it, with no Forget, when the manifest's agent row is neither Written nor MayBeWritten. In the README: C6 is reworded; a new C7 covers a store whose delete throws (its exception leaves and the hash stays); the Limits name the issued password's lifetime as ordinary .NET strings.
+
+Measured (the seat's STATUS, re-read; hosted run 47039921541, attempt 1, re-read by GET):
+- 12 new cases: C05 1, F14 1, UR10 5, QC10 2, QC11 3. Local executables: Graph 235 -> 236, OneDrive 94 -> 95, SharePoint 79 -> 84, Onboarding 113 -> 118, each Failed 0.
+- Red at base: C05, F14, UR10 rows 400/403/409/413, QC10 both rows. Green at base: UR10 row 501 and QC11 (a pin of the base behaviour).
+- Mutants: 10 of 11 MATCH, 1 recorded UNEXERCISED (removing Transport from the unknown kinds: no cell's piece ends as Transport, a coverage gap and not an equivalent mutant), 11 of 11 undone equal.
+- Hosted: total 4651 on both legs (4639 + 12), failed 0, skipped 4 linux / 21 windows, guards 40 (38) / 41 (39), unit tests 146 against floor 146, RULES clean (1081 files), secret scan clean.
+- Merged onto main 67fecf50 (review, merge-tree in scratch): no conflict; FLOOR 149 against 149 build tests; no file added, rules 1081.
+
+Not addressed:
+- The find's visibility right after a lost answer (owed 277's second finding: needs a tenant). The reconciled upload still has no caller.
+- The Transport, Throttled and 408 arms of LeavesUnknown are reached by no cell; a Transport cell is owed.
+- A status read answered with a 4xx other than 404 after an unknown piece now makes no find (a false failure on the conservative side; unmeasured against Graph).
+- NotHeld is decided from the manifest: the store may still hold a hash from an earlier run for the same device key.
+- The password's type, and any change to a throwing store's behaviour.
+- Whether a socket handler hands an already-cancelled request on (F14 runs over the test handler).
+- CodeQL on the pull request (not yet run).
+
+MIN-CHECKS: 8
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
