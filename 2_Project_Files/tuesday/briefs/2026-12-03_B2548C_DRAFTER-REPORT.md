@@ -49,4 +49,41 @@ Question: May the lab Mac issue the M577's callback credential and send only its
 - I wrote only this report, the kit, its sidecar, and scratch under `fleet/state/s371/d2548C/`: `base`, `proto`, `proto219`, `seat-tools`, and a `_quarantine_2026-12-03` holding the first sidecar skeleton.
 - No Azure, device or tenant call. No credential was read or printed.
 
+## RE-EXAMINED (after Tuesday's message, 2026-12-03 16:3x; cards read by `decision_queue.sh show <id>` into the session scratchpad)
+**My earlier premise, "the Azure server cannot reach the printer", had no source. It is withdrawn.** The correct statement: no server-to-printer path is configured today, but every part of one is either built or measured.
+
+**1. Can the design's path work in the lab?** In the design, the server issues and keeps the credential (`02_architecture.md:367` C4, `:378` C15). The hops from the VM's server to the M577:
+| Hop | State | Source |
+|---|---|---|
+| The server calls OXPd 1.x from code (an engine caller in the Server) | **NOT BUILT.** The Server references neither Onboarding nor the lab (B01; FACT 1). | MEASURED (csproj reads) |
+| Server on VM -> azbridge on VM (`-L` to a server-to-lab hybrid connection) | **NOT CONFIGURED**: "Only the printer-to-server direction is configured here" | MEASURED, `deploy/azure/site/azbridge/README.md:3`-`:4` |
+| Azure Relay, VM -> Mac, carrying TLS | MEASURED in the OTHER direction only: `lab-to-server`, TLS handshake through it, 2963 bytes | RELAYED, X159 STATUS (`2026-12-01_B2375_X159_STATUS.md:131`, `:150`). **UNMEASURED server-to-lab.** The card says "Not measured yet: Azure Relay's delay and encryption on the callback". |
+| Mac -> M577 `:7627` through a plain forwarder, TLS end to end, OXPd accepted | MEASURED | RELAYED, card datasec-oxpd-printer-callback-measured-1127 (ruled a), X88 STATUS (`2026-11-27_B2171_SEAT-X88_STATUS.md:29`, `:141`, `:167`) |
+| The printer's admin password reachable by the server | **NOT so today.** The 11-27 printer grant says "Admin credential only from TUESDAY/4_Credentials/.env by name" (`EXPIRING-GRANTS.md:18`). | MEASURED (`grep -o`) |
+| The server's store holds the hash | **NOT so today** (G-A) | MEASURED (`compose.json` 0 `Secrets__`) |
+
+**Verdict:** the design path can work in the lab, but it costs more than kit X229:
+- a second hybrid connection and both azbridge ends (Azure, inside the 15:59 grant);
+- a Server-side caller of `Oxpd1CredentialedOnboarding`. That is a G1 lane in `src/Datasec.Suite.Server/`, and it needs an admin surface the server lacks (C16 is not built), or a server verb run on the VM;
+- the M577 admin password moved into the vault, against the grant's ".env by name";
+- G-A.
+
+The lab path (X229) needs X229, G-A and G-B. **Default unchanged: the lab path now, the design path later.**
+
+**2. Should G-A use oxpd2-mock-kv? Yes, for the store's KEY.**
+- Card datasec-oxpd-n2-secrets-writer-1130 is ruled a: the agent login holds Key Vault Secrets Officer on oxpd2-mock-kv only, delivered by X129.
+- The secret store has no Key Vault provider (`src/Datasec.Suite.Secrets/README.md:159`, MEASURED). So the store stays local, and its 32-byte key comes from the vault.
+- Revised G-A:
+  - a vault secret `secret-store-key`, written by the agent login;
+  - added to boot.sh's closed list of staged names (`packaging/linux/README.md:90`) and staged read-only into `/run/datasec-suite/kv`, mounted at `/run/secrets/suite`;
+  - in `compose.json`, `Secrets__KeyFilePath` set to that staged file, `Secrets__RootFolder` under `/var/lib/datasec-suite/server`, and `Secrets__Partition` set.
+  - The key never sits on the data disk.
+- Revised G-B: the lab writes the hash as a vault secret in oxpd2-mock-kv (allowed by the same ruling), and the server puts it into its store at start. That import is server code and is not built.
+
+**3. NEEDS KAM, redone. The old line is withdrawn.** It stays as a question, with its premise now sourced:
+NEEDS KAM (default a): (a) For the lab M577 only, the lab Mac issues the callback credential, and only its hash goes into oxpd2-mock-kv for the Azure test server. (b) Alternatively, the server issues it as the design says: this needs a new Relay connection from the server to the lab, which is buildable but UNMEASURED, and the M577 admin password moved into the vault, which today lives only in the coordinator's `.env` by his 11-27 grant.
+Question: For the lab printer, should the Mac issue the credential and send only its hash to the vault (a), or should the server issue it with the printer's admin password moved into Azure (b)?
+
+**Kit change (wording only; no decision, path, cell or mutant changed):** in THE AUTHORITY's "What this lane can and cannot give X228" bullet, I replaced the clause `the VM's server cannot reach the printer to issue one itself (the lab's azbridge carries lab-to-server only, kit X227's recipe, RELAYED),` with a sourced statement. It now says no server-to-printer path is configured (`deploy/azure/site/azbridge/README.md:3`-`:4`), the M577 accepts OXPd calls through a forwarder (X88, RELAYED), and the leg is buildable but not built or measured. Before-copies are in `fleet/state/s371/d2548C/_quarantine_2026-12-03/`. `stamp_check.py` still rc 0 (96 of 96).
+
 DONE B2548C: /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2548C_SEAT-X229_oxpd2-lab-credentialed-register.md /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2548C_SEAT-X229_oxpd2-lab-credentialed-register.md.measured /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2548C_DRAFTER-REPORT.md
