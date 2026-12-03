@@ -78,7 +78,7 @@ Tuesday's re-run put `fleet/state/s372/d2552T/fake/az` first on PATH. That file 
   - x232: `DRYRUN x232 fire: PASS (39 of 39 ...)`, with its world given the two rows the kit assumed. `DRYRUN x232 refuse: PASS (48 of 48 ...)`: the old single "owner mode in x232" refusal became two allow-list refusals.
   - The new sequence `x232b` reproduces the first run's failure (`==== PASS the fake reproduced X232's failure line`) and then runs ADDENDUM-2: `DRYRUN x232b fire: PASS (59 of 59 steps as wanted; NEVER RUN ON AZURE)`, `DRYRUN x232b refuse: PASS (62 of 62 steps as wanted; NEVER RUN ON AZURE)`.
 - With the real az first on PATH: rc 4, `DRYRUN: REFUSED the az first on PATH is the REAL az (...)`, and nothing was created.
-- Mutants: see `MUTANTS` at the end of this section. The new ones are:
+- Mutants: see `MUTANTS` at the end of this section (19, m19 added by the CORRECTION). The ADDENDUM-2 ones are:
   - m14: a kv read row at the VAULT scope;
   - m15: a second boot-restart-2 allowed;
   - m16: boot-restart-2 without the two read rows;
@@ -143,6 +143,6 @@ Tuesday's re-run put `fleet/state/s372/d2552T/fake/az` first on PATH. That file 
 **A kit that adds a name to `SUITE_SECRET_NAMES` names the VM identity's read role row for that secret, as a step with its rolecheck, before any boot or restart. On this VM the read rows are per secret (X129 R1-R3, X143 R9), and the boot fails at the first unreadable name.** The B2552 PLAN and this drafter's kit X232 assumed that a secret in the vault was readable by the VM. No step checked it, and no read can check it before the first boot. The tool now carries both rows and refuses the second restart without them.
 
 NEW SHA256: `1db7f4e7fd4a6b10c3d7c9700410a4a835ca6a020c7c3f7cd6fa6f408a7a8a20` (`shasum -a 256` before and after the a3 runs, equal). It supersedes `5df4a9aa...`.
-MUTANTS: @MUT@
+MUTANTS: `MUTANTS: 19 of 19 KILLED` (m19: a fake of another build accepted); the unmutated control prints `SELFTEST: 93 of 93 PASS` (`mutants_az2552.py` sha256 `80429f93...`, output `<d>/a3/mutants.out`).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s372 21:12 (Read tool, lines 1-149 in one page). Verified by Tuesday from NEW folders with a NEW fake written by THIS build (fakeaz, sha256 c78a943d...): az2552.py sha256 1db7f4e7fd4a6b10c3d7c9700410a4a835ca6a020c7c3f7cd6fa6f408a7a8a20; selftest 93 of 93 PASS; x231 fire 24/24, refuse 56/56; x232 fire 39/39, refuse 48/48; x232b fire 59/59, refuse 62/62; controls: the stale d2552T/fake first -> rc 4 (a fake of ANOTHER build), the real az first -> rc 4. Precedent read at source: X129 STATUS :167-169 (R1-R3 per-secret rows) and X143 STATUS :118 (R9 on secrets/azbridge-config). Tuesday's earlier FAIL of 5df4a9aa was Tuesday's stale fake (CORRECTION, confirmed).
