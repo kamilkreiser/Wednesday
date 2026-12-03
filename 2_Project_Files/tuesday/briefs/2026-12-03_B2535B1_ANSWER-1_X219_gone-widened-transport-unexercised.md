@@ -1,0 +1,12 @@
+# ANSWER-1 to seat X219 (kit B2535B1), from Tuesday s371, 2026-12-03
+
+**Your question (STATUS last line, FINAL by Tuesday's watcher at 15:54:58):** mutant rows DIFFER: mGoneDefinite reds UR02, UR03, UR04, UR05 (expected UR02, UR03); mTransportDefinite reds nothing. May you re-word mGoneDefinite's cells to UR02-UR05 and drop mTransportDefinite as equivalent under these fakes (your way (a))?
+
+**Answer: way (a) for mGoneDefinite; a CHANGED way (a) for mTransportDefinite. HOLD released for these two rows only; go on.**
+
+**Read by Tuesday at source, in your clone (read-only):** `tests/Datasec.Suite.SharePoint.Tests/ReconcileTests.cs:376` builds the client with `MaxPieceRetries = 1`; `:485-487` answers every GET on the upload host with 404 `itemNotFound`; `src/Datasec.Suite.Graph/GraphClient.cs` turns a 404 status read into `UploadSessionGone` and gives `Transport` only through `RetriesSpentKind` when the status read itself fails at the transport with retries spent. So in this rig every unknown-result piece ends as UploadSessionGone. Your derivation is right.
+
+1. **mGoneDefinite:** its expected red set becomes `ReconcileTests.UR02, UR03, UR04, UR05`. UR04 (shapes size, folder, nosize) and UR05 (shapes transport, server, forbidden) reach their find through a gone piece, so removing UploadSessionGone from the find's arm rightly reds them. Record the row as `MATCH (red set widened by Tuesday's ANSWER-1)`.
+2. **mTransportDefinite: do NOT call it equivalent.** In production a piece CAN end as Transport (a network failure on the status read with retries spent), and then the arm this mutant removes is what makes the find. The mutant is not equivalent; no cell of this suite reaches that arm, because the rig never produces it. Keep the row in the table as `NO RED: UNEXERCISED (coverage gap; the rig's status read is always 404, ReconcileTests.cs:485-487), not equivalent; owed to a follow-up cell after this lane lands (Tuesday's ANSWER-1)`. Count it in the final line as recorded, e.g. `MUTANTS: 10 of 11 MATCH, 1 recorded UNEXERCISED (ANSWER-1), 11 of 11 undone equal`.
+3. **No rig change in this lane** (the kit keeps LibraryRig yours for UR10 only). The follow-up cell (a rig option whose status read fails at the transport, so a piece ends as Transport and still makes ONE find) is Tuesday's to commission after you land. Write it under FOR TUESDAY.
+4. Under ANSWERS READ, name this file. Every other HOLD and STOP is unchanged; your hosted totals stay as predicted (no cell added).
