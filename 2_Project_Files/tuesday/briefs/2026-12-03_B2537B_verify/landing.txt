@@ -1,0 +1,36 @@
+TITLE: OXPd sign-in: device-code admin sign-in for the print registration resource, a public client proved against fakes
+BODY:
+BLUF: adds the OAuth 2.0 device authorization grant to the Microsoft sign-in module, for the one admin sign-in that
+registers printers. It is a public client asking for one resource's .default scope only. Nothing calls it yet; no tenant
+was called; every answer in its tests is a fake's.
+
+What changed (9 new files, 0 modified):
+- src/Datasec.Suite.Identity.Entra/DeviceCode/: DeviceCodeOptions, DeviceCodeSignIn, DeviceCodePrompt, DeviceCodeGrant,
+  DeviceCodeException, IDeviceCodeDelay, README.md.
+- tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/: DeviceCodeFakes.cs and DeviceCodeTests.cs (DC01 to DC15).
+- Start: one POST with client_id and scope only. Poll: a wait of the interval before every poll (5 s when none is given),
+  slow_down adds 5 s to every later wait, no poll at or past the deadline, life capped at MaxWait (15 min). Pending and
+  slow_down loop; declined, expired and every other word end the wait. One wait per prompt. The grant is an
+  IGraphTokenSource that answers its token until its expiry and never refreshes. No client credential and no
+  Authorization header on any request. Answers are read under a byte bound before parsing.
+
+What was measured (re-read for this review):
+- Hosted push run 47014940023 at this head, 4 of 4 check runs success: linux and windows total 4438 (= 4401 + 37 new
+  cases), skipped 4 / 21, failed 0, 0 warnings; release guards 40 / 41 files (38 / 39 for oxpd1); rules job Ran 146 tests,
+  floor 146, RULES clean (1036 files = 1027 + 9); secret scan clean with both planted controls firing.
+- Local (seat's records): the Entra test executable Total 95 (58 + 37), Failed 0; whole solution total 4438, failed 0;
+  red proof with a throwing stub: 32 failed (every case of DC01 to DC13 and DC15), DC14 and the 58 landed cells green;
+  15 of 15 mutants MATCH, 15 of 15 undone equal, run after the 3 Dec security-service stall.
+
+What is NOT addressed:
+- No host wiring, route or page (the admin route comes later), and no batch registration.
+- The Entra module README still says no device code is built (lines 39 and 116); a records pass fixes it.
+- Not measured against Microsoft Entra; the tenant's device-code policy and the app's public-client setting are not
+  checked here.
+- Review findings left open (minor): a read buffer is not zeroed when a request times out or is cancelled; the device
+  code briefly exists as strings that cannot be cleared, and a prompt never waited on is not cleared; a refusal whose body
+  cannot be read is reported as Refused rather than TransportFailed; the admin-registration-only use is not enforced in
+  code, so the host wiring must keep it to that one call site.
+- No pull request yet, so no CodeQL result for this head.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

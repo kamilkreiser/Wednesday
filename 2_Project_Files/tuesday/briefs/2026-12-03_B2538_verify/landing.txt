@@ -1,0 +1,20 @@
+TITLE: Raise cross-spawn to 7.1.2 in the web lockfile (clears Dependabot alert 13)
+
+BODY:
+BLUF: one lockfile entry moves cross-spawn from 7.0.6 to 7.1.2, out of the range of Dependabot alert 13 (GHSA-ghv9-86vm-4v8m, critical, development, transitive). The change was reviewed before landing: no blocker, no major.
+
+What changed: one path, web/package-lock.json (3 lines added, 3 removed). One lock entry, node_modules/cross-spawn: version, resolved and integrity only; still dev; its dependency ranges unchanged. 298 entries before and after; none added or removed. web/package.json is unchanged (no override, no direct dependency, no audit exception). The one consumer, eslint 9.39.5, declares ^7.0.6, which admits 7.1.2.
+
+What was measured, base main beef60e8 against this head:
+- Full lockfile audit: 1 critical (GHSA-ghv9-86vm-4v8m, cross-spawn) at base, 0 at head.
+- Production audit as CI runs it: 0 vulnerabilities at both.
+- Lock check: 298 -> 298 entries, changed 1; cross-spawn copies in the alert range 1 at base, 0 at head; 297 resolved URLs, all on registry.npmjs.org.
+- Whole Vitest set: 150 test files and 1755 tests passed at both; test names lost 0, changed 0, added 0.
+- npm ci and lint succeed at both; eslint --env-info and a direct cross-spawn spawn give the same output at both.
+- Production build and bundle check: dist: 8 files, 1114193 bytes; markers found 0/57 at both, dist trees byte-equal; the production dependency tree is unchanged and holds no cross-spawn.
+
+Not addressed: any alert other than Dependabot alert 13. Nothing was run on Windows, where the advisory applies.
+
+Nothing deployed. A merge to main starts the ci workflow (the package job keeps a build artifact for 7 days) and CodeQL; the workflow has no deploy job.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

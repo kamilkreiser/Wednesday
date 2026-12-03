@@ -1,0 +1,34 @@
+TITLE: OXPd panel: Universal Print pick page, pull dialog and release result (rendering only)
+
+BODY:
+BLUF: adds the panel's Universal Print pages as pure renderers in the v2 shell: the Secure pick page (with its
+list-read error state), the pull dialog and the release result. No route, no host wiring, no shared panel file changed.
+
+What changed (10 new files, 0 modified):
+- src/Datasec.Suite.Panel/Apps/UniversalPrint/: UniversalPrintPaths (/panel/universalprint/held, /release, /pull),
+  UniversalPrintStrings (27 texts), the four views, UniversalPrintLayout (rows per page 1/4/6 from the stylesheet's
+  heights, and the row markup), HeldJobsPage (one POST form with the form key: a tick box and Print on every row,
+  Print selected inside the form, Refresh, More; an empty card with no form; a list-read failure on the state
+  template), PullPromptPage (one POST form, Release it / Release all N; Not now is a link to the apps), ReleaseResultPage
+  (sent and failed lines with their status tags; Sign me out and Stay signed in links; no form), README.
+- tests/Datasec.Suite.Panel.UniversalPrint.Tests/: PageScan.cs (byte-equal copy of the module's page scanner) and
+  UniversalPrintPageTests.cs (22 cells, 36 cases).
+- Every job name is shortened and HTML-encoded; every count and time is encoded; every job handle, cursor and form key
+  passes the handle rule before any text is built; a value that names no profile is refused first.
+
+What was measured (re-read from the seat's records and the hosted run):
+- Lane test executable Total 37 (1 + 36), Failed 0; Datasec.Suite.Panel.Tests Total 167 (unchanged), Failed 0.
+- Local whole solution total 4437, failed 0, skipped 4.
+- 13 mutants: 13 of 13 MATCH, 13 of 13 undone equal; each killed by its own cell's clause.
+- Hosted push run 47018463589, attempt 1, 4 of 4 jobs success: linux and windows total 4437 (= 4401 + 36), failed 0,
+  skipped 4 / 21, guards 40 / 41 (oxpd1 38 / 39); rules Ran 146 tests, floor 146, RULES clean (1037 files = 1027 + 10);
+  secret scan no leaks found, planted controls fired.
+
+What is NOT addressed:
+- The host routes, the handle table and the form-key check; which of a row's Print and the ticked boxes wins on submit
+  is for the host to define.
+- The launcher tile; every script behaviour (selection count, Clear, Select all, the pull dialog's countdown, auto
+  sign-out); preview and job options; the expiry sentence; job settings; the printed-as-reported line and Cancel.
+- Layout on the device is unmeasured (native tick box, row arithmetic). CodeQL runs on the pull request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

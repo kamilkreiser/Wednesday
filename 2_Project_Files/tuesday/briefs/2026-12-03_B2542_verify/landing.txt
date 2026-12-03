@@ -1,0 +1,39 @@
+TITLE: OXPd Server: refuse the IIS pair, HTTP/2-3 logs off, no-store 500, Graph .default sign-in, OneDrive off on 403
+
+BODY:
+BLUF: one commit on the Server host and its tests (9 files, 392 added, 24 removed) closes the round-1 gate's two
+Majors and one Info, and moves the sign-in to the Graph resource's .default scope with a per-session switch-off of
+OneDrive when Graph refuses its root listing. Independent G1 review: GO WITH FINDINGS (no Blocker, no Major; two Minor
+records/docs items).
+
+What changed:
+- The host refuses to build when both IIS out-of-process settings PORT and TOKEN hold a value (ASPNETCORE_ forms and
+  any key case included), naming the key TOKEN and never a value; either alone is accepted.
+- Kestrel's HTTP/2 and HTTP/3 log categories are held at None beside the bad-request category.
+- An exception handler before the panel path guard answers a route that throws before its answer starts with a
+  bodiless 500, so a /panel 500 keeps Cache-Control: no-store.
+- The sign-in asks openid profile offline_access plus the configured cloud's Graph .default (Commercial and Gcc
+  graph.microsoft.com, GccHigh graph.microsoft.us, DoD dod-graph.microsoft.us, Custom its base address's origin) in
+  place of User.Read Files.ReadWrite.
+- A Graph 403 on the OneDrive root listing answers 403 NotAllowed and switches OneDrive off for that panel session (the
+  launcher shows it not available, later browses answer 403 without a Graph call); a folder's 403 is NotAllowed only.
+- The Server README gains the 13 delegated permissions to grant, the PORT/TOKEN settings row and new Limits lines.
+
+Measured (from the seat's STATUS and logs, re-read by the reviewer):
+- Server test executable Total 399 at base, 417 at the head (18 new cases), Failed 0; after the rebase Total 417,
+  Failed 0. Whole solution total 4419, failed 0, skipped 4.
+- Red proofs at base: exactly the 14 predicted reds. Mutants: 13 of 13 MATCH (four rows re-run once after a machine
+  stall on non-empty logs; the 503-handler row also reddens landed cells N13 and S13 on the status alone).
+- Hosted push run 47020082714 at the head: linux and windows total 4419 (skipped 4 and 21), failed 0; guards 40/41
+  (38/39 for oxpd1); 146 unit tests at floor 146; RULES clean (1028 files). Kit arithmetic 4401 + 18 and 1027 + 1.
+- Main has moved one commit (Universal Print release core, disjoint paths); the merge run should read total
+  4472 + 18 = 4490 and RULES 1050 + 1 = 1051.
+
+Not addressed:
+- Reading the token's granted scopes; the switch-off sees only Graph's 403 on the OneDrive root.
+- The scan and print routes of an app that is off; the scan stub device; the round-1 sign-out isolation cell.
+- Kestrel's own pre-pipeline answers and malformed HTTP/2 or HTTP/3 requests on the wire (named in Limits, no cell).
+- CodeQL has not run at this head (it runs on the pull request).
+- README settings row for Suite:Graph:BaseAddress does not yet say a Custom cloud is also refused at the first sign-in.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

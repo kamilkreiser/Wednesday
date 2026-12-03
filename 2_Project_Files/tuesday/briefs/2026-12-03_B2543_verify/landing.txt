@@ -1,0 +1,22 @@
+TITLE: OXPd Universal Print: Fetch-Job, Fetch-Document, Update-Job-Status, Print-URI requests, readers; redacted job password
+
+BODY:
+BLUF: the Universal Print library can now build the Fetch-Job, Fetch-Document, Update-Job-Status and Print-URI requests and read their answers. A job-password type never prints its octets. Byte fixtures pin every request and answer. It adds code only; nothing is sent and no device or service is called.
+
+What changed (15 files, +1216 -3, all in src/Datasec.Suite.UniversalPrint/Ipp/ and the root of tests/Datasec.Suite.UniversalPrint.Tests/):
+- IppOperation gains PrintUri (0x0003). IppStatus gains not-found (0x0406), uri-scheme-not-supported (0x040c), document-access-error (0x0412) and not-fetchable (0x0420). IppJobState holds the job states 3 to 9.
+- IppRequestBuilder builds FetchJob, FetchDocument and UpdateJobStatus. Each names the job by job-uri (<base>/printers/<id>/jobs/<n>) and the device by output-device-uuid. Update-Job-Status puts the device job state, its reasons and the given counts in a job group. PrintUri refuses any document address that is not an absolute https address. JobPasswordAttributes returns the job-password and job-password-encryption pair for a later print request.
+- IppJobPassword keeps a copy of 1 to 255 octets and a keyword encryption. It renders as "IppJobPassword(redacted, <encryption>)", and no refusal message holds an octet.
+- IppAnswerReader reads the four answers. It refuses an answer whose request id differs or whose status is not a success. It also refuses a Fetch-Job or Print-URI answer with a missing or doubled job group, a missing or out-of-range job-id or job-state, or half of the password pair. The refusal is an IppAnswerException that names the fault, the status and the attribute, never a value.
+- Seven byte fixtures (four requests, three answers) are added to the fixture catalogue, so the existing reader and writer round-trip cells run each one too.
+
+What was measured (re-read from the branch's own records and the hosted run):
+- UniversalPrint test executable: Total 352 at the base, 428 at the head, Failed 0 (352 + 76 new cases: 13 facts, 35 theory rows, 28 catalogue rows).
+- Whole solution locally: total 4477, failed 0 (two runs).
+- 16 mutants, 16 of 16 MATCH and 16 of 16 undone equal.
+- The seven fixture fields equal the frozen sha256 list.
+- Hosted push run on the head: linux and windows total 4477 (4401 + 76), failed 0, skipped 4 / 21; release guards 40 / 41 files (oxpd1 38 / 39); rules 1038 files (1027 + 11), 146 unit tests at floor 146; secret scan clean.
+
+NOT addressed: Update-Document-Status; a Print-Job builder and forwarding the password into Print-Job; HP's print-uri extension attributes; plain-http Print-URI; whether the print service or a device accepts these bytes (the fixtures are PROVISIONAL and were never compared with real traffic); the Range header of a resumed fetch; the user match; a repeated attribute name in an answer. Cells for the malformed-value branches of the optional answer attributes (including a password pair of the wrong type) are still to come. The merge with the release core now on main has not been built or run. CodeQL runs on the pull request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

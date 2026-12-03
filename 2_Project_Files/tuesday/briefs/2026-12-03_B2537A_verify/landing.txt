@@ -1,0 +1,23 @@
+TITLE: OXPd Universal Print: a release core that decides which held jobs a verified sign-in may release, no network
+BODY:
+BLUF: adds a new Release folder to the Universal Print library. A held cloud job is released only through a release grant made from one sign-in event. The grant works once, only on its device and only within its lifetime on the monotonic clock. It releases only the jobs that match the user's whole name. No network, no logging, no host wiring. 23 files added, 0 changed.
+
+What changed:
+- src/Datasec.Suite.UniversalPrint/Release/ (16 files): ReleaseError and ReleaseException (9 reasons, a fixed message each, no inner exception); CloudFlavour; SignInEvent and HeldJob (fixed text masks); UserMatch over {UPN, mail}, whole value, case aside, no trim or scheme removal; ReleaseGrants (one grant per device; a new sign-in on that device ends the earlier grant; single use; 300 s on the monotonic clock; WrongDevice keeps the grant; bounded at 4096); ReleasePlan (Pull: the user's held jobs in held order, capped at 100; Secure: the user's own picks or nothing; no public constructor); JobMap (cloud job to printer job and back, each key once, bounded, swept at 24 h); LinkLedger (32-hex one-use tokens, 60 s, bounded); README.
+- tests/Datasec.Suite.UniversalPrint.Tests/Release/ (7 files): 31 new cells, 71 cases (UM01-UM03, RG01-RG10, RP01-RP06, JM01-JM05, OL01-OL04, RS01-RS03).
+
+What was measured:
+- Local: the UniversalPrint test executable Total 352 at the base, 423 at the head (352 + 71), Failed 0. Whole solution total 4472, failed 0, skipped 4. Build 0 warnings, 0 errors. Four publish guards clean (40 / 38 / 41 / 39 files). Repo rules clean (1050 files). Unit tests: 146 ran, OK.
+- Mutants: 17 of 17 MATCH, 17 of 17 undone equal (13 in the first run; the 4 rows that timed out during a machine-wide security-service stall were re-run and matched on full logs).
+- Hosted push run 47017276428 at 252a67d: linux and windows total 4472, failed 0, skipped 4 / 21; guards 40 / 41 (oxpd1 38 / 39); rules clean (1050 files), 146 unit tests, floor 146; secret scan no leaks. Each number equals the prediction (4401 + 71; 1027 + 23).
+
+What is NOT addressed:
+- Nothing calls this folder yet: the host's sign-in hook, routes and release request are later work. Whether the sign-in event is verified is the host's duty.
+- Which value Universal Print reports as a job's originating user is unmeasured; the match stays configurable until it is measured.
+- The IPP reading that fills a held job, the fetch and the delivery.
+- State is memory only and is lost at restart.
+- The link ledger is used only if a printer-fetch delivery branch ships.
+- No cell races two threads.
+- CodeQL is read on the pull request, not on this push.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

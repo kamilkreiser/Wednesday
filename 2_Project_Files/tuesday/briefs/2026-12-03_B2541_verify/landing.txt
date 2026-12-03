@@ -1,0 +1,21 @@
+TITLE: Update cross-spawn to 7.1.2 in the lockfile (clears Dependabot alert 30)
+
+BODY:
+BLUF: one lockfile entry moves cross-spawn from 7.0.6 to 7.1.2, out of the range of Dependabot alert 30 (GHSA-ghv9-86vm-4v8m, critical, development, transitive). The change was reviewed before landing: no blocker, no major.
+
+What changed: one path, package-lock.json (3 lines added, 3 removed). One lock entry, node_modules/cross-spawn: version, resolved and integrity only; still dev; its dependency ranges unchanged. 349 entries before and after; none added or removed. Every package.json is unchanged (no override, no direct dependency, no audit exception). The one consumer, eslint 10.16.0, declares ^7.0.6, which admits 7.1.2.
+
+What was measured, base main 4f1c302d against this head:
+- Full lockfile audit: 1 critical (GHSA-ghv9-86vm-4v8m, cross-spawn) at base, 0 at head.
+- Production audit: 0 vulnerabilities at both; the production dependency tree (163 lines) is unchanged and holds no cross-spawn.
+- Lock check: 349 -> 349 entries, changed 1; cross-spawn copies in the alert range 1 at base, 0 at head; 326 resolved URLs, all on registry.npmjs.org.
+- In the project's CI image (node v22.23.2, npm 10.9.8): the ci image builds at both (its npm ci accepts the new lock); lint, format check, typecheck, build and both content checks pass at both.
+- Whole Vitest set: 326 files, 3345 tests, 3342 passed, 2 failed, 1 skipped at both; the same two citation rows fail at both (they need a source text withheld from CI); test names lost 0, changed 0, added 0.
+- Database suites: 674 of 674 and 1563 of 1563 passed at both.
+- Content release unchanged: no path under content/ changes and both CONTENT_HASH files keep their blobs; the web image builds at head.
+
+Not addressed: any alert other than Dependabot alert 30. Nothing was run on Windows, where the advisory applies. The demo's running images keep 7.0.6 until a later deploy.
+
+Nothing deployed. The repository has no deploy workflow; a merge to main starts CodeQL only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
