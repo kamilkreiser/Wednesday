@@ -1,0 +1,37 @@
+TITLE: OXPd release guard: read guard and packaging steps only in their plain shape, and unread Dockerfiles it can't read
+MIN-CHECKS: 8
+BODY:
+BLUF: tightens the pipeline's folder binding (the planted controls that check ci.yml and the Dockerfile). Every change fails
+closed: a step or Dockerfile it cannot read counts as a finding and is never treated as safe. Tests and one ci.yml line only:
+no .NET file, no release_guard.py change, REVIEWED_WORKFLOW unchanged.
+
+What changed (3 files modified, 0 added):
+- build/tests/test_oxpd1_edition.py: new run_line(step) reads a step only as a name line plus one run line, or one run line
+  alone. A guard step with any other key (if:, shell:, env:, with:, working-directory:, continue-on-error:), a YAML-continued
+  run value, or a run: nested under another key judges nothing. packaged_folders reads only one plain
+  "docker [image|buildx|builder] build -f <file> -t <tag> ." line with the repository root as the context. A Dockerfile is
+  unread when a line ends in a backslash or backtick, when a keyword falls outside a closed list of twelve (ONBUILD and the
+  others are unread), or when a RUN holds --mount. Every step whose text names docker, podman or buildah is packaging.
+- build/tests/test_release_followups.py: three new cells (K14 guard-step shapes, K15 Dockerfile shapes, K16 container-tool
+  steps) and the module docstring.
+- .github/workflows/ci.yml: FLOOR 146 -> 149 (the planted-control count).
+
+What was measured:
+- Red first: with the new cells only, 149 ran and 29 failed (10 + 6 + 12 new rows plus the floor cell). Green: 149 ran, OK.
+- Mutants: 11 of 11 MATCH, 11 of 11 undone equal, each run Ran 149.
+- Repo rules clean (1081 files = 1081 + 0). Today's four guard steps still judge; today's Dockerfile reads as out/linux.
+- Hosted push run 47037247432 at f4f6291: 4 of 4 jobs success at attempt 1. Linux and windows total 4639 (= 4639 + 0),
+  skipped 4 / 21, failed 0. Guards 40 / 41 files (oxpd1 38 / 39). Rules: Ran 149, floor 149, RULES clean (1081 files).
+  Secret scan clean, planted controls firing.
+
+What is NOT addressed:
+- A command substitution inside the -t tag still reads as the one plain build; the tag is any token (review finding, minor).
+- Job- and workflow-level keys (continue-on-error, defaults.run working-directory or shell) are not read.
+- A Dockerfile "# syntax=" parser directive is skipped as a comment.
+- Docker reached without its name (a variable, a script, a composite action or reusable workflow, the .NET SDK's
+  PublishContainer) and container tools by other names (nerdctl, kaniko, buildctl) are not seen as packaging.
+- The upload half (docker buildx build --push, build-push-action with push, docker image push, az acr build) is not seen as an
+  upload. Release mode on the CI guards is still owed.
+- CodeQL is read on the pull request, not on this push.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,30 @@
+TITLE: Import zero-priced Care Packs as unavailable; refuse unreadable feedback files with their own sentence
+
+MIN-CHECKS: 9 (the last merged PR, #237, had 9). Land only by squash pinned to head 2ed853b216358ac74c1f78aac61e98ffa94bd729 after CodeQL and all 9 checks are green.
+
+BODY:
+BLUF: two fixes in two commits, one per ticket; they share no path, so either can be reverted alone. MPSCALC-440: a Care Pack whose numeric price cells all read zero now imports exactly as one with no number: its cost is stored blank, so it is unavailable and is never priced at zero, and the import raises the existing CARE PACK PRICE MISSING warning at the first zero cell (the warning text is unchanged). MPSCALC-121: a feedback file the browser cannot read is refused with "This file could not be read. Check that you can open it, then attach it again." Before, it was refused with the file-type words. This change was reviewed before landing: no blocker and no major issue.
+
+What changed (7 paths; web/src/feedback/FeedbackDialog.tsx is not changed):
+- src/MpsCalc.Import/PriceBookImporter.cs (ImportCarePacks) and docs/IMPORTER.md.
+- tests/MpsCalc.Import.Tests/CarePackImportTests.cs: Z1 every cell zero, Z2 a zero in the only cell, Z3 a text marker (control), Z4 a zero beside a price still blocks (control).
+- web/src/feedback/words.ts (one new sentence) and web/src/feedback/attachments.ts (the 'unreadable' refusal). The server's refusal codes are unchanged.
+- web/src/feedback/FeedbackDialog.unreadable.test.tsx: U1 expects the new sentence, U2 (the form does not wedge) is unchanged, U3 HTML bytes named x.png still get the type sentence (control).
+- web/e2e/feedback-unreadable-file.spec.ts (new, stub mode): E1, the browser step. The read failure is injected in the page.
+
+What was measured, base main c8f27f9e against this head:
+- Red first, product unchanged: Z1, Z2, U1 and E1 failed; Z3, Z4, U2 and U3 passed. All pass at head.
+- Import tests: 198 passed at base, 202 at head; names lost 0, added 4, no status changed.
+- Vitest, whole: 150 files; 1755 passed at base, 1756 at head; one test renamed (U1), one added (U3), no status changed.
+- Playwright stub mode: 261 passed and 17 skipped at base; 262 passed and 17 skipped at head; 0 failed at either.
+- dotnet build Release 0 warnings 0 errors and lint pass at both. At head: production audit 0 vulnerabilities, entra build and bundle check pass, and every dotnet test project passed (Engine 755, Import 202, Api 3749).
+- Mutants, each run alone: removing the zero test, or the block that blanks a zero cost, fails Z1 and Z2 only. Restoring the type refusal, either in the push or in the words map, fails U1 and E1 only.
+
+Not addressed:
+- A reference store written before this change keeps any zero Care Pack cost it holds. The fix takes effect when a book is imported again.
+- An Included purchase line on an item with no cost carries zero cost and raises no issue. That is unchanged and is a separate question.
+- A negative agreed price. The confidential price books were not read, so whether the book in use imports exactly as before is not measured. A real folder drop or a file without read permission in a real browser. The Playwright api-off mode.
+
+Nothing deployed. A merge to main starts the ci workflow and CodeQL; the workflow has no deploy job.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

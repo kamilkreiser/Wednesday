@@ -1,0 +1,41 @@
+TITLE: OXPd panel docs: make the folder-page bound, strings, forms and SharePoint host sentences true at source
+MIN-CHECKS: 8
+BODY:
+BLUF: fixes five sentences in the panel module's documents so each one matches the code. Text only: two README files and
+one /// summary line. No code token, test, name or .cs line count changes.
+
+What changed (3 files modified, 0 added):
+- src/Datasec.Suite.Panel/Apps/OneDrive/BrowsePage.cs: the MaxEntries summary now says it bounds the landed folder page,
+  which the host no longer serves (one /// line replaced by one; 234 lines kept).
+- src/Datasec.Suite.Panel/README.md:
+  - Bounds: the folder page the host serves shows at most BrowsePage.PageSize entries (Compact 2, Standard 5, Large 7), and
+    the landed page at most 25. Each app folder's README names its own bounds.
+  - Strings: page text lives in PanelStrings or in the folder's own strings file (<App>Strings, StateStrings).
+  - Forms: every POST form carries the host's form key.
+- src/Datasec.Suite.Panel/Apps/SharePoint/README.md: the host's SharePoint routes are not built yet (the host itself is).
+
+What was measured:
+- Each file is byte-equal to its frozen head copy. A census over all 1081 files finds no old sentence left and none read by
+  any other file; a planted copy of an old sentence is caught.
+- At source on this tree:
+  - The Server calls only BrowsePage.PageSize and Render(view, profile).
+  - There are 10 POST forms and 10 form-key inputs, matching per file, in 8 files.
+  - There are seven strings classes.
+  - Each of the five app READMEs names its list bound.
+- Build: 0 warnings, 0 errors. The eight panel test executables kept their base totals (167, 63, 69, 45, 49, 1, 1, 37),
+  failed 0. Unit tests: 146 ran, OK. Repo rules clean (1081 files).
+- Hosted push run 47037779427 at 3a8f77a: 4 of 4 jobs success at attempt 1. Linux and windows total 4639 (= 4639 + 0),
+  skipped 4 / 21, failed 0. Guards 40 / 41 files (oxpd1 38 / 39). Rules: Ran 146, floor 146, RULES clean (1081 files).
+
+What is NOT addressed:
+- The module README still lags the landed Universal Print pages in four places:
+  - Not built still names "the Universal Print pages".
+  - The Pages list doesn't list Apps/UniversalPrint.
+  - The test-project list of the closed-tag copy leaves out the Universal Print tests.
+  - The not-served sentence doesn't name the Universal Print pages.
+- Two older review items are owed now that the Server lane has landed: PanelRoutes.cs:22 still says "the landed pages of",
+  and the per-session switch-off clause is missing. Both go in the next docs round.
+- The Mailflow README's long line.
+- CodeQL is read on the pull request, not on this push.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
