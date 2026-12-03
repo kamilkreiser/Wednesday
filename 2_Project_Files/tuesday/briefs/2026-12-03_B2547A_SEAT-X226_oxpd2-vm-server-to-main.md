@@ -83,6 +83,115 @@ A stamp slot unfilled (`/usr/bin/grep -c -E '_''_''_''_'` not 0) or the last lin
 - Q6: the edition. Default: the full edition (`ci.yml:79`, `out/linux`, the Dockerfile's input): the mock is a lab environment. Alternative: the `SuiteEdition=oxpd1` edition (`ci.yml:85`, the one that excludes the code under `#if !SUITE_EDITION_OXPD1`, `ServerHost.cs:2`, MEASURED), published into `out/linux` of the clone: closer to what ships to a client (HP's beta library is lab only, `<project>/CLAUDE.md` rules), a build deviation to name.
 - Q5: gate. Default: one G1 read of STATUS and the lane after READY (`fleet/specs/model-routing.md:108`, "anything deploying", MEASURED by `grep -n`), before D3 relies on the agent route; D2 may start on READY.
 
+## ADDENDUM-1 (tool drafter B2548T, 2026-12-03): THE TOOL `vm2547.py` IS BUILT; NEVER RUN ON AZURE
+This addendum supersedes the words "NOT BUILT" in STARTABLE and in PART B. Where it differs from PART B's tool text, this addendum governs. Each difference is listed under DEVIATIONS below and asked as Q-T1 to Q-T4.
+
+**NEVER RUN ON AZURE.** Every az line of the tool has run only against the tool's own FAKE az: `fakeaz`, `dryrun`, `--selftest`, and the seven mutants. The fake runs each run-command script under macOS `/bin/sh` in a sandbox folder, with shims for `sha256sum`, `stat -c`, `chown`, `journalctl`, `docker`, `systemctl`, `curl` and `date -d`. It does NOT run them on Ubuntu. A FAIL on the real VM that you can trace to the tool is `STOPPED: NEEDS TUESDAY`, never yours to amend.
+
+**Where the tool is.** Source: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s371/d2548T/seat-tools/vm2547.py`. Step 2 copies it `cp -n` into `<lane>/gate/`, beside `dep2339.py`. The tool loads `dep2339.py` by its pin `d6b09c23...` and exits 4 if the pin does not match. The tool's own pins are:
+- `BOOT_PIN` `dcaece3cbaf7e7724e095801aa9e1be2da0d03817bc3c27f5b674febff5bae0d`: main `7618be4a`'s `packaging/linux/boot.sh`, MEASURED by `shasum -a 256` of the GitHub raw file at 16:13 AEDT.
+- The mock root's PUBLIC certificate `<project>/.tools/ca-ceremony-20261201/public/root.crt`, sha256 `650c9e06...` (MEASURED).
+- Seat X129's three boot keys, which `upd` requires before it writes:
+  - `SUITE_IMAGE_BLOB=suite-images.tar`
+  - `SUITE_IMAGE_SHA256=91017ae7...`
+  - `SUITE_SERVER_IMAGE=datasec-suite-server:ca735b72b521`
+
+  MEASURED by a masked print of X129's `deploy.parameters.json`.
+- Every run-command script, by sha256. `list` prints each one.
+
+**Stamp S8 values (drafter's measurement; Tuesday re-runs them):**
+- `vm2547.py` sha256 `ba5c697afe5d2dcd65845979ced84155bdecb5baff9ea81f39692e5ce14b6a0d`.
+- `python3 -I vm2547.py --selftest` last line: `SELFTEST: 71 of 71 PASS`.
+- `list` last line holds `4 write entries (up-img, upd, restart, dns-a), 1 probe, 11 refused entries, 0 entries off their form, 5 of 5 read scripts on their pins, 1 of 1 upd template on its pin`.
+
+**THE COMMANDS, in THE WORK's order** (`T` = `python3 -I '<lane>/gate/vm2547.py'`; one Bash call each):
+- **After Part A, before Step 4 (a new step, D-T1):** `T prep '<lane>' <BASE sha40> <mac>`. It checks four things:
+  1. `<lane>/out/boot.sh` matches `BOOT_PIN`.
+  2. The manifest of `<lane>/out/suite-images-<sha12>.tar` names exactly `datasec-suite-server:<sha12>` and `datasec-suite-postgres:16-ce8115080264`.
+  3. `<mac>` is a private IPv4 address.
+  4. `<mac>` equals `ipconfig getifaddr en0` now.
+
+  The tool prints `PREP: OK ...` and records IMGSHA and IMGBYTES. Any refusal exits 4: STOP.
+- **Step 4:** `T ids '<lane>'`, then `T gate '<lane>'`, then `T login '<lane>'`. Then:
+  - `T run agent '<lane>' acct-1 account-show` prints `IDENTITY: PASS`.
+  - `T run agent '<lane>' roles roles-rg`.
+  - `T run agent '<lane>' outside outside` prints `BOUNDARY: REFUSED AS REQUIRED`.
+- **Step 5:** the reads `vm-iv`, `blob-list`, `hyco-show`, `dns-list`, `jf` and `jz`, each by `T run agent '<lane>' <label> <entry>`. Then `T precheck '<lane>' <jf label> <blob label> <dns label>` must print `PRECHECK: PASS`.
+- **Step 6:** `T run agent '<lane>' up-img up-img` re-hashes the tarball against IMGSHA first. A blob-list read follows, then `T blobcheck '<lane>' <label>`, which prints `BLOB: PASS`.
+- **Step 7:** `T run agent '<lane>' upd upd`, then `T updcheck '<lane>' upd`, which prints `UPD: PASS`. A FAIL is a STOP before the restart.
+- **Step 8:** `T run agent '<lane>' restart restart`. Then up to 8 `j1` reads, each judged by `T bootcheck '<lane>' <j1 label>`:
+  - `BOOT: DONE` is rc 0.
+  - `BOOT: NOT YET` is rc 2: read again.
+  - `BOOT: FAILED` is rc 1: STOP.
+- **Step 9:** read `j5`, `jh` and `jz`, then `T svccheck '<lane>' <j5> <jh> <jz>`, which prints `SERVICES: PASS`. Then `hyco-show` reads, each judged by `T listencheck '<lane>' <label>`: `LISTENER: PASS`, or `NOT YET` (rc 2).
+- **Step 10:** `T run agent '<lane>' dns-a dns-a`, then a `dns-list` read, then `T dnscheck '<lane>' <label>`, which prints `DNS: PASS`.
+- **Step 11:** the `logout` entry and the `acct-after` entry, which prints `LOGGED-OUT: PASS`. Then `T result '<lane>'` prints `RESULT: server ... | dns printsuite -> <mac> | 4 Azure writes (up-img, upd, restart, dns-a), A$0.01 new`.
+- **What the tool refuses (exit 3, nothing sent):**
+  - Each write a second time.
+  - Each write before the judge before it has PASSED.
+  - Any command path outside its closed list.
+  - Any `--resource-group`, `--subscription`, `--account-name`, `--zone-name` or VM name other than the pinned one.
+  - Any `--ids` outside `oxpd2-dev-rg`.
+  - `--overwrite` other than `false`.
+  - A public `<mac>`.
+  - An `upd` script that is not the render of its pinned template.
+  - The entries `deploy`, `vm-create`, `vm-delete`, `blob-delete`, `dns-remove`, `role-create`, `kv-set`, `account-set`, `restart-2`, `up-img-2` and `upd-2`, each by name.
+
+**HOW IT WAS PROVEN (no Azure call by the drafter).** Each line is MEASURED, scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s371/d2548T/`:
+- `plan 7618be4a... 192.168.20.220` prints every az command Part B sends, each with its `account show` first. Last line: `PLAN: 44 az commands (4 writes), nothing sent`.
+- `dryrun ... fire` ran with the fake az first on PATH, main's real `boot.sh` and the real mock root. Last line: `DRYRUN fire: PASS (35 of 35 steps as wanted; NEVER RUN ON AZURE)`. The argv log holds 44 lines; each write reached az exactly once.
+- `dryrun ... refuse` last line: `DRYRUN refuse: PASS (43 of 43 steps as wanted; NEVER RUN ON AZURE)`. It covers:
+  - identity: another tenant, and a user sign-in;
+  - the boundary probe answered rc 0, after which every later entry in that lane is refused;
+  - `--overwrite true`;
+  - an upd template off its pin;
+  - a second write;
+  - the boot script changed on the VM after `jf`: the script prints `UPD-FAIL step 1` on the VM and nothing moves;
+  - a public address;
+  - eight refused names.
+
+  Each refusal reached az with nothing it refused.
+- `dryrun` with the REAL az first on PATH exits 4 with `DRYRUN: REFUSED the az first on PATH is the REAL az` and creates nothing.
+- Seven mutants are each KILLED by the selftest, and the unmutated control passes `71 of 71`:
+  - m1 no identity check;
+  - m2 no pin on upd;
+  - m3 overwrite allowed;
+  - m4 second write allowed;
+  - m5 another resource group allowed;
+  - m6 no boundary proof;
+  - m7 no order before writes.
+
+  The runner is `mutants_vm2547.py`; its output is `mutants.out`.
+
+**DEVIATIONS from PART B's tool text** (each is a default, asked below):
+- (D-T1) The new `prep` step.
+- (D-T2) `--overwrite false` is written explicitly. CLI 2.92.0's `storage blob upload` defaults to False and fails with ResourceExistsError, MEASURED by reading `_params.py` in the installed CLI.
+- (D-T3) `dns-a` carries `--if-none-match`, so it creates the record only if it does not exist. Supported by `network dns record-set a add-record` in CLI 2.92.0, MEASURED by reading `_params.py`.
+- (D-T4) `upd` runs in this order:
+  1. It checks the before values.
+  2. It backs up.
+  3. It builds BOTH new files beside the live ones and checks them.
+  4. It moves both.
+  5. It prints the after values.
+
+  The kit's (3) and (4) moved each file in turn. Here a check failing in (4) leaves both files unmoved.
+- (D-T5) `jh` writes the mock root's PEM to `mktemp /run/x226-root.XXXXXX` on the VM. `/run` is a memory file system, so the file is gone at the next boot. It is a named residue, never deleted.
+- (D-T6) `jz` reads the azbridge configuration path from the boot env key `SUITE_AZBRIDGE_CONFIG_PATH` and never prints its value.
+- (D-T7) `dns-a` also needs `BOOT: DONE`, `SERVICES: PASS` and `LISTENER: PASS`, as Steps 8 and 9 already order.
+
+**UNMEASURED:**
+- Whether Azure accepts an `upd` script of 18216 characters. Main's `boot.sh` as base64 is 14552 characters.
+- Which shell RunShellScript uses. The scripts are POSIX `sh`.
+- GNU `stat -c`, `date -d` and `sha256sum` on the VM. They are Ubuntu's, never run by the drafter.
+- The `dns-list` answer's key names. The judge accepts `ARecords`/`TTL` in either case.
+- Whether the agent holds a data-plane role on `images`. Role R6 is RELAYED from `az2278.py`'s role list; `roles-rg` prints it. An `AuthorizationPermissionMismatch` on `up-img` is a STOP and never a role write.
+
+**Questions with defaults (Tuesday's):**
+- Q-T1: the S8 pin. Default **a**: stamp `ba5c697a...` after re-running `--selftest`, `list` and the two dryruns.
+- Q-T2: main may move. `prep` refuses any `boot.sh` that is not `BOOT_PIN`, and that means a new tool build. Open PRs 155 and 156 touch no `packaging/` or `deploy/` path: MEASURED by `gh api pulls/N/files` at 16:13, 3 files each. PR 155 changes `.github/workflows/ci.yml`, so A2's line numbers may shift if it lands first. Default: re-read A2's lines at the stamp.
+- Q-T3: D-T2 and D-T3 flags. Default: keep both.
+- Q-T4: D-T4 order. Default: accept.
+
 ## Stamp
 - (S1) STAMP (STAMPED, time AEDT, date, by seat; what Tuesday read whole; grant rows 9 and 26 re-printed): ____
 - (S2) STATE AT THE STAMP (origin main sha40 = BASE and `<sha12>`; `compare ca735b72...BASE` paths under packaging/ and deploy/; the live OXPd2 panes; no device seat; the lane absent): ____
