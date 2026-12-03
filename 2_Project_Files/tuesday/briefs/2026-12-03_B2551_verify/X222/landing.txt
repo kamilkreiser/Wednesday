@@ -1,0 +1,24 @@
+LANDING (for the lander, not the PR body): squash, pinned --match-head-commit e28bce2d1d4e302dde6f549d4c5b00535e177d4c, OXPd --min-checks 8; base main cea602910212f40bd93c6f7d2d6700dc8c94c92f (re-read 18:12 AEDT: unmoved, compare ahead 1 behind 0, open PRs 0). CodeQL has not run (no PR yet): it must be among the 8 green checks before the merge.
+
+TITLE: OXPd tests: key-less certificates where only bytes are used, one stub certificate per run (fewer macOS keychains)
+
+BODY:
+BLUF: test-only change (14 files under tests/, 0 product, build, CI or package files; no cell added, renamed or removed; no assertion, attribute or theory row changed). On macOS every test certificate that carries a private key holds a temporary keychain served by the system's securityd until it is disposed; a whole local run made 2016 of them and left 25. After this change the same run makes 556 to 557 and leaves 3 to 4.
+
+What changed:
+- Ten makers whose certificate is used only for its bytes, PEM text, pin or name now build it without a private key: CertificateRequest.Create with X509SignatureGenerator.CreateForRSA / CreateForECDsa and an 8-byte random serial (the same subject, issuer, extensions, signature scheme and serial length that CreateSelfSigned makes, minus CopyWithPrivateKey). Sites: the server composition and host rigs, the OXPd 1.x CA-store cells (a new key-less TestCertificates.AuthorityOnly) and over-long authority, the onboarding CA bytes, the lab "other CA", the OXPd 2 and IPP issuer returns (now LoadCertificate of the issuer's DER), the Universal Print self-signed bytes and two issuers.
+- The OXPd 1.x stub's default certificate, the onboarding stub's certificate, and the lab's OXPd 1.x stub and print stub certificates are made once per test run (Lazy, made on first use, disposed on ProcessExit). The lab's OXPd 1.x and print stubs no longer dispose their certificate. Kept per call: the lab StubDevice default (one cell starts two and asserts they differ), every named certificate, every TLS leaf a cell compares or disposes, every key a cell signs with, and the product's own certificate makers.
+
+Measured (macOS, this machine, per-job TMPDIR, SecKeychainCreate counted by the test hosts' pids from the unified log; recounted from the raw log extracts by the reviewer):
+- Whole solution, temporary keychains created / left: base 2016 / 25; head 557 / 3 and 556 / 4 (two runs). Per changed assembly, base -> head: Server 703 -> 345, OXPd 1.x 456 -> 17, Lab 500 -> 75, Onboarding 231 -> 4, OXPd 2 62 -> 60, Jobs 48 -> 47, Universal Print 13 -> 5 or 6; Entra 3 = 3.
+- Each of the 14 changed makers reverted alone raises its assembly's count above the head's (14 of 14); for six of the seven assemblies the rises add up exactly to base minus head.
+- Totals: local whole run total 4651 at base and head, failed 0 at the final head run; hosted linux and windows total 4651 (skipped 4 and 21), failed 0, equal to main's push run; RULES clean (1081 files), unit tests 149 of floor 149, secret scan clean.
+
+Not addressed:
+- One local whole run at the head (of two) had OXPd 1.x cell WriteTests.W09 row "other-element" fail with TransportFailed (expected MalformedAnswer, 756 ms) at load 15; the same cell passed in the other whole run, in four executable runs and on both hosted legs. Its cause is not measured; it is not shown to come from the shared stub certificate. A recurrence after landing should be investigated, not re-run to green.
+- CredentialedOnboardingTests.cs (its CA bytes maker, now line 383) still makes a keyed certificate: owed to a later small change.
+- The product's own keychains (the host's store certificate per start, Kestrel's PEM load, the lab command's CA) are unchanged by design.
+- The pile of temporary keychain files already in the user temp folder is untouched.
+- Hosted CI has no macOS runner: the keychain counts are proved on one Mac only. Whether securityd's earlier crash needed this churn is not measured.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
