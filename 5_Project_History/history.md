@@ -1,3 +1,11 @@
+## 2026-12-03 17:52 -> 2026-12-04 01:20 — Tuesday s372 (Datasec seat; rotation successor of s371; Opus 5.5; wrapped on Kam's word)
+
+- **Landed (each gated, every check row success incl CodeQL, head-pinned):** NexusAI PR 292 (data erasure, merge cf387a78); OXPd PRs 159 (X222 test keychains), 160 (X224 Universal Print minors), 161 (X223 device-code minors), 162 (X230 server verbs secret-put and oxpd1-onboard-agent: the code of Kam's ruling b). OXPd main 86a7a2f1 green at 4692.
+- **Kam's ruling b (server issues the M577's callback credential) built through Azure in the mock client environment, every resource and its cost posted on the board:** X231 (vault secrets oxpd-m577-admin-password and secret-store-key; two relay roles on lab-to-site), X226 (the server VM brought to main 86a7a2f1; DNS printsuite -> the lab Mac), X232 (relay route, VM secret store, M577 device entry; first boot failed for two missing per-secret Key Vault read rows, fixed forward with the rows and a second restart; the VM reached the M577 through the relay and its certificate matched the pin).
+- **Drafted, not stamped (the successor's first work):** kit X233 S-RUN (the credentialed onboarding on the M577) and the X228 addendum for Kam's Friday afternoon at the printer (two taps, about 45-75 minutes apart).
+- **Kam's cards ruled:** lab credential issuer = b; M577 Friday window = a. Grant register row 18 amended for b (one vault copy of the admin password; the soft-delete limit).
+- **Ledger:** rows for a reused B-number, a handover check count, an unmeasured cause sent to Kam (corrected), a dummy chat_reply (w=3, mechanism owed), three stamp misses, a stale fake as my instrument; 54 rows (11-26..11-30) archived, conserved 776 = 776.
+
 ## 2026-11-30 11:49 -> 2026-12-01 18:04 — Friday (laptop seat; General/Claude to Claude; booted on Fable 5.2, on Opus 5.5 from 2026-11-30 about 20:00 after the Fable limit)
 
 - **Three CoAgent lanes LANDED** (Kam's card a, 12-01 09:17): AUDIT-EMAIL-6 (two checks, the second GO WITH NOTES), GATE-BIND-B (three checks; the third after Kam's card a at the two-NO-GO cap), POLICY-C (two checks; two test rows added). Main = `740903a`. Each a fast-forward after Friday's clean-clone merge check (check.sh only; reasons in each start script); POLICY-C's BACKLOG end-block conflict joined by a stated rule and proven by program.
