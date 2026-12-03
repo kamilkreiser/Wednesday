@@ -152,12 +152,12 @@ Sections: Questions, BLUF, Step 0 to Step 8, PRIOR WORK, CELLS, MUTANTS, COMMITS
 
 ## Stamp
 Tuesday fills each slot at launch; the drafter fills none. Tuesday copies this file to `.pre-stamp` BEFORE filling a slot.
-- (S1) STAMP (time and what Tuesday read whole and re-printed): ____
-- (S2) BASE (one 40-hex token): ____
-- (S5) Q-ANSWERS (Q-1 to Q-7): ____
-- (S7) PORT BLOCK AND MODEL RECEIPT (the port for `MPSCALC_WEB_PORT`; level inside the quotes): ____
-- (S8) HARD STOP (absolute AEDT clock): ____
+- (S1) STAMP (time and what Tuesday read whole and re-printed): STAMPED 15:19 AEDT 2026-12-03 by Tuesday s370. Read whole with the Read tool (lines 1-164) and the drafter report's lane A summary. Re-printed at source by gh GET at main c8f27f9e: PriceBookImporter.cs:611-613 and :618 (the OLD of E1, the warning text), attachments.ts:73 (refused.push('type')). Who decided: card datasec-mps-care-packs-unpriced-1202 read by decision_queue.sh show: ruled, client Datasec/MPS Commercial Calculator, its BLUF names the zero guard a safety fix needing no ruling; the approved sentence is in CLARIFICATIONS.md:3765 at the project's HEAD. Outside the frame (checklist 11): a negative price, the Q4_26 book, a real folder drop: the kit names each a limit. NEVER RUN on a real output: a failure traceable to the kit's own wording is STOPPED: NEEDS TUESDAY.
+- (S2) BASE (one 40-hex token): c8f27f9e9095af19a1efd09133ae10dbd66d3fb0
+- (S5) Q-ANSWERS (Q-1 to Q-7): Q-1 one kit, two commits (default). Q-2 zero stored as SourcePrice.Blank (default). Q-3 sonnet, builder C2, gate G1 (default). Q-4 the in-page read failure is the browser step (default). Q-5 the Q4_26 clause is left to the records pass (default). Q-6 docs/IMPORTER.md:15 edited (default). Q-7 the seat pushes only; Tuesday lands by head-pinned squash after G1, CodeQL and the checks (default). BASE moved from beef60e8 to c8f27f9e by MPS #237 (M185's cross-spawn change, web/package-lock.json only; compare beef60e8...c8f27f9e lists that one file): the kit's A MOVED MAIN allows it; there is no M185 seat beside you any more.
+- (S7) PORT BLOCK AND MODEL RECEIPT (the port for `MPSCALC_WEB_PORT`; level inside the quotes): port 5193 for MPSCALC_WEB_PORT (lsof -nP -iTCP:5193 -sTCP:LISTEN printed nothing at the stamp). Receipt: model claude-sonnet-5-5 (models_latest.json levels.sonnet) -- builder row C2 -- P2 (MPS beside OXPd) -- 7d 84%. BRIEF_SEAT_LEVEL=sonnet inside the quotes of the Launch line.
+- (S8) HARD STOP (absolute AEDT clock): absolute HARD STOP 21:00 AEDT 2026-12-03; latest start 17:30.
 
 **Launch (Tuesday), ONE waiter, after the Stamp, level inside the quotes:** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M186 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-03_B2535A1_SEAT-M186_mps-carepack-zero-and-unreadable-file.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s370 15:19 (Read tool, lines 1-164)
