@@ -1,0 +1,23 @@
+TITLE: OXPd server docs: both Graph keys judged at the Graph client or Entra wiring; panel routes' summary names its pages
+BODY:
+BLUF: documentation only. Two rows of the Server README's settings table and one class summary in the panel routes are made true to the code; no code line, test, project or build file changes.
+
+What changed:
+- src/Datasec.Suite.Server/README.md: the `Suite:Graph:Cloud` and `Suite:Graph:BaseAddress` rows now say each key is judged at the first use of the Graph client or of the Entra wiring, whichever comes first. The Entra wiring asks for the Graph resource's `.default` scope of the configured cloud (Composition/LibraryWiring.cs:157, :173-174), which reads the cloud and, for `Custom`, the base address, and refuses by the key's own name (:85, :95, :110; and :140 when no authority is set).
+- src/Datasec.Suite.Server/Panel/PanelRoutes.cs: the class summary names the pages the routes render (the launcher; OneDrive's browse, scan and print pages, each at the device's profile; the sign-out question and the signed-out page; the error page) in place of "the landed pages". Doc comment only: the file with its `///` lines removed is identical; 807 -> 809 lines.
+
+What was measured:
+- Branch push run 47045831019 at this head: linux, windows, rules and secret-scan all success. linux total 4639 (4635 succeeded, 4 skipped, 0 failed), windows total 4639 (4618 succeeded, 21 skipped, 0 failed), equal to main's before the change (4639 + 0); 0 warnings, 0 errors on both legs; GUARD clean (40 / 41 files); Ran 149 tests, floor 149; RULES clean (1081 files).
+- The change's own census: before, 3 old texts and 0 new; after, 0 old and 3 new; a planted old row fires (rc 1).
+- Page census over the routes (every `<Name>Page.<Member>` mention): 8 render calls over 7 pages, all 7 named in the summary and nothing else.
+- The branch's two files are untouched on main since its base, and main's newer commit touches neither them nor LibraryWiring.cs, so the merge is file-disjoint.
+
+What is NOT addressed:
+- The build does not check doc-comment cross-references (no GenerateDocumentationFile); the summary's `PanelPaths` and `PanelSessions.CookieName` references are unchanged from main and resolve by reading, not by a compiler check.
+- The Panel module README and BrowsePage sentences of the same review wait for the panel docs change in flight.
+- Whether the `.default` scope combines with the base scopes in one Entra request remains unmeasured (the README's and code summary's own words).
+- CodeQL is read on this pull request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(end of body)
+MIN-CHECKS: 8
