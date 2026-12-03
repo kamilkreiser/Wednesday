@@ -1,0 +1,35 @@
+TITLE: OXPd Universal Print: Print-URI refuses spaces and control characters; reader refusals pinned; leave line made true
+LAND: squash, --match-head-commit b718c0e6c435506aaf15f039b515f50d5a230d92, --min-checks 8
+BODY:
+BLUF: Print-URI now refuses a document address holding a space or an ASCII control character before it parses it, so
+the address it judges is the address it writes. A new cell pins the answer reader's refusals of the optional
+attributes and the password pair. Two summaries and the list-error page's leave line now say only what is true.
+
+What changed (8 files modified, 0 added; 79 lines added, 7 removed):
+- `IppRequestBuilder.PrintUri`: an address holding any character at or below space, or DEL, is refused with the same
+  ArgumentException on `documentUri`, before `Uri.TryCreate`; its parameter text says so.
+- `IppFetchedJob`: the `CreatableAttributes` text says what the reader keeps (the job group's attributes on the
+  creatable list, in wire order).
+- The list-error page's "If you leave the device" line now reads "No print job is released from this page." The page
+  holds no form and only GET links. The `HeldJobsPage` summary and the app README stop saying "the jobs stay held".
+- Tests: U20 (5 rows) for the Print-URI refusal; U21 (12 rows) pins every Malformed branch of the optional reads and the
+  password pair; landed U11's one list item follows the new sentence. No other landed assertion changed.
+
+Measured:
+- Red proofs (new tests, product at the base): U20's four refused rows and U11 red (UniversalPrint tests Total 516,
+  Failed 4; Panel.UniversalPrint tests Total 37, Failed 1). System.Uri accepted all four refused rows before this change.
+- Head: UniversalPrint tests Total 516 (499 + 17), Failed 0; Panel.UniversalPrint tests Total 37, Failed 0; whole
+  solution total 4668, failed 0 (local, after the rebase onto the current main).
+- Mutants: 9 of 9 MATCH, each red only on the row that decides it.
+- Hosted push run 47059141670, attempt 1: linux and windows total 4668 (4651 + 17), failed 0, skipped 4 and 21;
+  guards 40/38 and 41/39 files clean; rules 1081 files clean, unit tests 149 of floor 149; secret scan clean, planted
+  controls fired.
+
+Not addressed:
+- A non-ASCII control or space character (for example U+0085 or U+00A0) in the path still passes the new refusal and is
+  written as given. No cell holds DEL. Both are for a follow-up.
+- Whether the host's GET of the pick page releases nothing; a row's Print button submitting the ticked jobs; the hold
+  period of a held job; a device's own parse of the document address. All belong to later lanes or are not measured.
+- CodeQL runs on the pull request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
