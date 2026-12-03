@@ -1,0 +1,65 @@
+LANDING SHEET B2550 (gate reviewer, read-only; facts printed from the seat's evidence and my own GETs, 2026-12-03 ~16:50 AEDT)
+
+Repo:  datasecau/Reporting_Dashboard_Au
+Base:  main (b16d08e00fce2dc8d1b6e55dc8b9d6796f9e43b4 at my read; compare ahead 2 behind 0)
+Head:  b2535a2/nl2-kept-link-identity = 6aa451018cbf6b6f294660d72c2e6b042252036b
+
+TITLE:
+RD-1079 RD-1076: erasure clears a kept link only when the run removed that same link; a new link at its name (Linux inode reuse) or a swap during the run is carried
+
+BODY:
+## What this carries (two commits, merged as they are)
+
+- `59cdd357` RD-1079 RD-1076 (`backend/dataErasure.js` 53 added and 2 removed lines, and two new test files):
+  - `_keptLinkEntry` records `keptLinkBorn` (the digits of lstat's nanosecond birth time) beside `keptLink`, only when the file system reports one. `keptLink` is still the plain lstat's key.
+  - `_snapshotKeptLinks` keeps the key only when a prior with `keptLinkBorn` finds a link born at that same time. An entry without one is judged by device:inode and file type, as before.
+  - The store loop and the copy loop note each symbolic link just before they unlink it (`_noteRemovedLink`). `_confirmKeptLinksRemoved`, run immediately before the unchanged `_settleKeptLinks` call, keeps a snapshot key only when this run removed, at that name, a symbolic link with the kept key and (when recorded) the kept birth time.
+  - `_settleKeptLinks` copies `keptLinkBorn` into a carried entry. Its clear test and its texts are unchanged.
+  - Before this, on ext4 a NEW dangling link made at the kept name took the freed inode number and was certified `purged` (RD-1079), and a kept link swapped during the run after the snapshot was certified `purged` (RD-1076).
+- `6aa45101` suite counts 6911 tests in 448 suites, written by the project's own command.
+- No new unlink, no link followed, no read beyond a name the purge already visits. `backend/server.js` is unchanged (`withholdOutsidePaths` sees `keptLinkBorn` as digits, never a path).
+
+## Tests
+
+- rd1079-a (5 cells; the shipped functions lifted): N1, N2 and N5 red before the change; N3 and N4 controls.
+- rd1076-a (5 cells; the purge itself): W1, W2 and W3 red before the change; W4 and W5 controls.
+- Four lane mutants: MB caught on N1 and N5, ME on N2, MC on W1, W2 and W3, MS on N1 and N5. All 38 erasure neighbour files are green.
+- On real Linux (`node:24-bookworm`, an ext4 docker volume, kernel 7.0.14-linuxkit aarch64):
+  - A new dangling link at the name took the freed inode number in 20 of 20 rounds.
+  - The link's birth time was above zero 20 of 20 times, with 0 ties at a 0 ms and at a 10 ms gap.
+  - BASE certified `purged` on the RD-1079 shape and on all three RD-1076 swaps; this change carries each with the same key and birth time.
+  - Mutant MT (a removed regular file accepted) was caught only by the old-form swap case.
+- Local whole suite: `VERDICT: PASS - 6911/6911 tests passed across 448 suites`, in both the Linux shape and plain.
+- Local CodeQL over `b16d08e0..6aa45101`: rc 0, KEPT high+ 0, NEW 0. gitleaks: no leaks found.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` to main (lines 3-9). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93). It expects exactly 6911/448 on the merge ref. This is the first hosted Linux run of the two new test files.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every push and pull request (lines 8-12). The branch push run is green. This pull request changes no dependency.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (lines 31-37).
+- **CodeQL** runs from the repository's default setup.
+- **arm-ttk** does not run here: its `pull_request` trigger is limited to `azure-marketplace/**` and its own files (lines 16-28).
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `backend/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-33).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91), and that variable is not set: the repository variables list reads total 0. So both jobs skip.
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- An entry written without a birth time (by an earlier build, or on a file system that reports none) keeps the device:inode rule, so on ext4 a new link reusing its inode still clears it. No run converts such an entry once its link is gone.
+- A link re-made within one birth-time tick; a replacement between a loop's own lstat and its unlink; a kept link inside a directory store or at an interrupted-write sibling; musl, x86_64 and network shares.
+
+(end of body)
+
+GATE FACTS FOR TUESDAY (not part of the body)
+- Gate: GATE B2550: GO WITH FINDINGS @ 6aa4510 (VERDICT.md beside this file; findings F-1..F-3 Minor, test pinning and measurement scope, no product defect).
+- MIN CHECKS: 8. Read from the last merged NexusAI PR, 291: check runs on its head 097b2de5 total_count 8, all `completed success` (CodeQL, scan, build, audit-production-deps x2, Analyze python / javascript-typescript / actions). PR 290's head also read 8, with one audit failure on the branch push. Land only when the PR head shows at least 8 runs, all green, including build and CodeQL.
+- At my read K had 1 check run (audit-production-deps, success, push). No PR is open. HOLD 23 stands until the PR's build and CodeQL are green.
+- Deploy: repository variables total_count 0 (I read `actions/variables` myself). deploy-demo.yml's newest three runs (of 293) are b16d08e0, 15e5c1c0 and f2981bd1, all push, all skipped.
+- Landing rule: never squash, never rebase (CLARIFICATIONS.md:2067), so merge by merge commit pinned to K.
+
+LANDING:
+gh pr merge <n> --merge --match-head-commit 6aa451018cbf6b6f294660d72c2e6b042252036b
