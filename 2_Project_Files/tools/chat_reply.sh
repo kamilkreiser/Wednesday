@@ -144,6 +144,12 @@ while [ $# -gt 1 ]; do
 done
 MSG="${1:-}"
 [ -n "$MSG" ] || { echo "chat_reply: empty message refused" >&2; exit 2; }
+# 2026-12-04 s376 (ledger w=4 REGRESSION, write-verb-to-probe): `chat_reply.sh --project Datasec "x" --dry-run` POSTED "x"
+# to the live board; the unknown flag after the message was silently ignored. Now: any argument after the message, a
+# message that starts with "--", or a message under 4 characters is REFUSED rc 2 with nothing written. There is no dry run.
+[ $# -le 1 ] || { echo "chat_reply: REFUSED rc 2 — unexpected argument(s) after the message: ${*:2} (there is no --dry-run; nothing written)" >&2; exit 2; }
+case "$MSG" in --*) echo "chat_reply: REFUSED rc 2 — message starts with -- (an unknown flag?): $MSG (nothing written)" >&2; exit 2 ;; esac
+[ "${#MSG}" -ge 4 ] || { echo "chat_reply: REFUSED rc 2 — message under 4 characters looks like a probe (nothing written)" >&2; exit 2; }
 # ADVISORY (ledger w=4, 2026-09-18): flag unmeasured ABSENCE claims before they reach Kam. Never blocks,
 # never changes the exit code. Arms: 2_Project_Files/tests/absence_claim_check_arms.sh
 # 2026-11-25 (Kam 11:47, "this is not a small oversight"): THIS ONE IS NOW A REFUSAL, not advice. A flagged absence claim blocks
