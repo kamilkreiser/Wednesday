@@ -1,0 +1,57 @@
+## What changed
+
+Three of the approved common panel pages, as pure renderers in the landed shell (rendering only: no route, no form, no
+input, no secret, no sign-in surface). 9 added files, 0 modified:
+
+- `src/Datasec.Suite.Panel/Apps/Common/`: `CommonViews.cs` (views and enums), `CommonStrings.cs` (32 texts),
+  `CommonLayout.cs` (landed app names, failed rows per profile 1 / 4 / 6, guide tips), `UploadResultPage.cs` (C4),
+  `InformationPage.cs` (C5), `AppGuidePage.cs` (C6), `README.md`.
+- `tests/Datasec.Suite.Panel.Common.Tests/`: `CommonPageTests.cs` (cells P01 to P18) and `PageScan.cs` (a byte-for-byte copy
+  of `tests/Datasec.Suite.Panel.Tests/PageScan.cs`, sha256 af120ffc71e5bc08733e43fc2dec9c5cc50cce56ff49de63201b2c48aee786ab).
+
+C4, the upload result: the final state only. A card with the landed status tag (Done when no item failed, Error when none
+was uploaded, else Warning) and the count line, then one row per failed item with its name (shortened and encoded) and
+its cause in a full and a short form; Done to a panel path. OneDrive, SharePoint and Teams only; more failed items than
+the profile fits is TooManyEntries.
+
+C5, information: the application version (digits and dots, two to four parts), service connectivity and cloud
+availability on separate lines, each status the host's measured value or Not checked; no example marks; Close.
+
+C6, the app guide: Apps first, then each app's controls by the label the app's own pages write (read from the landed
+strings, so a renamed control renames its tip), then Sign out; no gesture; Close.
+
+## Cells, mutants and runs
+
+- 18 new cells, 36 new cases. Lane test executable `Total: 37, Failed: 0` (was 1). `Datasec.Suite.Panel.Tests`
+  `Total: 167, Failed: 0`, unchanged; its secrets census reads the new public types (no public property is added).
+- Red proof: with the new source folder moved away the test project fails to build with only CS0103 / CS0246 / CS0234
+  naming the new types and namespace.
+- 12 mutants over the product code (tag rules, row cap, Compact row count, app refusal, empty-result refusal, cause text,
+  name encoding, version rule, Not checked word, a guide label, the Close link): `MUTANTS: 12 of 12 MATCH, 12 of 12 undone
+  equal`, each red in its expected cell.
+- Local whole solution `total: 4850, failed: 0`; locked restore with every lock file unchanged; four publishes with
+  release guards clean (48 / 46 / 49 / 47 files); `Ran 152 tests`; `RULES: clean (1112 files)`.
+- Hosted push run 47282268161 on this head: linux, windows, rules and secret-scan all success; `total: 4850` on both legs,
+  `failed: 0`, skipped 4 / 21, guards 48 / 46 / 49 / 47, `Ran 152 tests`, `RULES: clean (1112 files)`.
+- Review: read-only review of the diff against main d9d44cbd, the mutant definitions and logs, and the hosted run by GET.
+  CodeQL is this pull request's check.
+
+## Limits and outside the frame
+
+- Not built: scan options, scan preview, print preview and options, the PDF encryption page; C4's Retry, in-progress
+  form and listing of uploaded items; C5's Open-source licences and how the host measures the statuses; paging of the
+  guide; the host routes of these pages.
+- The fit is the design system's px, measured on no device; sizes are provisional.
+- The module README's Not built line (`src/Datasec.Suite.Panel/README.md`) still names scan settings and print options:
+  a docs follow-up.
+
+## Review findings (no Blocker, no Major)
+
+- Minor: the Mailflow and Universal Print guides tip Refresh at every profile, but those Refresh links are hidden on
+  Compact (`.p-c .no-c`). Disposition: follow-up for the next guide round; the cells pin equal content at every profile.
+- Minor: when every failed item is Not confirmed and none uploaded, the card shows Error and "0 of N uploaded" although
+  the outcome is unknown; the row text hedges correctly. Disposition: follow-up with the host that fills the view.
+- Info: "try again" in the Not confirmed cause names no control (no Retry is drawn); an unused copied test helper;
+  unchecked int addition of host-given counts. No action.
+
+Generated with [Claude Code](https://claude.com/claude-code)
