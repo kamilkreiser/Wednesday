@@ -1,0 +1,47 @@
+## What changed
+- `build/release_guard.py`: rule G3 also fires on four formats the guard does not read inside:
+  - lzma-alone: a properties byte below 225, a dictionary of 2^n or 3 x 2^(n-1) from 4 KiB, and a size that is unknown or below 2^48
+  - zlib in a file that holds a byte other than printable ASCII, tab, CR or LF
+  - an ISO 9660 image: CD001 at 0x8001, 0x8801 or 0x9001
+  - a .NET single-file bundle, compressed or not: the host's bundle marker with a non-zero header offset in the 8 bytes before it
+
+  A plain host (8 zero bytes before the marker) stays clean. The Limits paragraph is rewritten. The new clauses only add G3 findings; no file that was a finding before becomes clean.
+- `build/repo_rules.py`: docstring only. The Limits name R6's by-design refusals of five plain YAML spellings. No rule line changes.
+- `build/tests/test_release_followups.py`: three planted controls.
+  - K17: nine lzma-alone, zlib and ISO shapes fire; six near misses stay quiet.
+  - K18: four bundle shapes fire; two plain hosts and a text stay quiet.
+  - K19: pins R6's five refusals and three controls.
+- `.github/workflows/ci.yml`: one line, `FLOOR=149` -> `FLOOR=152`. The reviewed workflow fingerprint is unchanged and still matches.
+
+## Evidence
+- **Unit tests** (`python3 -I -B -m unittest discover -s build/tests`): 152 tests, OK. On the base tree: 149, OK.
+- **Red first:** the new cells over the base guard give 3 failures, exactly the floor cell, K17 and K18. K19 is green at base by design: it pins today's behaviour.
+- **Mutants:** 13 frozen single-line mutants of the product code, each run against the whole suite: 13 of 13 red exactly as expected, 13 of 13 restored byte-equal. A further 11 reviewer mutants: 6 killed, 5 survive (see Findings).
+- **False-finding scan:** the base guard and this guard over 362 framework-dependent publish folders (9873 files, the largest 2 MB; `--edition oxpd1` on the edition folders):
+  - SAME 362, DIFF 0, and no finding from this guard.
+  - Control: a folder with one planted zlib file was clean under base and printed `GUARD: G3 planted.zz` here.
+- **Further reach:** the four new checks fire on 0 of 754 files in the .NET 10.0.15 host and runtime packs, and on 0 of 3658 files of a .NET 10 SDK. The bundle marker occurs in 13 of those files, each after 8 zero bytes.
+- **Hosted push run** on this commit: linux, windows, rules and secret-scan each succeeded at attempt 1.
+  - linux: `total: 4786`, `GUARD: clean (48 files)`, `GUARD: clean (46 files; edition oxpd1)`
+  - windows: `total: 4786`, `GUARD: clean (49 files)`, `GUARD: clean (47 files; edition oxpd1)`
+  - rules: `UNIT-TEST FLOOR: ran 152, floor 152`, `RULES: clean (1099 files)`
+- **Instruments:** Python 3.14 scripts read the tarballs of this commit and its base, the publish folders and the saved job logs, read-only. GitHub reads were GET only.
+
+## Limits
+- Not seen by G3:
+  - brotli (no magic)
+  - zlib in a file of plain text
+  - lzma-alone with another dictionary form
+  - an archive appended after other bytes
+  - what is inside any archive that is no ZIP
+- A UTF-8 text that starts with two zlib-valid bytes (for example `x ` or `hb`) is a G3 finding. This fails closed and is named in the Limits.
+- No real single-file publish was run. That the SDK writes a non-zero header offset before the marker is general knowledge of the .NET host. K18 plants it.
+- No local .NET run. CodeQL runs on this pull request only.
+
+## Findings (none blocks this change)
+- **Minor: the zlib clause is under-pinned.** Mutants that drop FCHECK, drop the CINFO bound, drop tab and CR from the text set, or admit bytes 0x80-0xFF as text survive the suite. The last is a real weakening. Disposition: follow-up K17 rows (a UTF-8 text starting with zlib-valid bytes fires; a failing FCHECK or CINFO 8 stays quiet).
+- **Minor: the length guard of the lzma-alone check is unpinned.** Without it an empty file would raise. Disposition: a follow-up cell with an empty and a 1-byte file.
+- **Minor: the Limits are not a closed list of unseen formats.** Raw 2352-byte CD images, UDF-only images, VHD/VMDK/qcow2/DMG, LZO, LZ4 skippable frames, framed Snappy, ARJ and LHA are neither seen nor named. Disposition: one Limits sentence in a follow-up.
+- **Info: the bundle marker as a constant.** The SDK's `Microsoft.NET.HostModel.dll` carries the marker after 8 zero bytes and is clean. Any file that carries it otherwise fails closed.
+
+Generated with [Claude Code](https://claude.com/claude-code)
