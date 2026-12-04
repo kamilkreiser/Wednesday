@@ -165,14 +165,14 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 such lines (9 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): ____
-- BASE (code main, pull request 241 as Tuesday reads it, MPSCALC-121's state and comment count, the highest MPSCALC key): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- MOVE-121 (exactly `MOVE`, `STAY` or `NONE`; default NONE; MOVE posts C121 with -P4-MOVE then M121, STAY posts C121 with -P4-STAY and no move, NONE writes nothing on 121; the drafter proposes MOVE, Q-1): ____
-- V4-NOTES (exactly `ALL`, `LANDING` or `NONE`; default NONE; ALL = JT-1 then the five landing notes, LANDING = the five landing notes without JT-1; never a move; the drafter proposes ALL, Q-3): ____
-- MOVE-OLD (exactly `NONE`, `431`, `297` or `431 297`; default NONE; each named key gets its move note then its move; the drafter proposes NONE, Q-6): ____
-- Q-ANSWERS (Q-1 to Q-7 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): STAMPED 05:34 AEDT 2026-12-05 by Tuesday s396. Read whole: this kit (179 lines, one Read), THE TEXTS byte for byte (C7), the drafter report's Q-1 to Q-7. Re-read at source: card datasec-mps-group-size-changes-manual-line-1204 by `decision_queue.sh show`: status ruled (Datasec/MPS Commercial Calculator), choice b, ruled 2026-12-04 14:36:58, option b's label 'Refuse it for that user' and detail equal to JT1-P1's quoted detail (decisions.json read by program). NOT re-read by Tuesday: THE CHAIN, Jira state and the logs (the seat's Step 1 re-measures each and HOLDS on a difference).
+- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): now, until 07:30 AEDT 2026-12-05. Panes at the stamp: the coordinator, `Datasec/OXPd2-X259` (%1436, Jobs build, writes no Jira) and two shells; no pane name holds MPS.
+- BASE (code main, pull request 241 as Tuesday reads it, MPSCALC-121's state and comment count, the highest MPSCALC key): RELAYED from THE CHAIN and BLUF (1) (the drafter's reads 03:32 to 03:36): code main 604358bc; pull request 241 merged; MPSCALC-121 Backlog, 3 comments, last 41701; highest key MPSCALC-441. Not re-read by Tuesday; Step 1 and REFUSE 4/5 re-measure.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- MOVE-121 (exactly `MOVE`, `STAY` or `NONE`; default NONE; MOVE posts C121 with -P4-MOVE then M121, STAY posts C121 with -P4-STAY and no move, NONE writes nothing on 121; the drafter proposes MOVE, Q-1): MOVE
+- V4-NOTES (exactly `ALL`, `LANDING` or `NONE`; default NONE; ALL = JT-1 then the five landing notes, LANDING = the five landing notes without JT-1; never a move; the drafter proposes ALL, Q-3): ALL
+- MOVE-OLD (exactly `NONE`, `431`, `297` or `431 297`; default NONE; each named key gets its move note then its move; the drafter proposes NONE, Q-6): NONE
+- Q-ANSWERS (Q-1 to Q-7 of the drafter's report; defaults as the report says): Q-1 MOVE (Tuesday's reading under C-79; the seat's C121 check (i) to (vii) HOLDS it on any false). Q-2 default (no move of 434 to 438). Q-3 ALL (the ruling verified at the card, above). Q-4 default (no write on 440). Q-5 default (root records pass is a later kit). Q-6 NONE. Q-7 default (no gate; records only).
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): stamp clock + 75 minutes = 06:49 AEDT 2026-12-05 if launched at once; in every case the seat's own `<T0>` + 75 and no later than 07:30 + 75 = 08:45 AEDT 2026-12-05.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 05:34 AEDT 2026-12-05 by Tuesday s396 (179 lines, one Read, THE TEXTS byte for byte).
