@@ -1,0 +1,26 @@
+VERDICT B2622: GO
+
+# B2622 (tier G2, round 1 of 2): gate on X263's kit B2620C (owed item 330)
+
+## FOUND
+The edit is exactly what the kit froze. Live 05 `.md` sha256 a4466175f37fffa4254e40833a2767f314d19a85432b1008d86692b10d2907ce and `.pdf` e36e94a4c2ed0a14988770d4f789064026cb6d8b66244ff8dcfc477cee095d26 equal READY.manifest. Against the replaced bytes (`before/`, sha256 49eee915... md, 58aa68bf... pdf) one line differs (245). The restored sentence is back, line 312's claim is now literally true, the PDF carries the restored sentence once and the re-tensed one zero times. No defect found. Findings: none above Info.
+
+## TESTED (scope)
+Live .md and .pdf hashes; the line diff; the prefix claim; ASCII; PDF text, pages and fonts; mtimes in Design/; the STATUS deviations; semantic read of 05 lines 240-250 and 305-312, plus a grep of every "generation / not established" sentence.
+NOT tested: the PDF's look (page 15 image, B-COLOURS, the print HTML) beyond text, pages and fonts; the placement procedure (temp file, os.replace) which I read only from the STATUS; D-1 birth times (`stat -f %SB`); the kit tools' own controls re-run; BACKLOG tick (not part of this kit). The PDF match is by text of the whole document, not a pixel compare.
+
+## HOW (each command, controls)
+1. `shasum -a 256` of live .md and .pdf, and `head -2 READY.manifest`: live .md a4466175...07ce = manifest; live .pdf e36e94a4...5d26 = manifest. Control: `before/` copies hash to 49eee915... and 58aa68bf..., different, as expected.
+2. `diff before/...md live.md | grep -E '^[0-9]'` printed exactly `245c245` (4 diff lines total). Then python3 -I split on LF (313 parts both): differing lines [245]; difflib opcodes on line 245 printed only: 'wa'->'i' (col 776), insert ' still', delete ' on 2026-11-21'. That is the change "was not established on 2026-11-21 (C-39)." -> "is still not established (C-39).", nothing else on the line.
+3. python3 -I: every non-empty line of `05_readiness-to-build.pre-1205.md` must be a prefix of the same-numbered line of the file under test. Live: prefix fails [] (311 pre lines examined, including 1 blank, which is skipped). Control on `before/` .md: prefix fails [245], so it fires on the old file.
+4. python3 -I: bytes above 127 in live .md: 0. Control (live plus one planted 0xC3 byte): 1.
+5. `pdftotext` (whole document, newlines folded), counts of 'belongs to is still not established (C-39)' / 'belongs to was not established on 2026-11-21': live 1 / 0; control on `before/` .pdf 0 / 1 (fires the other way round). `pdfinfo`: Pages 19. `pdffonts` names: HPFormaDJROffice-Bold, HPFormaDJROffice-Regular, Menlo-Regular, Menlo-Bold (Menlo is the code-span font; the kit allows it).
+6. `find Design -newermt '2026-12-05 00:00:00'`: the directory itself, 05 .md (mtime 5 Dec 08:33:47), 05 .pdf (08:34:32), and `05_readiness-to-build.pre-1205.md` / `.pre-1205.pdf` (03:27, from the earlier documents pass, not X263: `ls -l` mtimes unchanged by this lane). Frame: non-recursive listing of `1_Project_Definition/Design/` by mtime, so it shows what was modified, not what was read; no subfolders there. `03_plan-of-attack-and-build.md` is 2 Dec 14:52 (not today). Nothing else in Design/ changed today. Instrument errors: none.
+7. Read STATUS D-1 to D-5 against the kit and the lane (see Finding 2).
+8. Read 05 lines 240-250 and 305-312 (sed), and grep -n -o for 'not established'.
+
+## Findings
+1. Info. 05:245 now reads "Which OXPd generation an M577 belongs to is still not established (C-39). **Updated 2026-12-05 ...**: established since: ... OXPd 1.x printer (FutureSmart 5) (C-190)". The old sentence is followed at once by the dated update, which is the document's own convention (as at 05:245 for the 2026-11-21 update, and 05:220 "is not established (C-39)" followed by its update, 05:289). No other sentence is made false: 05:245 earlier "has NOT been established: no source was opened for it" and 05:220 and 05:289 are the same kind of historical sentence with an update beside. 05:312 "each earlier sentence keeps its words as the record of what was known then" is true (check 3), and its closing "No other line of this document changed" still holds against the pre-1205 copy (hunks 220, 245, 290, 310a311,312 per the STATUS; I did not re-diff against `.pre-1205.md`, only check 3's prefix test).
+2. Info. Deviations. D-1 (P5, P6 read after Step 0 made seat's own files): the kit's step order is the cause, not the seat; its claim is consistent with the lane and the STATUS existing, and I did not verify the birth times. D-2 (ASCII by python): equal to my check 4. D-3 (`.tools/b2620c-x263/chrome-profile/`, 36 entries, made by X256's program inside the seat's own lane): in the owned partition, no defect. D-4 (lsof no live control): honest, weaker evidence is disclosed; the live .md was found at its stamped hash at placing per STATUS and now matches. D-5 (joined shell lines): process only. None hides a defect.
+3. Info. The STATUS reads "Details" row `P5/P6` as "yes"; read as "yes for the state before Step 0". That is how D-1 states it; no change to the result.
+4. Info. The item 330 BACKLOG tick is owed to a records pass (kit: not done here); item 330 still reads open and is not part of this verdict.
