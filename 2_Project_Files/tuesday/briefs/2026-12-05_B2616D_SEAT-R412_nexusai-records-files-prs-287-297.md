@@ -180,12 +180,12 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 8 such lines (7 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): ____
-- BASE (code main, `CLARIFICATIONS.md` size and sha256 prefix and highest section, `HISTORY.md` at main lines and sha256 prefix, the RD highest key, as Tuesday reads them): ____
-- RECORDS (exactly `WRITE` or `HOLD`; default HOLD; the CLARIFICATIONS.md append; the drafter proposes WRITE): ____
-- HISTORY (exactly `WRITE` or `HOLD`; default HOLD; the history branch; the drafter proposes WRITE): ____
-- Q-ANSWERS (Q-1 to Q-8 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 120 minutes; no write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): stamped by Tuesday s399 at 2026-12-05 06:49:41 AEDT. Kit read WHOLE with the Read tool (lines 1-192, two pages) and the drafter report whole. Re-printed at source: the drafter's facts.out 'ROWS 89 PASS 89 DIFF 0', facts_planted.out 'ROWS 89 PASS 87 DIFF 2', quotes.out 'ROWS 36 FOUND 35' (last lines). Transport (Q-4) tested by Tuesday 06:47: the one-command GIT_SSH_COMMAND with the project's own 3_Access_Keys/github_deploy_rw (path only), ls-remote rc 0 answering d9800db37d3c3bf94519a5f427689a7777786be7. Fence note: the drafter listed file NAMES in NexusAI's 3_Access_Keys/ (no content read); Tuesday's judgement: no secret was read; a later kit tests the one named key with test -f and never lists that folder.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): NOW. Panes at the stamp: %0 tuesday;%1353 ;%1354 ; No pane name holds NexusAI (R406's pane %1445 was closed 06:15 by s398); the unnamed panes are not NexusAI seats.
+- BASE (code main, `CLARIFICATIONS.md` size and sha256 prefix and highest section, `HISTORY.md` at main lines and sha256 prefix, the RD highest key, as Tuesday reads them): read by Tuesday 06:48:33: main d9800db37d3c3bf94519a5f427689a7777786be7, open pull requests 0; CLARIFICATIONS.md 1120177 bytes, sha256 prefix 196011e57afb7967, last section '## 125. Added' at line 3403, last entry C-356; HISTORY.md at d9800db3 (raw GET) 10721 lines, sha256 prefix 63dfed961fb9664d. RD highest key NOT re-read by Tuesday (the drafter's 06:18 read: RD-1081); the seat's facts rows F84/F85 re-read it at Step 1.
+- RECORDS (exactly `WRITE` or `HOLD`; default HOLD; the CLARIFICATIONS.md append; the drafter proposes WRITE): WRITE
+- HISTORY (exactly `WRITE` or `HOLD`; default HOLD; the history branch; the drafter proposes WRITE): WRITE
+- Q-ANSWERS (Q-1 to Q-8 of the drafter's report; defaults as the report says): every default KEPT, each Tuesday's decision as coordinator: Q-1 all Jira passes since section 125; Q-2 no JIRA.md or BACKLOG.md line; Q-3 eight entries as grouped; Q-4 the one-command transport (tested working by Tuesday, see STAMP); Q-5 no ticket for 288; Q-6 no gate; Q-7 stamp + 120 minutes; Q-8 launch now (R406 pane closed). Tuesday lands nothing on NexusAI main while R412 runs.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 120 minutes; no write from 15 minutes before it): 2026-12-05 08:49 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s399, lines 1-192 with the Read tool)
