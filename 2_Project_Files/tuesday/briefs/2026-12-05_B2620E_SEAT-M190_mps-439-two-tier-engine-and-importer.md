@@ -138,13 +138,13 @@ Sections: Questions, BLUF, Step 0 to Step 8, PRIOR WORK, CELLS, MUTANTS, COMMIT,
 
 ## Stamp
 Tuesday fills each slot at launch; the drafter fills none. Tuesday copies this file to `.pre-stamp` BEFORE filling a slot.
-- (S1) STAMP (time and what Tuesday read whole and re-printed): ____
-- (S2) BASE (one 40-hex token): ____
-- (S4) HEADER TEXTS (only if Q-6's alternative is taken; else "Q-6 default"): ____
-- (S5) Q-ANSWERS (Q-1 to Q-8): ____
-- (S7) MODEL RECEIPT (level inside the quotes; no port is used): ____
-- (S8) HARD STOP (absolute AEDT clock): ____
+- (S1) STAMP (time and what Tuesday read whole and re-printed): 10:37 by Tuesday s406: kit read WHOLE with the Read tool (151 lines) and the drafter report read whole; re-printed at S2 by gh contents GET: Records.cs:39-44 (the `_ => ScalePrice` arm), WorkbookRules.cs:12-18 (10, 20, Standalone), QuoteCalculator.cs:257-261 (TierForPool), SynnexBook.cs:107-109 (StartsWith Core/Grow/Scale), InputHash.cs:20-25: each as the kit states. MPS main by gh GET = S2, open PRs 0 (`[]`); M190 in the project Briefs folder 0; B2620 ANSWER files in tuesday/briefs 0. Card datasec-mps-scale-plus-pool-1202 by decision_queue.sh show: status ruled, choice 'a', 2026-12-02T15:45:25. The NAMES CARD already exists: datasec-mps-two-tier-names-1205 (posted by Tuesday s404; status open, choice None at this stamp): your names.txt feeds Tuesday's update of it; the merge waits on it.
+- (S2) BASE (one 40-hex token): 604358bcadfd24e2c464ed835c6375a0afe9eb95
+- (S4) HEADER TEXTS (only if Q-6's alternative is taken; else "Q-6 default"): Q-6 default
+- (S5) Q-ANSWERS (Q-1 to Q-8): Tuesday takes every default: Q-1 engine, importer and docs only, API and contract half a follow-up; Q-2 build Scale/ScalePlus, push, merge HELD for the names card (datasec-mps-two-tier-names-1205, open); Q-3 Standalone under two tiers = Scale; Q-4 an override naming a missing tier is Blocking, Scale applies Scale, no Scale Plus override value; Q-5 model on SourceVersion, omitted from JSON when three-tier, engine version strings unchanged; Q-6 synthetic headers only (Price List `Scale`, `Scale Plus 40+`; model sheet `Scale`, `Scale Plus`), unknown header refused, A3 one-tier outside; Q-7 Opus, builder C3, gate G1; Q-8 care-pack agreement and colour panels read the two-tier cells, no zero care-pack guard here. These are Tuesday's choices as coordinator inside the 12-02 ruling, not the product owner's.
+- (S7) MODEL RECEIPT (level inside the quotes; no port is used): model: claude-opus-5-5 (models_latest.json checked 2026-12-05 10:33:57) -- model-routing.md row C3 (build on a money DESIGN surface) -- BRIEF_SEAT_LEVEL=opus inside the quotes -- weekly gauge 44% (usage_tuesday.json ts 2026-12-04T23:34:10Z) -- no port
+- (S8) HARD STOP (absolute AEDT clock): 2026-12-05 14:47 AEDT (Tuesday's stamp clock plus 250 minutes, by date -v+250M)
 
 **Launch (Tuesday), ONE waiter, after the Stamp, level inside the quotes:** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M190 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-05_B2620E_SEAT-M190_mps-439-two-tier-engine-and-importer.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 10:37 (Tuesday s406, Read tool, 151 lines)
