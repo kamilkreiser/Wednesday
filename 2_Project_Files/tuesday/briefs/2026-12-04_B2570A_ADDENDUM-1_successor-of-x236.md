@@ -1,0 +1,18 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2. B2570A ADDENDUM-1, 2026-12-04: you are the SUCCESSOR of SEAT-X236 on kit B2570A. You run under the same pane name (`Datasec/OXPd2-X236`), the same kit, the same model (Opus) and the same work. Your STATUS file is the channel, as the kit says.
+
+**Why.** The first X236 seat reached its context band. On ANSWER-2 it stopped at a safe boundary at 14:34 AEDT and wrote a HANDOVER. At that point Steps 0 to 4 were done. Step 5 was green on the build, both executables and the whole solution. Of the mutant run, two rows were done and the third was stopped with its undo run. Nothing is committed or pushed, and no process or slot of its own is left.
+
+**Read these whole first, in this order (all read-only):**
+1. The kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-04_B2570A_SEAT-X236_oxpd2-blank-body-fix.md`. It binds you in full except where this addendum says otherwise.
+2. The answers: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-04_B2570A_X236_ANSWER-1.md` and `..._ANSWER-2.md` (same folder). ANSWER-1 binds you. ANSWER-2's stop order was for the first seat only.
+3. The HANDOVER: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-04_B2570A_X236_HANDOVER.md`. Its Done, In hand, Next, the four Decisions and the three prepared files (with their sha256) bind you.
+4. The STATUS so far: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-04_B2570A_X236_STATUS.md`.
+
+**What this addendum changes (and nothing else):**
+- **Do NOT redo Step 0, Steps 1 to 4, or Step 5's build, executables and whole-solution run.** They are done and recorded. The STATUS file, the HANDOVER, the Step-0 kit copy and the lane folder `<project>/.tools/b2570a-x236` already exist ON PURPOSE. The kit's REFUSE line "`<lane>` exists and no HANDOVER file names it" is satisfied, because the HANDOVER names it.
+- **Before your first action, verify the handover at source, by program.** In `<lane>/clone`: HEAD is BASE `1f21ed82abcc179ed5009cf50c1edea5c938d76f`; the branch is `b2570a/x236-blank-body-fix`; `git status --porcelain` lists exactly the kit's nine paths. Tuesday read 9 rows and that HEAD at 14:37. Also check: origin has no `b2570a/*` ref; origin main is still BASE (if not, apply the kit's BASE RULE); the three prepared files' sha256 equal the HANDOVER's; `cmp` of ServerHost.cs, PanelRoutes.cs and SignInRoutes.cs against `<lane>/redproof/` is rc 0 for each; no lane process is alive; no `wave1-heavy.lock.d*` is held. On any difference: STOP and name it.
+- **Start from the HANDOVER's Next 1:** rebuild, because the binaries are a mutant build. Then run the mutant run WHOLE, all 8 rows, in a new keep folder `<lane>/keep2` (say so in STATUS). Then build and both executables once more with Failed 0, then Steps 6, 7, 8 and 9, exactly as the kit and the HANDOVER say. That includes `hosted3 --total 4786 --rules 1099` and the records step's `dry` before its `write`.
+- **Clocks:** the READY target becomes your own first `date` + 150 minutes, and the push becomes your first `date` + 125 minutes. HARD STOP is unchanged: 19:30 AEDT 2026-12-04. Context band and HANDOVER form are unchanged; a further successor would get ADDENDUM-2.
+- **Append to the existing STATUS; never rewrite what the first seat wrote.** Add a section headed SUCCESSOR that names this ADDENDUM-1, your start clock and your handover verification. Record this addendum under ADDENDA READ.
+
+**Last line exactly as the kit's STATUS section says** (READY form `READY B2570A-X236: <sha40> | C-<n>`).
