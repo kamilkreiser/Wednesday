@@ -1,0 +1,31 @@
+## What changed
+- `build/release_guard.py`: one sentence added to the module docstring's Limits (lines 76-79). The formats named there are not a closed list: G3 does not check the magic of other formats (raw 2352-byte-sector or UDF-only disc images, virtual disk images, LZO, LZ4 skippable frames, framed Snappy, ARJ, LHA). No code line changed: `ast.dump` of the file with the module docstring dropped is equal before and after.
+- `build/tests/test_release_followups.py`: two new planted cells and two docstring lines; every existing cell is byte-equal.
+  - K20 `test_k20_g3_zlib_reads_its_text_set_check_bits_and_window_bound`. A zlib-headed text holding a UTF-8 letter, or a lone 0xFF, is a G3 finding. A text with a tab, or with CR LF, stays clean. A binary file whose two-byte head fails the check bits stays clean, and so does one whose window field is 8.
+  - K21 `test_k21_g3_an_empty_and_a_one_byte_file_are_judged_clean`. An empty file and two one-byte files give exit 0 and `GUARD: clean (3 files)`.
+- `.github/workflows/ci.yml`: `FLOOR=152` -> `FLOOR=154` (line 253), the only line changed. `REVIEWED_WORKFLOW` and both job fingerprints still match the file.
+
+## Evidence
+- Unit tests (`python3 -I -B -m unittest discover -s build/tests`): `Ran 154 tests`, `OK`.
+- Red first: the new test file on the old tree fails only the floor cell (`FAILED (failures=1)`). K20 and K21 are green on the unchanged guard code because they pin today's behaviour; the mutants below are what turn them red.
+- Mutants, whole suite per row, file restored after each: 7 of 7 frozen rows match their expected red set.
+  - Text set widened to 0x80-0xFF, tab dropped, CR dropped, check bits ignored, window bound ignored: each reds K20.
+  - The lzma-alone length check removed: reds K21 with an `IndexError`.
+  - The zlib length check removed: reds K21 and three existing cells.
+- An independent review re-ran the old survivor mutants (each now red) and 21 mutants of its own. It also ran 14 synthetic heads of the formats the new sentence names: each is judged clean, while a control LZ4 frame and an ISO bridge image fire G3.
+- Hosted push run `47289623348` on `33cbdcfc`: `linux`, `windows`, `rules` and `secret-scan` each completed success.
+  - linux: `GUARD: clean (48 files)`, `GUARD: clean (46 files; edition oxpd1)`, `total: 4850` twice
+  - windows: `GUARD: clean (49 files)`, `GUARD: clean (47 files; edition oxpd1)`, `total: 4850` twice
+  - rules: `Ran 154 tests`, `UNIT-TEST FLOOR: ran 154, floor 154`, `RULES: clean (1112 files)`
+  - `GUARD: G` 0 in both legs
+
+## Limits
+- No dotnet build or publish was run locally; no .NET file changed. The publish folders' guard verdicts cannot move, because no guard code changed.
+- CodeQL has not run yet; it runs on this pull request.
+- The format magics are synthetic heads built from the formats' public descriptions, not real images.
+
+## Findings
+- Minor (non-blocking, recorded): K20 pins the zlib text set at a few points. A narrower widening survives the whole suite: admitting only 0x80-0xBF, only 0xC3, 0x00, 0x0B/0x0C or 0x7F as text. Each would make G3 miss more zlib files, though a real deflate stream is very unlikely to avoid every byte outside such a set. A per-byte cell is the follow-up when this clause is next touched.
+- Info (recorded): a silent `try/except` around the per-file judgement would not be caught by any cell. It is not part of this change.
+
+Generated with [Claude Code](https://claude.com/claude-code)

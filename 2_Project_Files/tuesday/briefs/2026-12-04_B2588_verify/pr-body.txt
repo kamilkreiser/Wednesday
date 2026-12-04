@@ -1,0 +1,41 @@
+## What changed
+
+Seven files under `src/Datasec.Suite.Panel/Apps/Common/` and `tests/Datasec.Suite.Panel.Common.Tests/`, all modified, none added:
+
+- App guide (C6): each tip carries whether its control is shown on Compact. The Mailflow and Universal Print Refresh links are written `hb no-c` and hidden on Compact by `.p-c .no-c { display: none; }`; their tips are now written `<p class="tx no-c">`, so each tip hides exactly where its link does. Every other tip stays `<p class="tx">`; the guide's markup is the same at every profile.
+- Upload result (C4): an item the service did not confirm is counted apart. With at least one such item the card reads "Finished: {0} of {1} confirmed as uploaded, {2} failed, {3} not confirmed.", the row's kind is "Unconfirmed" and its causes "Not confirmed: the service did not confirm the upload; check the place before you try again" / "Not confirmed". The tag is Error only when nothing was uploaded and no item is unconfirmed, else Warning. No text says an unconfirmed file was saved or was not. A result with only known failures reads exactly as before.
+- Result view: `ArgumentOutOfRangeException.ThrowIfGreaterThan(uploaded, int.MaxValue - failed.Count)` refuses a count of all items past the largest int; `int.MaxValue` with no failed item is accepted.
+- The common README states both rules. The unused `Classes` test helper is now called by a new cell.
+- No public type or property, route, package, project reference or shared panel file changes.
+
+## Cells
+
+18 -> 20 cells, 36 -> 40 cases. Changed: P03 (5 rows with a reason column: known failures pin the old answers, unconfirmed rows the new), P04 (the NotConfirmed causes), P06 (the int.MaxValue refusal and its accepted contrast), P12 (a hidden-on-Compact column), P16 (34 keys). New: P19 (on Compact only the two Refresh tips carry `no-c`; the shell writes none; the stylesheet rule is present), P20 (mixed, unknown-only and a known-only control).
+
+Red first: with only the test edits applied, the lane's test executable printed `Total: 41, Failed: 9`, exactly the changed and new cases. Green: `Total: 41, Failed: 0`; `Datasec.Suite.Panel.Tests` `Total: 167, Failed: 0` (equal to the base); the local whole solution `total: 4854, failed: 0, skipped: 4`.
+
+## Mutants
+
+17 mutants (12 carried, 2 of them re-stated for the new tag rule and row switch; 5 new for the unconfirmed tag, line and kind, the int guard and the Refresh mark). Each was applied, built, run against the lane's test project and undone: `MUTANTS: 17 of 17 MATCH, 17 of 17 undone equal`. Each run's log carries the expected cells' failures with stack-trace lines in the head test source (for example the int guard's mutant fails only the new `int.MaxValue` assertion). A separate compile pass built all 17 with rc 0 and undid each.
+
+## Hosted result
+
+Push run on this head, attempt 1, completed success: linux and windows `total: 4854` twice each, `failed: 0`, skipped 4 / 21, release guards clean (48 / 46 and 49 / 47 files); rules `Ran 152 tests`, unit-test floor 152, `RULES: clean (1112 files)`; secret-scan clean with its planted controls firing; no CELL-WATCH line. Read by the GitHub API (run and check-runs) and the job logs.
+
+## Limits
+
+- No build, test or mutant was re-run by the reviewer; the results above are read from the run logs and the hosted run.
+- CodeQL is this pull request's check, not run locally.
+- A real panel browser honouring `display: none` is not measured; the Refresh link and its tip share one rule.
+- Whether the host can tell an unconfirmed upload apart is the host's concern; no host is built for these pages.
+
+## Findings and dispositions
+
+- Minor: the work ran past its planned context budget without recording a handover point. Process only; every step's logs are complete; no file change.
+- Info: the pre-commit checks ran while the last local whole-solution run was still in flight; they read the staged tree, which equals this commit. No action.
+- Info: the per-mutant build logs are quiet and do not show the compiler ran by themselves; each mutant's test run proves it. No action.
+- Info: two counts in the work plan (added lines, README lines) were off; the committed files equal the planned ones byte for byte. No action.
+- Info: the local restore and publish flags are not echoed in the logs; lock files are unchanged and the hosted locked restore is green. No action.
+- Carried, no action: the cause text "check the place before you try again" names no control; the page draws no Retry.
+
+Generated with [Claude Code](https://claude.com/claude-code)
