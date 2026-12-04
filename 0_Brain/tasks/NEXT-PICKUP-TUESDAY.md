@@ -75,6 +75,10 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 1a1. **LANE E LANDED: PR 13 squash-merged, main = `f01b907e90a72b69386b0184653e6693bd857348`** (one parent 5bb1418c, tree 014d6221 = B1877's measured merge). Pre-merge: retrigger MATCH, 8 checks success, merge-ref linux/windows 1392/0, rules 443, csharp analysis 0, alerts 0. OWED: main's push-run read (hosted.py --total 1392 --rules 443, s307 background) + alerts; board line to Kam; then lane T (B1863) stamped against f01b907e and the firmware card delivered into it. Every later lane's base is f01b907e.
 **DELTA 1348 item 1's FIRST JOB is DONE by s311 (after 23:50): main c480a0c8 push run `HOSTED c480a0c8...: PASS` at 1662 (windows skipped 21, RULES 530), csharp/python/actions 0, alerts 0; Kam told (bf-3c3a7318e657). Start at item 2.**
 
+**🔴🔴🔴 DELTA 1980 — s396 (after the 05:42 note line). READ FIRST. DELTA 1979 below stands except as updated here.**
+1. **PR 181 LANDED** (gate B2614 GO WITH FINDINGS; m1 OWED to the next OXPd records pass: the PageScan.cs copies in the Panel, Hub, Common and UniversalPrint test projects still say 'ahead ... by div'). **main = `d34e499c380b67df1906aa4cae70f14553761281`** (one parent 4842d543, tree = head's). main_checks_wait armed by s396 (dies with it: if no board line for d34e499c exists, run `main_checks_wait.sh datasecau/OXPd_2 d34e499c... 7 30 60` and post the board line). OXPd landings use `pr_checks_wait.sh ... --min-checks 8`.
+2. X259 LIVE %1436 (its BASE is 4842d543; 181's landing is NOT a STOP for it: disjoint paths). R407 LIVE %1439. Next free B-number **B2615**.
+
 **🔴🔴🔴 DELTA 1979 — s396 70% CHECKPOINT (ctx 71%; after the 05:36 note line). READ FIRST: THE WHOLE LIVE LIST. DELTA 1978 below stands except as updated here.**
 1. Gate B2614 (PR 181): as DELTA 1978 item 1 (still running in session at this write; RE-COMMISSION if its VERDICT.md is absent after a rotation).
 2. X259 LIVE %1436: as DELTA 1978 item 2.
