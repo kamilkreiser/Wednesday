@@ -118,13 +118,13 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy has 9 such lines (8 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs; whether C296 is on RD-1064): ____
-- BASE (code main, pull request 296's merge commit, RD-1014's and RD-1064's state and comment counts as Tuesday reads them): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- COMMENT-1014 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST, Q-1): ____
-- COMMENT-1064 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST; posts only if THE W2 CHECK is true): ____
-- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): Tuesday s387 (Opus 5.5), stamped 22:08 AEDT Fri 2026-12-04. Tuesday read this kit whole with the Read tool (131 lines, one page) and the drafter report's Q-1 to Q-5 (lines 84-102); THE TEXTS (C1014-P1..P4, C1064-P1, P2) read whole and approved byte for byte as written. Re-printed at source by Tuesday: all 41 rows of pointers.tsv (sha256 prefix 790b63b9ce24cbd5) checked by program against an INDEPENDENT tarball of main b3305881 (lane B's drafter's, fleet/state/s386/d2591B/M): 41 PASS, 0 DIFF; the planted row (E08 at line 8057) read DIFF as it must. RD-1014 by Jira GET (To Do, summary names printer host names in data-arg). Note for the seat: lane B (seat N220, launched 22:01) now fixes the quote half of feedback-admin.js line 91 as well; W1's 'named here only' and P2's 'not decided by this note' stay true as written (this note decides nothing), so the texts are posted unchanged.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs; whether C296 is on RD-1064): now. NexusAI panes at the stamp (tmux list-panes -a, @cockpit_name): only %1388 Datasec/NexusAI-N220 (kit B2591B, the code fix; writes no Jira). Seat R402's pane %1379 was CLOSED by Tuesday through pane_close.sh after its READY (rc 0); no R399 pane is open. C296 IS on RD-1064: comment 41723, created 2026-12-04T22:06:30, holds LAND-296-1064-04DEC (Tuesday's GET of all RD-1064 comments at the stamp).
+- BASE (code main, pull request 296's merge commit, RD-1014's and RD-1064's state and comment counts as Tuesday reads them): read by Tuesday at the stamp (gh api -X GET under NexusAI's GH_CONFIG_DIR, 22:08:15 by date in the same command): main b33058810396feeea18d36ce74198a893775a315; pulls/296 merged true, merge_commit_sha b33058810396feeea18d36ce74198a893775a315 (main has not moved past M). RD-1014: To Do, 5 comments (41437, 41493, 41577, 41591, 41606), none holding ATTRHOST-296-1014-04DEC, renderDrumStatus or renderPrinterStatusConsumables. RD-1064: Testing (moved by seat R402), 2 comments (41721 C295, 41723 C296), none holding REVIEW-296-1064-04DEC.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- COMMENT-1014 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST, Q-1): POST
+- COMMENT-1064 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST; posts only if THE W2 CHECK is true): POST
+- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): Q-1 YES, RD-1014, no create (Tuesday confirmed it by Jira GET). Q-2 launch now, after R402's READY and pane close (C296 is on RD-1064, so W2's gate can pass). Q-3 named in W1 only, as the drafter's default; the quote half is being fixed by lane B, the javascript: scheme is a separate later ticket (Tuesday's). Q-4 Minor, as the review graded it. Q-5 JIRA WRITE, COMMENT-1014 POST, COMMENT-1064 POST, hard stop = stamp clock + 75 minutes. Each is Tuesday's call on the drafter's default.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): 23:20 AEDT Fri 2026-12-04 (no Jira write from 23:05)
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE: Tuesday s387 read this kit whole with the Read tool, one page, at 22:08
