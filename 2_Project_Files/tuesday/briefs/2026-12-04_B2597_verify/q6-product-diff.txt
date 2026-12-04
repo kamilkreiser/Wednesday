@@ -1,0 +1,57 @@
+diff --git a/scripts/verify-expected-counts.json b/scripts/verify-expected-counts.json
+index 7c9b358..1d1d408 100644
+--- a/scripts/verify-expected-counts.json
++++ b/scripts/verify-expected-counts.json
+@@ -1,6 +1,6 @@
+ {
+   "_why": "RD-291 / QA pass 21 F-10. This file IS the CI gate's expectation. It is committed so that any change to the size of the suite appears as a reviewable line in a diff — that visibility, not the friction of updating it, is the protection. A decrease means tests were lost, skipped, or never ran. Regenerate with: npm run verify -- --maxWorkers=2 --update-counts (RD-561: the worker argument is mandatory)",
+-  "_updated": "2026-12-04T08:44:42.291Z",
+-  "tests": 6979,
+-  "suites": 453
++  "_updated": "2026-12-04T11:34:19.563Z",
++  "tests": 6986,
++  "suites": 454
+ }
+diff --git a/static/js/feedback-admin.js b/static/js/feedback-admin.js
+index cc13287..49a2e31 100644
+--- a/static/js/feedback-admin.js
++++ b/static/js/feedback-admin.js
+@@ -32,6 +32,7 @@
+     const CLARITY_LABELS = { pending: 'Pending', needs_info: 'Needs Info', clear: 'Clear' };
+ 
+     function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
++    function escAttr(s) { return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+     function fmtBytes(n) {
+       if (!n && n !== 0) return '';
+       if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+@@ -88,7 +89,7 @@
+         `#${item.id} · ${item.created_by || 'anonymous'} · ${fmtDate(item.created_at)}`;
+       document.getElementById('fbDetailDesc').textContent = item.description || '(no description)';
+       document.getElementById('fbDetailPage').innerHTML = item.page_url
+-        ? `<i class="bi bi-link-45deg me-1"></i>Page: <a href="${esc(item.page_url)}" target="_blank">${esc(item.page_url)}</a>` : '';
++        ? `<i class="bi bi-link-45deg me-1"></i>Page: <a href="${escAttr(item.page_url)}" target="_blank">${esc(item.page_url)}</a>` : '';
+       document.getElementById('fbDetailTriage').innerHTML = item.triage_notes
+         ? `<i class="bi bi-robot me-1"></i>Triage: <span class="text-muted">${esc(item.triage_notes)}</span>` : '';
+       /* RD-116: attachments. An upload nobody can retrieve is not "working",
+diff --git a/static/js/index.js b/static/js/index.js
+index 0a6480c..a458c19 100644
+--- a/static/js/index.js
++++ b/static/js/index.js
+@@ -8022,7 +8022,7 @@
+                     const realMag = realPct('Magenta');
+                     const realYel = realPct('Yellow');
+ 
+-                    return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(printer.printerHostName || '') + '">' +
++                    return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeAttrValue(printer.printerHostName || '') + '">' +
+                         '<td><span class="status-indicator online"></span>' + escapeHtml(printer.printerHostName || '-') + ' <i class="bi bi-info-circle text-muted ms-1 small" title="Click row for printer details"></i></td>' +
+                         '<td>' + escapeHtml(printer.printerModelNo || '-') + '</td>' +
+                         _renderTonerCell(realBlk != null ? realBlk : printer.tonerCartridgeBlackPercent,   est.black,   'black') +
+@@ -8055,7 +8055,7 @@
+                     const d = drums.find(x => x.colour === col);
+                     return d ? d.percent : null;
+                 };
+-                return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(s.hostname) + '">' +
++                return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeAttrValue(s.hostname) + '">' +
+                     '<td><span class="status-indicator online"></span>' + escapeHtml(s.hostname) + ' <i class="bi bi-info-circle text-muted ms-1 small" title="Click row for printer details"></i></td>' +
+                     '<td>' + escapeHtml(s.device?.modelName || '-') + '</td>' +
+                     _renderTonerCell(get('Black'),   null, 'black') +

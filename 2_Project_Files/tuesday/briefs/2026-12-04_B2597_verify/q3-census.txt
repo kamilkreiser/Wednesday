@@ -1,0 +1,58 @@
+# frozen attrscan2591.py (sha256 7773cafa...) at HEAD
+ATTRSCAN helper=escapeHtml calls=146 attr-hits=0
+ATTRSCAN helper=escapeAttrValue calls=13 attr-hits=12
+ATTRSCAN helper=esc calls=7 attr-hits=0
+ATTRSCAN helper=escAttr calls=2 attr-hits=1
+CONTROLS PASS
+# at BASE (positive control)
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/index.js:8025:138 concat data-arg q=" | return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(printer.printerHostName || '') + '">' +
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/index.js:8058:134 concat data-arg q=" | return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(s.hostname) + '">' +
+ATTRSCAN helper=escapeHtml calls=148 attr-hits=2
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/feedback-admin.js:91:66 template href q=" | ? `<i class="bi bi-link-45deg me-1"></i>Page: <a href="${esc(item.page_url)}" target="_blank">${esc(item.page_url)}</a>` : '';
+ATTRSCAN helper=esc calls=7 attr-hits=1
+# gate wide_scan.py (12-line literal reconstruction + HTML tokenizer state; dq, sq, unquoted)
+WIDESCAN helper=escapeHtml file=index.js calls=146 attr-hits=0
+WIDESCAN helper=esc file=feedback-admin.js calls=7 attr-hits=0
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/index.js:8025 state=dq | return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(printer.printerHostName || '') + '">' +
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/index.js:8058 state=dq | return '<tr class="printer-row-clickable" data-csp-action="click" data-csp-fn="openPrinterDetailModal" data-arg="' + escapeHtml(s.hostname) + '">' +
+WIDESCAN helper=escapeHtml file=index.js calls=148 attr-hits=2
+/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s388/g2597/trees/base/static/js/feedback-admin.js:91 state=dq | ? `<i class="bi bi-link-45deg me-1"></i>Page: <a href="${esc(item.page_url)}" target="_blank">${esc(item.page_url)}</a>` : '';
+WIDESCAN helper=esc file=feedback-admin.js calls=7 attr-hits=1
+WIDESCAN helper=escapeAttrValue file=index.js calls=13 attr-hits=11
+# indirect: escapeHtml results stored in a const, every use
+3603:            const safeText = escapeHtml(text);
+3606:            let lines = safeText.split('\n');
+5370:            const userFilterHtml = escapeHtml(userFilter);
+5371:            const dateLabelHtml = escapeHtml(dateLabel);
+5373:            let titleSuffix = '';
+5375:                titleSuffix = ` (${userFilterHtml} - ${dateLabelHtml})`;
+5377:                titleSuffix = ` (${userFilterHtml})`;
+5379:                titleSuffix = ` (${dateLabelHtml})`;
+5450:                        <small class="text-muted">${dateLabelHtml}${(from && to) ? ` — ${escapeHtml(span)}` : ''}. No print or scan records fall in this window, so there are no figures to report for it. This is not a zero: it is an absence.</small>
+5461:                        <div class="metric-label">Total Usage Cost${titleSuffix}</div>
+5471:                        <div class="metric-label">Print Jobs${titleSuffix}</div>
+5478:                        <div class="metric-label">Average Print per User${titleSuffix}</div>
+5485:                        <div class="metric-label">Scan Jobs${titleSuffix}</div>
+5496:                        <small class="text-muted">${userFilterHtml}</small>
+6265:            const safeName = escapeHtml(userName == null ? 'Unknown' : userName);
+6267:            return `<span${cls}>${safeName}</span>` +
+# every data-arg in index.js at HEAD
+2967:data-arg='${dataId}'>
+3207:data-arg='${dataId}' class="btn btn-sm btn-outline-pri
+3210:data-arg='${dataId}' class="btn btn-sm btn-outline-sec
+3237:data-arg='${responseId}' class="btn btn-sm btn-outline
+3240:data-arg='${responseId}' class="btn btn-sm btn-outline
+3565:data-arg='${responseId}' class="btn btn-sm btn-outline
+3568:data-arg='${responseId}' class="btn btn-sm btn-outline
+5658:data-arg="${escapeAttrValue(u.userName)}" title="View 
+5795:data-arg="${escapeAttrValue(row.printer)}">
+6270:data-arg="${escapeAttrValue(userName == null ? 'Unknow
+7463:data-arg="${escapeAttrValue(c.host)}">
+7485:data-arg="${escapeAttrValue(s.hostname)}">
+8025:data-arg="' + escapeAttrValue(printer.printerHostName 
+8058:data-arg="' + escapeAttrValue(s.hostname) + '">' +
+# outside the frame: raw interpolation in feedback-admin.js render() (probe_render.js)
+status "open" -> elements with data-g2597: 0 | img: 0
+status "x\"><img src=x data-g2597>" -> elements with data-g2597: 2 | img: 2
+priority "x\" data-g2597=\"1" -> elements with data-g2597: 1 | img: 0
+clarity_status "<b data-g2597>x</b>" -> elements with data-g2597: 1 | img: 0

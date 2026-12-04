@@ -1,0 +1,26 @@
+5e764f26318b94c41d970335ea636ac4a208b7b2
+RD-1014: a value inside a double-quoted attribute stays one attribute
+
+Two printer rows in static/js/index.js (renderPrinterStatusConsumables and
+renderDrumStatus) wrote the printer host name into the row's data-arg
+attribute through escapeHtml, and the feedback admin page
+(static/js/feedback-admin.js, showDetail) wrote a feedback item's page address
+into its link's href through esc. Both helpers leave a double quote as it is,
+so a value holding one ended the attribute and added attributes of its own.
+
+The two rows now write the host name through index.js's escapeAttrValue
+(added for RD-861), the helper every other data-arg in that file already
+uses. feedback-admin.js gains escAttr beside esc (the same body over esc) and
+the href goes through it; the link text stays esc. escapeHtml and esc
+themselves, and every place that writes these values as text, are unchanged.
+
+Test: __tests__/attribute-values-stay-one-attribute.test.js, 7 cells. Q1 to
+Q3 plant a value holding a double quote in each place and read back one
+attribute holding the whole value and no added attribute; each fails before
+the change and fails again when its own line is put back. K1 to K4 show that
+ordinary values (with an apostrophe and an ampersand), values holding markup
+in the text, and escapeHtml itself read exactly as before.
+----
+877ae78c30b47807d7f96614b680b8223450b080
+RD-1014: suite counts 6986 tests in 454 suites, written by the project's own command
+----
