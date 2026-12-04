@@ -1,0 +1,25 @@
+Sat  5 Dec 2026 09:49:57 AEDT
+runner: tools/shim.js (drafter B2620D's plain-node runner, cmp below), Node v26.13.0, jsdom/expect/jest-mock required read-only from the seat clone; NOT jest
+shim cmp rc=0
+test file sha256 9edf04ac8c4e32f45f98382c75aa1adc7ba96c61466a8eee95ef1b7763240a78 blob d9dc0ad7452f52cfc0bbd9d9d6426ba0e0557b97
+mutants (tools/mutate.py, one exact replacement over the head file, count 1 each, node --check rc 0 each):
+ M1 6736 escapeHtml(j.sizeDisplay) -> j.sizeDisplay (= seat M1)
+ M2 6738 escapeHtml(j.mode) -> j.mode (= seat M2)
+ M3 6736 -> String(j.sizeDisplay).replace(/</g,"&lt;") (half escape: < only)
+ M4 6738 -> String(j.mode).replace(/</g,"&lt;")
+ M5 6736 double escape
+ M6 6738 writes j.sizeDisplay (wrong value)
+head blob 996c4e35ef4bd9fa95d3cac07f1680c6db363e58 : CELLS 6 FAILED -
+base blob a458c19cb39497b9b5c4e12af5694487292f4dfb : CELLS 6 FAILED D1,D2
+M1 blob 5c50b5103c7c1b11bf44e1e011f689ad566485f6 : CELLS 6 FAILED D1
+M2 blob f210fabef3e84fde6f9f152a12db229c5985c961 : CELLS 6 FAILED D2
+M3 blob d9935e25e3836b5d1d398ddfa7bc5f37c5e08e8c : CELLS 6 FAILED -
+M4 blob 027ef388d96adda448062ef06f61d9e4588f29db : CELLS 6 FAILED -
+M5 blob 6c8c8095ee6b3cf4b4ef10a5a1b4998402086a44 : CELLS 6 FAILED D1,K2
+M6 blob 986de727006cc63265dd2ab2e4e00b85a1e90630 : CELLS 6 FAILED D2,K1,K2
+## probe.js over M3 (size cell half escape), the F2 control
+BAD size value="a&amp;b" tds=10 rows=1 tbodyElems=16(ref 16) text="a&b" want="a&amp;b"
+BAD size value="a&lt;b" tds=10 rows=1 tbodyElems=16(ref 16) text="a<b" want="a&lt;b"
+BAD size value="a&quot;b" tds=10 rows=1 tbodyElems=16(ref 16) text="a\"b" want="a&quot;b"
+BAD size value="a&#039;b" tds=10 rows=1 tbodyElems=16(ref 16) text="a'b" want="a&#039;b"
+PROBE values 28 bad size 4 bad mode 0

@@ -1,0 +1,24 @@
+2b0db1389b8251d693e4f024fca0ce7ac5277d4c parents=a03cad6b82fd025a7f4a1f6b607935b94db15c90 author==committer email: true
+RD-1080: the job table writes a job's media size and scan destination as text
+
+renderJobTable in static/js/index.js wrote two text fields of each job into
+the job table with no text helper: the size cell (for a print job,
+processMediaSize returns the media size as it came when it matches no known
+size) and the mode cell (for a scan job, the scan destination, else the scan
+method). A value holding markup was written into the page as HTML.
+
+Both cells now go through the file's escapeHtml where they are written, as
+the status, printer and sheets cells of the same row already do (RD-1064).
+escapeHtml itself and every other cell of the row are unchanged.
+
+Test: __tests__/rd1080-job-table-size-and-mode-are-text.test.js, 6 cells.
+D1 and D2 plant markup in the media size of a print job and in the scan
+destination of a scan job and read each cell back as text with no element
+added; each fails before the change and fails again when its own line is
+put back. K1 to K4 show that ordinary sizes and destinations (each fallback
+included), values holding an ampersand and quotes, the other cells of the
+row, and escapeHtml itself read exactly as before.
+----
+626e17894148114e3407e6eeed9fd179ab58490b parents=2b0db1389b8251d693e4f024fca0ce7ac5277d4c author==committer email: true
+RD-1080: suite counts 6992 tests in 455 suites, written by the project's own command
+----

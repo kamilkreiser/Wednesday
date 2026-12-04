@@ -1,0 +1,67 @@
+Sat  5 Dec 2026 09:49:47 AEDT
+frame: renderJobTable row template (from "const allJobRows = data.map(j => `" to its closing "`);"), every ${...}; one template serves both the print and the scan branch of updateJobTable
+instrument: tools/census.py (below); classes: escaped = starts escapeHtml( or userNameWithInfo(; raw = anything else
+## head
+frame lines 6728-6741
+6730 raw j.time
+6731 escaped userNameWithInfo(j.userName, j.userClass)
+6732 raw j.type === 'Print' ? 'bg-primary' : 'bg-info'
+6732 raw j.type
+6733 raw j.statusBadge
+6733 escaped escapeHtml(j.jobStatus)
+6734 escaped escapeHtml(j.printer)
+6735 escaped escapeHtml(j.sheetsDisplay)
+6736 escaped escapeHtml(j.sizeDisplay)
+6737 raw j.ecoMode
+6738 escaped escapeHtml(j.mode)
+6739 raw j.costDisplay
+interpolations 12 raw 6
+## base
+frame lines 6728-6741
+6730 raw j.time
+6731 escaped userNameWithInfo(j.userName, j.userClass)
+6732 raw j.type === 'Print' ? 'bg-primary' : 'bg-info'
+6732 raw j.type
+6733 raw j.statusBadge
+6733 escaped escapeHtml(j.jobStatus)
+6734 escaped escapeHtml(j.printer)
+6735 escaped escapeHtml(j.sheetsDisplay)
+6736 raw j.sizeDisplay
+6737 raw j.ecoMode
+6738 raw j.mode
+6739 raw j.costDisplay
+interpolations 12 raw 8
+## positive control: BASE reads raw 8 (the two sites 6736, 6738 among them); HEAD raw 6
+## each HEAD raw value traced to its assignment (read, index.js at head):
+6565: ...filteredPrintJobs.map(job => ({...job, type: 'Print'})),
+6566: ...filteredScanJobs.map(job => ({...job, type: 'Scan'}))
+6633: const time = timeDateObj.toLocaleString();
+6642: let statusBadge = 'bg-secondary';
+6645: statusBadge = 'bg-success';
+6647: statusBadge = 'bg-danger';
+6649: statusBadge = 'bg-warning';
+6651: 
+6658: ecoMode = job.econoMode === true || job.econoMode === 'true' ? 'Yes' : 'No';
+6659: mode = job.duplexSheetsUsed > job.simplexSheetsUsed ? 'Duplex' : 'Simplex';
+6660: costDisplay = `${costNum.toFixed(2)}`;
+6666: ecoMode = 'N/A';
+6668: costDisplay = `$${costNum.toFixed(2)}`;
+## calculateJobCost totalCost (4081-4100): products of numbers (scanPages * cost, mono*cost + color*cost, sheets*cost) -> number or NaN; toFixed(2) of a number
+## out of frame, read only: openUserDetail row template 6476-6483 (every data value via escapeHtml; j._type from the {...j,_type:"Print"|"Scan"} spread; cost toFixed); showUserInfoModal recent-jobs row 6419 (type is a literal).
+## census.py
+import re,sys
+src=open(sys.argv[1]).read().split('\n')
+# frame: renderJobTable's row template, from 'const allJobRows = data.map(j => `' to the closing '`);'
+st=[i for i,l in enumerate(src) if 'const allJobRows = data.map(j => `' in l]
+assert len(st)==1, st
+i=st[0]; j=i
+while '`);' not in src[j] or j==i: j+=1
+print(f"frame lines {i+1}-{j+1}")
+n=0; raw=[]
+for k in range(i,j+1):
+    for m in re.finditer(r'\$\{((?:[^{}]|\{[^{}]*\})*)\}', src[k]):
+        e=m.group(1).strip(); n+=1
+        cls='escaped' if re.match(r'(escapeHtml|userNameWithInfo)\(',e) else 'raw'
+        print(k+1,cls,e)
+        if cls=='raw': raw.append(e)
+print(f"interpolations {n} raw {len(raw)}")

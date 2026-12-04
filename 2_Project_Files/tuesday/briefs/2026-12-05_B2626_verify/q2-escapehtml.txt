@@ -1,0 +1,33 @@
+Sat  5 Dec 2026 09:49:37 AEDT
+## escapeHtml at head (index.js 112-118)
+        // HTML escape utility to prevent XSS
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+## every use of the two values at head (grep -n -E "sizeDisplay|mode" within updateJobTable/renderJobTable 6560-6745)
+6653:                 let sheetsNum, sheetsDisplay, sizeDisplay, ecoMode, mode, costDisplay;
+6657:                     sizeDisplay = processMediaSize(job.mediaSize);
+6659:                     mode = job.duplexSheetsUsed > job.simplexSheetsUsed ? 'Duplex' : 'Simplex';
+6665:                     sizeDisplay = fSize > 0 ? `${fSize.toFixed(2)} MB` : 'N/A';
+6667:                     mode = job.scanDestination || job.scanMethod || 'Digital';
+6682:                     sizeDisplay,
+6684:                     mode,
+6719:                         case 'size':    return cmp((a.sizeDisplay || '').toLowerCase(), (b.sizeDisplay || '').toLowerCase());
+6721:                         case 'mode':    return cmp((a.mode || '').toLowerCase(), (b.mode || '').toLowerCase());
+6736:                     <td>${escapeHtml(j.sizeDisplay)}</td>
+6738:                     <td>${escapeHtml(j.mode)}</td>
+## escapeHtml output over jsdom (the shipped body)
+"<" -> "&lt;"
+">" -> "&gt;"
+"&" -> "&amp;"
+"\"" -> "\""
+"'" -> "'"
+"a b" -> "a&nbsp;b"
+"<img src=x onerror=g()>" -> "&lt;img src=x onerror=g()&gt;"
+"</td>" -> "&lt;/td&gt;"
+null -> ""
+undefined -> ""
+0 -> "0"
