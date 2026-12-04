@@ -1,0 +1,25 @@
+RD-1064: the last dashboard counts read from the data are written as text
+
+Six places in static/js/index.js wrote a count read from the data into the
+page with no text helper, so a count that arrived as text was written as
+HTML. Where counts are added up, a text count was also joined on as text.
+Each now goes through the file's escapeHtml, as the other count cells of
+this ticket do:
+- updateUserTable, one user's breakdown: the sheets, the simplex and duplex
+  sheets, and the black, colour and total pixels; renderUserTable, the all
+  users rows: the sheets;
+- updateMetrics, the Total Impressions tile: its value and its simplex and
+  duplex line;
+- openUserDetail: the sheets of a job row;
+- renderJobTable: the sheets column of the job table;
+- displayRiskLevelResults: the total results in the high, medium and low
+  risk titles;
+- showFullResultsModal: the multiplier, the average daily, the maximum
+  single day, the ratio, and the days exceeding and total days.
+A number reads exactly as before, the grouped pixel figures included.
+
+Test: __tests__/rd1064-a-dashboard-count-fields-are-text.test.js gains
+twenty-five cells. D12 to D32 lift the shipped functions, plant a markup
+count and read each value back as text with no element added; each fails
+before the change and fails again when its own escape is taken out. K2 to K5
+show zero, other figures and the server ratio text unchanged.

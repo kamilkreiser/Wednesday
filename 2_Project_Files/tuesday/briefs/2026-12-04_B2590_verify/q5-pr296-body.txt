@@ -1,0 +1,67 @@
+Six places in static/js/index.js wrote a count read from the data into the
+page with no text helper, so a count that arrived as text was written as
+HTML. Where counts are added up, a text count was also joined on as text.
+Each now goes through the file's escapeHtml, as the other count cells of
+this ticket do:
+- updateUserTable, one user's breakdown: the sheets, the simplex and duplex
+  sheets, and the black, colour and total pixels; renderUserTable, the all
+  users rows: the sheets;
+- updateMetrics, the Total Impressions tile: its value and its simplex and
+  duplex line;
+- openUserDetail: the sheets of a job row;
+- renderJobTable: the sheets column of the job table;
+- displayRiskLevelResults: the total results in the high, medium and low
+  risk titles;
+- showFullResultsModal: the multiplier, the average daily, the maximum
+  single day, the ratio, and the days exceeding and total days.
+A number reads exactly as before, the grouped pixel figures included.
+
+Test: __tests__/rd1064-a-dashboard-count-fields-are-text.test.js gains
+twenty-five cells. D12 to D32 lift the shipped functions, plant a markup
+count and read each value back as text with no element added; each fails
+before the change and fails again when its own escape is taken out. K2 to K5
+show zero, other figures and the server ratio text unchanged.
+
+## Change shape (printed by pr_body_facts.py from GitHub compare)
+
+```
+# pr_body_facts — datasecau/Reporting_Dashboard_Au — source: compare 5ae33fff604324cf04b80bf4d1deec9c74b0da0c...c97d77a3b42d0f25525c26d0942dbd24af0e5754 (ahead 2 behind 0, merge-base 5ae33fff)
+FILES: 3 total, +218 -21
+  modified: 3 (2 product, 1 test)
+
+MODIFIED test __tests__/rd1064-a-dashboard-count-fields-are-text.test.js  +197 -0
+  +97 new lines 148-244 (inserted after old line 147)
+  +100 new lines 308-407 (inserted after old line 210)
+
+MODIFIED product scripts/verify-expected-counts.json  +2 -2
+  +2 new lines 3-4 replacing -2 old lines 3-4
+
+MODIFIED product static/js/index.js  +19 -19
+  +1 new lines 2928 replacing -1 old lines 2928
+  +1 new lines 2940 replacing -1 old lines 2940
+  +1 new lines 2945 replacing -1 old lines 2945
+  +1 new lines 2950 replacing -1 old lines 2950
+  +1 new lines 2955 replacing -1 old lines 2955
+  +1 new lines 5501 replacing -1 old lines 5501
+  +1 new lines 5503 replacing -1 old lines 5503
+  +1 new lines 5599 replacing -1 old lines 5599
+  +2 new lines 5604-5605 replacing -2 old lines 5604-5605
+  +3 new lines 5608-5610 replacing -3 old lines 5608-5610
+  +1 new lines 5663 replacing -1 old lines 5663
+  +1 new lines 6489 replacing -1 old lines 6489
+  +1 new lines 6735 replacing -1 old lines 6735
+  +1 new lines 9337 replacing -1 old lines 9337
+  +1 new lines 9343 replacing -1 old lines 9343
+  +1 new lines 9349 replacing -1 old lines 9349
+```
+
+## Local verification (from the seat STATUS)
+
+- Whole suite at the branch head: VERDICT: PASS — 6979/6979 tests passed across 453 suites (jest exit 0), linux-update run at the first commit and plain run at the head.
+- CodeQL local: RESULT rc 0 PASS (KEPT high+ 0, NEW high+ 0).
+- Second commit: suite counts 6954 -> 6979 tests, 453 suites, written by the project's own command.
+
+Not measured: a real browser; whether any feed sends a count as text.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
