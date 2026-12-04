@@ -165,16 +165,16 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 12 such lines (11 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs; whether pull request 296 has merged): ____
-- BASE (code main, pull requests 295 and 296 as Tuesday reads them, RD-1064's state and comment count, the RD highest key): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- COMMENT-295 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST): ____
-- CREATE-JOBTEXT (exactly `NEW` or `NONE`; default NONE; the drafter proposes NEW): ____
-- COMMENT-296 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST; posts only if 296 is merged at the seat's GET): ____
-- MOVE-1064 (exactly `TESTING`, `DONE` or `NONE`; default NONE; the drafter proposes TESTING, Q-1): ____
-- GATE-296 (a path to the VERDICT.md of a gate on pull request 296's head, or `NONE`; default NONE; needed only for DONE, Q-2): ____
-- Q-ANSWERS (Q-1 to Q-8 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): Tuesday s385 read the kit whole with the Read tool (181 lines, THE TEXTS byte-read: T4-P1, T2-SUMMARY, T2-P1..P8, T1-P1, T1-P2 approved as written) at 21:19; PR 296 merge re-read by gh pr view (receipt fleet/state/s385/r296.txt).
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs; whether pull request 296 has merged): now; panes at the stamp: %0 tuesday;%1353 ;%1354 ; no pane name holds NexusAI (no R399 pane); pull request 296 MERGED 2026-12-04T10:17:23Z (gh pr view).
+- BASE (code main, pull requests 295 and 296 as Tuesday reads them, RD-1064's state and comment count, the RD highest key): code main b3305881 = PR 296's merge commit b3305881 (parents 5ae33fff + c97d77a3), the one commit past 5ae33fff that REFUSE 5 allows; PR 295 merged 5ae33fff (drafter's GET, unchanged); PR 296 head c97d77a3, merged; RD-1064 state, comment count and the RD highest key are the drafter's 20:16-20:21 reads (To Do, 0 comments, key > RD-1079 0), NOT re-read by Tuesday: the seat re-reads them at Steps 1 and 2.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- COMMENT-295 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST): POST
+- CREATE-JOBTEXT (exactly `NEW` or `NONE`; default NONE; the drafter proposes NEW): NEW
+- COMMENT-296 (exactly `POST` or `NONE`; default NONE; the drafter proposes POST; posts only if 296 is merged at the seat's GET): POST
+- MOVE-1064 (exactly `TESTING`, `DONE` or `NONE`; default NONE; the drafter proposes TESTING, Q-1): TESTING
+- GATE-296 (a path to the VERDICT.md of a gate on pull request 296's head, or `NONE`; default NONE; needed only for DONE, Q-2): NONE
+- Q-ANSWERS (Q-1 to Q-8 of the drafter's report; defaults as the report says): Tuesday's defaults, not Kam's: Q-1 TESTING (NexusAI CLAUDE.md line 302: a code change moves to Testing); Q-2 no Done in this pass (G1 gate B2590 on PR 296 still running); Q-3 the JT-2 wording change accepted; Q-4 to Q-8 the drafter report's defaults, R402 never beside R399.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): 2026-12-04 22:49 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
