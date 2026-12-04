@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-04 07:14 from 298 lesson files (1,251,187 B). M 44 · MIXED 5 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 9 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-04 12:45 from 299 lesson files (1,252,526 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 1 · UNTAGGED 9 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (9) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md
 
@@ -8310,4 +8310,20 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - Recommend leaving it open only on a MEASURED cost: a figure, a risk class (production, money, irreversible, a client person's call), or a conflict with an earlier ruling of his. Never on an unmeasured "rare" or "may not matter". If the reason is unmeasured, say so on the card.
 - Put the extra round's cost on the card as a number: how many seats or rounds, rough time, and any box or money it touches.
 - This governs my recommendation only. Signature classes still pause for him, and the default (what happens if he does not answer) can stay the conservative one.
+
+
+## Every HP project uses the HP Forma DJR Office fonts by default; the HP style guide says which weight where
+`2026-12-04_hp-projects-default-to-hp-forma-fonts.md` · preference · 2026-12-04 · status: live · tier: P
+
+(no rules-shaped section — file included WHOLE)
+
+# Every HP project uses the HP Forma DJR Office fonts by default; the HP style guide says which weight where
+
+**Kam, verbatim:** *"here are the HP fonts.  Any HP project should use these as a default.  Please refer to the HP style guide as to which to use when."*
+
+**Rule.** When a brief, kit or review touches type in an HP project (Datasec work for HP: OXPd, HPSM-POC, MPS Calculator and any other HP-facing deliverable), the default font family is HP Forma DJR Office, from `0_Brain/reference/2026-12-04_hp-fonts/` (six files). Which weight or style goes where comes from the HP style guide, not my judgement; the brief names the guide by path. Read with [[2026-09-02_style-guides-never-mixed]]: these fonts are HP's and never go into another client's or Datasec's own non-HP work.
+
+**What this is not.** A rule for new and changed work. Retrofitting an existing shipped surface is a proposal with its cost (see [[2026-09-07_a-rule-for-creation-is-not-a-mandate-to-retrofit]]), unless Kam says so. HPSM-POC stays under his hold until 2026-12-10.
+
+**Open at writing:** where the HP style guide lives was not found by a name search on 2026-12-04 (s374); see the reference README.
 

@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-04 07:14 from 298 lesson files (1,250,977 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 22 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-04 12:45 from 299 lesson files (1,252,316 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8398,4 +8398,20 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - Recommend leaving it open only on a MEASURED cost: a figure, a risk class (production, money, irreversible, a client person's call), or a conflict with an earlier ruling of his. Never on an unmeasured "rare" or "may not matter". If the reason is unmeasured, say so on the card.
 - Put the extra round's cost on the card as a number: how many seats or rounds, rough time, and any box or money it touches.
 - This governs my recommendation only. Signature classes still pause for him, and the default (what happens if he does not answer) can stay the conservative one.
+
+
+## Every HP project uses the HP Forma DJR Office fonts by default; the HP style guide says which weight where
+`2026-12-04_hp-projects-default-to-hp-forma-fonts.md` · preference · 2026-12-04 · status: live
+
+(no rules-shaped section — file included WHOLE)
+
+# Every HP project uses the HP Forma DJR Office fonts by default; the HP style guide says which weight where
+
+**Kam, verbatim:** *"here are the HP fonts.  Any HP project should use these as a default.  Please refer to the HP style guide as to which to use when."*
+
+**Rule.** When a brief, kit or review touches type in an HP project (Datasec work for HP: OXPd, HPSM-POC, MPS Calculator and any other HP-facing deliverable), the default font family is HP Forma DJR Office, from `0_Brain/reference/2026-12-04_hp-fonts/` (six files). Which weight or style goes where comes from the HP style guide, not my judgement; the brief names the guide by path. Read with [[2026-09-02_style-guides-never-mixed]]: these fonts are HP's and never go into another client's or Datasec's own non-HP work.
+
+**What this is not.** A rule for new and changed work. Retrofitting an existing shipped surface is a proposal with its cost (see [[2026-09-07_a-rule-for-creation-is-not-a-mandate-to-retrofit]]), unless Kam says so. HPSM-POC stays under his hold until 2026-12-10.
+
+**Open at writing:** where the HP style guide lives was not found by a name search on 2026-12-04 (s374); see the reference README.
 
