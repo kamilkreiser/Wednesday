@@ -264,13 +264,13 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 such lines (8 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source, with the clock and the session): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): ____
-- BASE (MPS code main, root main and its newest heading, the three files' numstat against HEAD, the census, as Tuesday reads them): ____
-- RECORDS (exactly WRITE or HOLD; default HOLD; HOLD runs Steps 0 to 2 and writes nothing): ____
-- REC-MERGE (exactly FF or HOLD; default HOLD): ____
-- APPENDS (exactly CARRY or COMMIT; default CARRY; COMMIT needs RECORDS WRITE and REC-MERGE FF; the drafter's report Q-1 proposes COMMIT): ____
-- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes): ____
+- STAMP (what Tuesday read whole and re-printed at source, with the clock and the session): Tuesday s400 (Opus 5.5) read this kit WHOLE with the Read tool (276 lines, three pages) and the drafter report whole, 07:02. Re-printed at source: MPS code main, open PRs, pulls/242, gh identity kamilDatasec under the MPS GH_CONFIG_DIR; root main, numstat and the four record files' sha256 prefixes (3990ab974242a5d8, 07a1187d63a1f4f9, e395452a69a2a4c0, 16824e41ffbba0e2, each equal to THE CHAIN); newest heading C-210 at line 3839; card datasec-mps-group-size-changes-manual-line-1204 printed by decision_queue.sh show (client_project Datasec/MPS Commercial Calculator; choice b, ruled_ts 2026-12-04T14:36:58+11:00; option b label and detail equal, word for word, to the quotation in ENTRY-214). No card id is written into any text.
+- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): now. tmux list-panes -a: %0 tuesday, %1353 and %1354 unnamed; no pane name holds MPS (REFUSE 6 clear at the stamp; the seat re-reads it).
+- BASE (MPS code main, root main and its newest heading, the three files' numstat against HEAD, the census, as Tuesday reads them): MPS code main 604358bcadfd24e2c464ed835c6375a0afe9eb95 (gh api -X GET commits/main, the 07:01:54 command); open PRs 0; pulls/242 404. Root main = HEAD b9102fcbf0be90f2e86c21e258608e0c8704d2ad; git diff --numstat: BACKLOG.md 5001 0, JIRA.md 915 0, history.md 845 0; newest heading C-210 at line 3839. Census NOT re-read by Tuesday (the seat re-reads it at REFUSE 5; expected 273 and 168). df 675 GiB free.
+- RECORDS (exactly WRITE or HOLD; default HOLD; HOLD runs Steps 0 to 2 and writes nothing): WRITE
+- REC-MERGE (exactly FF or HOLD; default HOLD): FF
+- APPENDS (exactly CARRY or COMMIT; default CARRY; COMMIT needs RECORDS WRITE and REC-MERGE FF; the drafter's report Q-1 proposes COMMIT): COMMIT
+- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): Q-1 COMMIT (Tuesday's decision, taking the drafter's proposal): 6761 appended lines (about 1.5 MB, additions only, 0 removed, key-and-token scan 0) exist only as working-tree bytes in a repository with no remote; the append-and-commit-nothing form of kit B164 was a coordinator choice for several appenders at once, which REFUSE 6's one-writer rule now excludes; the MPS CLAUDE.md holds no rule against committing these files (grep commit: secrets and the local price-book store only). The next MPS records kit is drafted against a clean root status. Q-2 keep C-211. Q-3 keep the quotation as posted; the card was printed at the stamp and agrees (STAMP slot). Q-4 WRITE and FF. Q-5 no gate (records only, row G3). Q-6 hard stop as below.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes): 2026-12-05 08:32 AEDT (the stamp clock plus 90 minutes, computed by date -v+90M in the stamping command).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s400 07:02 (kit 276 lines whole, drafter report whole).
