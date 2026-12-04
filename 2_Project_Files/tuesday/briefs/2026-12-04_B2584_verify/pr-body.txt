@@ -1,0 +1,74 @@
+## What changed
+
+Two Universal Print panel screens, rendering only (no route, no host code, no stylesheet or script change):
+
+- **Your settings** (`AutoReleasePage`): one card with the auto release setting (On or Off), what it does in words
+  (not on Compact), and either "A change asks you to confirm." with a link to the confirmation, or, when the
+  administrator's policy sets it, "Set by your administrator. It cannot be changed here." and no change link.
+  Footer: Back to your jobs (the pick page). No form.
+- **Confirm the change** (`AutoReleaseConfirmPage`): one POST form to `/panel/universalprint/auto-release-save` with
+  the form key and the field `auto` set to the value the setting does NOT hold now, a card with the question and that
+  value's impact, and the submit button inside the form. Footer: Cancel (the settings). The form key is checked
+  (`PanelHtml.Handle`) before any markup; a setting the policy sets is refused with `ArgumentException`.
+- **Registration required** (`RegistrationRequiredPage`): a Warning-tagged card with the status (not registered, or
+  registration started and not finished), what to do, and the administrator's next step. Footer: Exit app (the apps).
+  No form, no button, no link but the shell's two and Exit app: the panel registers nothing.
+
+Supporting: three paths in `UniversalPrintPaths` (`/settings`, `/auto-release`, `/auto-release-save`); 23 texts appended
+to `UniversalPrintStrings`; `AutoReleaseView` (internal `On`, `SetByPolicy`) and `RegistrationStatus { NotRegistered = 1,
+Pending }`; the folder README. In the landed `UniversalPrintPageTests.cs` only the text count (27 -> 50) and the
+exported-type list (8 -> 13 names) move, with their two summaries.
+
+9 paths: 4 added, 5 modified, all under `src/Datasec.Suite.Panel/Apps/UniversalPrint/` and
+`tests/Datasec.Suite.Panel.UniversalPrint.Tests/`.
+
+## Cells
+
+`UniversalPrintSettingsPageTests.cs`, U23 to U35: 13 cells, 28 cases (5 facts, 8 theories with 23 rows). They pin the
+shell at each profile, the exact content of every page at Standard and Compact (Large equal to Standard), the footers
+and titles, the one POST form with its two hidden fields and the submit inside it, the policy refusal at every profile,
+four bad form keys, both registration statuses, the href set of the registration page (with a planted link that
+fires), profile/status/null refusals, the page rules, page budget, defined classes and secrets scan over 48 pages
+(with planted controls that fire), and the three paths as panel paths.
+
+Local: lane test executable `Total: 65, Failed: 0` (37 before); `Datasec.Suite.Panel.Tests` `Total: 167, Failed: 0`
+(unchanged); whole solution `total: 4814, failed: 0`. Red-first: with the three new page files moved away, the test
+project fails to build with `CS0103` only, naming the new types.
+
+## Mutants
+
+14 single-span mutants over the three page files, run by the mutant tool against the lane's test project: each is
+red on its expected cells and undone byte-equal. Last line: `MUTANTS: 14 of 14 MATCH, 14 of 14 undone equal`.
+They cover the Compact gate, the impact choice, the policy gate on the settings link, the link target of the change,
+Back to your jobs, the confirmation's policy refusal, the posted value, the field value, the form-key check, Cancel's
+target, the pending status text, the status default arm, the Warning tag and Exit app's target. Texts and the two
+moved literals are pinned as exact content by the cells themselves.
+
+## Hosted result
+
+Push run on the head: linux and windows `total: 4814`, `failed: 0` (skipped 4 / 21), release guards clean (48 / 49
+files; 46 / 47 for the oxpd1 edition); rules `Ran 149 tests`, floor 149, `RULES: clean (1103 files)`; secret-scan
+clean with its planted controls firing. 4814 = 4786 + 28; 1103 = 1099 + 4.
+
+## Limits and outside the frame
+
+- No host route serves the three paths yet; the form-key check, where the setting is stored, how the policy is read
+  and who reads the printer's registration belong to a later host change. That change must re-check the policy and
+  the form key on the POST and take the current value from its own store, not from the request (the render-side
+  refusal is not the enforcement).
+- "On: your waiting jobs print when you sign in, without asking." describes the setting's intent; the landed pull
+  dialog still always asks. The host change that serves the settings page must make the sentence true first.
+- The registration status lines name the server admin console as where administrators register printers; at this
+  tree registration is a library in the admin API. Confirm the console flow before the host draws the page.
+- Not drawn: the preview pane and the job's options (waiting on the service facts), the settings drawer, Menu, the
+  user's name and Close menu, an entry to the settings from the pick page, and the registration page's Information
+  control. The fit on a real panel is not measured.
+
+## Review findings
+
+A read-only review found no Blocker, Major or Minor item. Five Info items: the three limits above (carried to the host
+change), one test regex rewritten after the mutant run to an equal pattern (its only reader is not a mutant's expected
+cell; the cells re-ran green and the hosted run is on the final commit), and one mutant that also reds the shell cell
+(the sign-out link counted twice), which is expected.
+
+Generated with [Claude Code](https://claude.com/claude-code)
