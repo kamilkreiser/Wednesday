@@ -1,0 +1,49 @@
+TITLE: RD-1064: the printer detail writes each cartridge's percent as text
+BASE: main
+HEAD: b2571/rd1064-printer-detail-percent @ 0ea115aa15dbdb3944add6c3cbe598141c11bbbb
+(main 5ab8cec8ddcef3ed7b4c13428cc05ad3b45844c8 at 15:10:38 AEDT; compare ahead 2, behind 0, 3 files)
+
+BODY:
+## What this carries (two commits, merged as they are)
+
+- `abb77742` RD-1064 (`static/js/index.js` 1 changed line, `__tests__/rd1064-a-dashboard-count-fields-are-text.test.js` 12 added lines):
+  - `renderPrinterDetailHtml` wrote each cartridge's percent as `<td><strong>${c.percent}%</strong></td>`, with no text helper. It now writes `${escapeHtml(c.percent)}%`, as the low cartridge table's percent already does. The same template renders the toner cartridge, image drum and developer tables, so all three are covered.
+  - A number reads exactly as before (`40%`, `0%`). An absent or null percent now shows `%` where it showed `undefined%` or `null%`.
+  - Every other cell of the printer detail was already escaped and is unchanged.
+- `0ea115aa` suite counts 6954 tests in 453 suites, written by the project's own command.
+
+## Tests
+
+- `rd1064-a-dashboard-count-fields-are-text` gains one cell, D11. It lifts the shipped `renderPrinterDetailHtml`, plants a markup percent and reads the cell back as text with no element added. 40 and 0 read `40%` and `0%`. The file now holds 13 cells.
+- Before the change, exactly D11 fails (an `img` element made, text `%`), and the other 12 pass. With the escape taken out again, exactly D11 fails.
+- The 39 neighbour files that read `static/js/index.js` stay green (40 suites, 577 tests, 0 failed with the rd1064-a file).
+- Local whole suite: `VERDICT: PASS - 6954/6954 tests passed across 453 suites`, in both the Linux shape and plain.
+- Local CodeQL over `5ab8cec8..0ea115aa`: rc 0, KEPT high+ 0, NEW 0. gitleaks: no leaks found.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` to main (lines 4-6). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93). It expects exactly 6954/453 on the merge ref.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every push and pull request (lines 9-12). The branch push run is green. This pull request changes no dependency.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (line 34).
+- **CodeQL** runs from the repository's default setup.
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `static/**` and `__tests__/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-32).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91). That variable is not set: repository variables 0, organization variables 0, and environment variables `demo` 0 and `dev` 0 (read 4 Dec 2026 15:10-15:13 AEDT). So both jobs skip.
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- The user table still writes its sheet and pixel counts raw: `updateUserTable` (`${stats.sheets}`, simplex, duplex and the three pixel cells) and `renderUserTable` (`${u.sheets}`). A count that arrives as text is joined on by `+=` and written into the page as HTML. It is the same shape as RD-1064, and it needs a follow-on before RD-1064 closes.
+- `first-run-setup.js` `<strong>${category}</strong>` in `runFinalValidation`, and `updateMappingPreview`'s `[data-for="${expectedCol}"]` selector with a quote in an id, are not changed.
+- Not measured: a real browser, and whether any supplies feed or data source sends a percent or a count as text.
+
+MIN-CHECKS: 7. Re-read 15:10 AEDT from the last merged NexusAI PR (294, merged 2026-12-04T01:49:01Z, head 6d466419): 8 check runs, 7 distinct names, all success (audit-production-deps x2, build, scan, CodeQL, Analyze (javascript-typescript), Analyze (actions), Analyze (python)). Land only when this PR's head reads at least those 7 names, all success.
+
+ORDER: 1) open this PR (base main, head b2571/rd1064-printer-detail-percent); check main is still 5ab8cec8 or that only HOLD-20-allowed paths moved.
+       2) wait for its hosted build and CodeQL to read green (HOLD 23), then:
+LANDING: gh pr merge <n> --merge --match-head-commit 0ea115aa15dbdb3944add6c3cbe598141c11bbbb
+(MERGE COMMIT pinned to the head. Never squash, never rebase: CLARIFICATIONS.md:2067.)
+After landing: do NOT move RD-1064 to Testing or Done on this PR alone (gate B2577 F1, F2). Correct JT-4's "the last one" before posting.
