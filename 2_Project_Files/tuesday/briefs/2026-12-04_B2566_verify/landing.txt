@@ -1,0 +1,51 @@
+TITLE: RD-1075 RD-1064 RD-1065 RD-1060: setup column mapping, dashboard counts and the recommendation line written as text; CSV number cells that would add a cell or a row are quoted
+BASE: main
+HEAD: b2561d/nl3-xss-csv @ 6d466419b6275943c80ff70afd343c676b0d8bbe
+OPEN ONLY AFTER pull request 293 (b2561d/nl3-rd1071-on-main @ af5d5d044f51290495f92911318cd814680c297f) has merged. This branch holds 293's two commits. Opened before that, its diff would carry RD-1071 too.
+
+BODY:
+## What this carries (two commits, merged as they are)
+
+- `15452d3d` RD-1075, RD-1064, RD-1065, RD-1060 (`static/js/first-run-setup.js` 7 changed lines, `static/js/index.js` 14 added and 13 removed, two value lists in an existing test, four new test files):
+  - `buildColumnMappingUI` (RD-1075) writes the category, the expected column id (`data-expected`, `data-for` and the `<code>` text), the required flag, a column name (the option value and its text), the label and the description through the script's own `escapeHtml`. The `col === currentMappedValue` test is unchanged, so a mapped column still selects.
+  - Count fields (RD-1064) go through the file's `escapeHtml`: the total sheets of a recent scan and of a recent print, an anomaly row's sheets, the low cartridge table's percent and capacity, the printer detail's capacity, the sheet count of the high, medium and low risk tables, and the risk level results' total sheets. A number reads exactly as before.
+  - `showKeyInsights` (RD-1065) writes each recommendation's `message` (or a string recommendation itself) through `escapeHtml`. It wrote `[object Object]` for the server's objects. Null, or an object with no message, gives an empty line.
+  - `csvNumberCell` (RD-1060) also writes through `csvCell` a value holding a comma, a double quote, a carriage return or a line feed, as one quoted cell. Every other value is written as before. Cells U2 and U3 of `__tests__/rd1015-csv-number-cells-are-not-formulas.test.js` drop exactly the three values this now quotes (`'1,234'`, `'a"b'`, `'\n=1+1'`), and the new RD-1060 file pins them quoted.
+- `6d466419` suite counts 6953 tests in 453 suites, written by the project's own command.
+
+## Tests
+
+- New, all jsdom, with the shipped functions and escape helpers lifted from the scripts: `rd1075-a-column-mapping-builder-values-are-text` (9 cells), `rd1064-a-dashboard-count-fields-are-text` (12), `rd1065-a-key-insights-recommendation-text` (5), `rd1060-a-csv-number-cells-keep-the-row-shape` (8).
+- Before the change, B1-B7, D1-D10, the two S1 cells, R1-R3, U4, U5 and X1-X5 fail, and every K control passes. Each of 19 one-line put-backs fails exactly its own cells and no control.
+- The 57 neighbour files that read either script stay green, rd1015 and rd1014-page-values among them.
+- Local whole suite: `VERDICT: PASS - 6953/6953 tests passed across 453 suites`, in both the Linux shape and plain.
+- Local CodeQL over `af5d5d04..6d466419`: rc 0, KEPT high+ 0, NEW 0. gitleaks: no leaks found.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` (lines 4-5). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93). It expects exactly 6953/453 on the merge ref.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every push and pull request (lines 9-12). The branch push run is green. This pull request changes no dependency.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (line 34).
+- **CodeQL** runs from the repository's default setup.
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `static/**` and `__tests__/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-32).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91), and that variable is not set: repository variables 0, organization variables 0, and environment variables `demo` 0 and `dev` 0 (read 4 Dec 2026 11:33 AEDT). So both jobs skip.
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- The printer detail's toner percent (`renderPrinterDetailHtml`, `<td><strong>${c.percent}%</strong></td>`) is still written raw. It is the same shape as RD-1064 and a follow-on.
+- `first-run-setup.js` `<strong>${category}</strong>` in another function, and `updateMappingPreview`'s `[data-for="${expectedCol}"]` selector with a quote in an id, are not changed.
+- An ordinary anomalies export with a figure of 1000 or more (`1,234`) now writes it as one quoted cell. That row was one column too wide before.
+- An anomaly row with no sheets field now writes nothing where it wrote "undefined".
+- Not measured: a real browser, a spreadsheet application, a semicolon-separated reader, and where each answer field comes from.
+
+MIN-CHECKS: 7. Re-read from the last merged NexusAI PR (292, head 6aa45101): 8 check runs, 7 distinct names, all success (CodeQL, audit-production-deps x2, scan, build, Analyze (javascript-typescript), Analyze (actions), Analyze (python)). Land only when this PR's head reads at least those 7 names, all success.
+
+ORDER: 1) gh pr merge 293 --merge --match-head-commit af5d5d044f51290495f92911318cd814680c297f   (after 293's build reads green; it was in_progress at 11:32)
+       2) open this PR (base main), wait for its hosted build and CodeQL to read green (HOLD 23), then:
+LANDING: gh pr merge <n> --merge --match-head-commit 6d466419b6275943c80ff70afd343c676b0d8bbe
+(MERGE COMMIT pinned to the head. Never squash, never rebase: CLARIFICATIONS.md:2067.)
