@@ -196,14 +196,14 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 such lines (9 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds Composer and the kit each runs): ____
-- BASE (Composer code main, root main, PCOMP-91 and PCOMP-8 state and comment counts, as Tuesday reads them): ____
-- JIRA (exactly WRITE or DRY; default DRY; DRY runs Steps 0 to 2 and writes nothing): ____
-- MOVE-91 (exactly MOVE or NONE; default NONE; MOVE posts COM-91 and moves PCOMP-91 to Done when its Done-when table reads MET; the drafter proposes MOVE, report Q-1): ____
-- RECORDS (exactly WRITE or HOLD; default HOLD; WRITE needs JIRA WRITE): ____
-- REC-MERGE (exactly MERGE or HOLD; default HOLD): ____
-- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): read whole by Tuesday s397 at 2026-12-05 05:54 with the Read tool (209 lines, no cut); re-printed at source in the stamp actions: Composer code main 132e461f (gh GET, message 'Update cross-spawn to 7.1.2 ...'), open PRs 0, root main = HEAD = 364a8981, remotes 0; PCOMP-91 Backlog, labels composer-seed-1023,held,plan-comp-252, 1 comment (41683), 0 links, transition 41 Done; PCOMP-8 Done, 3 comments 41599 41637 41704; PCOMP-99999 HTTP 404 (jr.py issue, Composer .env by name). Who-decided check: the texts' 'the project owner's own rulings' rest on cards datasec-composer-demo-deploy-new-release-1130 (ruled a 2026-11-30T21:33:42), datasec-composer-two-looks-ride-on-deploy-1130 (a, 2026-12-02T10:03:27) and datasec-composer-word-footer-same-look-1202 (a, 2026-12-02T12:15:54), each read by decision_queue.sh show, client project Datasec/Security Composer.
+- LAUNCH WINDOW (now or after; every pane whose name holds Composer and the kit each runs): now; panes whose cockpit name holds Composer: 0 (control: OXPd 1, the X259 seat), read by tmux list-panes at the stamp.
+- BASE (Composer code main, root main, PCOMP-91 and PCOMP-8 state and comment counts, as Tuesday reads them): Composer code main 132e461f4a5d69acff7537ea056cf3a31652781d; root main 364a8981e260a097285fd6afc0a6bb7d582b9e5a; PCOMP-91 Backlog, 1 comment, last 41683; PCOMP-8 Done, 3 comments, last 41704 (as Tuesday read them at the stamp).
+- JIRA (exactly WRITE or DRY; default DRY; DRY runs Steps 0 to 2 and writes nothing): WRITE
+- MOVE-91 (exactly MOVE or NONE; default NONE; MOVE posts COM-91 and moves PCOMP-91 to Done when its Done-when table reads MET; the drafter proposes MOVE, report Q-1): MOVE
+- RECORDS (exactly WRITE or HOLD; default HOLD; WRITE needs JIRA WRITE): WRITE
+- REC-MERGE (exactly MERGE or HOLD; default HOLD): MERGE
+- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): Q-1 MOVE (Tuesday's decision as coordinator: the deploy the ticket asks for was ruled by the product owner on the three cards named in STAMP and made 2026-12-02; the project's Done rule gives the move to the coordinator's slot; COM-91 claims no sight by him). Q-2 WRITE and MERGE. Q-3 default: not in this kit, a later Composer records pass writes C-166. Q-4 default: B2606C replaces B2581G's Composer part; B2581G is dead and is never launched. Q-5 default: no gate (records only; COM-91 read whole by Tuesday at the stamp). Q-6 the Hard stop slot below.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 90 minutes; no Jira write from 15 minutes before it): 2026-12-05 07:24 AEDT
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 2026-12-05 05:54 (Tuesday s397, 209 lines, Read tool)
