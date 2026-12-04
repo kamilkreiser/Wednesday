@@ -1,0 +1,48 @@
+TITLE: OXPd panel: sign-in hub pages as renderers (sign-in prompt, confirming the account, linking a badge)
+BODY:
+BLUF: the panel module gains the first pages of the sign-in hub, drawn from the approved v2 screens H1, H2 and H4.
+They are renderers only: no route, no host file, no shared panel file and no script change. There are 10 new files and
+0 modified.
+
+What changed:
+- New folder src/Datasec.Suite.Panel/Hub/ (namespace Datasec.Suite.Panel.Hub):
+  - HubPaths: /panel/hub/sign-in, /confirming, /link-badge, /microsoft, /cancel. Every path is a plain link.
+  - HubStrings: 30 texts.
+  - HubViews: SignInPromptView refuses a prompt with no method. ConfirmingView refuses a value that names no method or
+    stage.
+  - HubFrame: the shell's frame byte for byte, except that the header is the landed signed-out header (the app's name
+    and no control). So no hub page holds a link to the apps or a sign-out link.
+  - SignInPromptPage (H1): badge and digital badge first, Microsoft sign-in beneath, only the methods the view names.
+    One card and the button on Compact. No QR, no device code, no passkey.
+  - ConfirmingPage (H2): the method and each step in words with a tag, no percentage, Cancel.
+  - LinkBadgePage (H4): each step in words, Cancel.
+  - README.md.
+- tests/Datasec.Suite.Panel.Hub.Tests gains HubPageTests.cs: 18 cells and 42 cases (H01 to H18). It also gains
+  PageScan.cs, a byte copy of the module's scanner (sha256 af120ffc...ab).
+
+Measured (re-read from the seat's logs and the hosted job logs):
+- Hosted push run 47228738758 at 231f084f, attempt 1, all four jobs green:
+  - linux: total 4734 (4692 + 42), skipped 4, failed 0.
+  - windows: total 4734, skipped 21, failed 0.
+  - rules: Ran 149, floor 149, RULES clean (1093 files = 1083 + 10).
+  - Guards: 42 / 43 (oxpd1 40 / 41).
+  - secret-scan: no leaks found, planted controls fired.
+- Local: the Hub test executable Total 43 Failed 0. Datasec.Suite.Panel.Tests Total 167 Failed 0 (unchanged). Whole
+  solution total 4734 failed 0.
+- Mutants: 13 of 13 MATCH, 13 of 13 undone equal (each expected cell red on its own clause).
+- Red proof with the new folder moved away: the test project fails to build (CS0103 / CS0246 on the new types only).
+- Lock files unchanged. The four publishes and their release guards are equal to main's.
+
+Not addressed:
+- The host routes, and the policy that sets which methods a site makes eligible.
+- H3 (Microsoft sign-in hand-off) and H7 (sign-in errors).
+- The QR reserve.
+- The header's Help and Information controls; the footer's Terms of use, Privacy and About.
+- Refresh of H2 and H4 while they wait.
+- The completion of a linking and its refusals (beyond the landed Badge unknown/already registered state).
+- The fit on a real panel (UNMEASURED).
+- The module README's Not built line still names the sign-in prompt page.
+- The Hub README's one-word description of H3 is loose against the approved design (follow-up).
+- CodeQL had not run when this was written. It runs on this pull request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,37 @@
+TITLE: OXPd Server panel routes: SharePoint, Teams and Mailflow read pages at the device's profile, by session handles
+BODY:
+BLUF: the server now serves the read pages of three panel apps at the printer's profile. For SharePoint: the site search, a site's libraries and a library folder. For Teams: the joined teams and a team's channels. For Mailflow: the inbox and one message's header. A request names every item by a session handle of its own kind, and a handle of another kind, app, site, library or session reaches nothing. An app that Graph refuses on its root list is switched off for that session. Mailflow is refused on a Compact panel. The scan, compose and send routes and the launcher's tiles for the three apps are a later round, so the launcher still shows them as unavailable. This was proved against the cells' own Graph answers only. Nothing has run against Microsoft 365 or on a printer.
+
+What changed (15 paths, 4 added, 11 modified):
+- src/Datasec.Suite.Server/Panel/SharePointRoutes.cs, TeamsRoutes.cs, MailflowRoutes.cs (new): seven GET handlers. Each answers in this order: HTTPS; the live session (403 SignInAgain); the app off (403 NotAllowed, no Graph call); Compact for Mailflow (403 NotAllowed, no Graph call); the query (400 General if malformed, 404 NotFound for a handle not held of its kind); then one listing. A Graph 403 on the app's root list switches the app off; any other 403 is NotAllowed and leaves it on; any other failure is 503 TryLater. Each list is sliced by BrowsePage.PageSize (one fewer for the sites, whose search box takes a row). The inbox is read at MailListPage.MaxEntriesFor(profile).
+- src/Datasec.Suite.Server/Panel/PanelSessions.cs: a second, typed handle table in the session (PanelRefKind, PanelRef, AddRef, TryGetRef), apart from the OneDrive item table, which is unchanged. It holds at most 1024 handles and drops the least recently listed.
+- src/Datasec.Suite.Server/Panel/PanelRoutes.cs: six shared helpers go from private to internal. No other line changes, and the launcher's tiles stay as they are.
+- src/Datasec.Suite.Server/ServerHost.cs: seven MapGet lines. No POST route.
+- src/Datasec.Suite.Server/Composition/LibraryWiring.cs: SharePointBrowser and TeamsBrowser are registered as singletons. The Mailflow reader is made per request at the profile's page size.
+- src/Datasec.Suite.Server/Datasec.Suite.Server.csproj: three ProjectReference lines (SharePoint, Teams, Mailflow). The three Server lock files gain only those three Project entries; no package is added.
+- src/Datasec.Suite.Server/README.md: the routes table, each route's queries and answers, the switch-off and the handles; the served-today sentences are updated. The permission table is unchanged.
+- tests/Datasec.Suite.Server.Tests/PanelAppRouteCellTests.cs (new): L01 to L12, 36 cases.
+- tests/Datasec.Suite.Server.Tests/PanelRouteCellTests.cs: R07's three app paths become unknown paths under each app.
+- tests/Datasec.Suite.Server.Tests/HostCellTests.cs: H12's expected reference list gains the three wired libraries, in ordinal order.
+
+Measured:
+- Server test executable: Total 473 (437 + 36), Failed 0.
+- Whole solution (local): total 4728, failed 0, skipped 4.
+- Hosted push run 47230104656 at this head: linux and windows total 4728, failed 0, skipped 4 and 21; 0 warnings, 0 errors.
+- Rules: RULES clean (1087 files) = 1083 + 4; UNIT-TEST FLOOR ran 149, floor 149.
+- Release guard: clean on all four legs at 48 / 46 (oxpd1) linux and 49 / 47 (oxpd1) windows. Each leg is +6 over main: exactly the .dll and .pdb of SharePoint, Teams and Mailflow.
+- Secret scan: no leaks found; the planted controls fired.
+- Mutants: 13 of 13 MATCH, 13 of 13 undone equal. They cover: the search query dropped on a later page, the sites page one row too long, the site and library ownership checks removed, the handle kind ignored, the handles kept in the OneDrive table, the teams paging off by one, the inbox read at the default size, Mailflow served at Compact, SharePoint and Mailflow not switched off on a root 403, Teams not reading the switch-off, and the joined teams skipping the session check.
+- Local checks: the 15-path property, csproj +3 lines, ServerHost +7 MapGet lines, PanelRoutes only the six declaration lines, no write call or POST in added lines, no id, cursor or query in a render or error argument, gitleaks no leaks.
+- Merge onto the current main (the sign-in hub pages): clean, disjoint by path.
+
+NOT addressed:
+- The pull request's CodeQL had not run when this was reviewed.
+- No cell proves that a Graph 403 on a list other than an app's root list leaves the app on. The code does so by reading.
+- Two summary sentences (SharePointRoutes and PanelRef) say no query is ever rendered or read. The sites route reads q and shows the typed text back in the search box, as the landed page is designed to.
+- No cell uses a second session to show that a switch-off or a handle stays in its own session. This holds by construction.
+- How Microsoft Graph answers these calls in a real tenant, and the consent of the seven permissions, are UNMEASURED. No page has run on a printer.
+- The whole SharePoint search is read into memory before slicing; its cost on a large tenant is UNMEASURED. Channels are shown in the order Graph lists them.
+- The scan, compose and send routes and the launcher's tiles for the three apps are a later round.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

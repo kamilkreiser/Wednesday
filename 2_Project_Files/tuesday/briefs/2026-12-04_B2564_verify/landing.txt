@@ -1,0 +1,58 @@
+LANDING SHEET B2564 (gate reviewer, read-only; facts printed from the seat's evidence and my own GETs, Fri 4 Dec 2026 10:53-10:56 AEDT)
+
+Repo:  datasecau/Reporting_Dashboard_Au
+Base:  main (cf387a78190f552b957d7ade33833e199e4c407d at my read; compare ahead 2 behind 0)
+Head:  b2561d/nl3-rd1071-on-main = af5d5d044f51290495f92911318cd814680c297f
+
+TITLE:
+RD-1071: the first-run setup page writes the validation summary counts as text
+
+BODY:
+## What this carries (two commits, merged as they are)
+
+- `448d8e7c` RD-1071 (`static/js/first-run-setup.js` 5 changed lines, and one new test file):
+  - `showValidationDetails` writes the health percent (`v.healthPercent`), the fields with data (`v.withData`), the missing fields (`v.missing`) and the records checked (`data.totalRecords`) through the script's own `escapeHtml`.
+  - `validateAndShowMapping` writes the schema answer's column count (`userColumns.length`) on the mapping-needed path through `escapeHtml`.
+  - Only those five expressions are wrapped; `escapeHtml` is unchanged. A missing percent or record count still reads 0.
+- `af5d5d04` suite counts 6919 tests in 449 suites, written by the project's own command.
+
+## Tests
+
+- New `__tests__/rd1071-first-run-summary-counts-are-text.test.js` (8 cells, jsdom, the shipped functions and `escapeHtml` lifted from the script).
+- Before the change W01 to W06 and C1 fail; K1 is the control. Each of five one-line put-backs fails its own W cell and C1 (W06 also for the four summary lines).
+- All 27 neighbour files that read the setup script stay green (418 tests in 28 suites).
+- Local whole suite: `VERDICT: PASS - 6919/6919 tests passed across 449 suites`, in both the Linux shape and plain.
+- Local CodeQL over `cf387a78..af5d5d04`: rc 0, KEPT high+ 0, NEW 0. gitleaks: no leaks found.
+
+## CI on this pull request
+
+- **Build.** `.github/workflows/build.yml` runs on `pull_request` to main (lines 4-5). Its gate step is `npm run verify -- --maxWorkers=2` (lines 92-93). It expects exactly 6919/449 on the merge ref.
+- **npm-audit.** `.github/workflows/npm-audit.yml` runs `audit-production-deps` on every push and pull request (lines 9-12). The branch push run is green. This pull request changes no dependency.
+- **Gitleaks Scan.** `.github/workflows/gitleaks.yml` runs on `pull_request` (line 34).
+- **CodeQL** runs from the repository's default setup.
+- **arm-ttk** does not run here: its `pull_request` trigger is limited to `azure-marketplace/**` and its own files.
+
+## Deploy
+
+None.
+- On push to main, `.github/workflows/deploy-demo.yml` starts, because this merge touches `static/**` and `__tests__/**` and its `paths-ignore` covers only markdown, `docs/**` and `tests/**` (lines 26-32).
+- Both of its jobs are gated on `vars.CI_DEPLOY_ENABLED == 'true'` (lines 53 and 91), and that variable is not set: the repository variables list reads total 0. So both jobs skip.
+- `.github/workflows/deploy.yml` runs only on `workflow_dispatch` (lines 14-15).
+
+## Left open
+
+- The column-mapping builder on the same click (`buildColumnMappingUI`) still writes column names, category names and the expected column's id, label and description without escaping (RD-1075, a separate change).
+- A `withData` or `missing` field absent from an answer now writes nothing where it wrote "undefined".
+- Not measured: a real browser, and where each answer field comes from on a server.
+
+(end of body)
+
+GATE FACTS FOR TUESDAY (not part of the body)
+- Gate: GATE B2564-N217R: GO WITH FINDINGS @ af5d5d0 (VERDICT.md beside this file; G-1..G-5 all Info: B2423 F1/F2/F3/F5 carried, F4 resolved, deploy variables read, two disclosed seat departures).
+- MIN CHECKS: 7 distinct check-run names, re-read from the last merged NexusAI PR, 292 (merged 2026-12-03T07:04:07Z): head 6aa45101 check runs total_count 8, all `success`, 7 distinct names: `Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (python)`, `CodeQL`, `audit-production-deps` (x2: push and pull_request), `build`, `scan`. Land only when the PR head shows all 7 names green (8 runs), including build and CodeQL.
+- At my read the head had 1 check run (`audit-production-deps`, completed success, push). No PR is open. HOLD 23 stands until the PR's build and CodeQL are green.
+- Deploy variables I read: repository `actions/variables` total 0; `actions/organization-variables` (shared with the repo) total 0; the organisation-wide list is HTTP 403 for this token; environments `demo` and `dev` exist (their variables not read). Newest four deploy-demo runs all `push skipped`. Tuesday reads the run after the landing.
+- Order: part R lands first; part F's branch (`b2561d/nl3-xss-csv`) already holds these two commits.
+
+LANDING LINE (MERGE COMMIT pinned to the head; never squash, never rebase, CLARIFICATIONS.md:2067):
+gh pr merge <n> --repo datasecau/Reporting_Dashboard_Au --merge --match-head-commit af5d5d044f51290495f92911318cd814680c297f

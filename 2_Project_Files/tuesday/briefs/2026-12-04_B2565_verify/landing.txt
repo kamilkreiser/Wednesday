@@ -1,0 +1,52 @@
+TITLE: Accept the V4 device-group members on the quote contract (MPSCALC-434 to MPSCALC-438)
+
+MIN-CHECKS: 9, the distinct check names of the last merged MPS PR, #238, as read by GET:
+- Analyze (actions)
+- Analyze (csharp)
+- Analyze (javascript-typescript)
+- Analyze (python)
+- CodeQL
+- dotnet (build Release, 0 warnings; test)
+- package (I-4 layout; B2 scan; kept on main only, 7 days)
+- python (demo harness, infra static tests, deploy tooling)
+- web (npm ci, lint, test, production build)
+
+LANDING: land by squash only, pinned to head ade3662c3feb3110f24f5c590f7ff3ff127286d5, after CodeQL and all 9 checks are green. The squash subject is the TITLE plus " (#NNN)". No hosted run exists for this head yet: the PR's run is the first.
+gh pr merge <PR-NUMBER> -R datasecau/MPS-Commercial-Calculator --squash --match-head-commit ade3662c3feb3110f24f5c590f7ff3ff127286d5
+
+BODY:
+BLUF: the engine already reads five V4 device-group inputs. This change lets a caller state each one through the quote contract. It touches the Api, the DTOs, the contract file, the contract text and the generated web copies. There is no engine change, and it deploys nothing. This change was reviewed before landing: no blocker and no major issue.
+
+Tickets (one commit each, then one sync commit):
+- MPSCALC-434: sections[].fleetQuantity (0 to 2000) makes a section a device group. The Api refuses with a 400, before storing, any group whose counted quantity passes 1000000. The count is fleet quantity x quantity for a per-device line, sites holding a device x quantity for a PerSite line, and the quantity as typed otherwise. This keeps the engine's 32-bit counts from overflowing.
+- MPSCALC-435: fleet[].volumeBasis and bomLines[].volumeBasis, each PerDevice (the default) or FleetTotal.
+- MPSCALC-436: sections[].managedServiceCostPerDeviceMonth and managedServiceSellPerDeviceMonth. They are internal inputs, from 0 to 1000000.
+- MPSCALC-437: sections[].pricingMethod, markupOnCost or marginOnPrice. It is an internal input.
+- MPSCALC-438: sections[].sites (each with site and devices; at most 50) and the quantity rule PerSite, on the line and on the result line.
+- Sync: the three generated web contract copies, regenerated from the MPSCALC-438 commit.
+
+The only wire names added are fleetQuantity, volumeBasis, FleetTotal, managedServiceCostPerDeviceMonth, managedServiceSellPerDeviceMonth, sites and PerSite. The section pricingMethod, site and devices reuse names that already exist. No response member, no components/schemas entry (117 at base and at head) and no problem code is added.
+
+What holds:
+- A draft that states none of the new members is stored, calculated and hashed exactly as before. Every member is left out when it is unset, and the fixture's inputHash equals the base value.
+- The two fees and the section pricingMethod follow markupPercent's rules. They are refused 403 INTERNAL_INPUT_FORBIDDEN without Seller and internal-metrics. They are never returned to such a caller (draft, snapshot, version diff). That caller's edit keeps them by section id, and Duplicate copies them. A change needs a reason and is audited. They are class I in the proposal allow-list.
+- fleetQuantity, sites and volumeBasis are not price fields: they are class N and not audited.
+
+What was measured, base main 56be6107 against this head:
+- dotnet build Release: 0 warnings at both.
+- Engine tests: 755 at base and 755 at head. Import tests: 202 and 202.
+- Api tests: 3749 at base and 3863 at head (114 new cell runs). No status changed. One existing contract cell was renamed from three names to four names, because PerSite is the fourth name.
+- Vitest: 1756 at base and at head, names equal. Playwright stub: 262 passed and 17 skipped at both. Lint passes. The production audit finds 0 vulnerabilities. The Entra build and bundle check pass. Each python test file returns the same rc as at base.
+- Red first: 106 of 114 cell runs failed at base; the 8 that passed are the controls. Seven mutants were each red in their own ticket's cells.
+
+Not addressed:
+- The screens, and the web stub's handling of these members.
+- UsageOnly on the contract.
+- A quote-level tier override and the purchase projection's input names.
+- Duplicate's copy of the hidden inputs is read from the code, not measured by a test.
+- A caller without pricing rights may change a group's fleetQuantity or sites. That changes the counted quantity of a manual line on that group. This is an open question.
+- Roll forward only: the previous build refuses to load a quote file that holds any new member, and the deploy's existing roll-forward check does not count these members. Deploying an older package after a quote states one would hide that quote.
+
+Nothing deployed. A merge to main starts the ci workflow and CodeQL; the workflow has no deploy job.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
