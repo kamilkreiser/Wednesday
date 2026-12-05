@@ -578,12 +578,12 @@ No message to any human (no mail, no board post, no Jira text beyond the create 
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 07:31:01 on 2026-12-05, at the stamp): ____
-- QUESTIONS (Q1 to Q17: each default kept, or the re-draft it needs): ____
-- JIRA (WRITE or NONE): ____
-- RECORDS (HOLD or WRITE): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): s407 read this kit whole with the Read tool (lines 1-590) and stamped at 11:18; re-printed at source in this session: the three records files' sha256 heads equal the pins (953740fd5ecd, a45980a8b4e7, ab3813706d88); BACKLOG.md lines 2435-2442 (owed 317: Why deferred names only F1's remedy, R409's note says PR 179 landed it, so Q3's tick premise holds); .tools/ and Briefs/ hold 0 names matching b2629|r414|b2624 (case-blind); models_latest.json line 17 model_id claude-opus-5-5. Not re-read by s407: the 84 LINE_FACTS, the GitHub landing fields and Jira totals (the tool's check reads them).
+- RULINGS-NEW (his OXPd board rows after 07:31:01 on 2026-12-05, at the stamp): none: kam_rulings_today.sh read the live board as seat tuesday, 4 rows of 4, newest 07:31:01, TAPPED-BUT-OPEN none (the read just before this stamp).
+- QUESTIONS (Q1 to Q17: each default kept, or the re-draft it needs): every default kept (Q1 WRITE, Q2 to Q17 as written); Q3 premise re-read at BACKLOG.md 2435-2442 by Tuesday; the Q17 readings are the drafter's at bc60ff07, not re-read by Tuesday.
+- JIRA (WRITE or NONE): WRITE
+- RECORDS (HOLD or WRITE): WRITE
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json line 17), BRIEF_SEAT_LEVEL=opus
+- HARD-STOP (an absolute clock): 2026-12-05 13:45 AEDT
+- PANES (the panes at the stamp, printed): %0 tuesday; %1481 Datasec/MPS-M190 (another project); %1353, %1354, %1482, %1483 unnamed; no OXPd pane
+READ-WHOLE-BY-TUESDAY: DONE 11:18 by s407 (Read tool, 590 lines)
