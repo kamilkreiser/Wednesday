@@ -400,13 +400,13 @@ PRIOR-WORK CHECK as above (a READY without a PRIOR WORK section is returned). No
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 slot lines (the nine below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 07:06 on 2026-12-06, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- JIRA (WRITE or NONE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): STAMPED 07:49 AEDT 2026-12-06 by Tuesday s443. Kit read WHOLE with the Read tool (413 lines, 89917 B, two parts) and drafter report B2694A whole; .pre-stamp copy made first (cmp rc 0). Re-printed at source at 68bd66d0 by gh api GET (datasecau/OXPd_2, 07:49:09): Mailflow README :83-:85 ('one unknown send may take more than one reconcile') and :162 (caller sentence kept); MailComposer.cs :38 MinimumReconcileAge 5 min, :363 and :370 MarkUnknownSend; Hub README :6-:7 GET /oxpd1/signin both editions; SharePoint README :61-:63 number rule; Lab oxpd1 README :3 'Six verbs', :259 scan-profile heading; test_release_followups.py :551 pinned_by_r6, :593 the K25 pin. main by GET 68bd66d0, open PRs 0. Records pins re-hashed by Tuesday s443 07:48: a234ac54 / 56e2747f / 59963d24 = the kit's pins. Main checks on 68bd66d0: s442's MAIN GREEN 7 of 7 (12-06 note); the tool's check re-reads them.
+- RULINGS-NEW (his OXPd board rows after 07:06 on 2026-12-06, at the stamp, and what to do with each): kam_rulings_today.sh at 07:48:12 (live board): 0 Kam rows on 2026-12-06, TAPPED-BUT-OPEN none. Nothing to act on.
+- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): Q1 to Q10: every default KEPT (275 a NOTE, open; 373 TICK, 374 untouched; 351 368 370 TICK; 152 a NOTE; 354 TICK with F1's correction; 353 TICK, 226 a NOTE; new items 375 to 378 as drafted; information rows as notes; 280 and OXPD2-93 notes, no transition; Q10 JIRA WRITE under the product owner's rule C-82, R421's precedent). Tuesday's decision.
+- RECORDS (HOLD or WRITE): WRITE
+- JIRA (WRITE or NONE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 68bd66d0e318f2bf0fc7ec1ea61056337bb3e714
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5, level opus (BRIEF_SEAT_LEVEL=opus; models_latest.json line 17)
+- HARD-STOP (an absolute clock): 2026-12-06 09:30 AEDT
+- PANES (the panes at the stamp, printed): tmux list-panes -a -F '#{pane_id} #{@cockpit_name}' at 07:48: %0 tuesday; %1626 Datasec/OXPd2-X296; %1623 Datasec/OXPd2-X295; unnamed %1519 %1520 %1624 %1625 %1627 %1628; no OXPd2-R records pane live.
+READ-WHOLE-BY-TUESDAY: DONE 07:49 by Tuesday s443 (Read tool, 413 lines, two parts)
