@@ -284,12 +284,12 @@ No message to any human (no mail, no board post, no Jira text). No Jira write. N
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 18:18 on 2026-12-05, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q12: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday (s422) read the kit (296 lines) and the drafter report (100 lines) whole with the Read tool, finished 20:17; stamp_check 87 claims 87 measured rc 0; records pins re-printed by shasum = R418's after-hashes (CLAR abb30bb5, BACK 2e95e324, HIST 424744a6); S11 tool e3317dde and S10 b1785 5e766b28 equal; source lines printed at main 2e356dc0 by gh GET: Oxpd1Scan.cs 39 GetBasicOptionsProfile, 43 GetFileOptionsProfile, 148 ReadKinds; HeldJobsPage.cs 80 ReadRelease, 100 HashSet StringComparer.Ordinal, 104 the seen.Add refusal; Commands/Oxpd1/README.md line 3 'Five verbs', scan-profile 0, undo-owed 9; who-decided: the 15:46 tap the kit cites is card datasec-oxpd-299-option-set-approval-1205, ruled a at 15:46:23, client Datasec/OXPd (decision_queue.sh show); lane absent, Briefs B2653A or R419 names 0 (control B2649A 2).
+- RULINGS-NEW (his OXPd board rows after 18:18 on 2026-12-05, at the stamp, and what to do with each): none: kam_rulings_today.sh on the live board (view=tuesday) shows his newest row of the day at 17:38 and no row after 18:18; nothing to act on.
+- QUESTIONS (Q1 to Q12: each default kept, or the re-draft it needs): Q1 to Q12 defaults kept, no re-draft. Q2 STOP-class: TICK 348, its own Why-deferred line closes it at the second recorded run, C-301 records that run and the Closed line names original size as what remains. Q6 STOP-class: 299 and C-293's provisional stay open; lifting provisional is Kam's. Q11 STOP-class: write date 2026-12-05 only, HARD-STOP below is before midnight. Q12 STOP-class: yes, the tool reads X275's needle in-process by count only and never prints it.
+- RECORDS (HOLD or WRITE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 2e356dc0c4570c70170fd4663e94a055497db1f0
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json opus model_id), BRIEF_SEAT_LEVEL=opus, per OXPd CLAUDE.md line 7
+- HARD-STOP (an absolute clock): 23:15 AEDT on 2026-12-05
+- PANES (the panes at the stamp, printed): %0 tuesday, %1519 (unnamed), %1520 (unnamed); no OXPd pane (tmux list-panes -a in the stamp's read command)
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s422, Read tool, lines 1 to 296)
