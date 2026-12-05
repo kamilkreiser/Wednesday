@@ -307,12 +307,12 @@ No message to any human (no mail, no board post, no Jira text). No Jira write. N
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 15:46 on 2026-12-05, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q11: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Stamped 17:05 AEDT 2026-12-05 by Tuesday s418. Kit read whole with the Read tool (lines 1-160, 161-319) together with the drafter report whole (169 lines). Re-printed at source in the stamp action: stamp_check 78 claims, 78 measured, rc 0 (sidecar beside the kit); live records sha256 CLARIFICATIONS 7038355d1df9, BACKLOG e77cf694ed51, history a9bf33bef098 (= R416's after-hashes, the pins); tool b2644a.py c09fa56484fb0532 (= S13) and b1785.py 5e766b28f9b90f8f (= S12); .tools names holding b2644a or r417: 0 (control b2635a-r416: 1); Briefs names holding B2644A or R417: 0; four-underscore lines 9 before this stamp; decision_queue.sh show: the correction card ruled with delivered_ts 15:42:09 (artefact the proposal and the approval card), the approval card ruled and not delivered. Who-decided: THE AUTHORITY section attributes the taps to him and every reading to the coordinator; no other claim of who decided.
+- RULINGS-NEW (his OXPd board rows after 15:46 on 2026-12-05, at the stamp, and what to do with each): None. kam_rulings_today.sh (live board, read by Tuesday s418 this afternoon): 11 rows, the newest 15:46:01; no OXPd row after 15:46.
+- QUESTIONS (Q1 to Q11: each default kept, or the re-draft it needs): Q1 to Q11: every default kept. Q2 (STOP-CLASS) YES: the set written whole in C-293. Q5 (STOP-CLASS) YES: an evidence note under 289; 289 stays open; closing it on 'the form recorded as known' is NOT ruled by this stamp. Q9 (STOP-CLASS) YES: file 343 now, worded to stand either way; if lane X274 (PR 192, open, gated) lands before or while you run, the tool's NOTE MAIN moved line is expected and is not a STOP. Each default is Tuesday's choice as coordinator.
+- RECORDS (HOLD or WRITE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 4d75e7a580eb43745c876828afac6d5aab1adb84
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (the project's CLAUDE.md model line; a records seat, light, no heavy slot).
+- HARD-STOP (an absolute clock): 19:00 AEDT 2026-12-05 (no write from 18:45).
+- PANES (the panes at the stamp, printed): %0 tuesday; %1516 Datasec/OXPd2-X270 (READY, PR 193, waits on its gate); %1509 Datasec/OXPd2-X274 (READY, PR 192, waits on its gate); no OXPd2-R pane (tmux list-panes by Tuesday s418).
+READ-WHOLE-BY-TUESDAY: DONE 17:05 AEDT 2026-12-05 by Tuesday s418 (Read tool, 319 lines, two pages)
