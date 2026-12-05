@@ -1,0 +1,24 @@
+diff --git a/tests/Datasec.Suite.Panel.UniversalPrint.Tests/UniversalPrintPageTests.cs b/tests/Datasec.Suite.Panel.UniversalPrint.Tests/UniversalPrintPageTests.cs
+index 85e761a..8d752f8 100644
+--- a/tests/Datasec.Suite.Panel.UniversalPrint.Tests/UniversalPrintPageTests.cs
++++ b/tests/Datasec.Suite.Panel.UniversalPrint.Tests/UniversalPrintPageTests.cs
+@@ -403,7 +403,10 @@ public sealed class UniversalPrintPageTests
+             Assert.Throws<PanelRenderException>(() => HeldJobsPage.Render(new HeldJobsView(bad, null), "K1", PanelProfile.Standard)).Failure);
+     }
+ 
+-    /// <summary>A row's Print releases its job alone, the ticks not read; with no row's Print every ticked job is released, in the order posted.</summary>
++    /// <summary>
++    /// A row's Print releases its job alone, the ticks not read; with no row's Print every ticked job is released, in the
++    /// order posted; two ticked handles that differ in case only are two jobs (the reader's match is ordinal).
++    /// </summary>
+     [Theory]
+     [InlineData("", "J2", "J2")]
+     [InlineData("J1 J3", "J2", "J2")]
+@@ -412,6 +415,7 @@ public sealed class UniversalPrintPageTests
+     [InlineData("J1 J3", "", "J1 J3")]
+     [InlineData("J3 J1", "", "J3 J1")]
+     [InlineData("J1 J2 J3 J4 J5 J6", "", "J1 J2 J3 J4 J5 J6")]
++    [InlineData("J1 j1", "", "J1 j1")]
+     public void U37_a_rows_print_releases_its_job_alone(string picks, string jobs, string released)
+     {
+         IReadOnlyList<string>? read = HeldJobsPage.ReadRelease(Words(picks), Words(jobs));
