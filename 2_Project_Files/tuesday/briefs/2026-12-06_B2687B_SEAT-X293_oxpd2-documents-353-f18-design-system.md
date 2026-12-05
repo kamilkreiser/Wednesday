@@ -219,12 +219,12 @@ PRIOR-WORK CHECK as above (a READY without `## PRIOR WORK` is returned unread). 
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after the drafting that bear on F18, F43/D19, OQ-6, the design system or these lines, and what to do with each): ____
-- QUESTIONS (Q1 to Q8: each default kept, or the re-draft it needs; Q1, Q2, Q3 and Q5 in words): ____
-- ARCH (HOLD or WRITE): ____
-- RENDER (YES or NO): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): 07:10 AEDT 2026-12-06, STAMPED by Tuesday s442. Kit read WHOLE with the Read tool (231 lines, one part) and drafter report B2687B whole (53 lines); .pre-stamp copy made first (cmp rc 0). Re-printed by shasum -a 256 in the stamp action: SOURCES rows 1 to 13 all equal the kit (prefixes 8b3d4f6f, 949321fa, 0a86f184, 52bdddf2, 58391043, 9476dfac, 8a6e031d, 3dca2b4e, a9a08c3b, 22aac034, 5e766b28, 81d8dfbe, 4a8b520c). Lane absent (.tools b2687b|x293: 0; control b2661a-x281: 1); Briefs B2687B|X293: 0; .pre-1206 in Design/Registers: 0 (control .pre-1205: 10). C-193's source re-read by Tuesday at the coordinator's note 0_Brain/daily_tuesday/2026-12-02.md line 216 (his 13:21:17 words, verbatim as L613 quotes them) and the card datasec-oxpd-design-system-approval-b-1202 by decision_queue.sh show (ruled a 2026-12-02T13:22:07; delivered C-193). Every Q answer is Tuesday's as coordinator.
+- RULINGS-NEW (his OXPd board rows after the drafting that bear on F18, F43/D19, OQ-6, the design system or these lines, and what to do with each): None. kam_rulings_today.sh at 07:08:49 (live board, view=tuesday): 0 of his rows on 2026-12-06; newest live row 21:02:45 on 12-05, before the drafting (06:15).
+- QUESTIONS (Q1 to Q8: each default kept, or the re-draft it needs; Q1, Q2, Q3 and Q5 in words): Q1 KEEP THE DEFAULT, in words: the five lines rest on C-191 and C-233 as frozen; line 613 rests on C-193, RELAYED by two agreeing records which Tuesday re-read at s442 (note line 216 and the ruled card); L613 already says what his words do not settle. Q2 KEEP, in words: the six lines and the two change-log entries only; DEV-15's 02:81 citation and the SIBLINGS stay for a later pass. Q3 KEEP, in words: RENDER YES, 02 and 03 Word and PDF made again by the proved paths. Q4 default (extend the two cells, status word and section 5 counts kept). Q5 KEEP, in words: YES, 03's render carries only WP0.8/WP5.5 text already in its Markdown; no Log Analytics word is written. Q6 default (accept the two agreeing records). Q7 default (X293, b2687b-x293, pane Datasec/OXPd2-X293, .pre-1206). Q8 default (READY by Step 0 + 60; HARD STOP below).
+- ARCH (HOLD or WRITE): WRITE
+- RENDER (YES or NO): YES
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json line 17; project CLAUDE.md line 7 names the newest Opus; gate class G2 docs), level opus; CLAUDE_CONFIG_DIR and BRIEF_SEAT_LEVEL=opus inside the quotes of the launch line.
+- HARD-STOP (an absolute clock): 2026-12-06 08:50 AEDT (absolute latest start 07:40 AEDT; READY by Step 0 + 60).
+- PANES (the panes at the stamp, printed): tmux list-panes -a -F '#{pane_id} #{@cockpit_name}' in the stamp action: %0 tuesday, %1617 Datasec/OXPd2-X291 (lane OXHR2 part A, its own clone, code paths: not a bar, MAY run beside), %1519 %1520 %1618 %1619 unnamed (bash shells at idle prompts). No OXPd2-R records pane; no other OXPd2-X293 pane; no pane writing 02, 03 or the matrix.
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s442 (Read tool, 231 lines, one part)
