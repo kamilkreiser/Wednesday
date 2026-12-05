@@ -80,8 +80,8 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 (1) **09:00 (a background wake set by s442, DIES WITH s442):** if card `datasec-oxpd-printer-hour-1205` is still open, email the PDF to Kam's Datasec address from tuesday-agent@ (POST /v0/inboxes/tuesday-agent@agentmail.to/messages/send, base64 attachment) + a board line; mark the card delivered. If he tapped, follow his choice.
 (2) **OXE2 drafter B2691 in session (DIES WITH s442):** re-commission from its commission file if kit/report absent. Then read whole, stamp, launch (second heavy slot).
 (3) **X291 LIVE %1617** as DELTA 2127 (2).
-(4) **R426 (records) owed list:** DELTA 2127 (3) + DELTA 2123 (4) + PR 207 (368/370/351/152 README half) + PR 208 (354) + **353 tick, 226 note, OXPD2-55 attachments of new 02/03 Word+PDF**, later-pass candidates B2692 I-1..I-4 and DEV-15's 02:81 (07:21 note line). Needs a records drafter (form: the R425 kit).
-Next free B **B2694**; next new X296; next records seat R426.
+(4) **R426 (records) owed list:** DELTA 2127 (3) + DELTA 2123 (4) + PR 207 (368/370/351/152 README half) + PR 208 (354) + **353 tick, 226 note, OXPD2-55 attachments of new 02/03 Word+PDF**, later-pass candidates B2692 I-1..I-4 and DEV-15's 02:81 (07:21 note line). **Drafter B2694 commissioned in session by s442 (DIES WITH s442: re-commission from `tuesday/briefs/2026-12-06_B2694_RECORDS-OXPD-R426_COMMISSION.md` if kit `..._B2694A_SEAT-R426_*.md` or its report is absent); then read whole, stamp, launch.**
+Next free B **B2695**; next new X296; next records seat R426.
 
 **🔴🔴🔴 DELTA 2129 — s442 50% CHECKPOINT (written after the 07:16 note line). READ FIRST. It WINS over DELTA 2128 where they differ.**
 (0-DONE) main 68bd66d0 (PR 208) MAIN GREEN 7 of 7. **X293 READY B2687B `769d0bacf873d2995a231112b3a1d6530492154a`** (07:14:13); verified at source by s442 (hunks exact, .pre-1206 at pinned sizes, PDFs 136/82 pages, needles present, no Chrome). Pane %1620 still open (idle): pane_close it with a receipt.
