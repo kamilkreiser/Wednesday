@@ -1,0 +1,81 @@
+4c2acb21 | `date` run by the drafter after reading the commission -> Sun  6 Dec 2026 05:44:14 AEDT
+f57e5c96 | `date` (drafter, first date print of the session) -> Sun  6 Dec 2026 05:44:14 AEDT
+b0b6d715 | ls <d>gh/ -> pull_204.json pull_205.json, commit_<sha>.json x4 (e00d8a19, cdd36548, 1c35c8b9, 5b3bc575), checkruns_<squash>.json x2 (+ cdd36548 _b re-read), runs_<squash>.json x2, run_47554193278.json, run_47555086084.json, main.json, open.json, raw/; every gh call -X GET rc 0 under OXPd's GH_CONFIG_DIR
+9c41649e | ls <d>gh/raw/ | wc -l -> 5 (gh api -X GET -H 'Accept: application/vnd.github.raw' contents/<path>?ref=cdd36548); the selftest reads all 5 (RAW_SHA), each sha256 prefix checked (_raws, selftest rc 0 in proto0, proto-hold, proto-final)
+0cc2fabe | ls <d>jira/ -> ctl404.json issue76.json issue92.json (GET answers 404, 200, 200 by jira_get.py)
+96a64fd2 | stat -f '%z %Sm' on the three records files -> 764715 Dec 6 04:45:25; 1022800 Dec 6 04:45:27; 275843 Dec 6 04:45:30
+032ccff2 | every count in this kit by /usr/bin/grep -c -i (-F) or the tool's count_ci, each with a control (e.g. OXPd 723); a named tool, not an output literal
+77d61df7 | sed -n / awk NR reads of the two STATUS ranges (X288 1-30, 135-170; X289 1-14, 88-160) and the two VERDICT ranges (V2681 whole, 84 lines; V2682 1-20, 59-67, 104-153); a named tool, not an output literal
+b1b88310 | awk NR==n reads of the repository files at cdd36548 (<d>gh/raw/) -> lines printed; the literals are the tool's README_FACTS (20 hold at check in proto0, proto-hold, proto-final)
+29b173de | python3 -I -B <d>jira_get.py <d>jira/ctl404.json '/rest/api/3/issue/OXPD2-99999?fields=summary' -> GET ... -> 404 95 bytes
+8af56e0d | jira_get.py reads <project>/4_Credentials/.env in-process by key name (JIRA_BASE_URL/JIRA_SITE, JIRA_EMAIL, JIRA_API_TOKEN); no value printed (its print is 'GET <path> -> <code> <bytes> bytes')
+944b7b9e | b2683a.py line 1229 print('WAIT: %s' % e) then return 4; selftest cases 'the squash of 205 with a check-run still in progress is a WAIT' and 'the push run of cdd36548 still in progress is a WAIT' PASS (printed '[WAIT PR 205: the squash cdd36548 check-runs not completed: c0, c1]') in proto0, proto-hold, proto-final
+e21950f6 | gh api -X GET .../commits/cdd36548.../check-runs?per_page=100 at 05:45:37 -> 5 'completed' 'success' (Analyze (actions), Analyze (python), secret-scan, rules, windows); at 05:53:37 -> 7 completed success; run 47555086084 at 05:53:37 completed success
+072f77d4 | the same GET at 05:45:37 -> ('Analyze (csharp)', 'in_progress', None) and ('linux', 'in_progress', None); at 05:53:37 Analyze (csharp) completed success, completed_at 2026-12-05T18:47:11Z
+586e4e0a | the tool's command name (main(): a[0] == 'check'); check run in proto0, proto-hold, proto-final rc 0
+7fc48bc0 | B2683A_PROTO=<d>proto0 python3 -I -B b2683a.py write JIRA -> STOP: this kit makes no Jira write (rc 3); selftest case 'write JIRA is refused' PASS
+b5264ad8 | tool before_files() reads LANE+'/before/'+name and refuses a sha other than PINS; proto lanes: before/ hashes 27523487..., 1d5cb87f..., cf9b80ae... (mkproto.sh print)
+bf705b5a | wc -c '<project>/CLAUDE.md' -> 12166; wc -c the kit -> 55744; sum 67910 (filled by gen/fills.py; fixed-point: re-assembly printed 55744)
+b6645c3f | awk '/^## C-312$/{f=1} f' CLARIFICATIONS.md | wc -l -> 9 (C-312 the last entry, heading at line 3818 by grep -n)
+325bd4a4 | gh api -X GET .../actions/runs/47555086084 at 05:53:37 -> ci push cdd36548 completed success run_attempt 1 created 2026-12-05T18:40:20Z updated 2026-12-05T18:46:07Z; the tool's check at 05:53:24 printed 'run 47555086084=success'
+86237505 | the tool's gh() / gh_raw() argv ['gh','api','-X','GET',...] (grep -c -F "'gh', 'api', '-X', 'GET'" b2683a.py -> 2); a command, not an output
+59a4db96 | RAW_DIR = <d>gh/raw/ in the tool; 5 files present (ls | wc -l -> 5)
+e3b34321 | the tool's check re-reads each README_FACTS/README_COUNTS file by gh_raw at MAIN; check rc 0 in proto0, proto-hold, proto-final printing 'readme line facts 20 counts 11'
+688ec11d | awk 'NR==108' <d>gh/raw/src_Datasec.Suite.Mailflow_README.md -> '  nothing: it ends `SendOutcomeUnknown` with the same reference, or leaves as a cancellation, and the reference may' (the kit drops the backticks in prose; the tool's README_FACTS literal keeps them and holds at check)
+b08ed52d | python3 jira_get.py issue OXPD2-92 and OXPD2-76 at 05:46:01 -> fields.status.name 'Backlog', id 10052, each
+8cc8a3c8 | the tool's gh -X GET reads (source read: grep -c -F "'gh', 'api', '-X', 'GET'" -> 2); a command, not an output
+acf35215 | /usr/bin/grep -c -F "relayed from the build's record" on the kit -> 3 lines (CT-204, CT-205 and THE AUTHORITY); the scanner passes every text (build '42 record lines scanned 0')
+896af73b | /usr/bin/grep -c -F "by the review's read" on the kit -> 1 line (THE AUTHORITY; T-350 reads 'and the review's read'); house form, not a tool output
+463624e4 | a prohibition, not a count: the kit forbids GIT_AUTHOR_*; nothing to measure (no git verb in this kit)
+b7de6bbb | a prohibition, not a count: the kit forbids GIT_COMMITTER_*; nothing to measure
+9e9194b6 | the STATUS wording the seat writes (R424's STATUS form); not a tool output
+a8fd4aea | grep -c -F "'git'" b2683a.py -> 0 (no git argv); grep -c -F "'gh', 'api', '-X', 'GET'" b2683a.py -> 2 (gh() and gh_raw())
+b25d1a6f | punctuation captured by the extractor, no literal to match
+76be633d | the log form; run in proto0: python3 -I -B b2683a.py check > <lane>/logs/s2.log 2>&1; echo rc=$? -> rc=0
+6635521e | /usr/bin/grep -c -i -F cdd36548 on CLARIFICATIONS.md, BACKLOG.md, history.md (pins) -> 0 0 0; control C-312 1 9 2
+90aec67d | /usr/bin/grep -c -i -F 1c35c8b9 on the three pinned files -> 0 0 0; the tool's prior() -> 0 at check in proto0, proto-hold, proto-final
+6d9c9403 | /usr/bin/grep -c -i -F 5b3bc575 on the three pinned files -> 0 0 0; the tool's prior() -> 0
+acca85e5 | /usr/bin/grep -c -i -F 'cell U37 holds' on the three pinned files -> 0 0 0; the tool's prior() -> 0; selftest plant 'cell u37 holds a row' fires PRIOR
+e6ea2183 | the command form (the model kit's Step 0.2); not run by the drafter in a seat pane (UNMEASURED for R425's pane)
+5f7d8253 | the pane name the launch line gives (launch_when_cool.sh Datasec/OXPd2-R425); UNMEASURED until the seat runs (tmux list-panes at 05:54:29 shows no such pane: %0 tuesday, %1519, %1520)
+4dcf6b46 | an environment variable name the seat reads; UNMEASURED at drafting (no seat pane)
+254b9867 | the command name cmp; cmp of the placed kit against <d>gen/kit_final.md -> rc 0
+8ed4df9f | B2683A_PROTO=<d>proto0|proto-hold|proto-final python3 -I -B b2683a.py selftest | tail -n 1 -> SELFTEST: 103 cases, 0 FAIL (three runs, rc 0 each)
+dd049142 | tool before_files() path LANE+'/before/'; the selftest reads it (proto lanes rc 0)
+49d8d703 | RAW_DIR in the tool; 5 saved reads, each sha256 prefix checked by _raws (selftest PASS)
+db765511 | the command form; run in proto0, proto-hold, proto-final as B2683A_PROTO=... python3 -I -B <lane>/b2683a.py check -> rc 0
+db68ae10 | python3 -I -B b2683a.py check (proto0 05:53:24; proto-hold and proto-final 05:55) | grep '^CHECK OK' -> starts 'CHECK OK: n 312 m 372 X 177; texts 14; sources 5 equal;'; the kit's full line grep -c -F -x (with backticks) -> 1 for proto-final's line
+2afa02fc | b2683a.py main(): except Wait -> print('WAIT: %s' % e); return 4 (line 1229); selftest WAIT cases PASS
+985ff960 | the tool's status command (cmd_status at line 907) appends '<date> | <text>'; status run in no lane by the drafter (the command form)
+34e625d0 | build_core reads before_files(); build rc 0 in proto0, proto-hold, proto-final
+73353c04 | diff '<lane>/before/BACKLOG.md' '<lane>/work/BACKLOG.probe.md' | /usr/bin/grep -E '^[0-9]' in proto0 -> 2129a2130 2498c2499 2504a2506 2733c2735 2739a2742 2895a2899,2912
+8dcaf36b | the last-line form under HOLD; proto-hold: build rc 0, then write CLAR -> STOP: write refused: slot RECORDS is HOLD (rc 3)
+87d33ff0 | date +%Y-%m-%d at drafting -> 2026-12-06
+77dd7dd5 | date +%Y-%m-%d at drafting -> 2026-12-06; FILLS['WRITE-DATE'] = '2026-12-06' in the tool
+457b5de3 | ls '<project>/1_Project_Definition/Briefs/' | /usr/bin/grep -c -E 'B2683A_(ANSWER|ADDENDUM)' at drafting -> 0 (control 'B2679A_' -> 2)
+e1575824 | B2683A_PROTO=<d>proto0 python3 -I -B b2683a.py write CLAR -> 'WRITE CLAR OK at Sun  6 Dec 2026 05:53:52 AEDT' (1 line); proto-final 05:55:06
+1861e3bc | the tool prints 'WRITE %s OK at %s' (line 885); proto0 printed 'WRITE CLAR OK at Sun  6 Dec 2026 05:53:52 AEDT'
+1f745fe1 | proto0: head -c <before size> records/CLARIFICATIONS.md > prefix.bin; cmp prefix.bin before/CLARIFICATIONS.md -> rc 0
+e7c80516 | proto0: cmp lane/work/CLARIFICATIONS.probe.md records/CLARIFICATIONS.md -> rc 0
+d6e7bd84 | stat -f %z <lane>/before/CLARIFICATIONS.md in proto0 -> 764715
+af2e908b | B2683A_PROTO=<d>proto0 ... write BACK -> 'WRITE BACK OK at Sun  6 Dec 2026 05:53:59 AEDT'
+cef93068 | the tool's 'WRITE %s OK at %s' print; proto0 'WRITE BACK OK at Sun  6 Dec 2026 05:53:59 AEDT'
+e0896736 | proto0: cmp lane/work/BACKLOG.probe.md records/BACKLOG.md -> rc 0; proto-final the same rc 0
+9ac69ef6 | B2683A_PROTO=<d>proto0 ... write HIST -> 'WRITE HIST OK at Sun  6 Dec 2026 05:54:08 AEDT'; a second write HIST -> STOP: HIST already written (rc 3)
+7bf90f82 | the tool's 'WRITE %s OK at %s' print; proto0 'WRITE HIST OK at Sun  6 Dec 2026 05:54:08 AEDT'
+3cd02f45 | B2683A_PROTO=<d>proto0 ... manifest -> MANIFEST d7b28a9f2b6c... with 'written CLAR BACK HIST' and 'jira none (slot JIRA NONE; this kit holds no Jira write)'
+9e606fb6 | the tool prints 'MANIFEST %s' (line 902); proto0 'MANIFEST d7b28a9f2b6c36c6...', proto-final 'MANIFEST 570e8b7a454a...' (the history clock differs)
+6ac407de | the tool's before/ path; chain step 1 input made by Step 0.7
+7bdac795 | RAW_DIR <d>gh/raw/ (5 files, ls | wc -l -> 5)
+eae6b734 | the last-line form the seat writes; not a tool output
+99441d57 | ls '<project>/1_Project_Definition/Briefs/' at 05:54:29 (a path, read: rc 0)
+5fd05964 | ls '<project>/1_Project_Definition/Briefs/' | /usr/bin/grep -c -i -E 'B2683A|R425' -> 0
+c8aec407 | the same listing, the same grep -> 0 (one pattern covers both names)
+d27cbaa0 | ls '<project>/1_Project_Definition/Briefs/' | /usr/bin/grep -c -i -E 'B2679A' -> 2 (the control)
+fb7891dd | ls '<project>/.tools/' at 05:54:29 (a path, read: rc 0)
+7ab8c193 | ls '<project>/.tools/' | /usr/bin/grep -c -i -E 'b2683a|r425' -> 0 (control 'b2679a-r424' -> 1)
+3aca4d4e | the same listing and grep -> 0
+2653e0a5 | tmux list-panes -a -F '#{pane_id} #{@cockpit_name}' at 05:54:29 -> %0 tuesday, %1519 (unnamed), %1520 (unnamed): names holding OXPd2-R 0
+0652d05d | env | /usr/bin/grep -c 'B2683A_' in the drafter's shell -> 0 (prototype runs set B2683A_PROTO only inside a bash child)
+d2fbd215 | env | /usr/bin/grep -c '^PATH=' -> 1 (the control)
+9e131fcb | the tool's check command, named in FOR TUESDAY; check rc 0 in proto0, proto-hold, proto-final
