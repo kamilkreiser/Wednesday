@@ -1,0 +1,173 @@
+diff --git a/src/Datasec.Suite.Panel/Hub/HubPaths.cs b/src/Datasec.Suite.Panel/Hub/HubPaths.cs
+index ed58b84..997c3e0 100644
+--- a/src/Datasec.Suite.Panel/Hub/HubPaths.cs
++++ b/src/Datasec.Suite.Panel/Hub/HubPaths.cs
+@@ -2,8 +2,9 @@ namespace Datasec.Suite.Panel.Hub;
+ 
+ /// <summary>
+ /// Every address a sign-in hub page links to, each a path of the server under <c>/panel/hub/</c>. Every path is a link with
+-/// no query and no form field. The host's routes for these paths are not built yet; which path a host answers with which
+-/// page is the host's.
++/// no query and no form field. The host answers <see cref="Prompt"/> with the sign-in prompt and <see cref="Microsoft"/>
++/// with the error page, and has no route for the other three yet; which path a host answers with which page is the
++/// host's.
+ /// </summary>
+ public static class HubPaths
+ {
+diff --git a/src/Datasec.Suite.Panel/Hub/README.md b/src/Datasec.Suite.Panel/Hub/README.md
+index 55b1c89..8dd03f0 100644
+--- a/src/Datasec.Suite.Panel/Hub/README.md
++++ b/src/Datasec.Suite.Panel/Hub/README.md
+@@ -2,8 +2,10 @@
+ 
+ The first pages of the sign-in hub, pure renderers like the rest of this module, for a person who is not signed in yet:
+ each page is a function of its own view model that returns a `RenderedPage`. This folder references no project and no
+-package; it holds no token, no client of any service and no route. The host (not built yet) decides which sign-in
+-methods a site makes eligible on a printer and which of these pages to draw.
++package; it holds no token, no client of any service and no route. The host serves H1 alone, with the Microsoft
++sign-in as its one method, at the Standard profile, on the panel entry's GET and on `HubPaths.Prompt`, and answers
++H1's link (`HubPaths.Microsoft`) with the error page; it serves no other page of this folder, and no site sets which
++methods are eligible on a printer yet.
+ 
+ ## Pages
+ 
+@@ -25,8 +27,8 @@ design system's markup; none uses the landed `.v1` frame.
+ 
+ | View | Its values | Read from |
+ |---|---|---|
+-| `SignInPromptView` | badge, digital badge, Microsoft: each eligible or not (one at least) | the host (not built yet) |
+-| `ConfirmingView` | the method used (`SignInMethod`), the stage reached (`ConfirmStage`) | the host (not built yet) |
++| `SignInPromptView` | badge, digital badge, Microsoft: each eligible or not (one at least) | the host: Microsoft only |
++| `ConfirmingView` | the method used (`SignInMethod`), the stage reached (`ConfirmStage`) | the host (not served yet) |
+ 
+ ## Rules
+ 
+@@ -47,7 +49,9 @@ These are this folder's own, beside the module's rules in `../README.md`.
+ 
+ ## Not built
+ 
+-The host routes and the policy that sets which methods a site makes eligible; H3 (Microsoft's own page) and H7 (the
+-error codes); the QR reserve; the header's Help and Information controls; the footer's Terms of use, Privacy and About;
++The host routes of H2 and H4, the Microsoft sign-in behind H1's link, and the policy that sets which methods a site
++makes eligible; H3 (Microsoft sign-in with its number match: a printer page that hands off to Microsoft's own full
++page, and its four outcome pages) and H7 (the sign-in error, codes AI01 to AI09); the QR reserve; the header's Help
++and Information controls; the footer's Terms of use, Privacy and About;
+ the refresh of H2 and H4; the completion of a linking and its refusals beyond the landed state page for an unknown or
+ already registered badge.
+diff --git a/src/Datasec.Suite.Panel/README.md b/src/Datasec.Suite.Panel/README.md
+index eaffb55..c0a7865 100644
+--- a/src/Datasec.Suite.Panel/README.md
++++ b/src/Datasec.Suite.Panel/README.md
+@@ -4,9 +4,9 @@ The page renderers of the panel browser: each page is a pure function of its own
+ `RenderedPage` (the markup, its Content-Security-Policy value and its byte count). The module references no other
+ project and no package; it holds no token, no client of any service and no route.
+ The host serves the launcher, the sign-out pages, the error page, the OneDrive pages (their v2 forms), the sign-in
+-hub's prompt, the SharePoint site list, libraries and folder pages, the Teams joined teams and channels pages, and
+-the Mailflow inbox and message pages; it serves no scan page of SharePoint or Teams, no Mailflow new-email form, no
+-other sign-in hub page and no Universal Print, Common or States page yet. The host mounts the pages, maps each item
++hub's prompt, the SharePoint site list, libraries, folder pages and a folder's scan page, the Teams joined teams and
++channels pages and a channel's scan page, and the Mailflow inbox and message pages and the new-email form; it serves
++no other sign-in hub page and no Universal Print, Common or States page yet. The host mounts the pages, maps each item
+ it lists to a handle, checks the form key and the device's credential, and sends the Content-Security-Policy header.
+ 
+ ## Pages
+@@ -92,8 +92,8 @@ it lists to a handle, checks the form key and the device's credential, and sends
+ 
+ ## Not built
+ 
+-The QR device-code page, any language but English, the second template, and the host routes of the SharePoint and
+-Teams scan pages, the Mailflow new-email form, the sign-in hub's pages after its prompt, and every page under
+-`Apps/UniversalPrint/`, `Apps/Common/` and `States/` (each drawn by its folder, none served). For the shell: the
++The QR device-code page, any language but English, the second template, and the host routes of the sign-in hub's
++pages after its prompt and of every page under `Apps/UniversalPrint/`, `Apps/Common/` and `States/` (each drawn by
++its folder, none served). For the shell: the
+ list and preview templates; the menu control and its side panel (the side-panel rules are not in the stylesheet),
+ the user's name in the header, the context's selection count and search field, the Large preview pane.
+diff --git a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+index ffb4822..5af14d5 100644
+--- a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
++++ b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+@@ -19,6 +19,8 @@ public sealed class HubPageTests
+ 
+     private static readonly string[] NameWords = ["token", "secret", "password", "credential"];
+ 
++    private static readonly string[] OtherMethodWords = ["passkey", "device code", "qr", "code"];
++
+     private static readonly Regex OpenTag = new(@"<([a-z0-9]+)([^<>]*)>", RegexOptions.CultureInvariant);
+     private static readonly Regex ClassAttribute = new(@"\sclass=""([^""]*)""", RegexOptions.CultureInvariant);
+     private static readonly Regex DivTag = new(@"<(/?)div[\s>]", RegexOptions.CultureInvariant);
+@@ -135,27 +137,29 @@ public sealed class HubPageTests
+         Assert.Equal("\n" + inner + "\n", Inner(Prompt(badge, digital, microsoft, PanelProfile.Compact), "cnt"));
+     }
+ 
+-    /// <summary>A prompt with no method is refused; no prompt draws a passkey, a device code, a QR or a code.</summary>
++    /// <summary>
++    /// A prompt with no method is refused; no page of the hub (the prompts, confirming and linking a badge) at any profile
++    /// draws a passkey, a device code, a QR or a code, and the same finder fires on a page with each word planted.
++    /// </summary>
+     [Fact]
+     public void H07_a_prompt_with_no_method_is_refused_and_no_other_method_is_drawn()
+     {
+         Assert.Throws<ArgumentException>(() => new SignInPromptView(false, false, false));
+-        string[] words = ["passkey", "device code", "qr", "code"];
++        int scanned = 0;
+         foreach (PanelProfile profile in Profiles())
+         {
+-            foreach ((bool badge, bool digital, bool microsoft) in Combos())
++            foreach (RenderedPage page in Pages(profile))
+             {
+-                string html = Prompt(badge, digital, microsoft, profile);
+-                foreach (string word in words)
+-                {
+-                    Assert.DoesNotContain(word, html, StringComparison.OrdinalIgnoreCase);
+-                }
++                Assert.Empty(OtherMethods(page.Html));
++                scanned++;
+             }
+         }
+ 
+-        string planted = Prompt(true, true, true, PanelProfile.Standard).Replace("</body>", "Use a QR code</body>", StringComparison.Ordinal);
+-        Assert.Contains("qr", planted, StringComparison.OrdinalIgnoreCase);
+-        Assert.Contains("code", planted, StringComparison.OrdinalIgnoreCase);
++        Assert.Equal(42, scanned);
++        string confirming = ConfirmingPage.Render(new ConfirmingView(SignInMethod.Badge, ConfirmStage.Checking), PanelProfile.Large).Html;
++        string planted = confirming.Replace("</body>", "Use a passkey, a device code or a QR code</body>", StringComparison.Ordinal);
++        Assert.NotEqual(confirming, planted);
++        Assert.Equal(["passkey", "device code", "qr", "code"], OtherMethods(planted));
+     }
+ 
+     /// <summary>At Standard confirming names the method and each step's state by its tag word, with no percentage.</summary>
+@@ -392,6 +396,10 @@ public sealed class HubPageTests
+     private static List<string> SecretNames(IEnumerable<string> names) =>
+         names.Where(n => NameWords.Any(w => n.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+ 
++    /// <summary>Each word of another sign-in method the page holds, in any case, in the order of the list.</summary>
++    private static List<string> OtherMethods(string html) =>
++        OtherMethodWords.Where(w => html.Contains(w, StringComparison.OrdinalIgnoreCase)).ToList();
++
+     /// <summary>The markup inside the one <c>div</c> whose class is exactly the part, up to its own closing tag.</summary>
+     private static string Inner(string html, string part)
+     {
+@@ -412,22 +420,6 @@ public sealed class HubPageTests
+         return string.Empty;
+     }
+ 
+-    /// <summary>The class tokens, in document order, of every element inside the part: one element's joined by '.', elements by one space.</summary>
+-    private static string Classes(string html, string part)
+-    {
+-        List<string> elements = [];
+-        foreach (Match tag in OpenTag.Matches(Inner(html, part)))
+-        {
+-            Match c = ClassAttribute.Match(tag.Groups[2].Value);
+-            if (c.Success)
+-            {
+-                elements.Add(string.Join('.', c.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+-            }
+-        }
+-
+-        return string.Join(' ', elements);
+-    }
+-
+     /// <summary>Every class token no rule of the design system names (".token" then a character outside [A-Za-z0-9_-]).</summary>
+     private static List<string> Undefined(string html)
+     {
