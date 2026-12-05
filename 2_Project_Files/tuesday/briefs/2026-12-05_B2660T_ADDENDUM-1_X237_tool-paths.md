@@ -28,4 +28,4 @@ The tool's plan prints the kit's work as Steps 4 to 12 (its own numbering; the k
 ## A5. UNMEASURED (unchanged from the kit, plus the tool's own)
 The VM's outbound path to `login.microsoftonline.com` and Graph; whether the M577 browser renders Microsoft's page; the VM's compose.json bytes and shape (RELAYED from X232: main 2e356dc0's file plus three store keys and six device keys); the VM curl's `%{redirect_url}` on a 302 without `-L` (the fake models it from curl's documented behaviour); whether the host starts with the two ids and no secret in its store (DERIVED: server README `:396`, the secret is read at each token request). Every az line: NEVER RUN ON AZURE.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s428 23:20 AEDT Sat 2026-12-05 (31 lines, Read tool, no cut; part of kit B2659B as its S1 says)
