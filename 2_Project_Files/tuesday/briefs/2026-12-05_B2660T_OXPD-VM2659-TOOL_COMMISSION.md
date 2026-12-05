@@ -1,0 +1,34 @@
+# COMMISSION B2660T (Tuesday s426, 2026-12-05, written after the 21:48 note line): the tool `vm2659.py` for kit X237 (the OXPd mock server VM to main, now WITH the Microsoft sign-in's settings and secret)
+
+**Why.** Kit X237, `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-05_B2659B_SEAT-X237_oxpd2-vm-server-to-main-entra.md`, cannot be stamped until its Q-B1 tool exists. Tuesday answers Q-B1 **a** (the kit's default): a tool drafter builds `vm2659.py`. The kit names that drafter "B2659T"; its number is **B2660T** (the B2659 letters were all used). Both preconditions the kit's Q-B1 rests on now hold, read by Tuesday s426:
+- **X238 READY** (kit B2659A): STATUS `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-05_B2659A_X238_STATUS.md` (READY line at 21:37 per Tuesday's note; re-read its last line yourself and quote it: the kit's Step 1 needs `in vault entra-client-secret MATCH leak 0` and `role PASS` or `ALREADY`).
+- **Card `datasec-oxpd-token-custody-1204` is RULED**, Kam, live board 2026-12-05 07:30, option c "Keep the design as written", note verbatim: "the work path solution stores the refresh tokens forgo sign in. If you can find a better way, do it. if not, its acceptable". So the `entra/client-secret` step that B2570T left out is IN scope now.
+- OXPd main = `2e356dc0c4570c70170fd4663e94a055497db1f0` (committed 2026-12-05T08:35:51Z), read by `gh api .../commits/main` under OXPd's GH_CONFIG_DIR at 21:49:08. Re-read main at source before you begin; if it has moved, say so first in the report.
+
+**Read kit X237 WHOLE first. Its section `## PART B: AZURE` (the paragraph `THE TOOL (NOT BUILT; Q-B1)` and the items (1) to (7), the order line, and the `plan`/`fakeaz`/`dryrun`/`--selftest`/mutants line) is your spec, word for word.** Its source is the B2573 drafter's VM-step text, `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-04_B2573_DRAFTER-REPORT.md` lines 50 to 89 (read those too; where the kit and that text differ, the kit wins and you name the difference). Kam on the board on 2026-12-04 at 14:29:49, verbatim: "no rush at all.  This is the most critical component and log in and token management underpins the whole solution.  Take your time". **Thoroughness wins over speed.**
+
+**You are a read-only TOOL DRAFTER** (Opus). Rules: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` (read whole). Write ONLY:
+- `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s426/d2660T/**` (the tool in `seat-tools/vm2659.py`, the fakes, outputs);
+- `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-05_B2660T_DRAFTER-REPORT.md`;
+- and, only if kit X237's Steps need the tool's final path, sha256 or verb names changed, `2026-12-05_B2660T_ADDENDUM-1_X237_tool-paths.md` beside it.
+
+No write in any project. Git read verbs only. **NO call that reaches Azure**: `az <cmd> --help` only. Never print a token, a secret or a secret's value; the two Entra ids in item (2) are ids, not secrets.
+
+## The tool
+- **Base.** Re-cut `vm2570.py` (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s378/d2570T/seat-tools/vm2570.py`). Check its sha256 first against `98f00fed20bfd09d6ccff737d3ff215172ac09c090faf68277660543b9c8a1c2` (Tuesday's `shasum -a 256` at 21:49, equal to the kit's). A mismatch is a STOP in your report. Run its own `--selftest` and `list` on a byte copy first and quote their last lines (the kit's: `SELFTEST: 202 of 202 PASS`; `LIST: 30 entries, ...`). Keep everything the kit says is KEPT (lane `<project>/.tools/b2570b-x237`, pane `Datasec/OXPd2-X237`, NEVER_BESIDE with X238, `OLD`, `BOOT_PIN`, `POSTGRES_IMAGE`, the mock root pin, the `jp` title) and re-measure each pin you keep; build on `dep2339.py` by pin as the kit says.
+- **Fake per build.** The fake `az` and the VM run-command fake are generated FROM THIS BUILD (`fakeaz <folder>`); print their hashes beside the tool's (ledger 2026-12-03: a stale fake from an earlier build was once blamed on the subject). The fake VM must model `compose.json` (with X232's store and device keys), the `secret-put` verb line in EV01's form and its `refused: value shape` answer, and the 302 with a Location carrying a query.
+- **The `cmp` writer** (item 2): a program, not a sed. It adds exactly the two members to `services.server.environment`, refuses when either key already exists, writes by temp file and `mv`, backs up first (0600 root). Its judge compares every OTHER member byte-equal after a canonical dump. Selftest it on a compose fixture shaped like the VM's (say where the shape comes from: RELAYED or MEASURED).
+- **`sput-entra`** (item 4): one one-off container of the running image, the server stopped first and **started again on every path, failure included**. Name the exact source lines of the `secret-put` verb at main 2e356dc0 that print `secret-put: stored <name>` and `refused: value shape`, and quote them in the report.
+- **`pagecheck`** (item 6): the Location's scheme, host and path only. The selftest proves the query is never printed (a planted query value in the fake's Location must be absent from every output file, counted with `/usr/bin/grep -c` and a positive control on the path).
+- **Order and refusals**: the order line is enforced (any write before the judge in front of it PASSED: exit 3); every refused name in item (7) and vm2570's 12 is refused by name.
+- **Selftest.** A fire path and a refuse path for every entry; must-refuse cases for every refused name, a second `cmp`/`sput-entra`/`upd`/`up-img`/`restart`, a wrong tenant or subscription or resource group, `upd` with a differing before value or boot sha or a fifth key, `cmp` when a key exists, a `sput-entra` before `BOOT: DONE`, a `bootcheck` FAIL on `secrets` (a STOP, never a second restart). `storecheck` and `pagecheck` on both sides, including the PREDICTED before shapes (signin `200` titled reads FAIL now).
+- **Mutants.** At least the kit's six (a fifth key written; `cmp` replacing the file; `sput-entra` without the stop; `sput-entra` of another name; the server not restarted after a failed put; the Location query printed), plus one per new judge. Each with exact OLD/NEW text; prove each turns the selftest red.
+- **Record the unknowns.** List what stays UNMEASURED (the kit names two: the VM's outbound path to `login.microsoftonline.com` and Graph; whether the M577 browser renders Microsoft's page) and mark every az line NEVER RUN ON AZURE.
+
+## Return
+Under 200 words:
+- the report's first and last lines (`DONE B2660T: <paths>` or `STOPPED B2660T: <why>`);
+- the tool's sha256 and its `--selftest` and `list` last lines;
+- the mutant count (killed of total);
+- any change kit X237 needs before its stamp (slot S8 takes the tool's sha256);
+- every NEEDS KAM item (none expected; the printer hour is asked when X237 lands).
