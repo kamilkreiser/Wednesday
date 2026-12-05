@@ -474,12 +474,12 @@ No message to any human (no mail, no board post, no Jira text beyond the create 
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 07:31:01 on 2026-12-05, at the stamp): ____
-- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): ____
-- JIRA (WRITE or NONE): ____
-- RECORDS (HOLD or WRITE): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): s409 (Tuesday, Opus 5.5) read this kit whole with the Read tool (485 lines) and the drafter report whole, at 13:16. Re-printed at source in the stamp action: CLARIFICATIONS 057202dbb55e, BACKLOG a45980a8b4e7, history ab3813706d88 (= the pins); tool S20 1c157fbd87a1 and scanner S21 5e766b28f9b9 equal; S1 (B2629A stamped) 2f0f7ac3d633 equal; <lane> absent; .tools b2634a/r415 0 (control b2629a-r414 1); Briefs B2634A/R415 0 (control B2629A 5); R414 lane ls -R 50; OXPd main 06cfc211b38c8382502b0045efb6e6af872fcd1d by gh GET, open PRs 0; env B2634A_ 0. Who-decided: decision_queue.sh show datasec-oxpd-panel-font-1205 = ruled a, ruled_ts 07:29:36, delivered into C-281 (matches the kit's authority line). The drafter's selftest and prototype runs are relayed, not re-run by Tuesday; the Step 1 selftest and Step 2 check are the seat's measurement.
+- RULINGS-NEW (his OXPd board rows after 07:31:01 on 2026-12-05, at the stamp): Two OXPd rows of his after 07:31:01 (kam_rulings_today.sh, read this session): 11:50 datasec-oxpd-212-mailflow-e34-deviation-1205 = a (Accept as built, record it) and 11:51 datasec-oxpd-299-default-options-set-1205 = a (Use the README's set, provisional). NEITHER is this kit's: no text of yours records them; both go to the NEXT OXPd records pass, with PR 188's landing and the tick of owed item 336. Carry on; REFUSE 5 is answered by this line.
+- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): Q1 to Q10: every default kept (Q1 WRITE, Q2 one entry, Q3 jira then BACK then HIST, Q4 the BL-I9 text as frozen, Q5 none, Q6 JIRA_EMAIL secret, Q7 WRITE-DATE 2026-12-05, Q8 PR 188 not recorded here, 336 written open, Q9 excluded, Q10 a part-way Jira run is a STOP and resumes only on Tuesday's ANSWER).
+- JIRA (WRITE or NONE): WRITE
+- RECORDS (HOLD or WRITE): WRITE
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5, level opus (BRIEF_SEAT_LEVEL=opus, as THE LAUNCH line)
+- HARD-STOP (an absolute clock): 14:51 AEDT on 2026-12-05 (no write from 15 minutes before it, no Jira POST from 10 minutes before it)
+- PANES (the panes at the stamp, printed): %0 tuesday;%1353 ;%1354 ; (tmux list-panes -a at the stamp; no OXPd pane)
+READ-WHOLE-BY-TUESDAY: DONE 13:16 by s409 (Read tool, 485 lines, every line)
