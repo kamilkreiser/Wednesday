@@ -12,7 +12,7 @@ status: live
 - Open the family file in families/ or the lesson itself the moment a rule fires or a diagnosis needs its cases.
 - Lessons that say the same thing are merged into one line; the count carries their combined reinforcement.
 
-Counts: 299 lessons, 386 rule lines, 321 on this card, 2 enforced, 12 dead, 25 superseded, 26 other-seat-only
+Counts: 300 lessons, 387 rule lines, 322 on this card, 2 enforced, 12 dead, 25 superseded, 26 other-seat-only
 
 ## Most reinforced (read these first)
 - [×830, seat ×26] Before stating any fact in a brief, score, report or ack: take it from a read made in the same action, never a widget, board column, error string, capped query or my earlier prose; name the instrument inline. Never state a mechanism I have not read. — `2026-08-14_i-read-representations-they-read-sources.md`
@@ -159,6 +159,7 @@ Counts: 299 lessons, 386 rule lines, 321 on this card, 2 enforced, 12 dead, 25 s
 - [new] HPSM-POC only: when something is needed from HP, send Kam one separate email per ask (copy-ready block in his voice, no internal names) and add it to HP_REQUESTS_REGISTER.md in the same action. Kam sends to HP himself. — `2026-09-27_hpsmpoc-every-hp-ask-is-its-own-email-plus-a-register.md`
 - [new] When a long-term Secuura development question comes up (roadmap date, design direction, contract change): add it to the monthly Kam-Stuart meeting agenda (BLUF, options, measurements), not an ad-hoc ask. Near-term fixes and merges never wait for it. — `2026-10-30_kam-and-stuart-meet-monthly-on-long-term-development.md`
 - [new] When a card to Kam offers 'leave the gap open, named' against 'close it with one more round': recommend closing it unless a MEASURED cost says otherwise; put the extra round's cost on the card as a number. — `2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md`
+- [new] When I prepare something for Kam to try: he gets an installed product, started by one click, with a visual step by step wizard that starts its own services. A sheet of commands to paste is my rehearsal rig; build the launcher or installer first. — `2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md`
 
 ## enforcement-in-the-path
 - [×276, seat ×6] Build safeguards in the path (hook, gate, refusal), not beside the work. A beside-the-work one needs an arming step AND a doctor check that it is armed. If I can finish the action without it, it is only a rule. Agent silence is a question, not an answer. — `2026-08-09_an-enforcement-you-must-arm-is-not-one.md`

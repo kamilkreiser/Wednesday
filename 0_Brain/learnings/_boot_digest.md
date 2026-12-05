@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-06 07:51 from 299 lesson files (1,252,316 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-06 07:52 from 300 lesson files (1,254,853 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8414,4 +8414,15 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 **What this is not.** A rule for new and changed work. Retrofitting an existing shipped surface is a proposal with its cost (see [[2026-09-07_a-rule-for-creation-is-not-a-mandate-to-retrofit]]), unless Kam says so. HPSM-POC stays under his hold until 2026-12-10.
 
 **Open at writing:** where the HP style guide lives was not found by a name search on 2026-12-04 (s374); see the reference README.
+
+
+## What I hand Kam to try is a product he clicks, never a sheet of commands he pastes
+`2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md` · correction · 2026-12-06 · status: live
+
+**The lesson:** When I ask Kam to test something, the thing he touches is installed and started by one click, with a visual wizard that walks him through each step, and it starts the services it needs on its own. A sheet of terminal blocks to paste across several windows on two machines is my rehearsal rig; it is not an owner test.
+
+**How to apply:**
+- For Claude to Claude: the installer application is the next lane. Session T as written is withdrawn; his test is the installed product. The design goes to him as a short document before the build, with what is his (signing accounts and any spend) as cards.
+- For any owner test I prepare: count the commands he would type. If it is more than a launch and a few clicks, the missing work is a launcher or installer, and I build that first. The rehearsal sheet stays mine, as the script the installer automates.
+- A rehearsal answers "is the sheet right". Ask the earlier question too: "is a sheet the right thing to hand him".
 
