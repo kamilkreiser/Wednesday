@@ -100,14 +100,14 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 such lines (9 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): ____
-- BASE (NexusAI main as Tuesday reads it, and whether it changed any of the three files after acf8d166): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- MODE (exactly `AUTO`, `NEW`, `NOTE` or `NONE`; default NONE; the drafter proposes AUTO: NEW on 0 candidates, NOTE on exactly 1): ____
-- PRIORITY (exactly `Low` or `Medium`; default Medium; Q-2): ____
-- ISSUETYPE (exactly `Task` or `Bug`; default Task; Q-3): ____
-- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): ____
+- STAMP (what Tuesday read whole and re-printed at source): 22:57 2026-12-05, Tuesday s427. Read whole with the Read tool: this kit (113 lines) and the relayed B2661B DRAFTER-REPORT. THE TEXTS re-hashed by program: 11 labels, 11 of 11 brackets match, 0 bytes above 126 (scanners NOT re-run by Tuesday: the seat runs both at Steps 0 and 3). The ruling at source: kam_rulings_today.sh, read this session, prints the live-board row 21:01 'Decision datasec-oxpd-loganalytics-time-1205: a' with label 'Yes, NexusAI ticket, no offer change'; the texts say only that he decided it and quote none of his words. NexusAI CLAUDE.md:273 (ticket create is Tuesday's to authorise) and :291 re-read by awk at the stamp.
+- LAUNCH WINDOW (now or after; every pane whose name holds NexusAI and the kit each runs): now. tmux list-panes -a at the stamp: %0 tuesday and two unnamed shells (%1519, %1520); no pane name holds NexusAI, so REFUSE 6 is clear at the stamp (re-read it yourself). load1 2.35.
+- BASE (NexusAI main as Tuesday reads it, and whether it changed any of the three files after acf8d166): NexusAI main acf8d1662aab9c84fe43f4d34fda640fee7bbb83 (gh GET commits/main under NexusAI's GH_CONFIG_DIR, committed 2026-12-04T23:44:31Z); compare acf8d166...main ahead_by 0, files none: none of the three files changed.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- MODE (exactly `AUTO`, `NEW`, `NOTE` or `NONE`; default NONE; the drafter proposes AUTO: NEW on 0 candidates, NOTE on exactly 1): AUTO
+- PRIORITY (exactly `Low` or `Medium`; default Medium; Q-2): Medium
+- ISSUETYPE (exactly `Task` or `Bug`; default Task; Q-3): Task
+- Q-ANSWERS (Q-1 to Q-6 of the drafter's report; defaults as the report says): Tuesday's answers, not the product owner's. Q-1 (STOP-class) = yes, in words: T-P2 is section 8 of the field map with its backticks removed and nothing else changed, and T-P3 gives the same places on main acf8d166. Q-2 = Medium. Q-3 = Task. Q-4 = no epic, no component, no horizon label. Q-5 and Q-6: their text is not in the relayed report Tuesday holds, so Tuesday rules nothing on them; if a step needs either, your last line is STOPPED: NEEDS TUESDAY naming it.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 15 minutes before it): 00:12 AEDT 2026-12-06 (the stamp clock plus 75 minutes, printed by date -v+75M in the stamping command); no Jira write from 15 minutes before it.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 22:57 by Tuesday s427 (kit and report with the Read tool)
