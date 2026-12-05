@@ -249,13 +249,13 @@ PRIOR-WORK CHECK as above (a READY without a PRIOR WORK section is returned). No
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 slot lines (the nine below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 15:46 on 2026-12-05, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q7: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- JIRA (WRITE or NONE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s424, 21:28 AEDT. Kit read WHOLE with the Read tool (261 lines) and the B2656A DRAFTER-REPORT whole (85 lines incl. its outside-the-fences disclosure). Re-measured at source in this seat by shasum -a 256 at 21:27:32 (printed): CLARIFICATIONS e1b953da0c2884f2, BACKLOG d056cadacd312aec, history 26b58b64fedf4533 (= the pins), 02_architecture.md c1b99b62af54f3ff, docx ac04b97a9a306736, pdf 54b0ba9b6aa2b139, tool b2656a.py 1b94fbb92a7e45bf, this kit 80aaf936a489084d (= the drafter report); X278 STATUS last line begins 'READY B2654A: c5ea3a92d6e4aee9cd3040a8809872e824453567'; 02 lines 104 (F43) and 977 (D19) printed by sed and carry the C-233 wording; .tools names holding b2656a or r420: 0; Briefs names holding B2656A or R420: 0 (control B2653A: 2). Who-decided: decision_queue.sh show of the three exact ids: each status ruled, (Datasec/OXPd), choice a 11:51:51, b 15:33:47, a 15:46:23 = the kit. stamp_check.py run by Tuesday: 88 claims, 88 measured, rc 0. Outside the frame (checklist 11): the record scan covers the frozen texts; the program-built fills (ATT-IDS, FILE-LINES, HDATE/HHMM) are digits, file names, byte counts, sha256 and clocks, built by the tool, and the comment body must be EQUAL to the filled J-55 (fence); a fill holding anything else is a STOP. Checklist 12: cmd_jira was NEVER run against real Jira (the kit says so at 4d): a failure traceable to the tool's Jira code is STOPPED: NEEDS TUESDAY, never yours to amend.
+- RULINGS-NEW (his OXPd board rows after 15:46 on 2026-12-05, at the stamp, and what to do with each): His OXPd board rows after 15:46 on 2026-12-05 (kam_rulings_today.sh read 21:26:47, newest 21:02:45): 17:35 'Do you want me to test on the printer?' and 17:38 'fantastic. thanks' (answered by the coordinator; not this pass); 20:39 the Log Analytics instruction, 20:44 'thank you', 21:01 his Log Analytics words and the seven loganalytics-1205 rulings 21:01-21:02 (the names ruling is about document names sent to Log Analytics, not the default print and scan options). None bears on owed item 299, rows F43 or D19, the set of default options or OXPD2-55: record none of them in this pass (a later records pass carries them).
+- QUESTIONS (Q1 to Q7: each default kept, or the re-draft it needs): Q1 default kept (no card id in C-302; times, options, labels and C-numbers only). Q2 default kept: TICK 299, provisional stays visible. Q3: JIRA WRITE (his rule of 2026-11-24, C-82). Q4 default kept: CLAR, BACK, HIST, then JIRA. Q5 default kept: one new item 353 for the five lines, F96 left out. Q6 default kept: no serial guard. Q7 default kept: WRITE-DATE 2026-12-05; reach Step 4 before HARD-STOP below; if the clock passes 23:15 before Step 4a, stop with HANDOVER, write nothing.
+- RECORDS (HOLD or WRITE): WRITE
+- JIRA (WRITE or NONE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 2e356dc0c4570c70170fd4663e94a055497db1f0
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json line 17), BRIEF_SEAT_LEVEL=opus; routing: project CLAUDE.md newest Opus for every agent (the kit's THE LAUNCH line); weekly gauge 7d:60% on the Tuesday statusline at boot
+- HARD-STOP (an absolute clock): 23:30 AEDT on 2026-12-05 (no write from 23:15, no Jira POST from 23:20)
+- PANES (the panes at the stamp, printed): tmux list-panes -a at 21:27:32 printed: %0 tuesday, %1519 (unnamed), %1520 (unnamed); no OXPd pane
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s424 21:28 AEDT
