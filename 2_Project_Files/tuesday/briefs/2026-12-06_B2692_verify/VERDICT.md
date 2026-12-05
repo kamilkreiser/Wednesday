@@ -1,0 +1,51 @@
+# VERDICT B2692: G2 docs gate of seat X293's documents pass (kit B2687B, lane DOCSD, round 1 of 2)
+
+Reviewer: Opus 5.5 (claude-opus-5-5), read-only. Clock: `date` printed Sun 6 Dec 2026 07:15:49 AEDT at the start and 07:20:12 AEDT when the evidence was copied. The verify folder was empty when it was made (`ls -A | wc -l` printed 0). Scratch: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s442/g2692/`. Evidence in this folder: E1 to E4 and the two scripts that produced them (`g2692_check.py`, `g2692_render.py`; each opens the project files read-only).
+
+## Result
+No Blocker, no Major, no Minor. Seven Info findings (I-1 to I-7). The eight hunks are exactly the kit's. Every added text is byte-equal to its frozen text, with only `<<WRITE-DATE>>` filled as 2026-12-06. Nothing outside the hunks changed. No added byte is above 122. The cell counts hold. The section 5 counts hold. The Word and PDF carry the changes. The STATUS reproduces, including its MANIFEST sha256.
+
+## Q1: bytes
+- **FOUND:** All eight frozen texts parsed from Tuesday's kit match the FROZEN TABLE on characters, lines and sha256, unfilled; each holds `<<WRITE-DATE>>` once. Rebuilding each changed line from the `.pre-1206` line plus the filled text gives a byte-exact match: 02:82 cell 5 replaced, 02:613 replaced, 02:1458-1459 appended (blank line, then CL02), 03:247 with E31A inserted after the single anchor `need Kam's approval before phase 3 exits (OQ-6).` plus one space, 03:342 cell 3 extended, 03:925-926 appended, matrix:118 cell 11 extended, matrix:258 status cell extended. Every other line of the three files is byte-equal to its `.pre-1206` line, and each file still ends in LF. The bytes in the added texts range from 32 to 122. The old and new versions of each changed line hold the same sequence of bytes above 126. 03:247 holds three `§` (C2 A7), the same bytes in the same order after the pass; only their offsets moved, by 667 = 670 - 3 (see I-5). The F18 cell's quoted earlier words are the whole old cell 5. The quote on line 613 is the middle of the old line (see I-4).
+- **HOW:** `diff` of `.pre-1206` against the live file printed hunks `82c82 613c613 1457a1458,1459`, `247c247 342c342 924a925,926` and `118c118 258c258`, the same as Tuesday's measurement. `g2692_check.py` printed `exact True` for all 8, `every other line byte-equal: True` for all 3, and `added texts max byte 122` (E1). Control: the rebuild asserts the old cell or line is present and quoted before it compares, and the same script found 6 bytes above 127 on 03:247 (positive control for the scan).
+- **NOT TESTED:** the tool's `scan_line` rules were not re-run (B-number, card id, IPv4, seat words). By eye, the added texts hold none of them.
+
+## Q2: truth against the cited records
+- **FOUND:** The quotes are verbatim at source. With `grep -c -F`: "Q38 - yes but note these so we know" 1 in CLARIFICATIONS (C-191). "a, Both, in the first build" 2 (C-233). The C-233 option detail 1. The question-38 text 1. "I approve the mock ups, designs as proposed.  the sizing ... makes sense." 1 in CLARIFICATIONS and 1 at the daily note line 216, both with the double space. Negative control: the same quote with one space printed 0 in both.
+- **E31A:** It lists F18, F43/D19, F56, the No-MFA write-back and F79 as DEV-15 to DEV-19. That equals the register's lines 33 to 37 (register sha256 `760c55c9…`, the kit's pin), each APPROVED under C-191, with DEV-16 AMENDED under C-233. F81 and F82 are on no register row, as E31A says.
+- **W313T:** "editable on the panel in the first build" is the panel half of C-233's "on the panel AND in the server's admin console, in the first build", and it is correct for the panel part of F43. "PROVISIONAL, C-293" matches C-293. 02:104 holds C-233 1, C-293 3 and provisional 3 (case-blind).
+- **M118T and M258T:** Both match the register's DEV-16 text.
+- **L613:** It claims the approval plus the two NOT-settled points of C-193: section 13's recommendations, and any size measured on a printer. It does not claim more about either. See I-1 for the one C-193 caveat it leaves out.
+- **DEV-14:** See I-2.
+- **HOW:** `awk` by line over each C-entry (C-191 at 2454, C-193 at 2540, C-233 at 3062, C-293 at 3632; control C-190 at 2450 found, C-99999 not found) and over register lines 28 to 38. BACKLOG items 353 and 226 were read between their control headings 354 and 227.
+
+## Q3: tables and counts
+- **FOUND:** The cell counts are the same before and after: 02:82 7/7, 03:342 7/7, matrix:118 12/12, matrix:258 9/9. Each was counted two ways (pipes outside backticks, and ` | ` splits). No added text holds a `|`. Matrix section 5 (line 280): "decision records: 23 (ruled 12, ruled in part 2, open 9)". A program count of the DR rows' last cells gives 23 rows: 12 ruled, 2 ruled in part (DR-01, DR-12), 9 open, 0 other. Matrix line feeds are 280 before and after.
+- **HOW:** E1. The `awk` tally is in the gate's log of commands (above). Control: other matrix table rows (lines 20 to 22) count 12.
+
+## Q4: Word and PDF
+- **FOUND:** Placed PDFs: 02 has 136 pages, 03 has 82, producer Skia/PDF m158. With whitespace and markdown marks ignored, the new docx text holds F18C5, CL02, E31A, W313T and CL03 whole. It holds L613 whole apart from its leading `- ` (a list bullet). In the PDF text every text is present, whole or in sentence chunks. The few chunks missing in the PDF sit in table cells or across page breaks, where pdftotext interleaves columns; E2 lists them. Old text kept, checked by me with a word-level diff of the docx text (E3):
+  - 02 has exactly 5 non-equal operations, all inside F18, 613 and the change log, and 0 tokens lost.
+  - 03 has 15 operations. They are this pass's plus 03's lines 269, 274, 297, 310, 363 and 919-924, which `diff` of R379's 12-02 Markdown against `.pre-1206.md` shows changed since 12-02. Its 6 lost tokens are all words run together by table cells, or line 363's revision.
+- The new 02 Word title reads "revised by the documents pass of 2026-12-06 (owed item 353, rows F18 and the design system)".
+- **LOOK (pdftoppm -r 60):**
+  - 02 page 65 shows §5.12. The "Deliverable (OXPD2-68)" bullet is whole and readable, including his quote and "Before this pass the line read:". Nothing is cut off.
+  - 03 page 38 shows the WP3.13 row with the extended scope cell whole to "not settled by this pass". The narrow WP, Independent-check and DoD columns break one to a few characters per line; that is the 2026-12-02 style. No cell is cut off.
+  - My own extra look: 02 page 13 shows row F18 readable. Its cell 5 continues onto the next page as table rows do.
+  - The pages were found by program: "I approve the mock" on pages 65 and 136, "the panel part of F43 now" on page 38.
+- **NOT TESTED:** the docx was not opened in Word. A pixel-level comparison with the old renders was not made.
+
+## Q5: STATUS truth
+- **FOUND:** The PRIOR WORK section is present, and its eight counts reproduce on the `.pre-1206` copies with `grep -o -i -F | wc -l` (0, 0, 0, 0, 0, controls 3, 5, 64). The seven live sha256 and seven `.pre-1206` sha256 equal the STATUS table. The `.pre-1206` copies equal the kit's pins 1 to 7. `<lane>/READY.manifest` hashes to `769d0bacf873d2995a231112b3a1d6530492154a3853634eb66d7da508c2ed1a`, the same as READY and the STATUS block (`diff` rc 0). The tool's sha256 equals SOURCES row 13. No `.b2687b.tmp` is left (count 0). `pgrep -fl 'b2687b-x293/chrome-profile'` returns rc 1 (no Chrome left). `find -newermt 07:00` over the project, outside the lane, shows only the seven targets, the seven `.pre-1206` copies, the kit copy and the STATUS. The other files it lists belong to X291's own lane and Briefs, or are a shared heavy lock. No records file or register was touched; the register still reads its pin. The FOR TUESDAY list carries everything the kit requires.
+- **NOT REPRODUCED:** the selftest and check runs, the Chrome pids, and the `lsof` lines. These are tool prints; I did not run the tool.
+
+## Findings
+- **I-1 (Info), L613 and C-193:** L613 says the Embedded Design System v1.0 (FB:417) "is approved by" his message. C-193 also lists as NOT settled "which design document his message thanks (it names none …)", and L613 leaves that out. The card he followed asked for exactly this approval and was ruled a; 03:269 and 274 already say point B passed. So this is no overclaim of substance. TESTED: C-193 read whole by line. HOW: `awk 'NR>=2540…'`.
+- **I-2 (Info), DEV-14:** E31A correctly limits itself to "of that list" (DEV-15 to DEV-19), and CL03 says C-191 approves DEV-14 to DEV-19, which is true (C-191: "his answer approves the six the question names"). E3.1 still says "Class 3 entries … need Kam's approval", and nothing on line 247 itself says W17/DEV-14 (class 3) is now approved. That is truthful but leaves the line incomplete; it is for a later pass.
+- **I-3 (Info), DR-12:** The status cell now reads "…D19 … stays his); amended …: the design choice D19 does not stay open", with the status word `ruled in part` kept and the section 5 counts unchanged. This is consistent as Tuesday's Q4 choice, but the cell now holds both readings, and a later pass may want `ruled` with the counts recounted.
+- **I-4 (Info), quoted words on 613:** "Before this pass the line read:" quotes only the middle of the old line. The bullet prefix stays verbatim on the new line. The old citation `(**OXPD2-66 / G2: C-143 answer 9; FB:417**).` stays with `; C-193` added. All the earlier words survive, but the quote is not the whole old line.
+- **I-5 (Info), kit wording:** The kit says 03:247 holds "one non-ASCII byte". It holds three `§` characters (6 bytes). They are unchanged, and STATUS did not note the miscount.
+- **I-6 (Info), this commission's path:** The commission points to `<project>/CLARIFICATIONS.md`, which does not exist. The file is `<project>/1_Project_Definition/CLARIFICATIONS.md` (770774 bytes, as the kit says), found by `find -maxdepth 3`.
+- **I-7 (Info), PDF text counts:** Some plain-text token counts drop by 1 to 3 in the new PDFs, for example "registration" 79 to 77 in 02. Page by page, the drops follow the page breaks and narrow table columns that moved. The docx text loses 0 tokens (02), so this is an extraction artefact, not lost text. I did not prove it from the PDF alone.
+
+GATE B2692-X293: GO WITH FINDINGS
