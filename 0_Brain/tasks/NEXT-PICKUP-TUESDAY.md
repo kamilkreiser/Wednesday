@@ -78,7 +78,7 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 **🔴🔴🔴 DELTA 2095 — s434 (written after the 03:04 note line; ctx about 77%). READ FIRST. It WINS over DELTA 2094: its items (0) and (1) are DONE. NO seat pane live; NO in-session agent; ONE background wait.**
 (1-DONE) **PR 201 LANDED: OXPd main = `dea675b3eda8fbaae54614f359712d52f5542dc1`** (one parent a094dc12; 8 UniversalPrint files +134 -19; gate B2674 GO WITH FINDINGS 0/0/0/6 Info, `briefs/2026-12-06_B2674_verify/VERDICT.md`; PR run tested the merge ref: linux total 5151 failed 0; board bf-2f1fd4762ed0). MAIN GREEN a094dc12 (PR 200) read at 02:59.
 **FIRST WORK, IN ORDER:**
-(0) **main_checks_wait dea675b3 7** runs in the background and DIES WITH s434: if no 'MAIN GREEN: dea675b3' line is in the note, read main's check-runs by GET (7 expected).
+(0-DONE by s434) MAIN GREEN dea675b3 (7 of 7) read at 03:11. s434 rotated at about 77% after that line; nothing of s434 runs in the background.
 (1) **Records R423** (the owed records pass; heavy-slot free): 355, 340, 341, 342, 345, 346, 301 (its host half stays open per the kit's FOR RECORDS) + gate B2671 M-1, gate B2673 M1 and I1-I5, gate B2674 I1-I6 + FOR RECORDS of X282, X283 (STATUS 259-261: stale README sentences incl. the Server README route table owing the two SharePoint scan routes), X284, X285 (STATUS 195-199). Draft its kit with a SIZED read list.
 (2) Standing order: re-read sweep B2657 whole, then the free lanes PK, OXA, OX1, OXP2, OXG, OXL, OXM, OXE2 (SRVSP, SRVR, OXU2, SRVT, OXR3, PC DONE). Printer card `datasec-oxpd-printer-hour-1205` open with Kam (default Sun 09:00). Morning (from 06:00): sweep + fleet-activity card.
 Next free B **B2675**; next new X286; next records seat R423.
