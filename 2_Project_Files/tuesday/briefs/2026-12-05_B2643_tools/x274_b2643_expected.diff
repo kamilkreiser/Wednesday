@@ -1,0 +1,103 @@
+--- a/src/Datasec.Suite.Server/Panel/MailflowRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/MailflowRoutes.cs
+@@ -10,7 +10,7 @@
+ 
+ /// <summary>
+ /// The Mailflow read pages on the OXPd 1.x route: the inbox, newest first, and one message's header, each drawn at the
+-/// device's profile. Every route answers, in this order: 403 with no body for a request that did not come over HTTPS; 403
++/// device's profile. Every read route answers, in this order: 403 with no body for a request that did not come over HTTPS; 403
+ /// SignInAgain without the live panel session; 403 NotAllowed with no Graph call while Mailflow is off for the session;
+ /// 403 NotAllowed with no Graph call for a device at the Compact profile (the Mailflow pages are not drawn there); 400
+ /// General for a malformed query (a name given twice, a missing handle) and 404 NotFound for a handle the session does not
+--- a/tests/Datasec.Suite.Server.Tests/PanelMailComposeCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelMailComposeCellTests.cs
+@@ -1,5 +1,7 @@
+ using System.Net;
++using System.Reflection;
+ using System.Text.Json.Nodes;
++using Datasec.Suite.Mailflow;
+ using Datasec.Suite.Panel;
+ using Datasec.Suite.Panel.Apps.Mailflow;
+ using Datasec.Suite.Server.Panel;
+@@ -9,10 +11,11 @@
+ namespace Datasec.Suite.Server.Tests.PanelCells;
+ 
+ /// <summary>
+-/// The Mailflow new message on the panel (MC01 to MC06): its form and its send through the landed composer. Every device
+-/// request here is this class's ASSUMPTION of the device; every Microsoft answer is <see cref="AppGraph"/>'s, an ASSUMPTION
+-/// of each cell, never a measured Graph answer; no device is called and no mail leaves the fake. Every address, subject,
+-/// body and id is synthetic and made in the test.
++/// The Mailflow new message on the panel (MC01 to MC07): its form, its send through the landed composer, and how each of
++/// the composer's failures is told (MC07 reads the route's own table, because one kind cannot be reached through a
++/// send). Every device request here is this class's ASSUMPTION of the device; every Microsoft answer is
++/// <see cref="AppGraph"/>'s, an ASSUMPTION of each cell, never a measured Graph answer; no device is called and no mail
++/// leaves the fake. Every address, subject, body and id is synthetic and made in the test.
+ /// </summary>
+ public sealed class PanelMailComposeCellTests
+ {
+@@ -126,6 +129,7 @@
+     [InlineData("send503")]
+     [InlineData("create403")]
+     [InlineData("create500")]
++    [InlineData("createnoid")]
+     public async Task MC05_each_end_of_a_send_is_told_never_better_than_it_is(string row)
+     {
+         var graph = new AppGraph();
+@@ -144,6 +148,10 @@
+             case "create403":
+                 graph.CreateStatus = 403;
+                 break;
++            case "createnoid":
++                // PLANTED: the create is answered 201 with the fake's error body, a JSON object that names no draft id.
++                graph.CreateStatus = 201;
++                break;
+             default:
+                 graph.CreateStatus = 500;
+                 break;
+@@ -182,6 +190,17 @@
+                 }
+ 
+                 break;
++            case "createnoid":
++                Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++                Assert.Equal(MailComposePage.RenderOutcome(MailSendOutcome.NotSent, PanelProfile.Standard).Html, body);
++
++                // Control: the create was asked, once, with the form's subject, so the outcome is told from its answer.
++                Assert.Equal(new[] { Base + "me/messages" }, graph.Addresses.Skip(before).ToArray());
++                Assert.Equal(new[] { "POST" }, methods);
++                Assert.Contains("Subject 0001", graph.DraftBody!, StringComparison.Ordinal);
++                Assert.Equal(0, sends);
++                Assert.Equal(0, deletes);
++                break;
+             default:
+                 Assert.Equal(HttpStatusCode.ServiceUnavailable, answer.StatusCode);
+                 Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, body);
+@@ -218,6 +237,28 @@
+         Assert.Contains(rig.Logs.Lines, line => line.Contains(Subject, StringComparison.Ordinal));
+     }
+ 
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData(MailComposeFailure.MalformedDraft, MailSendOutcome.NotSent)]
++    [InlineData(MailComposeFailure.SendRefusedDraftDeleted, MailSendOutcome.NotSent)]
++    [InlineData(MailComposeFailure.SendRefusedDraftKept, MailSendOutcome.NotSent)]
++    [InlineData(MailComposeFailure.SendOutcomeUnknown, MailSendOutcome.MayHaveBeenSent)]
++    [InlineData(MailComposeFailure.DraftSpent, MailSendOutcome.MayHaveBeenSent)]
++    public Task MC07_each_kind_of_the_composer_s_failure_is_told_not_sent_or_may_have_been_sent_and_never_sent(MailComposeFailure kind, MailSendOutcome told)
++    {
++        // The route's own table, read by reflection: DraftSpent (its last arm) cannot be reached through a send, because
++        // the send makes and spends its draft reference in the same call, so no request of a device can pin that arm.
++        MethodInfo? outcomeOf = typeof(MailflowRoutes).GetMethod("OutcomeOf", BindingFlags.NonPublic | BindingFlags.Static, [typeof(MailComposeFailure)]);
++        Assert.NotNull(outcomeOf);
++        Assert.Equal(typeof(MailSendOutcome), outcomeOf.ReturnType);
++
++        // Control: the five rows above name every kind the composer has, so no kind is left to an arm no row reads.
++        Assert.Equal(5, Enum.GetValues<MailComposeFailure>().Length);
++        MailSendOutcome outcome = Assert.IsType<MailSendOutcome>(outcomeOf.Invoke(null, [kind]));
++        Assert.Equal(told, outcome);
++        Assert.NotEqual(MailSendOutcome.Sent, outcome);
++        return Task.CompletedTask;
++    }
++
+     /// <summary>A well-formed new message with the session's key: two To addresses, a subject and a body.</summary>
+     private static string Message(PanelRig rig, string cookie) =>
+         PanelValues.Form(("key", rig.KeyOf(cookie)), ("to", ToOne + ", " + ToTwo), ("subject", "Subject 0001"), ("body", "Body 0001"));
