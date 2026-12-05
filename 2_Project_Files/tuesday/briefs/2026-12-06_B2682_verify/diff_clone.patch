@@ -1,0 +1,52 @@
+diff --git a/src/Datasec.Suite.Mailflow/MailComposer.cs b/src/Datasec.Suite.Mailflow/MailComposer.cs
+index 98c5565..7b58ad3 100644
+--- a/src/Datasec.Suite.Mailflow/MailComposer.cs
++++ b/src/Datasec.Suite.Mailflow/MailComposer.cs
+@@ -21,7 +21,9 @@ namespace Datasec.Suite.Mailflow;
+ /// token source is passed into each call and never kept here.
+ /// <para>
+ /// A message is deleted only through a <see cref="MailDraftRef"/> this module made, and each reference asks for one
+-/// send or one delete at most. The body is plain text; no attachment, no HTML, no reply and no forward is built here.
++/// send or one delete at most, and for one reconcile after each send of unknown outcome
++/// (<see cref="ReconcileSendAsync"/>, whose own send goes on the same reference). The body is plain text; no
++/// attachment, no HTML, no reply and no forward is built here.
+ /// </para>
+ /// </summary>
+ public sealed class MailComposer
+@@ -109,7 +111,9 @@ public sealed class MailComposer
+     /// read (another failure, a body that is
+     /// not a JSON object with a boolean <c>isDraft</c>, a cancellation by the caller) sends nothing and leaves the reference
+     /// able to reconcile again. A reference reconciles once for each unknown send. How Microsoft Graph answers this read
+-    /// after a send (a new id in Sent Items, a 404, <c>isDraft</c> false) is UNMEASURED.
++    /// after a send (a new id in Sent Items, a 404, <c>isDraft</c> false) is UNMEASURED. A send Microsoft Graph
++    /// accepted but not yet completed may still read as a draft, and the send made here is then a second message:
++    /// nothing here waits or reads twice first, and how long that window lasts is UNMEASURED (module README, Limits).
+     /// </summary>
+     /// <exception cref="ArgumentNullException">An argument is null.</exception>
+     /// <exception cref="MailComposeException"><see cref="MailComposeFailure.DraftSpent"/>: the reference holds no unknown send, and nothing was sent; <see cref="MailComposeFailure.SendOutcomeUnknown"/>: the read or the second send left the outcome unknown, and <see cref="MailComposeException.Draft"/> may reconcile again; a refusal kind: the second send was refused.</exception>
+diff --git a/src/Datasec.Suite.Mailflow/README.md b/src/Datasec.Suite.Mailflow/README.md
+index 4ce11b6..1c8afc7 100644
+--- a/src/Datasec.Suite.Mailflow/README.md
++++ b/src/Datasec.Suite.Mailflow/README.md
+@@ -78,7 +78,9 @@ goes through a draft.
+   quotes, no list. This is narrower than the mail standards allow; an address outside it is refused, never changed.
+ - **A draft reference** (`MailDraftRef`) is made only from a create answer that names the draft's id by the id rule;
+   else `MalformedDraft`. A message is deleted only through a reference this module made, and each reference asks for
+-  ONE send or ONE delete at most: a second ask is `DraftSpent`, before any request.
++  ONE send or ONE delete at most, and for ONE reconcile after each send of unknown outcome (below), whose own send
++  goes on the same reference: a second send or delete is `DraftSpent`, before any request, and so is a reconcile
++  through a reference that holds no unknown send.
+ - **The new-mail send** (`SendAsync`) deletes its draft only when the send was refused: a final status that is not a
+   success, is not retried and is not a 500, 502 or 504, or no token: none could be had, or a 401 stood
+   (`SendRefusedDraftDeleted`, or `SendRefusedDraftKept` when that delete fails too). A send that ends any other way
+@@ -144,7 +146,9 @@ goes through a draft.
+   answered 500, 502 or 504 is UNMEASURED.
+ - A send Microsoft Graph accepted but has not yet completed may still read `isDraft` true, and a reconcile in that
+   window sends a second message. How long that window lasts is UNMEASURED, so no caller should reconcile at once after
+-  an unknown send.
++  an unknown send. Nothing in this module enforces that wait: a reference keeps no time, and the reconcile reads ONCE
++  and sends as soon as that read finds a draft. No project under `src/` calls `ReconcileSendAsync` yet: the host's
++  new-email send calls `SendAsync` and does not reconcile the draft it keeps.
+ - A create answer that names no id this module takes leaves a draft this module cannot name or delete.
+ - The body is plain text only (`contentType` `Text`); which body form the shipped source app sends is UNMEASURED, so
+   plain text stands until that is known. No attachment, no HTML body, no reply, no forward and no draft list is built
