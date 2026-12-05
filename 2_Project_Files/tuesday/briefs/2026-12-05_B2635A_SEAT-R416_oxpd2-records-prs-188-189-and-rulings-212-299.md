@@ -299,12 +299,12 @@ No message to any human (no mail, no board post, no Jira text). No Jira write. N
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 11:51 on 2026-12-05, at the stamp): ____
-- QUESTIONS (Q1 to Q11: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): STAMPED 16:22 AEDT 2026-12-05 by Tuesday s416. Kit read whole with the Read tool (310 lines, three pages) and the drafter report's head (40 of 121 lines). Re-printed at the stamp: the three records files' sha256 equal their pins (057202db..., 6a47eccf..., f588f0fe...); Briefs names B2635A|R416 0 (control B2634A 2); .tools names b2635a|r416 0; no OXPd2-R pane. OXPd main 4d75e7a5 (gh api by Tuesday s416), a descendant of 9033a91a by PRs 190 and 191: expect NOTE MAIN moved at check, not a STOP (every cited line is read at 9033a91a).
+- RULINGS-NEW (his OXPd board rows after 11:51 on 2026-12-05, at the stamp): Two OXPd rows after 11:51, both on owed item 299: 15:33:03 b on a correction card ('A drafter proposes the full set') and 15:46:01 a on the approval card ('Approve as provisional', a proposed per-app set). What to do: NOTHING in this pass. Write CT-299 and BL-NOTE-299 exactly as frozen: they record his 11:51 tap and say that tap settles no set, which stays true of that tap. The two later rows and the approved set are the NEXT records pass's, as a later C-entry that supersedes on 299 (Tuesday commissions it). Never add, reword or shorten a frozen text for them.
+- QUESTIONS (Q1 to Q11: each default kept, or the re-draft it needs): Q1 to Q11: every default kept. Q5 default kept (record the 11:51 tap verbatim, quote the nearest set, settle nothing); the later rulings in RULINGS-NEW go to the next pass. Q2: no card id in the records; the C-NUMBERS section carries the map.
+- RECORDS (HOLD or WRITE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 4d75e7a580eb43745c876828afac6d5aab1adb84
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json line 17), level opus (BRIEF_SEAT_LEVEL=opus in the launch line)
+- HARD-STOP (an absolute clock): 18:30 AEDT 2026-12-05 (no write from 18:15)
+- PANES (the panes at the stamp, printed): at the stamp: %0 tuesday, %1509 Datasec/OXPd2-X274 (a build seat, no records file; not a bar), unnamed %1353 %1354 %1510 %1511; no OXPd2-R pane
+READ-WHOLE-BY-TUESDAY: DONE 16:22 AEDT 2026-12-05 by Tuesday s416 (Read tool, 310 lines)
