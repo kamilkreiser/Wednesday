@@ -228,12 +228,12 @@ PRIOR-WORK CHECK as above (a READY without `## PRIOR WORK` is returned unread). 
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 21:03 on 2026-12-05 that bear on the reporting feed, C14, WP0.8 or WP5.5, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q7: each default kept, or the re-draft it needs; Q1, Q2 and Q3 in words): ____
-- ARCH (HOLD or WRITE): ____
-- RENDER (YES or NO): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): By Tuesday s428 (Opus 5.5): STAMPED 23:23 AEDT Sat 2026-12-05. READ WHOLE by Tuesday with the Read tool: this kit (239 lines). Re-printed at source by s428 (shasum -a 256): SOURCES rows 1 to 10 each equal to the kit's row (02 md c1b99b62, docx ac04b97a, pdf 54b0ba9b; 03 md 31b556fc; docx02.py 3dca2b4e; template 70360fca; style 22aac034; b1785.py 5e766b28; b2661a.py e84bf9cc; draft 6b58ed0d). Lane, Briefs names, the four .pre-1205b paths and the map path: 0 each (control: the F43/D19 pass's .pre-1205 names 5). The seven cards by decision_queue.sh show, one call each: status ruled (Datasec/OXPd) for scope, extra, user, names, platform, timing, time; options as kam_rulings_today printed them (names = b, the other six = a). The draft map's head read: '(DRAFT FOR REVIEW: lane K of wave 3, 2026-11-21)'. The tool's selftest, check, build and render were run by the drafter on prototype lanes only (its report, RELAYED); every STOP-severity check of this kit is otherwise NEVER RUN on the real files: a failure traceable to this kit's wording is STOPPED: NEEDS TUESDAY, not yours to amend. Main has moved to 1dd593c6 since drafting (PR 197: the panel launcher only; the reporting forwarder still has no code); the tool's line facts are pinned at 2e356dc0 and stay correct as written.
+- RULINGS-NEW (his OXPd board rows after 21:03 on 2026-12-05 that bear on the reporting feed, C14, WP0.8 or WP5.5, at the stamp, and what to do with each): none. kam_rulings_today.sh re-run by s428 in the stamp's minute: 23 rows today, the newest live row 21:02:45 (the scope-1205 tap); no row after it; TAPPED-BUT-OPEN none.
+- QUESTIONS (Q1 to Q7: each default kept, or the re-draft it needs; Q1, Q2 and Q3 in words): Q1 default KEPT, in words: file the map in the project as Design/WP0.8_reporting-record-map.md from the pinned template; the draft of 2026-11-21 keeps its bytes and stays pinned, the new map supersedes it in substance (03 line 32 still names the draft: a sibling for a later pass). Q2 default KEPT, in words: cite each ruling by short name and option (names-1205 = b), never the full card id; the records pass maps short names to full ids. Q3 default KEPT, in words: make 02's Word and PDF again (RENDER YES) by the 2026-12-02 path after renderproof passes on a copy; 03's Word and PDF are NOT made again (owed item 226). Q4 default (list only). Q5 default (the C14 cell as frozen; the 135-page PDF is expected; LOOK says whether the row is readable). Q6 default (names). Q7 default (READY by Step 0 + 60 minutes; HARD STOP below).
+- ARCH (HOLD or WRITE): WRITE
+- RENDER (YES or NO): YES
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 (models_latest.json line 17), BRIEF_SEAT_LEVEL=opus; OXPd CLAUDE.md line 7 (newest Opus for every agent); gate class G2 docs; weekly gauge 63%.
+- HARD-STOP (an absolute clock): Sun 2026-12-06 00:58 AEDT (date -v+95M at the stamp; about Step 0 + 90). No write from 00:43.
+- PANES (the panes at the stamp, printed): %0 tuesday; %1560 Datasec/OXPd2-X237 (a VM seat in its own lane: writes no Design file, not a records pane, not a bar); %1519, %1520, %1561, %1562 unnamed bare bash shells. No OXPd2-R pane, no other OXPd2-X281 pane.
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s428 23:23 AEDT Sat 2026-12-05 (239 lines, Read tool, no cut)
