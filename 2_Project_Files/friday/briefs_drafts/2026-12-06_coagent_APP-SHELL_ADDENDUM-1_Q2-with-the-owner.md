@@ -1,0 +1,7 @@
+ADDENDUM-1 to the APP-SHELL brief, from Friday, 2026-12-06. It answers your STOP Q2.
+
+1. Your measurement is accepted as you wrote it in STATUS (six rejected crates; `option-ext` a runtime dependency of `tauri` on the Mac and on Windows; the default Tauri build turns the HTML-parsing features on). Friday has not re-run it.
+2. The question is the owner's and is with him as card `general-c2c-installer-tauri-mpl-licence-1206` (a: allow MPL-2.0 for the app's own licence check only; b: keep the list and build the app another way). Friday recommended a. It is NOT ruled. Until an ADDENDUM-2 names his answer, your own line stands: no Tauri dependency in any committed file, and nothing widened.
+3. `Apache-2.0 WITH LLVM-exception` (`target-lexicon`, Linux build hosts only) is not asked of him: the app is built for the Mac and for Windows. If the card is ruled a, the licence check for the app will be run for those two targets only; say in STATUS the exact `cargo deny` target arguments that make it so, measured in scratch now, so ADDENDUM-2 can order them.
+4. Go on with the work you listed as not depending on Q2. Add to it, in scratch only (your B folder): a build of the scratch Tauri probe for the host, with its finished size and build time in STATUS. That figure is needed whichever way he rules b's cost is weighed.
+5. If he rules b, this lane ends at the work that does not depend on Tauri, and a new brief follows. Do not start an alternative on your own.
