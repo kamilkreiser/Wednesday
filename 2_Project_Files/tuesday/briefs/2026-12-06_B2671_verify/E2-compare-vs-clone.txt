@@ -1,0 +1,16 @@
+AGREE {'src/Datasec.Suite.Server/Oxpd1/AgentFrameRecorder.cs': (6, 6), 'src/Datasec.Suite.Server/Oxpd1/AgentRoute.cs': (19, 19), 'src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs': (17, 17), 'src/Datasec.Suite.Server/README.md': (79, 79), 'tests/Datasec.Suite.Server.Tests/AgentFrameRecorderCellTests.cs': (60, 60)}
+control (one planted line) DIFFER
+
+import json,sys
+d=json.load(open(sys.argv[1]))
+pm=lambda l: len(l)>0 and l[0] in '+-'
+gh={f['filename']:[l for l in f['patch'].split('\n') if pm(l)] for f in d['files']}
+loc={};cur=None
+for l in open(sys.argv[2]).read().split('\n'):
+    if l.startswith('diff --git'): cur=l.split(' b/')[1]; loc[cur]=[]; continue
+    if l.startswith(('+++ ','--- ')): continue
+    if cur and pm(l): loc[cur].append(l)
+agree=lambda g: set(g)==set(loc) and all(g[k]==loc[k] for k in g)
+print('AGREE' if agree(gh) else 'DIFFER', {k:(len(gh[k]),len(loc[k])) for k in gh})
+k=sorted(gh)[0]; g2=dict(gh); g2[k]=gh[k][:-1]+['+PLANTED']
+print('control (one planted line)', 'AGREE' if agree(g2) else 'DIFFER')

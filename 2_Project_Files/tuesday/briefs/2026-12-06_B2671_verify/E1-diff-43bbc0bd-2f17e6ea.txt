@@ -1,0 +1,336 @@
+diff --git a/src/Datasec.Suite.Server/Oxpd1/AgentFrameRecorder.cs b/src/Datasec.Suite.Server/Oxpd1/AgentFrameRecorder.cs
+index f5ca973..2a4896d 100644
+--- a/src/Datasec.Suite.Server/Oxpd1/AgentFrameRecorder.cs
++++ b/src/Datasec.Suite.Server/Oxpd1/AgentFrameRecorder.cs
+@@ -82,8 +82,10 @@ internal static class Oxpd1AgentFrameRecorder
+ /// <summary>
+ /// The request's body as it came, keeping a copy of the bytes read through it (at most
+ /// <see cref="Oxpd1AgentFrameRecorder.CaptureLimit"/>) for this request only. Its disposal writes the frame line
+-/// (<see cref="Oxpd1AgentFrameRecorder.Finish"/>) and clears the copy; it does not dispose the stream it reads. No read
+-/// of it, by any of a stream's read or copy methods, goes through a buffer of the shared array pool (cell FR10).
++/// (<see cref="Oxpd1AgentFrameRecorder.Finish"/>) and clears the copy; it does not dispose the stream it reads. Its
++/// copies go through a buffer of their own, cleared (cell FR10), and its span read hands the span to the stream it
++/// reads: on the agent route that is the route's body stream, whose span read reads into an array of its own and
++/// clears it (cell FR11), so no read of it there goes through a buffer of the shared array pool.
+ /// </summary>
+ internal sealed class Oxpd1CaptureStream : Stream
+ {
+diff --git a/src/Datasec.Suite.Server/Oxpd1/AgentRoute.cs b/src/Datasec.Suite.Server/Oxpd1/AgentRoute.cs
+index d33305a..14d60a1 100644
+--- a/src/Datasec.Suite.Server/Oxpd1/AgentRoute.cs
++++ b/src/Datasec.Suite.Server/Oxpd1/AgentRoute.cs
+@@ -113,7 +113,9 @@ internal static class Oxpd1AgentRoute
+     }
+ 
+     /// <summary>The request's body as it came, marking whether any read of it was asked for. No read of it, by any of a
+-    /// stream's read or copy methods, goes through a buffer of the shared array pool.</summary>
++    /// stream's read or copy methods, goes through a buffer of the shared array pool: its span read reads into an array
++    /// of its own and clears it, whatever the stream below does (the server's request stream may have no span read of
++    /// its own), and its copies go through <see cref="CopyCleared"/> and <see cref="CopyClearedAsync"/>.</summary>
+     private sealed class ReadMark : Stream
+     {
+         private readonly Stream _inner;
+@@ -166,7 +168,20 @@ internal static class Oxpd1AgentRoute
+         public override int Read(Span<byte> buffer)
+         {
+             Mark();
+-            return _inner.Read(buffer);
++
++            // An array of this read only, cleared before it is dropped: the stream below may have no span read of its own,
++            // and the base stream's span read would hand it an array of the shared pool and return it uncleared.
++            byte[] own = new byte[buffer.Length];
++            try
++            {
++                int n = _inner.Read(own, 0, own.Length);
++                own.AsSpan(0, n).CopyTo(buffer);
++                return n;
++            }
++            finally
++            {
++                CryptographicOperations.ZeroMemory(own);
++            }
+         }
+ 
+         public override void CopyTo(Stream destination, int bufferSize)
+diff --git a/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs b/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
+index f02fb10..e17030f 100644
+--- a/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
++++ b/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
+@@ -21,9 +21,11 @@ namespace Datasec.Suite.Server.Oxpd1;
+ /// started sign-in to that header's value and sends the browser to the sign-in page; every later request of that browser
+ /// (the redirect back to <see cref="CallbackAsync"/>) is matched by the sign-in's state. How a device really sends the
+ /// first request, and whether its browser follows the redirect, are UNMEASURED. The prompt page's 429 and 503 draw the
+-/// panel's error page, and a host that refuses one of its Microsoft sign-in settings (missing, or present and outside its
+-/// rule) draws the panel's sign-in prompt page (the Microsoft sign-in not live) and writes one log line naming that
+-/// setting's key, rather than the host's 500; any other exception of the start is left to the host's 500. Both routes
++/// panel's error page, and the host's refusal of a setting at the start (a <see cref="SuiteHostException"/> of any kind
++/// and any key: missing, or present and outside its rule, also inside another exception) draws the panel's sign-in
++/// prompt page (the Microsoft sign-in not live) and writes one Warning log line naming the refused key when it is one
++/// of the sign-in's own settings, else <see cref="OtherSetting"/>, never a value, rather than the host's 500; any other
++/// exception of the start is left to the host's 500. Both routes
+ /// answer 403 to a request that did not come over HTTPS before anything else is read. No value of a request, a user, a
+ /// setting or Microsoft reaches a page, a log line or an exception text of these routes.
+ /// </summary>
+@@ -90,10 +92,11 @@ internal static class Oxpd1SignInRoutes
+     /// 400 with a fixed body; the caller within <see cref="StartsPerCaller"/> per <see cref="StartWindow"/>, else 429 with
+     /// the error page TryLater; then the flow starts the sign-in (503 with the error page TryLater when the flow or the
+     /// Entra sign-in holds its most) and the answer is 302 to the sign-in page address exactly as the Entra sign-in made it,
+-    /// with no-store and no body. A host that refuses a sign-in setting (missing, or present and outside its rule) answers
+-    /// 200 with the panel's sign-in prompt page instead and writes one Warning line naming the setting's key, never its
+-    /// value: the Microsoft sign-in is not live there, and nothing is started. Any other exception of the start is not
+-    /// caught here (the host answers 500).
++    /// with no-store and no body. A host that refuses a setting at the start (a <see cref="SuiteHostException"/> of any
++    /// kind and any key, also inside another exception) answers 200 with the panel's sign-in prompt page instead and
++    /// writes one Warning line naming the refused key when it is one of the sign-in's own settings, else
++    /// <see cref="OtherSetting"/>, never a value: the Microsoft sign-in is not live there, and nothing is started. Any
++    /// other exception of the start is not caught here (the host answers 500).
+     /// The id is never read from the address, its query or a body.
+     /// </summary>
+     internal static async Task StartAsync(HttpContext context, Oxpd1SignInFlow flow, TimeProvider time)
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 7561205..6d6b664 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -5,10 +5,12 @@ Wired: the `Suite` settings, the TLS certificate from the secret store, the Grap
+ Entra libraries, each made at its first use, the route of the OXPd 1.x authentication agent behind the device's
+ callback credential, the Microsoft sign-in of the OXPd 1.x route (its prompt page and its callback; below), and the
+ panel on the OXPd 1.x route: its entry, the panel pages of `Datasec.Suite.Panel` (the launcher, OneDrive browse, the
+-scan page, the print page and sign-out) and the scan receiver that uploads a scan into the chosen My Drive folder (below), the
+-device table (below), the scan start on the device through the OXPd 1.x scan calls, and print from OneDrive to the
+-device's printer over IPP. Not wired yet: the registry (no database start), the admin API, Universal Print, the
+-registration that writes a device's callback credential into its agent record, and the other app modules. No device
++scan page, the print page and sign-out), the read pages of SharePoint, Teams and Mailflow, the scan of a Teams channel
++and the Mailflow new message (below), and the scan receiver that uploads a scan into the chosen My Drive folder or the
++chosen Teams channel's files folder (below), the device table (below), the scan start on the device through the
++OXPd 1.x scan calls, and print from OneDrive to the device's printer over IPP. Not wired yet: the registry (no
++database start), the admin API, Universal Print, the registration that writes a device's callback credential into
++its agent record, and the scan of a SharePoint library. No device
+ has been called by this host: the scan start and the print are proved against fakes and the host's own loopback
+ address only (UNMEASURED on a device).
+ 
+@@ -37,14 +39,18 @@ address only (UNMEASURED on a device).
+ | `GET /panel/sharepoint/folder` | A library folder (`LibraryFolderPage`) at the device's profile. |
+ | `GET /panel/teams/joined` | The joined teams (`TeamsListPage`) at the device's profile (`Panel/TeamsRoutes.cs`; below). |
+ | `GET /panel/teams/channels` | A team's channels (`ChannelsPage`) at the device's profile. |
++| `GET /panel/teams/scan` | The scan page of a channel (`ChannelScanPage`) at the device's profile; no Graph call. |
++| `POST /panel/teams/scan` | Opens a scan whose files go to the channel's files folder and hands its destination to the scan starter. |
+ | `GET /panel/mailflow/inbox` | The inbox, newest first (`MailListPage`) at the device's profile (`Panel/MailflowRoutes.cs`; below). |
+ | `GET /panel/mailflow/message` | One message's header (`MailMessagePage`) at the device's profile. Nothing marks it read. |
++| `GET /panel/mailflow/compose` | The new-message form (`MailComposePage`) at the device's profile; no Graph call. |
++| `POST /panel/mailflow/compose` | Sends the new message through the Mailflow composer (ONE send) and answers the outcome page. |
+ | `GET /panel/sign-out` | The sign-out question (`SignOutPage.RenderAsk`). |
+ | `POST /panel/sign-out` | The sign-out: the broker's session, the panel session and its scan jobs end. |
+ | `GET /panel/assets/panel.css` | The stylesheet (`PanelAssets.Stylesheet`), no session needed. |
+ | `GET /panel/assets/panel.js` | The script (`PanelAssets.Script`), no session needed. |
+ | any `/panel` request whose raw target holds a dot segment, an encoded dot, slash or backslash, a backslash or an empty segment inside the path (`//`), or is not in the origin form | `404` with `Cache-Control: no-store` and no body, before any route (`Panel/PanelPathGuard.cs`); the query is not judged. A final `/` is not refused: it reaches the same route or none. |
+-| `POST /jobs/scan/{scan}/{secret}` | The scan receiver: the device's multipart upload, uploaded into My Drive (`Panel/ScanRoutes.cs`; below). |
++| `POST /jobs/scan/{scan}/{secret}` | The scan receiver: the device's multipart upload, uploaded into the scan's My Drive folder, or into its Teams channel's files folder with one channel message per file (`Panel/ScanRoutes.cs`; below). |
+ 
+ - A printer's callback base URL is `https://<host>/oxpd2/devices/<serial>/<target>`, with `<target>` the service
+   target as the adapter names it (`Authentication` or `UsbAccessories`); the printer adds the operation's path (for
+@@ -141,8 +147,10 @@ address only (UNMEASURED on a device).
+   and beside the body's element, never a value (cells FR01 to FR08); then it clears the kept bytes. A switch that
+   cannot be read (the request's services or the configuration throw) is off, and the answer is the same (cell FR09).
+   No read of the route's body stream or of the recorder's, by any of a stream's read or copy methods, leaves a
+-  request byte in a buffer of the shared array pool (cells FR10, FR11). The XML reader's own buffers and the
+-  endpoint's are not the recorder's, and it does not clear them.
++  request byte in a buffer of the shared array pool (cells FR10, FR11): the body stream's span read reads into an
++  array of its own and clears it, whatever the server's request stream below it does (cell FR11's row over a stream
++  with no span read of its own), and the recorder's span read goes to the body stream. The XML reader's own buffers
++  and the endpoint's are not the recorder's, and it does not clear them.
+ 
+ ## Sign-in on the OXPd 1.x route
+ 
+@@ -161,10 +169,14 @@ redirect to Microsoft's page, are UNMEASURED: every cell's request is the cell's
+   started); at most 1024 callers are tracked at once. The flow then starts an Entra sign-in (`EntraSignIn.Begin`, no
+   login hint) and the answer is `302` with `Location` exactly the sign-in page address it made (PKCE, state and nonce:
+   the Entra README), `Cache-Control: no-store` and no body. When the flow or the Entra sign-in holds its most started
+-  sign-ins the answer is `503` with the error page TryLater. A host without its Microsoft sign-in settings (the host's
+-  refusal of a setting at the first start: Settings, below) answers `200` with the panel's sign-in prompt page
+-  (Microsoft sign-in only, at Standard), not the handler's `500`: the Microsoft sign-in is not live there, and nothing
+-  is started.
++  sign-ins the answer is `503` with the error page TryLater. When the host refuses a setting at the start (the host's
++  refusal of its composition, of any kind: a setting missing, or present and outside its rule (Settings, below), also
++  inside another exception), the answer is `200` with the panel's sign-in prompt page (Microsoft sign-in only, at
++  Standard), not the handler's `500`: the Microsoft sign-in is not live there, and nothing is started. The route then
++  writes ONE line of category `Datasec.Suite.Server.Oxpd1.SignIn` at `Warning` naming the refused setting's key when
++  it is one of the sign-in's six (`Suite:Entra:TenantId`, `Suite:Entra:ClientId`, `Suite:Entra:Authority`,
++  `Suite:HostName`, `Suite:Graph:Cloud`, `Suite:Graph:BaseAddress`), else the words `another setting`; never a value
++  and never the exception (cells S26, S27). Any other exception of the start is the handler's `500`.
+ - The flow (`Oxpd1/SignInFlow.cs`) holds, in memory under one lock, each started sign-in's state with its context, and
+   each context's outcome: at most 64 contexts at once (the Entra sign-in's own default bound), each for at most 10
+   minutes from its start; expired entries are swept at every start and lookup, and a held grant is disposed when its
+@@ -302,7 +314,8 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   `application/pdf`; a job state of pending, pending-held, processing, processing-stopped or completed counts as taken;
+   any other state or any failure is `503` TryLater; no tracking poll). The downloaded bytes are zeroed once the printer
+   returns. Success is `303` to the document's folder page (the root when it has none), `Cache-Control: no-store`.
+-- The read pages of SharePoint, Teams and Mailflow (the seven `GET` routes of the table above) answer in this order:
++- The read pages of SharePoint, Teams and Mailflow (the seven `GET` routes of the table above that list or read: the
++  sites, libraries, folder, joined teams, channels, inbox and message) answer in this order:
+   `403` over plain HTTP; `403` SignInAgain without the live panel session; `403` NotAllowed with no Graph call while
+   the app is off for the panel session; `400` General for a malformed query (a name given twice, a missing handle, a
+   `page` number outside 2 to 999); `404` NotFound for a handle the session does not hold of the kind asked; then ONE
+@@ -333,8 +346,31 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   `GET /panel/mailflow/message`: exactly one `message` handle; the message's sender, recipients (a name, else the
+   address), subject, received time and flags. A device at the Compact profile is `403` NotAllowed on both routes,
+   before the query is read and with no Graph call (the Mailflow pages are not drawn at Compact).
+-- The scan, compose and send routes of the three apps
+-  are a later round.
++- `GET /panel/teams/scan` and `POST /panel/teams/scan` (`Panel/TeamsRoutes.cs`) each take exactly one `team` handle
++  and one `channel` handle of that team (else `400` General for a name not given exactly once, `404` NotFound for a
++  handle the session does not hold of its kind or a channel of another team) and make no Graph call. The page
++  answers `403` over plain HTTP, `403` SignInAgain without the live panel session and `403` NotAllowed while Teams
++  is off, then draws the destination by the names the session holds (`ChannelScanPage`, with the session's form
++  key). The POST answers, in this order: `403` over plain HTTP; `403` SignInAgain without the live panel session;
++  the form as the OneDrive scan reads it (`413` with no body over the bound); the form key (`403` NotAllowed, nothing
++  done); Teams on (`403` NotAllowed); exactly one `OXPd.UIContextId` line of HP's nonce rule and exactly one `team`
++  and one `channel` (`400` General); the handles as the page takes them (`404` NotFound); then the scan starts as
++  the OneDrive scan does, with the channel as its target, and success is `303` to the team's channels. The receiver
++  uploads its files to the channel (`POST /jobs/scan/{scan}/{secret}`, above).
++- `GET /panel/mailflow/compose` and `POST /panel/mailflow/compose` (`Panel/MailflowRoutes.cs`): the page answers
++  `403` over plain HTTP, `403` SignInAgain without the live panel session, `403` NotAllowed while Mailflow is off and
++  `403` NotAllowed at the Compact profile, then draws the new-message form (`MailComposePage`) with the session's
++  form key; no query is read and no Graph call is made. The send checks, in this order: `403` over plain HTTP; the
++  live panel session (`403` SignInAgain); the form (`413` with no body over the bound); the form key (`403`
++  NotAllowed); Mailflow on and a profile that draws the pages (`403` NotAllowed); `to`, `subject` and `body` given
++  exactly once and `cc` at most once (`bcc` is never read), each address list split on commas with only spaces
++  trimmed, an empty piece refused, and the draft's own rules (`400` General); no Graph call is made before every
++  check has passed. Then ONE send through the Mailflow composer under the session's Graph tokens: sent, not sent (a
++  refused send, or a create whose answer names no draft) and may have been sent (any other end of the send, the kept
++  draft not reconciled here) are each `200` with the outcome page; a Graph `403` on the create is `403` NotAllowed
++  and leaves Mailflow on; any other failure of the create is `503` TryLater; a request the device gave up gets no
++  page. No address, subject or body is logged.
++- The scan of a SharePoint library is a later round: no route of this host serves it yet.
+ - `GET /panel/sign-out` asks; `POST /panel/sign-out` (form key) takes the panel session without asking the broker (so
+   it works after the broker's session ended), ends the broker's session of the handle, then ends the panel session as
+   above (its open scan forgotten and closed, the panel session dropped, every spool job of it wiped) and answers the signed-out
+@@ -423,8 +459,9 @@ The client's administrator adds these delegated Graph permissions to the applica
+ | `People.Read` | Delegated | Mailflow | recipient suggestions: no call asks for it today, it reaches the token only through `.default` |
+ 
+ Grant the whole list at once with admin consent: a tenant-wide grant can take back what an earlier grant of the same
+-registration gave. This host serves OneDrive and the read pages of SharePoint, Teams and Mailflow today; the scan,
+-compose and send routes of those three apps are a later round.
++registration gave. This host serves OneDrive, the read pages of SharePoint, Teams and Mailflow, the scan of a Teams
++channel and the Mailflow new message today; every other route of those three apps (the scan of a SharePoint library
++among them) is a later round.
+ 
+ ## Devices
+ 
+@@ -524,8 +561,8 @@ verb: the agent is removed by its id with another tool, and the stored hash then
+ ## Limits
+ 
+ - The launcher, the sign-out pages and the error pages are the landed `.v1` pages at every profile (no v2 form of them
+-  exists yet). The read pages of SharePoint, Teams and Mailflow are served (above); their scan,
+-  compose and send routes and the States pages are not served by the host yet.
++  exists yet). The read pages of SharePoint, Teams and Mailflow, the scan of a Teams channel and the Mailflow new
++  message are served (above); the scan of a SharePoint library and the States pages are not served by the host yet.
+ - What a device sends in the `Authorization` header of a callback or a notification, whether it sends the callback
+   credential to its notification target at all, and what a device does with each status above, are UNMEASURED.
+ - The notification body is not read within a bound of the host's own clock; only the framework's request limits apply.
+@@ -607,8 +644,10 @@ verb: the agent is removed by its id with another tool, and the stored hash then
+   it.
+ - The route does not catch a failed write of its reply (as on the OXPd 2 routes); whether and how a write fails after
+   the printer has gone is UNMEASURED.
+-- The host's own code writes no log line but the agent route's frame recorder's, which is off unless it is switched
+-  on and then writes counts and lengths only (The OXPd 1.x agent route, above). The framework does: a header line it
++- The host's own code writes no log line but these two: the agent route's frame recorder's, which is off unless it
++  is switched on and then writes counts and lengths only (The OXPd 1.x agent route, above), and the prompt page's one
++  `Warning` line when the host refuses a setting at a sign-in start, which names a key or `another setting`, never a
++  value (Sign-in on the OXPd 1.x route, above). The framework does: a header line it
+   cannot parse (for example an `Authorization` line with no colon) is answered `400` before any route runs, and
+   Kestrel's category
+   `Microsoft.AspNetCore.Server.Kestrel.BadRequests` logs that line's text, value included, at `Debug`. The host sets
+diff --git a/tests/Datasec.Suite.Server.Tests/AgentFrameRecorderCellTests.cs b/tests/Datasec.Suite.Server.Tests/AgentFrameRecorderCellTests.cs
+index a006a49..11d50e4 100644
+--- a/tests/Datasec.Suite.Server.Tests/AgentFrameRecorderCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/AgentFrameRecorderCellTests.cs
+@@ -333,12 +333,23 @@ public sealed class AgentFrameRecorderCellTests
+     [InlineData("span")]
+     [InlineData("copy")]
+     [InlineData("copyasync")]
++    [InlineData("nospan")]
+     public async Task FR11_every_read_of_the_routes_body_stream_passes_its_bytes_and_leaves_none_in_the_shared_pool(string read)
+     {
+         byte[] source = Encoding.UTF8.GetBytes(PlantedEnvelope());
+         byte[] marker = Encoding.ASCII.GetBytes(PlantedContext);
+         Type mark = typeof(Oxpd1AgentRoute).GetNestedType("ReadMark", BindingFlags.NonPublic)!;
+-        using var body = (Stream)Activator.CreateInstance(mark, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { new MemoryStream(source, writable: false) }, null)!;
++        Stream below = read == "nospan" ? new NoSpanStream(source) : new MemoryStream(source, writable: false);
++        using var body = (Stream)Activator.CreateInstance(mark, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { below }, null)!;
++
++        if (read == "nospan")
++        {
++            // Control: the stream below has no span read of its own, so the base stream's span read of it leaves the
++            // request's bytes in the shared pool's array; the probe then takes that array back cleared.
++            AssertPoolHandsBack(SpanSize, marker);
++            Assert.Equal(source, await ReadWhole(new NoSpanStream(source), read));
++            Assert.True(PoolHolds(SpanSize, marker), "a span read of a stream with no span read of its own left no request byte in the shared pool");
++        }
+ 
+         // Control: as in FR10.
+         AssertPoolHandsBack(PoolSize(read), marker);
+@@ -382,14 +393,14 @@ public sealed class AgentFrameRecorderCellTests
+         return call;
+     }
+ 
+-    private static int PoolSize(string read) => read == "span" ? SpanSize : CopySize;
++    private static int PoolSize(string read) => read is "span" or "nospan" ? SpanSize : CopySize;
+ 
+-    /// <summary>Reads the stream to its end one way: into a span of <see cref="SpanSize"/> bytes, by CopyTo or by
+-    /// CopyToAsync.</summary>
++    /// <summary>Reads the stream to its end one way: into a span of <see cref="SpanSize"/> bytes (the rows span and
++    /// nospan), by CopyTo or by CopyToAsync.</summary>
+     private static async Task<byte[]> ReadWhole(Stream stream, string read)
+     {
+         using var copy = new MemoryStream();
+-        if (read == "span")
++        if (read is "span" or "nospan")
+         {
+             byte[] into = new byte[SpanSize];
+             int n;
+@@ -583,6 +594,45 @@ public sealed class AgentFrameRecorderCellTests
+         public IConfigurationSection GetSection(string key) => throw new NotSupportedException();
+     }
+ 
++    /// <summary>A stream over SYNTHETIC bytes with no span read of its own, as the server's request stream declares none
++    /// on the shared framework 10.0.15: its base span read rents an array of the shared pool.</summary>
++    private sealed class NoSpanStream(byte[] source) : Stream
++    {
++        private int _at;
++
++        public override bool CanRead => true;
++
++        public override bool CanSeek => false;
++
++        public override bool CanWrite => false;
++
++        public override long Length => throw new NotSupportedException();
++
++        public override long Position
++        {
++            get => throw new NotSupportedException();
++            set => throw new NotSupportedException();
++        }
++
++        public override void Flush()
++        {
++        }
++
++        public override int Read(byte[] buffer, int offset, int count)
++        {
++            int n = Math.Min(count, source.Length - _at);
++            Array.Copy(source, _at, buffer, offset, n);
++            _at += n;
++            return n;
++        }
++
++        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
++
++        public override void SetLength(long value) => throw new NotSupportedException();
++
++        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
++    }
++
+     /// <summary>Keeps every log line at every level: its category, level, text, exception text and every scope's text.</summary>
+     private sealed class FrameLogs : ILoggerProvider
+     {
