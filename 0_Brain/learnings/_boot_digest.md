@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-06 08:08 from 300 lesson files (1,254,853 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-06 09:14 from 301 lesson files (1,256,882 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8414,6 +8414,17 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 **What this is not.** A rule for new and changed work. Retrofitting an existing shipped surface is a proposal with its cost (see [[2026-09-07_a-rule-for-creation-is-not-a-mandate-to-retrofit]]), unless Kam says so. HPSM-POC stays under his hold until 2026-12-10.
 
 **Open at writing:** where the HP style guide lives was not found by a name search on 2026-12-04 (s374); see the reference README.
+
+
+## A command I hand Kam whose path holds `!` goes in single quotes, and I run its quoting before he does
+`2026-12-06_a-command-for-kam-with-a-bang-path-goes-in-single-quotes-and-is-run-first.md` · correction · 2026-12-06 · status: live
+
+**The lesson:** Every path under the workspace's `!CODING` folder holds a `!`. In Kam's interactive zsh a `!` inside double quotes is history expansion and the line dies with "event not found". A command for his hands quotes such a path in SINGLE quotes, and I prove the quoting in an interactive zsh (`zsh -i -c '<the line with a harmless verb>'`, or the exact line with `echo` in front) before it reaches him.
+
+**How to apply:**
+- Single quotes around any `!` path in a line for Kam. If the line also needs a variable expanded, close the single quotes around the path only.
+- Before sending: run the quoting once the way he will, and say in the message that it was run.
+- When I open a window for him with `osascript … do script`, the typed line passes through his interactive shell: the same rule.
 
 
 ## What I hand Kam to try is a product he clicks, never a sheet of commands he pastes

@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-06 08:08 from 300 lesson files (1,255,063 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 9 · W 237. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-06 09:14 from 301 lesson files (1,257,092 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 9 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (9) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md
 
@@ -8326,6 +8326,17 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 **What this is not.** A rule for new and changed work. Retrofitting an existing shipped surface is a proposal with its cost (see [[2026-09-07_a-rule-for-creation-is-not-a-mandate-to-retrofit]]), unless Kam says so. HPSM-POC stays under his hold until 2026-12-10.
 
 **Open at writing:** where the HP style guide lives was not found by a name search on 2026-12-04 (s374); see the reference README.
+
+
+## A command I hand Kam whose path holds `!` goes in single quotes, and I run its quoting before he does
+`2026-12-06_a-command-for-kam-with-a-bang-path-goes-in-single-quotes-and-is-run-first.md` · correction · 2026-12-06 · status: live · tier: W
+
+**The lesson:** Every path under the workspace's `!CODING` folder holds a `!`. In Kam's interactive zsh a `!` inside double quotes is history expansion and the line dies with "event not found". A command for his hands quotes such a path in SINGLE quotes, and I prove the quoting in an interactive zsh (`zsh -i -c '<the line with a harmless verb>'`, or the exact line with `echo` in front) before it reaches him.
+
+**How to apply:**
+- Single quotes around any `!` path in a line for Kam. If the line also needs a variable expanded, close the single quotes around the path only.
+- Before sending: run the quoting once the way he will, and say in the message that it was run.
+- When I open a window for him with `osascript … do script`, the typed line passes through his interactive shell: the same rule.
 
 
 - **P-General/Claude to Claude** · What I hand Kam to try is a product he clicks, never a sheet of commands he pastes — cases in the file: `0_Brain/learnings/2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md`
