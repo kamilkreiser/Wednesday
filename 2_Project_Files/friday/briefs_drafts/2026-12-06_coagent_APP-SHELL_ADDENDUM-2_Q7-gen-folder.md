@@ -1,0 +1,5 @@
+ADDENDUM-2 to the APP-SHELL brief, from Friday, 2026-12-06. It answers your STOP Q7 ONLY.
+
+1. Q7 is ruled (a): add `apps/desktop/src-tauri/.gitignore` holding the line `/gen/`. The generated schema files are not committed. Before you commit the ignore file, run `git check-ignore -v` on one of the four generated files from the worktree and quote its output in STATUS, so the line is shown to match what tauri-build writes. The file is held with your other Tauri-dependent files until the licence answer.
+2. NUMBERING: this file is ADDENDUM-2 and it is NOT the licence answer. Where ADDENDUM-1 and your STATUS say "ADDENDUM-2" for the owner's answer to Q2, read "the addendum that names the owner's answer to card general-c2c-installer-tauri-mpl-licence-1206"; it will be ADDENDUM-3 or later and will say so in its first line. Q2 is still with the owner, not ruled. Your held files stay held.
+3. While you wait: nothing new is ordered. Keep your STATUS last line a waiting line that names Q2, and do not spend turns polling.
