@@ -103698,7 +103698,9 @@
    "CARD datasec-oxpd-m577-window-fri-1203",
    "CARD datasec-oxpd-lab-credential-issuer-1203",
    "CARD datasec-oxpd-entra-signin-live-1204"
-  ]
+  ],
+  "delivered_artefact": "OXPd_2 1_Project_Definition/CLARIFICATIONS.md C-282 (sha256 057202db, records pass B2629A R414)",
+  "delivered_ts": "2026-12-05T11:32:24.890226+11:00"
  },
  {
   "id": "datasec-oxpd-panel-font-1205",
@@ -103860,7 +103862,9 @@
    "CARD datasec-oxpd-m577-window-fri-1203",
    "CARD datasec-oxpd-lab-credential-issuer-1203",
    "CARD datasec-oxpd-entra-signin-live-1204"
-  ]
+  ],
+  "delivered_artefact": "OXPd_2 1_Project_Definition/CLARIFICATIONS.md C-281 (sha256 057202db, records pass B2629A R414)",
+  "delivered_ts": "2026-12-05T11:32:17.551334+11:00"
  },
  {
   "id": "datasec-morning-plan-1205",
@@ -103957,9 +103961,9 @@
   ],
   "recommended": "a",
   "ts": "2026-12-05T09:03:13.133176+11:00",
-  "status": "open",
-  "ruled_choice": null,
-  "ruled_ts": null,
+  "status": "ruled",
+  "ruled_choice": "a",
+  "ruled_ts": "2026-12-05T11:51:29.038292+11:00",
   "prior_rulings_overridden": [
    "CARD composer-guided-wizard-four-choices",
    "CARD hpsmpoc-four-wording-fixes-monday",
@@ -103998,9 +104002,9 @@
   ],
   "recommended": "a",
   "ts": "2026-12-05T09:03:32.819898+11:00",
-  "status": "open",
-  "ruled_choice": null,
-  "ruled_ts": null,
+  "status": "ruled",
+  "ruled_choice": "a",
+  "ruled_ts": "2026-12-05T11:51:25.682909+11:00",
   "prior_rulings_overridden": [
    "CARD nexusai-rd135-scim-route",
    "CARD nexusai-scim-deploy-live-ab",
@@ -104038,9 +104042,9 @@
   ],
   "recommended": "a",
   "ts": "2026-12-05T09:04:30.251167+11:00",
-  "status": "open",
-  "ruled_choice": null,
-  "ruled_ts": null,
+  "status": "ruled",
+  "ruled_choice": "a",
+  "ruled_ts": "2026-12-05T11:51:51.199839+11:00",
   "prior_rulings_overridden": [
    "CARD mpscalc-panel-options-rental-and-tier-1017",
    "CARD mpscalc-110-options-still-spill-1112",
@@ -104179,18 +104183,18 @@
   "id": "datasec-oxpd-212-mailflow-e34-deviation-1205",
   "client_project": "Datasec/OXPd",
   "title": "OXPd Mailflow: accept how a failed send treats its draft (a deviation from plan exit E3.4)?",
-  "bluf": "Datasec/OXPd. One decision; it is needed before phase 3 exits, nothing is blocked today. Plan exit E3.4 says a send that fails after the draft is made leaves no draft. As built (OXPd BACKLOG item 212, read at source just now): the draft is KEPT when the send may have gone (a time-out, a 429 or 503 not retried, a failure below HTTP), ending as 'outcome unknown, the mail may have been sent', which follows your no-duplicates tap (C-125). But a send answered 500, 502 or 504 DELETES its draft, though HTTP cannot say whether such a send went, so a deleted draft can follow a mail that went. Neither shape is in the deviation register or approved by you.",
-  "default_action": "b: a small code lane keeps the draft on 500, 502 and 504 like the other may-have-gone answers, then the register row; review before merge, nothing deployed",
+  "bluf": "Datasec/OXPd. One decision; needed before phase 3 exits, nothing is blocked today. CORRECTED: plan exit E3.4 says a send that fails after the draft is made leaves no draft. As built at OXPd main bc60ff07 (MailComposer.cs IsRefusal, read at source by Tuesday just before this amendment), the draft is KEPT whenever the send may have gone, now INCLUDING a 500, 502 or 504 (outcome unknown, the mail may have been sent), which follows your no-duplicates tap (C-125); only a clear refusal (another non-success status, or a 401 that stood) removes it. The earlier version of this card said 500/502/504 delete the draft: that was stale. So option b is already what is built; what is left is to record the deviation from E3.4.",
+  "default_action": "a: a records pass writes the as-built shape into the deviation register; no code change, nothing deployed",
   "options": [
    {
     "key": "a",
     "label": "Accept as built, record it",
-    "detail": "A records pass writes both shapes into the deviation register as proposed; no code change."
+    "detail": "A records pass writes the as-built shape (draft kept on every may-have-gone answer incl. 500/502/504; removed only on a clear refusal) into the deviation register; no code change."
    },
    {
     "key": "b",
     "label": "Keep the draft on 500, 502, 504 too",
-    "detail": "A small code lane treats those three like the other may-have-gone answers (draft kept, outcome unknown), then the register row; review before merge."
+    "detail": "Already built at main bc60ff07: no code lane is needed; a records pass then writes the register row (same as a)."
    },
    {
     "key": "c",
@@ -104198,11 +104202,11 @@
     "detail": "212 stays open until phase 3 exit."
    }
   ],
-  "recommended": "b",
+  "recommended": "a",
   "ts": "2026-12-05T09:04:54.718998+11:00",
-  "status": "open",
-  "ruled_choice": null,
-  "ruled_ts": null,
+  "status": "ruled",
+  "ruled_choice": "a",
+  "ruled_ts": "2026-12-05T11:52:06.019393+11:00",
   "prior_rulings_overridden": [
    "CARD datasec-oxpd-q01-hp-confirm-m365-1118",
    "CARD datasec-oxpd-q02-phone-signin-step-1118",
@@ -104333,7 +104337,28 @@
    "CARD datasec-oxpd-entra-signin-live-1204",
    "CARD datasec-oxpd-token-custody-1204",
    "CARD datasec-oxpd-panel-font-1205"
-  ]
+  ],
+  "amendments": [
+   {
+    "ts": "2026-12-05T11:00:55.034746+11:00",
+    "reason": "Premise corrected before ruling: OXPd main bc60ff07 MailComposer.cs IsRefusal (read by Tuesday s406 via gh contents GET at that sha) already keeps the draft on 500, 502 and 504; the BLUF said those delete it. Flagged by drafter B2631A, verified at source by Tuesday.",
+    "changed": [
+     "bluf",
+     "recommended",
+     "default_action",
+     "option:a",
+     "option:b"
+    ],
+    "before": {
+     "bluf": "Datasec/OXPd. One decision; it is needed before phase 3 exits, nothing is blocked today. Plan exit E3.4 says a send that fails after the draft is made leaves no draft. As built (OXPd BACKLOG item 212, read at source just now): the draft is KEPT when the send may have gone (a time-out, a 429 or 503 not retried, a failure below HTTP), ending as 'outcome unknown, the mail may have been sent', which follows your no-duplicates tap (C-125). But a send answered 500, 502 or 504 DELETES its draft, though HTTP cannot say whether such a send went, so a deleted draft can follow a mail that went. Neither shape is in the deviation register or approved by you.",
+     "recommended": "b",
+     "default_action": "b: a small code lane keeps the draft on 500, 502 and 504 like the other may-have-gone answers, then the register row; review before merge, nothing deployed",
+     "option:a": "A records pass writes both shapes into the deviation register as proposed; no code change.",
+     "option:b": "A small code lane treats those three like the other may-have-gone answers (draft kept, outcome unknown), then the register row; review before merge."
+    }
+   }
+  ],
+  "amended_ts": "2026-12-05T11:00:55.034773+11:00"
  },
  {
   "id": "datasec-mps-two-tier-names-1205",
@@ -104360,9 +104385,9 @@
   ],
   "recommended": "a",
   "ts": "2026-12-05T09:25:22.273891+11:00",
-  "status": "open",
-  "ruled_choice": null,
-  "ruled_ts": null,
+  "status": "ruled",
+  "ruled_choice": "a",
+  "ruled_ts": "2026-12-05T11:52:02.398510+11:00",
   "prior_rulings_overridden": [
    "CARD fleet-comms-names-one-coordinator",
    "CARD hpsmpoc-customer-names-alias-1011",
