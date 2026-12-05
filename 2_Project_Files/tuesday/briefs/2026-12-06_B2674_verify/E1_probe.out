@@ -1,0 +1,26 @@
+parsed True
+ToString                           leaks=False | [registration]
+interpolation                      leaks=False | released [registration]
+interpolation with format          leaks=False | released [registration]
+concat                             leaks=False | released [registration]
+string.Format                      leaks=False | released [registration]
+tuple                              leaks=False | ([registration], 11)
+KeyValuePair                       leaks=False | [[registration], 11]
+anonymous                          leaks=False | { Registration = [registration], Job = 11 }
+string.Join list                   leaks=False | [registration]
+Convert.ToString                   leaks=False | [registration]
+record holding it                  leaks=False | Holder { Registration = [registration], Job = 11 }
+Dictionary KeyNotFound message     leaks=False | KeyNotFoundException: The given key '([registration], 11)' was not present in the dictionary.
+Dictionary duplicate Add message   leaks=False | ArgumentException: An item with the same key has already been added. Key: ([registration], 11)
+System.Text.Json                   leaks=True | {"Value":"11111111111111111111111111111111"}
+PrintMembers exists=True public=False private=True
+IFormattable=False DebuggerDisplay attrs=0
+CONTROL no-mask ToString           leaks=True | RegistrationIdNoMask { Value = 11111111111111111111111111111111 }
+CONTROL no-mask interpolation      leaks=True | released RegistrationIdNoMask { Value = 11111111111111111111111111111111 }
+UM04 row 1: expected True ordinalIC True invariantIC True asciiIC False
+UM04 row 2: expected True ordinalIC True invariantIC True asciiIC False
+UM04 row 3: expected False ordinalIC False invariantIC False asciiIC False
+UM04 row 4: expected False ordinalIC False invariantIC True asciiIC False
+UM04 row 5: expected False ordinalIC False invariantIC False asciiIC False
+UM04 row 6: expected False ordinalIC False invariantIC False asciiIC False
+runtime .NET 10.0.15 invariantGlobalization=False
