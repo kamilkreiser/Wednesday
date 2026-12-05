@@ -388,13 +388,13 @@ PRIOR-WORK CHECK as above (a READY without a PRIOR WORK section is returned). No
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 slot lines (the nine below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 21:03 on 2026-12-05, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q9: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- JIRA (WRITE or NONE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s430 at 2026-12-06 00:09:24 AEDT read this kit whole (Read tool, lines 1 to 400) and the drafter report whole (95 lines). Re-measured by Tuesday: kit sha256 31733a62 and tool sha256 36e2e8e7 equal the report; stamp_check 95 of 95, rc 0; the tool selftest re-run by Tuesday in its own prototype (fleet/state/s430/p2665a) printed SELFTEST 113 cases, 0 FAIL; the three live records read sha256 268827ef, d6510847 and d778d3bf, the pins; the seven cards shown by decision_queue.sh show, each ruled, Datasec/OXPd, option and time as THE ITEMS say; OXPd main by git ls-remote is 1dd593c6; X237 STATUS first line PENDING and last line READY (Q9); V2662 and V2663 M1 and V2664 F5 read at source and agree with BL-M1, BL-README and BL-DEL. Outside the frame of the Jira fence (check 11), three shapes it is handed and does not test: a redirect answer from Jira, a success code other than the one expected, and an upload whose returned filename differs from the pinned name; each is a STOP and a question to Tuesday, never retried and never worked around. STOP-severity checks were run on prototype output by the drafter and again in the re-run of 113 cases.
+- RULINGS-NEW (his OXPd board rows after 21:03 on 2026-12-05, at the stamp, and what to do with each): none. kam_rulings_today.sh on 2026-12-06 printed 0 rows, and its freshness line names his newest live row as 21:02:45 on 2026-12-05.
+- QUESTIONS (Q1 to Q9: each default kept, or the re-draft it needs): every default kept. Q1 name, time, option and label without card ids; Q2 tick 344; Q3 JIRA WRITE by C-82 and the R420 precedent; Q4 one history entry; Q5 tick 339 with both limits; Q6 seven items 354 to 360; Q7 WRITE-DATE 2026-12-06, which is today by date; Q8 the board reader print; Q9 the X237 STATUS pinned as it stands.
+- RECORDS (HOLD or WRITE): WRITE
+- JIRA (WRITE or NONE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 1dd593c6d1433a33b0697ff83f8b49443ce87876
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5 at level opus, from models_latest.json levels.opus
+- HARD-STOP (an absolute clock): 2026-12-06 02:30 AEDT
+- PANES (the panes at the stamp, printed): %0 tuesday;%1519 ;%1520 ;
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s430, 2026-12-06 00:09:24 AEDT
