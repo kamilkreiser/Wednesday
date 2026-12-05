@@ -1,0 +1,29 @@
+# gate runs in scratch /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s443/g2696/tree (git archive 659620f1), Entra tests project only
+## g-entra-1
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.668s
+## g-entra-2
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.649s
+## g-entra-3
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.643s
+## g-mt-posctl_mNoClearOverBound
+    Datasec.Suite.Identity.Entra.Tests.DeviceCodeTests.DC19_each_end_of_a_body_read_clears_the_bytes_read(end: "overbound") [FAIL]
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0.722s
+## g-mt-gNoBoundCheck
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.671s
+## g-mt-gNoReplyClear
+   Datasec.Suite.Identity.Entra.Tests  Total: 108, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.653s
+## gate mutant definitions
+import sys
+f, orig, name = sys.argv[1], sys.argv[2], sys.argv[3]
+src = open(orig).read()
+M = {
+ "posctl_mNoClearOverBound": ("            if (held > bound)\n            {\n                throw new DeviceCodeException(DeviceCodeError.AnswerInvalid);\n",
+                              "            if (held > bound)\n            {\n                buffer = [];\n                throw new DeviceCodeException(DeviceCodeError.AnswerInvalid);\n"),
+ "gNoBoundCheck": ("            if (held > bound)\n            {\n                throw new DeviceCodeException(DeviceCodeError.AnswerInvalid);\n            }\n", ""),
+ "gNoReplyClear": ("        internal void Clear() => CryptographicOperations.ZeroMemory(Body);", "        internal void Clear() { }"),
+}
+old, new = M[name]
+assert src.count(old) == 1, name
+open(f, "w").write(src.replace(old, new))
+print("applied", name)
+## product file restored: 9f1576b169035a7d885333fcacc98f9d791df55ee770cfaf2578c53405867e8b  /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s443/g2696/tree/src/Datasec.Suite.Identity.Entra/DeviceCode/DeviceCodeSignIn.cs

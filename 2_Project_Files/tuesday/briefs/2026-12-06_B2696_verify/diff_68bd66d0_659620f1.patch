@@ -1,0 +1,176 @@
+diff --git a/src/Datasec.Suite.Identity.Entra/DeviceCode/DeviceCodeException.cs b/src/Datasec.Suite.Identity.Entra/DeviceCode/DeviceCodeException.cs
+index fe15303..92cfed3 100644
+--- a/src/Datasec.Suite.Identity.Entra/DeviceCode/DeviceCodeException.cs
++++ b/src/Datasec.Suite.Identity.Entra/DeviceCode/DeviceCodeException.cs
+@@ -32,9 +32,11 @@ public enum DeviceCodeError
+ }
+ 
+ /// <summary>
+-/// The one failure type of the device-code admin sign-in. Its message is a fixed text per reason: never a device code,
+-/// a user code, a token or an address, and no inner exception is attached. No rule here was measured against Microsoft
+-/// Entra.
++/// The failure type of every failure the device-code admin sign-in finds itself. It is not the only type that leaves
++/// the sign-in: the caller's cancel leaves as <see cref="OperationCanceledException"/>, an argument or an option out of
++/// range as an <see cref="ArgumentException"/>, and an exception of a type this code does not name leaves as it is
++/// (the module README's errors and Limits). Its message is a fixed text per reason: never a device code, a user code, a
++/// token or an address, and no inner exception is attached. No rule here was measured against Microsoft Entra.
+ /// </summary>
+ public sealed class DeviceCodeException : Exception
+ {
+diff --git a/src/Datasec.Suite.Identity.Entra/DeviceCode/README.md b/src/Datasec.Suite.Identity.Entra/DeviceCode/README.md
+index 1e37969..602fc5e 100644
+--- a/src/Datasec.Suite.Identity.Entra/DeviceCode/README.md
++++ b/src/Datasec.Suite.Identity.Entra/DeviceCode/README.md
+@@ -100,3 +100,6 @@ range with an `ArgumentOutOfRangeException` naming the option only.
+   it is, not as a `DeviceCodeException`; the bytes of the answer read so far are cleared before it leaves.
+ - When the time-out or the caller's cancel ends a request, the caller sees its exception at once; the read left
+   behind is cancelled and clears its buffer as it ends, which can be after the caller has seen the exception.
++- An answer's stream that never ends and does not honour the cancel keeps the read left behind open for ever: the
++  time-out or the caller's cancel still ends the caller's wait at once, but that read never reaches its clearing, so
++  the bytes it has read stay in memory, not zeroed, until they are collected.
+diff --git a/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeFakes.cs b/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeFakes.cs
+index 4ffb6db..31bf0fd 100644
+--- a/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeFakes.cs
++++ b/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeFakes.cs
+@@ -79,21 +79,34 @@ internal enum BodyEnd
+ 
+     /// <summary>A failure of a type the reader does not name (the stream's own exception).</summary>
+     Other,
++
++    /// <summary>The body ends: the second read returns 0, so the read ends normally after the first.</summary>
++    End,
++
++    /// <summary>The second read runs the body's action, then waits until its token is cancelled and ends as that cancel.</summary>
++    Hang,
+ }
+ 
+ /// <summary>
+ /// A body read as a stream only: its first read writes the cell's bytes into the reader's buffer and keeps that part
+ /// of the buffer (<see cref="Written"/>), so the cell can see whether the reader cleared it; its second read ends as
+-/// <see cref="BodyEnd"/> says. Its length is not declared. No socket is opened.
++/// <see cref="BodyEnd"/> says. Its length is not declared. No socket is opened. <see cref="Released"/> completes when
++/// the body is disposed: the sign-in disposes its answer, and so this body, only after the read has ended.
+ /// </summary>
+-internal sealed class ScriptedBody(byte[] first, BodyEnd end) : HttpContent
++internal sealed class ScriptedBody(byte[] first, BodyEnd end, Action? atSecondRead = null) : HttpContent
+ {
+     private readonly byte[] _first = first;
+     private readonly BodyEnd _end = end;
++    private readonly Action? _atSecondRead = atSecondRead;
++    private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
++    private readonly TaskCompletionSource<int> _never = new(TaskCreationOptions.RunContinuationsAsynchronously);
+ 
+     /// <summary>The part of the reader's own buffer the first read wrote into; empty before it.</summary>
+     internal Memory<byte> Written { get; private set; }
+ 
++    /// <summary>Completes when the body is disposed; never before.</summary>
++    internal Task Released => _released.Task;
++
+     /// <summary>An answer of the given status with this body.</summary>
+     internal Func<Task<HttpResponseMessage>> As(int status) =>
+         () => Task.FromResult(new HttpResponseMessage((System.Net.HttpStatusCode)status) { Content = this });
+@@ -109,6 +122,12 @@ internal sealed class ScriptedBody(byte[] first, BodyEnd end) : HttpContent
+         return false;
+     }
+ 
++    protected override void Dispose(bool disposing)
++    {
++        _released.TrySetResult();
++        base.Dispose(disposing);
++    }
++
+     private sealed class Body(ScriptedBody owner) : Stream
+     {
+         private int _reads;
+@@ -153,9 +172,17 @@ internal sealed class ScriptedBody(byte[] first, BodyEnd end) : HttpContent
+             {
+                 BodyEnd.CancelBelow => ValueTask.FromException<int>(new OperationCanceledException("a synthetic cancel below the code")),
+                 BodyEnd.Broken => ValueTask.FromException<int>(new IOException("a synthetic broken connection")),
++                BodyEnd.End => ValueTask.FromResult(0),
++                BodyEnd.Hang => HangAsync(cancellationToken),
+                 _ => ValueTask.FromException<int>(new NotSupportedException("a synthetic failure of another type")),
+             };
+         }
++
++        private async ValueTask<int> HangAsync(CancellationToken cancellationToken)
++        {
++            owner._atSecondRead?.Invoke();
++            return await owner._never.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
++        }
+     }
+ }
+ 
+diff --git a/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeTests.cs b/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeTests.cs
+index 148a551..37cda97 100644
+--- a/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeTests.cs
++++ b/tests/Datasec.Suite.Identity.Entra.Tests/DeviceCode/DeviceCodeTests.cs
+@@ -398,6 +398,69 @@ public sealed class DeviceCodeTests
+         Assert.True(body.Written.Span.IndexOfAnyExcept((byte)0) < 0, "the bytes read before the failure were not cleared");
+     }
+ 
++    [Theory]
++    [InlineData("end")]
++    [InlineData("broken")]
++    [InlineData("overbound")]
++    public async Task DC19_each_end_of_a_body_read_clears_the_bytes_read(string end)
++    {
++        using CancellationTokenSource guard = Guard.TenSeconds();
++        using DeviceCodeRig rig = new(maxAnswerBytes: 1024);
++        byte[] first = end switch
++        {
++            "end" => System.Text.Encoding.ASCII.GetBytes(DeviceCodeAnswers.Start(interval: 1)),
++            "broken" => System.Text.Encoding.ASCII.GetBytes("{\"device_code\":\"synthetic"),
++            "overbound" => Enumerable.Repeat((byte)'a', 1025).ToArray(),
++            _ => throw new InvalidOperationException("no such row: " + end),
++        };
++        using ScriptedBody body = new(first, end == "broken" ? BodyEnd.Broken : BodyEnd.End);
++        rig.Script(body.As(200));
++        if (end == "end")
++        {
++            DeviceCodePrompt prompt = await rig.SignIn.StartAsync(guard.Token);
++            Assert.Equal(DeviceCodeValues.UserCode, prompt.UserCode);
++        }
++        else
++        {
++            DeviceCodeException failure = await Assert.ThrowsAsync<DeviceCodeException>(() => rig.SignIn.StartAsync(guard.Token));
++            Assert.Equal(end == "broken" ? DeviceCodeError.TransportFailed : DeviceCodeError.AnswerInvalid, failure.Reason);
++        }
++
++        Assert.Equal(1, rig.Endpoint.Requests);
++        Assert.Equal(first.Length, body.Written.Length);
++        Assert.True(body.Written.Span.IndexOfAnyExcept((byte)0) < 0, "the bytes read were not cleared at the read's end");
++    }
++
++    [Theory]
++    [InlineData("start")]
++    [InlineData("poll")]
++    public async Task DC20_the_callers_cancel_during_a_body_read_clears_the_bytes_read(string call)
++    {
++        using CancellationTokenSource guard = Guard.TenSeconds();
++        using DeviceCodeRig rig = new();
++        using CancellationTokenSource caller = CancellationTokenSource.CreateLinkedTokenSource(guard.Token);
++        using ScriptedBody body = new(System.Text.Encoding.ASCII.GetBytes("{\"device_code\":\"synthetic"), BodyEnd.Hang, caller.Cancel);
++        if (call == "start")
++        {
++            rig.Script(body.As(200));
++            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => rig.SignIn.StartAsync(caller.Token));
++            Assert.Equal(1, rig.Endpoint.Requests);
++        }
++        else
++        {
++            rig.Script(Ok(DeviceCodeAnswers.Start(interval: 1)), body.As(200));
++            DeviceCodePrompt prompt = await rig.SignIn.StartAsync(guard.Token);
++            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => rig.SignIn.WaitAsync(prompt, caller.Token));
++            Assert.Equal(2, rig.Endpoint.Requests);
++        }
++
++        Assert.True(caller.IsCancellationRequested);
++        Assert.False(guard.IsCancellationRequested);
++        await body.Released.WaitAsync(guard.Token);
++        Assert.Equal(25, body.Written.Length);
++        Assert.True(body.Written.Span.IndexOfAnyExcept((byte)0) < 0, "the bytes read before the caller's cancel were not cleared");
++    }
++
+     private static Func<Task<HttpResponseMessage>> Ok(string json) => () => Answers.JsonTask(200, json);
+ 
+     private static Func<Task<HttpResponseMessage>> Refusal(string? word) => () => Answers.JsonTask(400, DeviceCodeAnswers.Error(word));
