@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>OXPd to Azure Log Analytics: proposal</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/dev/null" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OXPd to Azure Log Analytics: proposal</h1>
+</header>
+<h1
+id="oxpd-app-to-azure-log-analytics-what-it-can-send-about-the-printer-print-jobs-and-scan-jobs-b2655">OXPd
+app to Azure Log Analytics: what it can send about the printer, print
+jobs and scan jobs (B2655)</h1>
+<p>For Kam, from Tuesday’s analyst. Read-only analysis, 2026-12-05.
+Nothing is designed into 02 or built by this file. It is for you to
+approve or change.</p>
+<h2 id="bluf">BLUF</h2>
+<ol type="1">
+<li><strong>HPAM sends two tables, and NexusAI reads those two.</strong>
+<code>HpamPrinterLogs_StatisticsJobData_CL</code> gets one row per
+finished job (print, scan, copy, fax: user, job, pages, scan delivery,
+printer identity). <code>HpamPrinterLogs_Supply_CL</code> gets toner and
+drum levels with the printer’s identity. Both are defined in the HPAM
+Azure offer, and reporting is off by default there. HPAM sends nothing
+else: no device events, no alerts, no sign-in records.</li>
+<li><strong>OXPd 2 can match HPAM almost field for field.</strong> Its
+job-statistics API returns the same blocks HPAM sends (jobInfo,
+printInfo, scanInfo, emailInfo, folderInfo, httpInfo, driverInfo, fax),
+and its supplies API returns toner and drum data. OXPd 1.x can send job
+statistics but no supplies (your ruling C-10). The design already plans
+this (F63, C14, spike S11, WP5.5), but none of it is built yet.</li>
+<li><strong>OXPd 2 can send more than HPAM does:</strong> printer
+status, lifetime meter counts and scanner state. The OXPd server can
+also log its own events, such as scan-to-OneDrive/SharePoint/Teams/Mail
+results, cloud print releases and sign-in outcomes. The two
+<code>deviceInfo</code> columns accept any key, so printer status and
+counters can go there without changing the Azure offer. New tables need
+an offer release.</li>
+<li><strong>Privacy is the main decision.</strong> HPAM sends user
+names, e-mail addresses, document names, file names, mail subjects,
+recipients and scan paths unmasked. The OXPd server’s own logging
+deny-list bans file names, document names and mail subjects. You need to
+choose which rule applies to the reporting feed.</li>
+<li><strong>Recommendation:</strong> match HPAM first (items 1, 3, 7 to
+13). Put printer status and counters inside <code>deviceInfo</code>
+(items 4 and 5). Send document names, file names and destination paths
+off by default. Leave the new event tables (items 14 and 15) for later.
+Note that reporting is in phase 5 of the plan, after the 12 January
+slice.</li>
+</ol>
+<h2 id="how-to-read-each-item">How to read each item</h2>
+<p>Each item lists: - <strong>Source in OXPd.</strong> References under
+<code>gh:</code> are to <code>datasecau/OXPd_2</code> main at
+<code>2e356dc</code>. References under <code>02:</code>,
+<code>03:</code> and <code>C-</code> are to the OXPd_2 design files and
+CLARIFICATIONS. - <strong>HPAM equivalent.</strong> HPAM’s feed is
+defined in the HPAM Azure offer template,
+<code>hpam-marketplace-main/bicep/main.bicep</code>, a copy of which is
+under OXPd_2 <code>Source_Documents</code>. Report A1 §4.18 describes
+the HPAM app code that fills it. The two HPAM PDFs only say
+<em>that</em> print and scan records are sent, not <em>what</em> is
+sent. - <strong>NexusAI equivalent.</strong> File:line under
+<code>NexusAI/2_Project_Files/backend/</code>.</p>
+<p><strong>The column constraint behind most items.</strong> The HPAM
+offer’s data collection rule accepts exactly 17 top-level columns for
+jobs and 3 for supplies. It drops any other top-level name
+(<code>main.bicep:375-428</code>, <code>:474-503</code>; A9:244). It
+also overwrites <code>TimeGenerated</code> with the arrival time
+(<code>main.bicep:457</code>, <code>:463</code>). All columns except
+<code>TimeGenerated</code>, <code>jobId</code> and
+<code>resourceId</code> are <code>dynamic</code>, so keys
+<strong>inside</strong> a block are kept.</p>
+<p><strong>Effort scale:</strong> S = days, M = one to two weeks, L =
+more, including a customer-side Azure release. These are the analyst’s
+estimates, not measured.</p>
+<hr />
+<h2 id="a.-about-the-printer">A. About the printer</h2>
+<h3 id="printer-identity-on-every-record-deviceinfo">1. Printer identity
+on every record (<code>deviceInfo</code>)</h3>
+<ul>
+<li><strong>What:</strong> the printer’s host name, IP, MAC, model,
+serial, product number, firmware, device id and formatter serial, plus
+licence state (<code>LICENSE</code>, <code>LICENSE_INFO</code>). HPAM
+attaches this to every job and supply record.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: the device service <code>identity</code> and
+<code>deploymentInformation</code> (gh
+<code>src/Datasec.Suite.Adapters.Oxpd2/Generated/Device/Models.cs:273</code>
+Identity, <code>:350</code> NetworkAdapterInfo, <code>:407</code>
+OwnerConfiguredInformation; B1:459-460).</li>
+<li>OXPd 1.x: <code>GetManufacturerInfo</code> and
+<code>GetCustomerInfo</code> (gh
+<code>src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Read.cs:11-15</code>;
+C1:265).</li>
+<li>Licence state: the server’s licence client.</li>
+<li>Mapping these onto HPAM’s <code>DA_*</code> key names is still owed
+by spike S11 (<code>03:202</code>).</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> <code>deviceInfo</code> column,
+<code>dynamic</code> (<code>main.bicep:401</code>). HPAM fills it with
+every string device attribute under its <code>DA_*</code> name (A1:316,
+:337, :375; <code>02:809</code>). The architecture PDF p.5 §2.8 only
+says “printer health/firmware signals”.</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>azureLogAnalytics.js:1396-1406</code> reads
+<code>DA_NETWORK_HOSTNAME</code>, <code>DA_NETWORK_IPADDRESS</code>,
+<code>DA_NETWORK_MACADDRESS</code>, <code>DA_SYSTEM_MODELNAME</code>,
+<code>DA_SYSTEM_SERIALNUMBER</code>,
+<code>DA_SYSTEM_PRODUCT_NUMBER</code>,
+<code>DA_SYSTEM_FIRMWARE_VERSION</code>, <code>DA_DEVICE_VENDOR</code>,
+<code>DA_SYSTEM_DEVICE_ID</code>, <code>LICENSE</code> and
+<code>LICENSE_INFO</code>.
+<code>services/supplyDataService.js:73-77</code> keys every printer on
+<code>deviceInfo.DA_NETWORK_HOSTNAME</code>.</li>
+<li><strong>Proposed table and columns:</strong> existing
+<code>deviceInfo</code> in both tables, with the same <code>DA_*</code>
+keys.</li>
+<li><strong>Privacy:</strong> serial, IP and MAC identify a device, not
+a person. They stay in the customer’s own workspace. Low risk.</li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase.</li>
+</ul>
+<h3 id="platform-marker-workpath-oxpd-1.x-or-oxpd-2">2. Platform marker
+(Workpath, OXPd 1.x or OXPd 2)</h3>
+<ul>
+<li><strong>What:</strong> a key that says which platform produced the
+record, so mixed-fleet reports can split the fleet.</li>
+<li><strong>Source in OXPd:</strong> the server knows each device’s
+platform (gh <code>src/Datasec.Suite.Devices/Device.cs:10-18</code>,
+<code>Platform</code>).</li>
+<li><strong>HPAM equivalent:</strong> none. Workpath records carry no
+platform key (A1 §4.18).</li>
+<li><strong>NexusAI equivalent:</strong> none. The nearest is
+<code>_vendor</code> and <code>_region</code> on normalised rows
+(<code>azureLogAnalytics.js:1988-1991</code>).</li>
+<li><strong>Proposed table and columns:</strong>
+<code>deviceInfo.platform</code>.
+<ul>
+<li><code>02:809</code> says “goes inside <code>deviceInfo</code> only
+if S11 shows that column is dynamic”. The offer template declares
+<code>deviceInfo</code> as <code>dynamic</code>
+(<code>main.bicep:401</code>, <code>:500</code>), so this needs no Azure
+change.</li>
+<li>A given customer’s live rule could still differ from the template
+(A9:245). That remains for S11 to check in the test tenant.</li>
+</ul></li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase.</li>
+</ul>
+<h3 id="supplies-snapshot-toner-drum-other-consumables">3. Supplies
+snapshot (toner, drum, other consumables)</h3>
+<ul>
+<li><strong>What:</strong> per supply, the type, colour, percent
+remaining, pages remaining, state, product number, serial, install dates
+and last error. Also the printer’s low-supply thresholds and anti-theft
+mode.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: the <code>supplies</code> service, pull only (gh
+<code>.../Generated/Supplies/Models.cs:378</code> Supply,
+<code>:297</code> SuppliesConfiguration, <code>:513</code>
+SupplyLifetimeCounter; B1:453).</li>
+<li>OXPd 1.x: <strong>NOT AVAILABLE</strong>. You ruled “no 1.x
+supplies” (C-10, CLARIFICATIONS:58-62; <code>03:485</code> Q21), and the
+repo has no OXPd 1.x supplies contract.</li>
+<li>The generated client exists, but nothing in the repo calls it yet
+(code search: <code>SuppliesClient</code> appears in its own file
+only).</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong>
+<code>HpamPrinterLogs_Supply_CL</code> (<code>TimeGenerated</code>,
+<code>supplies</code> dynamic, <code>deviceInfo</code> dynamic;
+<code>main.bicep:410-428</code>). HPAM sends it only together with new
+jobs (A1:403). A printer that does not print therefore never reports its
+toner.</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li><code>services/supplyDataService.js:18</code> (table),
+<code>:73-77</code> (latest row per host).</li>
+<li><code>server.js:20326</code> <code>/api/supplies</code> feeds the
+Fleet Health “Printer Status &amp; Consumables” and Maintenance
+tabs.</li>
+<li>The supply JSON keys NexusAI expects
+(<code>ConsumableTypeEnum</code>, <code>MarkerColor</code>,
+<code>ApproxPercentRemaining</code>, …) are shown in
+<code>syntheticFeed.js:355-400</code>. They are Workpath SDK names, not
+OXPd 2 names (<code>percentLifeRemaining</code>,
+<code>supplyColor</code>, …). Spike S11 must map them.</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> the existing
+<code>HpamPrinterLogs_Supply_CL</code>, sent on a timer (for example
+hourly) as well as with jobs.</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S (OXPd 2).
+<strong>Recommendation:</strong> this phase for OXPd 2. Drop for OXPd
+1.x, per C-10.</li>
+</ul>
+<h3 id="printer-status-heartbeat">4. Printer status heartbeat</h3>
+<ul>
+<li><strong>What:</strong> ready, in error, power save, initialising or
+shutting down; scanner online/busy and paper in the feeder; print engine
+online/busy. Also the server’s own view of the printer: last seen,
+reachable, onboarded.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: device <code>status</code>, <code>scanner</code> and
+<code>printEngine</code> (gh
+<code>.../Generated/Device/Models.cs:492</code>, <code>:457</code>,
+<code>:434</code>; B1:461-462). HP’s guide says print-engine status is
+“not supported this release” (B1:465), so engine status is
+<strong>UNMEASURED</strong> on a real device.</li>
+<li>Server: gh <code>src/Datasec.Suite.Devices/Device.cs:37</code>
+<code>LastSeen</code>.</li>
+<li>OXPd 1.x: <strong>NOT AVAILABLE</strong> from the reads the code has
+(<code>Oxpd1Read.cs:9-33</code> is a closed list with no status read).
+The scan and copy services have a <code>GetDeviceStatus</code>
+(C1:276-279), which is <strong>UNMEASURED</strong> for this use.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> none sent. HPAM has a
+<code>_DeviceEvent_CL</code> sender, but its call is commented out
+(A1:319, :403), and the offer has no device-event table (A9:244). The
+architecture PDF p.5 §2.8 and p.9 §6 describe “printer health” in Log
+Analytics that the offer does not create.</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>Vendor_Device_Telemetry_CL</code>
+(<code>azureLogAnalytics.js:1697</code>, <code>:2017-2034</code>;
+<code>Status_s</code>) and the Device Unified View
+(<code>:2134-2140</code>). These normalised tables are not in the HPAM
+workspace (<code>server.js:15063</code>,
+<code>:15120-15126</code>).</li>
+<li><strong>Proposed table and columns:</strong> two options, your
+decision (Decision 2):
+<ul>
+<li><strong>(a)</strong> keys <code>deviceStatus</code>,
+<code>scannerState</code>, <code>engineState</code>,
+<code>lastSeen</code> inside <code>deviceInfo</code> of a periodic
+<code>HpamPrinterLogs_Supply_CL</code> row. No Azure change.</li>
+<li><strong>(b)</strong> a new table <code>OxpdDeviceStatus_CL</code>
+(<code>TimeGenerated</code>, <code>deviceInfo</code>,
+<code>status</code>, <code>scanner</code>, <code>printEngine</code>,
+<code>serverLastSeen</code>). This needs a new release of the Azure
+offer (R19).</li>
+</ul></li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S for (a), L for (b).
+<strong>Recommendation:</strong> (a) this phase for OXPd 2; (b)
+later.</li>
+</ul>
+<h3 id="lifetime-meter-counts-page-and-scan-counters">5. Lifetime meter
+counts (page and scan counters)</h3>
+<ul>
+<li><strong>What:</strong> lifetime print impressions (mono, colour,
+blank), sheets by size, type and tray; scan images and sheets (ADF,
+flatbed, duplex); copy, fax and e-mail job counts.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: <code>deviceUsage</code>, pull only, no per-user breakdown
+(gh <code>.../Generated/DeviceUsage/Models.cs:364</code>
+LifetimeCounters, <code>:686</code> PrintUsage, <code>:776</code>
+ScanUsage, <code>:321</code> JobUsage; B1:453). Nothing in the repo
+calls the generated client yet.</li>
+<li>OXPd 1.x: <strong>NOT AVAILABLE</strong> through OXPd (no
+deviceUsage service on 1.x; C1:310).</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> none.</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>Vendor_Device_Telemetry_CL</code> <code>CounterMono_d</code>,
+<code>CounterColor_d</code>, <code>CounterTotal_d</code>
+(<code>azureLogAnalytics.js:2137-2138</code>). These are empty in the
+HPAM workspace today.</li>
+<li><strong>Proposed table and columns:</strong> the same choice as item
+4. Either (a) a <code>counters</code> object inside
+<code>deviceInfo</code> on the periodic supply row, or (b) a new
+table.</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S for (a). <strong>Recommendation:</strong>
+(a) this phase for OXPd 2.</li>
+</ul>
+<h3 id="printer-alerts-and-error-events-jams-doors-service-codes">6.
+Printer alerts and error events (jams, doors, service codes)</h3>
+<ul>
+<li><strong>What:</strong> alert code, category, level, message and
+time.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: the contract has an <code>Alert</code> model (gh
+<code>.../Generated/Device/Models.cs:7</code>), but HP’s guide says
+device alerts are “not supported this release” (B1:465; B1 item 34 at
+:532). <strong>UNMEASURED.</strong></li>
+<li>OXPd 1.x: <strong>NOT AVAILABLE</strong>.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> none (see item 4).</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>Vendor_Device_Error_CL</code>
+(<code>azureLogAnalytics.js:2082-2097</code>, <code>:2165-2166</code>
+error-code analysis).</li>
+<li><strong>Proposed table and columns:</strong> a later
+<code>OxpdDeviceAlert_CL</code>, once the platform supports alerts.</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> M, but blocked on HP.
+<strong>Recommendation:</strong> later. Check whether a real OXPd 2
+printer answers <code>alerts</code> at the first device lab.</li>
+</ul>
+<hr />
+<h2 id="b.-about-print-jobs">B. About print jobs</h2>
+<h3 id="one-job-statistics-record-per-finished-job-the-core-row">7. One
+job-statistics record per finished job (the core row)</h3>
+<ul>
+<li><strong>What:</strong> the full per-job record for print, copy and
+fax, and for scans (items 11 and 12). It carries job id, category
+(print, copy, DigitalSend and so on), source, destinations, done status,
+start and done times, application name, device job name and
+durations.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: the <code>jobStatistics</code> agent, registered
+<strong>non-critical</strong>, delivered by push with acknowledgement or
+by pull (gh <code>.../Generated/JobStatistics/Models.cs:1229</code> Job,
+<code>:2040</code> StatisticsData, <code>:1323</code> JobInfo;
+B1:446-451; B2:273-279).</li>
+<li>OXPd 1.x: the Statistics agent,
+<code>EndJobNotification(DeviceId, JobId, Ordinal, JobStatisticsData, ...)</code>
+(C1:254-261). The 1.x statistics contract is <strong>not in the
+repo</strong> (the <code>contracts/oxpd1/hp/</code> list has no
+statistics service), so the 1.x field mapping is
+<strong>UNMEASURED</strong>.</li>
+<li>Nothing in the repo calls the client or forwards to Log Analytics
+yet (code search: <code>JobStatisticsClient</code> appears in its own
+file only; <code>LogsIngestion</code> 0 hits;
+<code>StatisticsJobData</code> 0 hits). gh
+<code>src/Datasec.Suite.Server/Oxpd2/Sinks.cs:11-15</code> is a
+discarding notification sink “until onboarding is wired”.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong>
+<code>HpamPrinterLogs_StatisticsJobData_CL</code>, 17 columns:
+<code>TimeGenerated</code>, <code>aFaxInInfo</code>,
+<code>aFaxOutInfo</code>, <code>driverInfo</code>,
+<code>emailInfo</code>, <code>extendedUserInfo</code>,
+<code>folderInfo</code>, <code>ftpInfo</code>, <code>httpInfo</code>,
+<code>ipFaxInInfo</code>, <code>ipFaxOutInfo</code>, <code>jobId</code>,
+<code>jobInfo</code>, <code>printInfo</code>, <code>resourceId</code>,
+<code>scanInfo</code>, <code>deviceInfo</code>
+(<code>main.bicep:375-407</code>). HPAM polls every minute, with a
+high-water mark on job-done time (A1:403). The whitepaper p.3 and p.10
+only say “can store print/scan records”.</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li>The default table is
+<code>HpamPrinterLogs_StatisticsJobData_CL</code>
+(<code>syntheticFeed.js:47</code>;
+<code>AZURE_LOG_ANALYTICS_SETUP.md</code> “Schema notes”).</li>
+<li>Parsed by <code>azureLogAnalytics.js:1100-1225</code> (nested) and
+<code>:1240</code> onward (<code>parseLegacyRow</code>).</li>
+<li>Reports: <code>server.js:18340</code>
+<code>/api/stats/prints</code>, <code>:18233</code>
+<code>/api/reports/job-status</code>, <code>:18051</code>
+<code>/api/stats/scans</code>, <code>:18170</code>
+<code>/api/reports/scan-destinations</code>.</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> the existing table and
+its 17 columns, unchanged. Mapping facts from the code:
+<ul>
+<li>The OXPd 2 block <code>userInfo</code> must be renamed
+<code>extendedUserInfo</code>, or the rule drops it.</li>
+<li><code>sequenceNumber</code>, <code>links</code> and
+<code>$opMeta</code> are not columns. Keep the sequence inside
+<code>jobInfo</code> for de-duplication, or drop it.</li>
+<li><code>customAttributes</code> are dropped before sending (already
+designed: <code>02:377</code>, R22 at <code>02:1023</code>).</li>
+<li>HPAM replaces the six suite app UUIDs with app names before sending
+(A1:406). OXPd must do the same (item 13).</li>
+</ul></li>
+<li><strong>Privacy:</strong> the record carries the user (item 9) and
+names (item 10). See those items.</li>
+<li><strong>Effort:</strong> M. This is spike S11’s map (WP0.8, S) plus
+WP5.5 (<code>03:297</code>, <code>:363</code>). Fax blocks pass through
+as the device gives them.</li>
+<li><strong>Recommendation:</strong> this phase, with plan phase 5 as
+the timing (Decision 6).</li>
+</ul>
+<h3 id="print-metrics-per-job">8. Print metrics per job</h3>
+<ul>
+<li><strong>What:</strong> total, mono and colour impressions; simplex
+and duplex sheets; blank sides; A4-equivalent counts; per-job supply use
+(<code>printInfo.agents</code>); economy mode; media size, type and tray
+per sheet set; print duration.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: <code>PrintInfo</code> (gh
+<code>.../Generated/JobStatistics/Models.cs:1682</code>),
+<code>PrintedSheetSet</code> (<code>:1791</code>), <code>Agent</code>
+per-job supply use (<code>:45</code>).</li>
+<li>Pixel counts are <strong>NOT AVAILABLE</strong>: no pixel field
+appears in the OXPd 2 contract model.</li>
+<li>OXPd 1.x: <strong>UNMEASURED</strong> (see item 7).</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> the <code>printInfo</code> column
+(<code>main.bicep:398</code>).</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li><code>azureLogAnalytics.js:1160-1178</code> reads
+<code>totalPages</code>, <code>colorPages</code>,
+<code>monoPages</code>, <code>duplexSheets</code>,
+<code>simplexSheets</code>, <code>paperSize</code>,
+<code>econoMode</code> and <code>tonerUsage.*</code>.</li>
+<li>Its pixel totals (<code>:1383-1390</code>, from
+<code>printedSheetInfo[].pixelInfo</code>) would read zero from OXPd
+records.</li>
+<li>Where NexusAI’s key names (<code>totalPages</code>,
+<code>colorPages</code>) differ from OXPd 2’s
+(<code>totalImpressions</code>, <code>colorImpressions</code>), spike
+S11 decides whether OXPd renames them or NexusAI adds a fallback.
+NexusAI’s legacy parser already reads <code>totalImpressions</code>,
+<code>colorImpressions</code> and <code>monochromeImpressions</code>
+(<code>:1367-1369</code>).</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> <code>printInfo</code>
+(existing).</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S, inside item 7.
+<strong>Recommendation:</strong> this phase.</li>
+</ul>
+<h3 id="who-ran-the-job-user-identity-on-the-record">9. Who ran the job
+(user identity on the record)</h3>
+<ul>
+<li><strong>What:</strong> user name, display name, e-mail, UPN, domain,
+authentication kind and agent name. OXPd 2 also offers
+<code>sAMAccountName</code>, <code>sidString</code>,
+<code>homeFolderPath</code>, <code>ldapBindUser</code>,
+<code>exchangeMailboxUri</code>, <code>permissionSets</code> and
+<code>customAttributes</code>.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: <code>userInfo</code> = <code>AuthenticatedUserInfo</code>
+“only if a user was signed in” (gh
+<code>.../Generated/JobStatistics/Models.cs:237</code>; B1:448; B2:276,
+:319).</li>
+<li>OXPd 1.x: security-context attributes appear in statistics data
+(C2:149). Field detail <strong>UNMEASURED</strong>.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> the <code>extendedUserInfo</code>
+column (<code>main.bicep:390</code>). Workpath sends it unmasked (A1
+§4.18 lists no filter except the <code>OXPd:</code> text and the UUID
+substitution, A1:406).</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>azureLogAnalytics.js:1131-1145</code> and <code>:1337-1345</code>
+read <code>authenticatedUserInfo.userName</code>,
+<code>displayName</code>, <code>emailAddress</code>,
+<code>userDomain</code>, <code>authenticationType</code> and
+<code>authenticationAgentName</code>. These drive “top users”, the
+cost-centre reports (<code>server.js:19103-19217</code>) and the
+per-user scan counts (<code>:18170</code>).</li>
+<li><strong>Proposed table and columns:</strong>
+<code>extendedUserInfo</code> with an allow-list: userName, displayName,
+emailAddress, userPrincipalName, userDomain, authenticationKind,
+authenticationAgentName.
+<ul>
+<li>Drop by default: <code>customAttributes</code> (already designed),
+<code>ldapBindUser</code>, <code>homeFolderPath</code>,
+<code>exchangeMailboxUri</code>, <code>sidString</code>,
+<code>permissionSets</code>.</li>
+</ul></li>
+<li><strong>Privacy:</strong> <strong>personal data.</strong> It stays
+in the customer’s own tenant workspace (whitepaper p.11 privacy table;
+ISAR 6.9 asks “whether User ID, UPN, email … job metadata is logged”).
+HPAM sends it today and NexusAI’s user reports need it.
+<ul>
+<li>Proposed default: on, with the allow-list above. A tenant switch
+could hash the identity (an HMAC with a per-tenant key, so counts per
+user still work). <strong>Your decision (Decision 3).</strong></li>
+</ul></li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase.</li>
+</ul>
+<h3 id="document-name-file-names-client-and-driver-details">10. Document
+name, file names, client and driver details</h3>
+<ul>
+<li><strong>What:</strong>
+<ul>
+<li><code>jobInfo.deviceJobName</code> (often the document title).</li>
+<li><code>driverInfo</code>: application name and version, client host
+name, driver name and version, <code>fileName</code>, user name and
+domain, and the <code>jobAcct13-16</code> accounting fields.</li>
+</ul></li>
+<li><strong>Source in OXPd:</strong> OXPd 2 <code>DriverInfo</code> (gh
+<code>.../Generated/JobStatistics/Models.cs:680</code>) and
+<code>JobInfo.deviceJobName</code> (<code>:1323</code>). OXPd 1.x:
+<strong>UNMEASURED</strong>.</li>
+<li><strong>HPAM equivalent:</strong> the <code>driverInfo</code> and
+<code>jobInfo</code> columns, sent unmasked.</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li><code>azureLogAnalytics.js:1152</code> <code>Device_Job_Name</code>
+(from <code>documentName</code>/<code>deviceJobName</code>).</li>
+<li><code>:1409-1411</code> <code>driverName</code>,
+<code>jobPosterClientIPAddress</code>, <code>driverVersion</code>.</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> <code>jobInfo</code>
+and <code>driverInfo</code> (existing). Name fields are off by
+default.</li>
+<li><strong>Privacy:</strong> <strong>sensitive.</strong> A document
+title or file name can reveal content (for example a patient’s or an
+employee’s name).
+<ul>
+<li>The OXPd server’s own logging deny-list bans <code>filename</code>,
+<code>filepath</code> and <code>documentname</code> (gh
+<code>src/Datasec.Suite.Logging/DenyListData.cs:17</code>). Sending them
+to Log Analytics would contradict the server’s own rule unless you rule
+that the reporting feed is different. The SAAB and ISAR documents (ISAR
+3.7) ask that “document contents are excluded” and “personal information
+is minimised”.</li>
+<li>Proposed default: names off, or hashed, by tenant switch. Client
+host name and driver stay on. <strong>Your decision (Decision
+4).</strong></li>
+</ul></li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase, with names off by default.</li>
+</ul>
+<hr />
+<h2 id="c.-about-scan-jobs">C. About scan jobs</h2>
+<h3 id="scan-metrics-per-job">11. Scan metrics per job</h3>
+<ul>
+<li><strong>What:</strong>
+<ul>
+<li>Total sheets; ADF and flatbed sheets; simplex and duplex;
+A4-equivalents; scan durations; media size and tray per sheet set.</li>
+<li>From the device side: done status (<code>jdsSucceeded</code>,
+<code>jdsFailed</code>, …) and images scanned, processed and
+transmitted.</li>
+</ul></li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>OXPd 2: <code>ScanInfo</code> (gh
+<code>.../Generated/JobStatistics/Models.cs:1860</code>) and
+<code>ScannedSheetSet</code> (<code>:1934</code>). Scan-job status
+counters come from B1:403 and B2:248.</li>
+<li>OXPd 1.x: the Statistics agent plus the scan job status the server
+already polls (gh
+<code>src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Scan.cs</code>; C1:276). The
+1.x statistics field detail is <strong>UNMEASURED</strong>.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> the <code>scanInfo</code> column
+(<code>main.bicep:400</code>). A scan is a
+<code>jobInfo.jobCategory</code> of <code>DigitalSend</code>.</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li><code>azureLogAnalytics.js:1133-1134</code> (DigitalSend means
+Scan), <code>:1202-1207</code> (<code>totalSheets</code>,
+<code>adfSheets</code>, <code>flatbedSheets</code>,
+<code>duplexSheets</code>, <code>simplexSheets</code>,
+<code>a4EquivalentTotalDeciSheets</code>), <code>:1451</code> scan
+method from <code>mediaInputId</code>.</li>
+<li>Reports: <code>server.js:18051</code>
+<code>/api/stats/scans</code>.</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> <code>scanInfo</code>
+(existing).</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S, inside item 7.
+<strong>Recommendation:</strong> this phase.</li>
+</ul>
+<h3 id="scan-delivery-details-where-the-scan-went">12. Scan delivery
+details (where the scan went)</h3>
+<ul>
+<li><strong>What:</strong>
+<ul>
+<li><code>emailInfo</code>: from, to, cc, bcc, subject, host, failed
+recipients.</li>
+<li><code>folderInfo</code>: UNC path, user name.</li>
+<li><code>ftpInfo</code>: host, directory, user name.</li>
+<li><code>httpInfo</code>: URI, user name.</li>
+<li>Each also carries <code>digitalSendInfo</code> (result, total data
+size, delivered file names, durations).</li>
+</ul></li>
+<li><strong>Source in OXPd:</strong> OXPd 2 <code>EmailInfo</code>,
+<code>FolderInfo</code>, <code>FtpInfo</code>, <code>HttpInfo</code>,
+<code>DigitalSendInfo</code> and <code>File</code> (gh
+<code>.../Generated/JobStatistics/Models.cs:747</code>,
+<code>:904</code>, <code>:927</code>, <code>:1033</code>,
+<code>:653</code>, <code>:874</code>). OXPd 1.x:
+<strong>UNMEASURED</strong>.</li>
+<li><strong>HPAM equivalent:</strong> the <code>emailInfo</code>,
+<code>folderInfo</code>, <code>ftpInfo</code> and <code>httpInfo</code>
+columns (<code>main.bicep:389</code>, <code>:391-393</code>).</li>
+<li><strong>NexusAI equivalent:</strong>
+<ul>
+<li><code>azureLogAnalytics.js:1460-1480</code> takes
+<code>httpInfo[0].uri</code>, <code>digitalSendInfo.result</code>,
+<code>totalDataSize</code> and
+<code>deliveredFiles.files[0].fileName</code>. It derives OneDrive or
+SharePoint from the URI or the application name.</li>
+<li>Reports: <code>server.js:18170</code>
+<code>/api/reports/scan-destinations</code> (jobs, sheets, MB, success
+rate and unique users per destination).</li>
+</ul></li>
+<li><strong>Proposed table and columns:</strong> the existing blocks,
+with a filter:
+<ul>
+<li>Keep: result, sizes, durations, destination type, and the recipient
+count.</li>
+<li>Off by default: addresses, subject, UNC path, URI path and file
+names.</li>
+</ul></li>
+<li><strong>Privacy:</strong> <strong>sensitive.</strong> E-mail
+addresses are personal data; subjects, paths, URIs and file names can
+reveal content. The OXPd deny-list bans <code>subject</code> and
+<code>filename</code> (gh <code>DenyListData.cs:16-17</code>).
+<strong>Your decision (Decision 4).</strong></li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase, filtered.</li>
+</ul>
+<h3
+id="destination-app-name-on-records-the-suites-own-apps-made-parity-rule">13.
+Destination app name on records the suite’s own apps made (parity
+rule)</h3>
+<ul>
+<li><strong>What:</strong> the application name on scan and print jobs
+that the suite’s own apps (OneDrive, SharePoint, Teams, Mailflow,
+Universal Print) started. This is how NexusAI tells a scan to OneDrive
+from one to SharePoint.</li>
+<li><strong>Source in OXPd:</strong>
+<ul>
+<li>The OXPd server knows which app started each scan; its upload
+receipt is gh <code>src/Datasec.Suite.Jobs/ScanTypes.cs:39</code>
+<code>ScanReceipt</code>.</li>
+<li>On the device record, the destination is the OXPd server’s own
+upload address, not OneDrive. So the server must write the app name into
+<code>jobInfo.applicationName</code>, as HPAM does.</li>
+</ul></li>
+<li><strong>HPAM equivalent:</strong> the Workpath reporting client
+replaces the six suite app UUIDs with app names and deletes the text
+<code>OXPd:</code> (A1:406, <code>ReportingClient.kt:84-90</code>,
+<code>:178-185</code>).</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>azureLogAnalytics.js:1472-1476</code>
+(<code>applicationName.toLowerCase().includes('onedrive')</code>, and
+the same for <code>sharepoint</code>).</li>
+<li><strong>Proposed table and columns:</strong>
+<code>jobInfo.applicationName</code> (existing).</li>
+<li><strong>Privacy:</strong> none.</li>
+<li><strong>Effort:</strong> S. <strong>Recommendation:</strong> this
+phase. Without it, NexusAI’s scan-destination report shows OXPd scans as
+“Unknown”.</li>
+</ul>
+<h3
+id="the-servers-own-delivery-events-scan-to-cloud-cloud-print-release-mailflow-send">14.
+The server’s own delivery events (scan-to-cloud, cloud print release,
+Mailflow send)</h3>
+<ul>
+<li><strong>What:</strong> one row per app action:
+<ul>
+<li>app, user, device, outcome, files, bytes, pages, duration, and
+Microsoft Graph error or throttling code;</li>
+<li>for print releases: the IPP job id and final state (gh
+<code>src/Datasec.Suite.Jobs/PrintJobTypes.cs:56-85</code>
+<code>PrintJobResult</code>, RFC 8011 states).</li>
+</ul>
+The device-side job record only shows “sent to the server”. This row
+says whether the file actually reached OneDrive, SharePoint, Teams or
+the mailbox.</li>
+<li><strong>Source in OXPd:</strong> server code paths
+(<code>ScanTypes.cs:39</code>, <code>PrintJobTypes.cs:56</code>, the
+Graph clients). The metrics are already designed as log metrics, “scan
+and print job outcomes” (<code>02:585</code>).</li>
+<li><strong>HPAM equivalent:</strong> none in the tables. The
+architecture PDF p.9 §6 and p.5 §2.8 describe “print release approvals”
+and print workflow analysis in Log Analytics, which the offer does not
+create.</li>
+<li><strong>NexusAI equivalent:</strong>
+<code>DeviceJobActions_CL</code> (UJAS: ActionType, JobSource,
+Destination, Status, ErrorCode; <code>azureLogAnalytics.js:1695</code>,
+<code>:1881-1990</code>; admin guide §3 and §6). That table is not in
+the HPAM workspace.</li>
+<li><strong>Proposed table and columns:</strong> new
+<code>OxpdAppEvents_CL</code>: <code>TimeGenerated</code>,
+<code>eventTime</code>, <code>deviceInfo</code>, <code>app</code>,
+<code>action</code>, <code>outcome</code>, <code>errorCode</code>,
+<code>files</code>, <code>bytes</code>, <code>pages</code>,
+<code>durationMs</code>, <code>user</code> (per Decision 3), and the
+correlation id.</li>
+<li><strong>Privacy:</strong> user identity as item 9. No file names
+(Decision 4).</li>
+<li><strong>Effort:</strong> L: a new table and rule in the Azure offer,
+a customer redeploy (R19, A9 D11 two deployment routes), and a NexusAI
+parser. <strong>Recommendation:</strong> later. Kam’s C-143 answer 13
+keeps NexusAI telemetry out of the first release, but a Log
+Analytics-only table does not conflict with it.</li>
+</ul>
+<h3 id="sign-in-events-at-the-printer">15. Sign-in events at the
+printer</h3>
+<ul>
+<li><strong>What:</strong> method (card, QR, PIN, Microsoft), outcome,
+latency, failure reason, and sign-out.</li>
+<li><strong>Source in OXPd:</strong> the server sign-in flow (gh
+<code>src/Datasec.Suite.Server/Oxpd1/SignInFlow.cs</code>, not read line
+by line). The metrics are designed as “sign-ins by method and outcome,
+sign-in latency” (<code>02:585</code>). Card strings and tokens are
+deny-listed (<code>DenyListData.cs:13-15</code>).</li>
+<li><strong>HPAM equivalent:</strong> none in the tables. The whitepaper
+p.12 “Audit &amp; Logging Matrix” logs sign-in, sign-out and token
+events to <strong>App Insights and platform logs</strong>, not to the
+customer’s Log Analytics tables. The architecture PDF p.5 §2.8 lists
+“Authentication events” as Log Analytics telemetry.</li>
+<li><strong>NexusAI equivalent:</strong> <code>UserAccessAudit_CL</code>
+(<code>azureLogAnalytics.js:1696</code>, <code>:1996-2011</code>;
+<code>:2193</code> failures by <code>AuthMethod_s</code>).</li>
+<li><strong>Proposed table and columns:</strong> new
+<code>OxpdSignIn_CL</code>, or the same table as item 14 with
+<code>action=signIn</code>. Never a card number, token or session
+handle.</li>
+<li><strong>Privacy:</strong> <strong>personal data</strong> (who signed
+in where and when). Same default as item 9.</li>
+<li><strong>Effort:</strong> M, plus the offer release shared with item
+14. <strong>Recommendation:</strong> later. Not asked for directly, but
+NexusAI has the report ready for it.</li>
+</ul>
+<hr />
+<h2 id="notes-that-apply-to-all-items">Notes that apply to all
+items</h2>
+<ul>
+<li><strong>Job time vs record time.</strong> The offer’s rule stamps
+<code>TimeGenerated</code> with the arrival time
+(<code>main.bicep:457</code>, <code>:463</code>; A9 X6). After a server
+outage, a backlog of jobs would all appear “now”.
+<ul>
+<li>NexusAI falls back to <code>jobStartTime</code> and
+<code>jobEndTime</code> from the record
+(<code>azureLogAnalytics.js:1217-1218</code>,
+<code>jobInfo.jobStartedTimestamp.time</code> and
+<code>jobDoneTimestamp.time</code>), but its time-window filters are on
+<code>TimeGenerated</code>.</li>
+<li>OXPd should always fill the job timestamps (Decision 7).</li>
+</ul></li>
+<li><strong>No job loss without locking printers.</strong> Register job
+statistics as <strong>non-critical</strong> (your Q21 ruling,
+<code>03:485</code>; C-10). A critical agent locks the printer when the
+server is away (B2:279, :346; C2:149, error 48.A1.01). The cost is that
+jobs can be lost if the server is down longer than the device’s ring
+buffer of at least 256 jobs (B1:448-451). Acknowledge every record and
+de-duplicate by device and sequence (<code>02:377</code>).</li>
+<li><strong>Reporting is optional.</strong> It is off by default in the
+offer (A9:96, D16). An empty reporting string is valid, and the server
+must treat it as “not configured”, not as an error.</li>
+<li><strong>Timing.</strong> The plan puts reporting in phase 5, outside
+the 12 January slice (<code>03:110</code>). Kam’s w15 answer: “all
+reporting is done through microsoft log analytics”
+(CLARIFICATIONS:871).</li>
+</ul>
+<h2
+id="your-decisions-one-question-each-with-the-recommended-default">Your
+decisions (one question each, with the recommended default)</h2>
+<ol type="1">
+<li><strong>Scope now:</strong> should the first OXPd reporting match
+HPAM’s two tables exactly (items 1-3 and 7-13), with everything else
+later? <strong>Default: yes.</strong></li>
+<li><strong>Extra printer data (status and counters, items 4 and
+5):</strong> carry them as extra keys inside <code>deviceInfo</code> on
+a periodic supply row (no Azure change), or wait for new tables shipped
+through an Azure offer release? <strong>Default: inside
+<code>deviceInfo</code> now; new tables later.</strong></li>
+<li><strong>User identity on job records (item 9):</strong> send user
+name, e-mail and UPN in clear, as HPAM does, to the customer’s own
+workspace? <strong>Default: yes, in clear, allow-listed fields only,
+with a per-tenant switch to hash them.</strong></li>
+<li><strong>Document names, file names, mail subjects, recipients, scan
+paths and URIs (items 10 and 12):</strong> send them? <strong>Default:
+off by default, with an admin switch per tenant to turn them on.
+Destination type, result, sizes and counts are always
+sent.</strong></li>
+<li><strong>Platform marker (item 2):</strong> add
+<code>deviceInfo.platform</code> = Workpath, OXPd1 or OXPd2?
+<strong>Default: yes.</strong></li>
+<li><strong>Timing:</strong> keep reporting in plan phase 5 (after the
+12 January slice), or bring the OXPd 2 job and supply feed forward into
+the slice? <strong>Default: keep phase 5. Spike S11’s no-hardware map
+(WP0.8) can start now.</strong></li>
+<li><strong>Record time:</strong> the offer overwrites the record time
+with the arrival time. Leave the offer alone and ask NexusAI to window
+on the job’s own done time? <strong>Default: yes. No offer change; raise
+a NexusAI ticket through Tuesday.</strong></li>
+</ol>
+</body>
+</html>
