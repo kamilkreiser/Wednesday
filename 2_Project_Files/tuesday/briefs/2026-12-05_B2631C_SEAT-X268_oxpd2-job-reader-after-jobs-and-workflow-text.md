@@ -207,15 +207,15 @@ No step needs a file a later step makes (DERIVED from this table).
 
 ## Stamp
 Tuesday fills each slot at launch; the drafter fills none. Tuesday copies this file to `.pre-stamp` BEFORE filling a slot.
-- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): ____
-- (S2) BASE (the origin's `main` sha40 at the stamp, expected `bc60ff078f99ef492ce609a035e939fbd4878b34` or a later main that touches nothing under `build/`, `.github/` or `packaging/`; its push run's numbers for Step 8: total, skipped, rules, floor, the four guard lines; open pull requests; `matching-refs/heads/b2631c`): ____
-- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes and which may run beside this one; `<lane>` absent): ____
-- (S4) Q-ANSWERS (Q-C1 to Q-C9): ____
-- (S5) LAUNCH WINDOW (until; load1; live seats beside; waiters): ____
-- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level; both variables inside the quotes): ____
-- (S7) HARD STOP (absolute latest start; READY = Step 0 + 75; push by Step 0 + 45; hard stop): ____
-- (S8) HEAVY (none expected; Q-C7): ____
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole and re-printed): STAMPED 11:20 AEDT 2026-12-05 by Tuesday s407; this kit read whole with the Read tool (222 lines); re-printed at source just before this stamp: origin main sha, open pulls, matching-refs b2631c (0) with control b2620b (1), the ten tool sha256 of THE TOOLS (diff equal), the pane list, .tools names matching x268|b2631c (0). Not re-read by Tuesday: the drafter's prototype runs and the B2625 verdict lines (RELAYED as the kit marks them).
+- (S2) BASE (the origin's `main` sha40 at the stamp, expected `bc60ff078f99ef492ce609a035e939fbd4878b34` or a later main that touches nothing under `build/`, `.github/` or `packaging/`; its push run's numbers for Step 8: total, skipped, rules, floor, the four guard lines; open pull requests; `matching-refs/heads/b2631c`): bc60ff078f99ef492ce609a035e939fbd4878b34 (gh api commits/main by Tuesday at the stamp = the expected sha). Push run 47447549729: linux and windows total 4985, failed 0, skipped linux 4 / windows 21 (read by Tuesday s406 from the job logs at the 10:42 note line), rules Ran 160, floor 160, RULES clean 1125 files, guards 48/49 and edition 46/47 (the drafter's FACT 3, RELAYED). Open pull requests 0; matching-refs heads/b2631c 0.
+- (S3) STATE AT THE STAMP (the live `Datasec/OXPd2` panes and which may run beside this one; `<lane>` absent): live OXPd pane: %1484 Datasec/OXPd2-R414 (records seat, records files and OXPD2 Jira only, disjoint by path); %1481 Datasec/MPS-M190 (another project); no X266, X267 or X268 pane; <lane> absent (.tools names matching x268|b2631c: 0).
+- (S4) Q-ANSWERS (Q-C1 to Q-C9): Q-C1 to Q-C9: every default kept (Q-C3 closed class, Q-C4 the hidden upload a LIMIT, Q-C7 no local .NET run, Q-C8 Opus builder row C2, ONE G1 gate round 1 of 2).
+- (S5) LAUNCH WINDOW (until; load1; live seats beside; waiters): launch now through launch_when_cool; load1 3.59 at the stamp; beside: R414 (no slot), M190 (MPS); no OXPd heavy seat live; no waiter of this lane.
+- (S6) PORT BLOCK AND MODEL RECEIPT (none of its own; level; both variables inside the quotes): no port of its own; claude-opus-5-5 (models_latest.json line 17), BRIEF_SEAT_LEVEL=opus and CLAUDE_CONFIG_DIR inside the quotes as the Launch line writes them.
+- (S7) HARD STOP (absolute latest start; READY = Step 0 + 75; push by Step 0 + 45; hard stop): absolute latest start 2026-12-05 12:00 AEDT; READY = Step 0 + 75; push by Step 0 + 45; HARD STOP 2026-12-05 13:15 AEDT.
+- (S8) HEAVY (none expected; Q-C7): none (Q-C7): no slot, no lock, no dotnet.
 
 **Launch (Tuesday), after the Stamp, level and account inside the quotes:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X268 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-05_B2631C_SEAT-X268_oxpd2-job-reader-after-jobs-and-workflow-text.md'"`. **"Launched" means BOTH, within 5 minutes of the waiter's exit: the pane `Datasec/OXPd2-X268` shows the seat's statusline, AND `<project>/1_Project_Definition/Briefs/2026-12-05_B2631C_X268_STATUS.md` exists.** No az. Nothing deploys. **Your commission is THIS file (read-only);** Step 0 copies it unchanged into `1_Project_Definition/Briefs/`.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 11:20 by Tuesday s407 (Read tool, 222 lines)
