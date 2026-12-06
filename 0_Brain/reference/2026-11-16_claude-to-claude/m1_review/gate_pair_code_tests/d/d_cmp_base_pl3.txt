@@ -1,0 +1,117 @@
+seeds base 482951753 head 482951753; scenarios 8; base steps 534
+R1: counted 18, allowed A1 5
+R2: counted 6, allowed A1 1
+R3: counted 4, allowed A1 1
+R4: counted 28, allowed A1 0
+COUNTED R1 P-end step 1 'join (line)': reply
+    base: {"id":7,"ok":true,"result":{"paired":true,"peer_key_id":"<T>","session_id":"<T>"},"v":1}
+    head: {"error":{"code":"invite_refused","message":"pairing failed"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-end step 1 'join (line)': ctl exit 0 vs 3
+COUNTED R4 P-end step 2 'both connected': note True vs False
+COUNTED R1 P-end step 3 'a end': reply
+    base: {"id":7,"ok":true,"result":{"ended":true},"v":1}
+    head: {"id":7,"ok":true,"result":{"ended":false},"v":1}
+COUNTED R4 P-end step 4 'b sees the end': note True vs False
+COUNTED R1 P-end step 5 'a status': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":{"error":null,"role":"inviter","state":"done"},"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_lin
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":{"error":"the other side aborted","role":"inviter","state":"failed"},"pid":<D>,"relay":{"guard_pid":<D>,"relay_pid":<D>,"url":"wss://127.0.0.1:<T>"},"relay_identity":{"refused":null,"retry_in_s":null,"source":"memory"},"
+COUNTED R1 P-end step 6 'b status': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":{"error":null,"role":"joiner","state":"done"},"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":{"error":"handshake failed (wrong or substituted keys, or a wrong invite)","role":"joiner","state":"failed"},"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line":n
+COUNTED R1 P-end step 7 'a end again': reply
+    base: {"id":7,"ok":true,"result":{"ended":true},"v":1}
+    head: {"id":7,"ok":true,"result":{"ended":false},"v":1}
+COUNTED R4 P-end step 10 'files after stop' a/contacts.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' a/inbox.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' a/outbox.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' a/session.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' b/contacts.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' b/inbox.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' b/outbox.json: present on one side only
+COUNTED R4 P-end step 10 'files after stop' b/session.json: present on one side only
+COUNTED R3 P-end stderr a: only base: ['coagentd: paired with <T> (convener)', 'coagentd: session <T> created; welcome sent', 'coagentd: attached to the session channel (slot 0)', "coagentd: key exchange confirmed by <one side's first frame>", "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position", 'coagentd: link closed: ended by the local user']
+    only head: ['coagentd: pairing FAILED: the other side aborted; no contact stored']
+COUNTED R3 P-end stderr b: only base: ['coagentd: paired with <T> (joiner); waiting for the welcome', 'coagentd: joined session <T>', 'coagentd: attached to the session channel (slot 1)', "coagentd: key exchange confirmed by <one side's first frame>", "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position", 'coagentd: the peer ended the session']
+    only head: ['coagentd: pairing FAILED: handshake failed (wrong or substituted keys, or a wrong invite); no contact stored']
+COUNTED R1 P-full step 1 'join (line)': reply
+    base: {"id":7,"ok":true,"result":{"paired":true,"peer_key_id":"<T>","session_id":"<T>"},"v":1}
+    head: {"error":{"code":"invite_refused","message":"pairing failed"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-full step 1 'join (line)': ctl exit 0 vs 3
+COUNTED R4 P-full step 2 'both connected': note True vs False
+COUNTED R1 P-full step 3 'a send chat': reply
+    base: {"id":7,"ok":true,"result":{"id":"<T>","sent_now":true,"seq":1},"v":1}
+    head: {"error":{"code":"no_session","message":"no session"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-full step 3 'a send chat': ctl exit 0 vs 3
+COUNTED R1 P-full step 4 'b wait': reply
+    base: {"id":7,"ok":true,"result":{"ack":1,"messages":[{"audience":"agent","from_key_id":"<T>","from_nickname":"<T>","id":"<T>","possibly_repeated":false,"re":null,"text":"mllpokk","type":"chat.msg"}],"more":false,"unread":1,"withheld_oversize":0},"v":1}
+    head: {"id":7,"ok":true,"result":{"messages":[],"timed_out":true,"unread":0,"withheld_oversize":0},"v":1}
+COUNTED R1 P-full step 5 'b inbox_ack': request differs
+COUNTED R1 P-full step 5 'b inbox_ack': reply
+    base: {"id":7,"ok":true,"result":{"removed":1},"v":1}
+    head: {"error":{"code":"no_session","message":"no session"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-full step 5 'b inbox_ack': ctl exit 0 vs 3
+COUNTED R1 P-full step 6 'b send reply': reply
+    base: {"id":7,"ok":true,"result":{"id":"<T>","sent_now":true,"seq":1},"v":1}
+    head: {"error":{"code":"no_session","message":"no session"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-full step 6 'b send reply': ctl exit 0 vs 3
+COUNTED R1 P-full step 7 'a wait': reply
+    base: {"id":7,"ok":true,"result":{"ack":1,"messages":[{"audience":"both","from_key_id":"<T>","from_nickname":"<T>","id":"<T>","possibly_repeated":false,"re":null,"text":"kkopllm","type":"chat.msg"}],"more":false,"unread":1,"withheld_oversize":0},"v":1}
+    head: {"id":7,"ok":true,"result":{"messages":[],"timed_out":true,"unread":0,"withheld_oversize":0},"v":1}
+COUNTED R1 P-full step 8 'a status': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":{"error":null,"role":"inviter","state":"done"},"pid":<D>,"relay":{"guard_pid":<D>,"relay_pid":<D>,"url":"wss://127.0.0.1:<T>"},"relay_identity":{"refused"
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":{"error":"the other side aborted","role":"inviter","state":"failed"},"pid":<D>,"relay":{"guard_pid":<D>,"relay_pid":<D>,"url":"wss://127.0.0.1:<T>"},"relay_identity":{"refused":null,"retry_in_s":null,"source":"saved_crea
+COUNTED R1 P-full step 9 'b status': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":{"error":null,"role":"joiner","state":"done"},"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":{"error":"handshake failed (wrong or substituted keys, or a wrong invite)","role":"joiner","state":"failed"},"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line":n
+COUNTED R4 P-full step 12 'files after SIGTERM' a/contacts.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' a/inbox.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' a/outbox.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' a/session.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' b/contacts.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' b/inbox.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' b/outbox.json: present on one side only
+COUNTED R4 P-full step 12 'files after SIGTERM' b/session.json: present on one side only
+COUNTED R4 P-full step 13 'both connected after restore': note True vs False
+COUNTED R1 P-full step 14 'a status restored': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":null,"pid":<D>,"relay":{"guard_pid":<D>,"relay_pid":<D>,"url":"wss://127.0.0.1:<T>"},"relay_identity":{"refused":null,"retry_in_s":null,"source":"saved_lo
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":null,"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line":null,"session":null},"v":1}
+COUNTED R1 P-full step 15 'b status restored': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[{"key_id":"<T>","nickname":"<T>","provenance":["by_code_with_me"]}],"gate":"off","key_id":"<T>","pairing":null,"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line":null,"session":{"arrived_while_full":0,
+    head: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":null,"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_moved_line":null,"session":null},"v":1}
+COUNTED R1 P-full step 16 'a send after restore': reply
+    base: {"id":7,"ok":true,"result":{"id":"<T>","sent_now":true,"seq":2},"v":1}
+    head: {"error":{"code":"no_session","message":"no session"},"id":7,"ok":false,"v":1}
+COUNTED R2 P-full step 16 'a send after restore': ctl exit 0 vs 3
+COUNTED R1 P-full step 17 'b wait after restore': reply
+    base: {"id":7,"ok":true,"result":{"ack":2,"messages":[{"audience":"agent","from_key_id":"<T>","from_nickname":"<T>","id":"<T>","possibly_repeated":false,"re":null,"text":"mllpokk!","type":"chat.msg"}],"more":false,"unread":1,"withheld_oversize":0},"v":1}
+    head: {"id":7,"ok":true,"result":{"messages":[],"timed_out":true,"unread":0,"withheld_oversize":0},"v":1}
+COUNTED R4 P-full step 21 'files after the final stop' a/contacts.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' a/inbox.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' a/outbox.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' a/session.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' b/contacts.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' b/inbox.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' b/outbox.json: present on one side only
+COUNTED R4 P-full step 21 'files after the final stop' b/session.json: present on one side only
+COUNTED R3 P-full stderr a: only base: ['coagentd: relay child started: wss://127.0.0.1:<T> (pid <D>, guard pid <D>)', 'coagentd: paired with <T> (convener)', 'coagentd: session <T> created; welcome sent', 'coagentd: attached to the session channel (slot 0)', 'coagentd: attached to the session channel (slot 0)', "coagentd: key exchange confirmed by <one side's first frame>"]
+    only head: ['coagentd: pairing FAILED: the other side aborted; no contact stored']
+COUNTED R3 P-full stderr b: only base: ['coagentd: paired with <T> (joiner); waiting for the welcome', 'coagentd: joined session <T>', 'coagentd: attached to the session channel (slot 1)', 'coagentd: attached to the session channel (slot 1)', "coagentd: key exchange confirmed by <one side's first frame>", "coagentd: key exchange confirmed by <one side's first frame>"]
+    only head: ['coagentd: pairing FAILED: handshake failed (wrong or substituted keys, or a wrong invite); no contact stored']
+A1 R1 step 0 'invite_code invalid args': reply
+    base: {"error":{"code":"unknown_command","message":"unknown command"},"id":7,"ok":false,"v":1}
+    head: {"error":{"code":"bad_args","message":"this command takes no arguments"},"id":7,"ok":
+A1 R1 step 1 'join_code invalid args': reply
+    base: {"error":{"code":"unknown_command","message":"unknown command"},"id":7,"ok":false,"v":1}
+    head: {"error":{"code":"bad_args","message":"arguments missing or invalid"},"id":7,"ok":fal
+A1 R1 step 2 'join_code unreadable': reply
+    base: {"error":{"code":"unknown_command","message":"unknown command"},"id":7,"ok":false,"v":1}
+    head: {"error":{"code":"invite_refused","message":"code not readable"},"id":7,"ok":false,"v
+A1 R1 step 3 'invite_code valid': reply
+    base: {"error":{"code":"unknown_command","message":"unknown command"},"id":7,"ok":false,"v":1}
+    head: {"id":7,"ok":true,"result":{"code":"<T>","expires_in_s":600,"relay_url":"wss://127.0.
+A1 R2 step 3 'invite_code valid': ctl exit 3 vs 0
+A1 R1 step 4 'status': reply
+    base: {"id":7,"ok":true,"result":{"contacts":[],"gate":"off","key_id":"<T>","pairing":null,"pid":<D>,"relay":null,"relay_identity":{"refused":null,"retry_in_s":null,"source":"none"},"relay_m
+A1 R3 stderr d: only base: []
+    only head: ['coagentd: relay identity: a new one (sha256:<T>), kept in memory for this session only', 'coagentd: relay child started: wss://127.0.0.1:<T> (pid <D>, guard pid <D>)', '
+TOTAL counted differences: 56

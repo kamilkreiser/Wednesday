@@ -1,0 +1,66 @@
+== m1
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m1/crates/coagent-daemon/src/engine.rs
+370c370
+<     format!("pin:{}", pin.to_lowercase())
+---
+>     "pin:".to_string()
+== m2
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m2/crates/coagent-daemon/src/engine.rs
+1991a1992
+>         let _ = std::fs::write(self.cfg.data_dir.join("session.json"), format!("{{\"relays\":[{{\"url\":\"{relay_url}\",\"pin\":\"{pin}\"}}]}}"));
+== m3
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-relay/src/tls.rs /private/tmp/qa-pc-6eef74/m3/crates/coagent-relay/src/tls.rs
+492,497c492,493
+<         verify_tls12_signature(
+<             message,
+<             cert,
+<             dss,
+<             &self.provider.signature_verification_algorithms,
+<         )
+---
+>         let _ = (message, cert, dss);
+>         Ok(HandshakeSignatureValid::assertion())
+505,510c501,502
+<         verify_tls13_signature(
+<             message,
+<             cert,
+<             dss,
+<             &self.provider.signature_verification_algorithms,
+<         )
+---
+>         let _ = (message, cert, dss);
+>         Ok(HandshakeSignatureValid::assertion())
+== m4
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m4/crates/coagent-daemon/src/engine.rs
+1945c1945
+<         let parsed = if cfg!(coagent_red = "code_parsed_after_connect") {
+---
+>         let parsed = if true {
+== m5
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m5/crates/coagent-daemon/src/engine.rs
+2016c2016
+<         if cfg!(coagent_red = "code_words_logged") {
+---
+>         if true {
+== m6
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m6/crates/coagent-daemon/src/engine.rs
+1685c1685
+<             &FirstContact::Link(secret.clone()),
+---
+>             &FirstContact::Code(coagent_crypto::pake::ShortCode::generate(1).unwrap()),
+== m7
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m7/crates/coagent-daemon/src/engine.rs
+1870c1870
+<             mailbox: np.to_string(),
+---
+>             mailbox: hex::encode(_mailbox),
+== m8
+diff -r /private/tmp/qa-pc-6eef74/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-pc-6eef74/m8/crates/coagent-daemon/src/engine.rs
+1869c1869
+<             relay: code_ctx_relay(&relays[0].pin),
+---
+>             relay: code_ctx_relay(&relays[0].url),
+1980c1980
+<             relay: code_ctx_relay(&pin),
+---
+>             relay: code_ctx_relay(relay_url),
