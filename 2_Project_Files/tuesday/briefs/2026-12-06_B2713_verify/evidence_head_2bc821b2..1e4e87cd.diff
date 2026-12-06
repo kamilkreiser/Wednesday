@@ -1,0 +1,230 @@
+diff --git a/src/Datasec.Suite.Server/Panel/SharePointRoutes.cs b/src/Datasec.Suite.Server/Panel/SharePointRoutes.cs
+index f160c7d..236ac29 100644
+--- a/src/Datasec.Suite.Server/Panel/SharePointRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/SharePointRoutes.cs
+@@ -31,8 +31,9 @@ namespace Datasec.Suite.Server.Panel;
+ /// The scan of a library folder: its page (GET <see cref="SharePointPaths.Scan"/>) and the scan itself (POST to the same
+ /// path). Each takes exactly one <c>site</c> and one <c>library</c> handle and at most one <c>folder</c> handle, by the
+ /// folder page's rules (400 General, 404 NotFound). The page reads the library's list and its columns (no read and no
+-/// column at the Compact profile) and offers the first <see cref="LibraryScanPage.MaxColumns"/> columns, each by a new
+-/// handle; a failed read is answered as a listing below the sites. The POST checks the form key (403 NotAllowed, nothing
++/// column at the Compact profile) and offers the first <see cref="LibraryScanPage.MaxColumns"/> columns, each by a
++/// handle (a column the session already holds for that library keeps its handle); a failed read is answered as a
++/// listing below the sites. The POST checks the form key (403 NotAllowed, nothing
+ /// done) before the SharePoint switch, the header and the handles, then each column field: none at the Compact profile,
+ /// each given once, each a column handle of that library (else 404 NotFound), all of one list, and each value by its
+ /// column's kind (an empty value, or an absent check box, writes nothing; else 400 General for a value outside its rule).
+@@ -453,6 +454,13 @@ private static bool LibraryOf(
+     /// <summary>
+     /// The value of one column field by its column's kind: true with no value for an empty text, number, currency or date;
+     /// true with the value for one inside its rule (a check box only as <c>yes</c>); false for any other text.
++    /// <para>
++    /// Limits, named and not checked here: a number or currency is written as a double, so a value of more than 15
++    /// significant digits (the rule admits up to 30) may be stored rounded while the scan succeeds; a date before 1900 is
++    /// taken, and a SharePoint date column's own lower bound may refuse it (not measured); a column's own minimum,
++    /// maximum, decimal places and text maximum are not read. A value its column refuses fails the write of the stored
++    /// file's list item after the upload: the file stays in the library and the device is answered 502.
++    /// </para>
+     /// </summary>
+     private static bool TryValue(LibraryColumn column, string text, out ColumnValue? value)
+     {
+diff --git a/tests/Datasec.Suite.Panel.SharePoint.Tests/SharePointPageTests.cs b/tests/Datasec.Suite.Panel.SharePoint.Tests/SharePointPageTests.cs
+index 84169ae..ec87c77 100644
+--- a/tests/Datasec.Suite.Panel.SharePoint.Tests/SharePointPageTests.cs
++++ b/tests/Datasec.Suite.Panel.SharePoint.Tests/SharePointPageTests.cs
+@@ -287,6 +287,33 @@ public void SP13_the_scanners_of_this_copy_fire()
+         Assert.NotEmpty(PageScan.Ascii("caf" + (char)0xE9));
+     }
+ 
++    /// <summary>
++    /// Each SharePoint text is drawn as a whole element's text by one or more of six pages at the Standard profile: the
++    /// sites (one and none), the libraries (one and none), a library's root and a scan page with a date column.
++    /// </summary>
++    [Fact]
++    public void SP14_every_sharepoint_text_is_drawn_as_a_whole_element_s_text_by_a_page()
++    {
++        RenderedPage[] pages =
++        [
++            SitesPage.Render(new SitesView(null, [new SiteView("S1", "Sales")], null), PanelProfile.Standard),
++            SitesPage.Render(new SitesView(null, [], null), PanelProfile.Standard),
++            LibrariesPage.Render(new LibrariesView("S1", "Sales", [new LibraryView("L1", "Docs")], null), PanelProfile.Standard),
++            LibrariesPage.Render(new LibrariesView("S1", "Sales", [], null), PanelProfile.Standard),
++            LibraryFolderPage.Render(RootOfThree(), PanelProfile.Standard),
++            LibraryScanPage.Render(new LibraryScanView("S1", "L1", null, "n", [new ColumnField("C1", "When", SharePointColumnKind.DateTime)]), "K1", PanelProfile.Standard),
++        ];
++        foreach (SharePointText key in Enum.GetValues<SharePointText>())
++        {
++            string drawn = ">" + SharePointStrings.Get(key) + "<";
++            bool found = pages.Any(page => page.Html.Contains(drawn, StringComparison.Ordinal));
++            Assert.True(found, "no page draws the text of " + key.ToString());
++        }
++
++        // Control: a text no page draws is in no page, so the search above is not one that finds everything.
++        Assert.DoesNotContain(pages, page => page.Html.Contains(">SYNTHETICnotdrawn<", StringComparison.Ordinal));
++    }
++
+     private static LibraryFolderView RootOfThree() => new(
+         "S1",
+         "L1",
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelSharePointScanCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelSharePointScanCellTests.cs
+index 85ce06f..414c990 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelSharePointScanCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelSharePointScanCellTests.cs
+@@ -356,6 +356,98 @@ public async Task SP08_no_log_line_holds_an_id_a_column_name_a_value_a_handle_th
+         Assert.Contains(rig.Logs.Lines, line => line.Contains(PanelValues.FileMarker, StringComparison.Ordinal));
+     }
+ 
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("lists403")]
++    [InlineData("lists500")]
++    [InlineData("columns403")]
++    [InlineData("columns500")]
++    public async Task SP09_a_failed_read_of_the_scan_page_answers_by_its_status_starts_nothing_and_leaves_sharepoint_on(string row)
++    {
++        (LibraryGraph graph, AppGraph app) = World(0);
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await StartAsync(graph, app, PanelProfile.Standard, starter);
++        using HttpClient client = rig.Client();
++        Opened at = await OpenFolderAsync(rig, client);
++        bool lists = row.StartsWith("lists", StringComparison.Ordinal);
++        bool forbidden = row.EndsWith("403", StringComparison.Ordinal);
++        int status = forbidden ? 403 : 500;
++        if (lists)
++        {
++            graph.ListsStatus = status;
++        }
++        else
++        {
++            graph.ColumnsStatus = status;
++        }
++
++        int before = graph.Addresses.Count;
++        using HttpResponseMessage answer = await rig.GetAsync(client, ScanPath(at), at.Cookie);
++        Assert.Equal(forbidden ? HttpStatusCode.Forbidden : HttpStatusCode.ServiceUnavailable, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(forbidden ? PanelError.NotAllowed : PanelError.TryLater, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        string listsRead = Base + "sites/" + AppGraph.SiteId(1) + "/lists";
++        string[] reads = lists ? new[] { listsRead } : new[] { listsRead, listsRead + "/" + LibraryGraph.ListId(1) + "/columns" };
++        Assert.Equal(reads, graph.Addresses.Skip(before).Select(a => a.Split('?')[0]).ToArray());
++        Assert.Empty(starter.Starts);
++        graph.ListsStatus = 0;
++        graph.ColumnsStatus = 0;
++        Assert.False(rig.Sessions.Find(at.Cookie)!.IsOff(PanelApp.SharePoint));
++        using HttpResponseMessage sites = await rig.GetAsync(client, SharePointPaths.Sites, at.Cookie);
++        Assert.Equal(HttpStatusCode.OK, sites.StatusCode);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SP10_the_scan_page_of_a_library_whose_list_is_not_found_offers_no_column_and_reads_no_columns()
++    {
++        (LibraryGraph graph, AppGraph app) = World(0);
++        app.Library(AppGraph.SiteId(1), AppGraph.DriveId(4), "Loose");
++        await using PanelRig rig = await StartAsync(graph, app, PanelProfile.Standard, new FakeScanStarter());
++        using HttpClient client = rig.Client();
++        Opened at = await OpenFolderAsync(rig, client);
++        string loose = await LibraryAsync(rig, client, at.Cookie, at.Site, "Loose");
++        int before = graph.Addresses.Count;
++        using HttpResponseMessage answer = await rig.GetAsync(client, SharePointPaths.Scan + "?site=" + at.Site + "&library=" + loose, at.Cookie);
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        string body = await answer.Content.ReadAsStringAsync(Ct);
++        RenderedPage page = LibraryScanPage.Render(new LibraryScanView(at.Site, loose, null, "Loose", []), rig.KeyOf(at.Cookie), PanelProfile.Standard);
++        Assert.Equal(page.Html, body);
++        AssertPageHeaders(answer, page.ContentSecurityPolicy);
++        Assert.Empty(FieldsIn(body));
++        Assert.Equal(new[] { Base + "sites/" + AppGraph.SiteId(1) + "/lists" }, graph.Addresses.Skip(before).Select(a => a.Split('?')[0]).ToArray());
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SP11_a_scan_at_a_library_s_root_is_offered_posted_and_stored_in_the_root_with_no_folder()
++    {
++        (LibraryGraph graph, AppGraph app) = World(0);
++        var starter = new FakeScanStarter();
++        await using PanelRig rig = await StartAsync(graph, app, PanelProfile.Standard, starter);
++        using HttpClient client = rig.Client();
++        Opened at = await OpenFolderAsync(rig, client);
++        using HttpResponseMessage offered = await rig.GetAsync(client, SharePointPaths.Scan + "?site=" + at.Site + "&library=" + at.Library, at.Cookie);
++        Assert.Equal(HttpStatusCode.OK, offered.StatusCode);
++        string body = await offered.Content.ReadAsStringAsync(Ct);
++        List<string> fields = FieldsIn(body);
++        Assert.Equal(Five.Length, fields.Count);
++        var view = new LibraryScanView(at.Site, at.Library, null, "Documents", Five.Select((c, i) => new ColumnField(fields[i], c.Display, c.Kind)).ToList());
++        RenderedPage page = LibraryScanPage.Render(view, rig.KeyOf(at.Cookie), PanelProfile.Standard);
++        Assert.Equal(page.Html, body);
++        AssertPageHeaders(offered, page.ContentSecurityPolicy);
++        using HttpResponseMessage answer = await rig.PostFormAsync(client, SharePointPaths.Scan, at.Cookie, FormAtRoot(at, rig.KeyOf(at.Cookie), fields, Valid), PanelValues.UiContext(34));
++        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
++        Assert.Equal(SharePointPaths.Folder + "?site=" + at.Site + "&library=" + at.Library, answer.Headers.Location?.OriginalString);
++        Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        PanelScanStart start = Assert.Single(starter.Starts);
++        byte[] document = PanelValues.Document(4096);
++        int before = graph.Addresses.Count;
++        using HttpResponseMessage stored = await rig.UploadAsync(client, start.Destination, PanelRig.Parts((document, "application/pdf")));
++        Assert.Equal(HttpStatusCode.OK, stored.StatusCode);
++        Assert.Equal(new[] { "session", "piece", "fields" }, Kinds(graph.Addresses.Skip(before)));
++        string call = Assert.Single(rig.Graph.SessionCalls);
++        Assert.Matches("^sites/" + AppGraph.SiteId(1) + "/drives/" + AppGraph.DriveId(1) + "/root:/scan-[0-9]{8}-[0-9]{6}-1\\.pdf$", call);
++        (string address, _) = Assert.Single(graph.FieldWrites);
++        Assert.Equal(Base + "sites/" + AppGraph.SiteId(1) + "/lists/" + LibraryGraph.ListId(1) + "/items/" + LibraryGraph.StoredKey + "/fields", address);
++    }
++
+     /// <summary>
+     /// Two sites: Site 01 with the libraries Documents (Folder A and Note.pdf at its root, its list holding the five
+     /// columns and the extra text columns asked for) and Archive (Folder B, its list holding one text column); Site 02 with
+@@ -546,6 +638,21 @@ private static void AssertPageHeaders(HttpResponseMessage answer, string policy)
+         Assert.Equal("nosniff", string.Join(",", answer.Headers.GetValues("X-Content-Type-Options")));
+     }
+ 
++    /// <summary>The scan form at the library's root: as <see cref="FormOf"/> but with no folder handle.</summary>
++    private static string FormAtRoot(Opened at, string key, IReadOnlyList<string> fields, string?[] values)
++    {
++        var pairs = new List<(string Name, string Value)> { ("site", at.Site), ("library", at.Library), ("key", key) };
++        for (int i = 0; i < values.Length; i++)
++        {
++            if (values[i] is string value)
++            {
++                pairs.Add((SharePointPaths.ColumnFieldPrefix + fields[i], value));
++            }
++        }
++
++        return PanelValues.Form(pairs.ToArray());
++    }
++
+     /// <summary>The token, the cookie and the three handles of a session that listed a library folder.</summary>
+     private sealed record Opened(string Token, string Cookie, string Site, string Library, string Folder);
+ }
+@@ -579,6 +686,12 @@ internal sealed class LibraryGraph : HttpMessageHandler
+     /// <summary>The status of the fields write (0: 200).</summary>
+     internal int FieldsStatus { get; set; }
+ 
++    /// <summary>The status of a site's lists read (0: the scripted lists).</summary>
++    internal int ListsStatus { get; set; }
++
++    /// <summary>The status of a list's columns read (0: the scripted columns).</summary>
++    internal int ColumnsStatus { get; set; }
++
+     /// <summary>True: the upload host's final answer is left with no eTag.</summary>
+     internal bool NoETag { get; set; }
+ 
+@@ -624,6 +737,11 @@ protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage
+             string[] steps = bare.Split('/');
+             if (request.Method == HttpMethod.Get && steps is ["sites", string site, "lists"])
+             {
++                if (ListsStatus != 0)
++                {
++                    return Json(ListsStatus, "{\"error\":{\"code\":\"synthetic\"}}");
++                }
++
+                 var value = new JsonArray();
+                 foreach ((string id, string name) in _lists.TryGetValue(site, out List<(string Id, string Name)>? lists) ? lists : [])
+                 {
+@@ -635,6 +753,11 @@ protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage
+ 
+             if (request.Method == HttpMethod.Get && steps is ["sites", _, "lists", string list, "columns"])
+             {
++                if (ColumnsStatus != 0)
++                {
++                    return Json(ColumnsStatus, "{\"error\":{\"code\":\"synthetic\"}}");
++                }
++
+                 return _columns.TryGetValue(list, out JsonArray? columns)
+                     ? Json(200, new JsonObject { ["value"] = columns.DeepClone() }.ToJsonString())
+                     : Json(404, "{\"error\":{\"code\":\"synthetic\"}}");
