@@ -1,0 +1,102 @@
+# broker one-session-per-device (head 48e49eb9)
+## ITokenBroker.cs SignIn summary
+11-    /// <summary>Starts a session; a live session of the same device is ended first.</summary>
+12:    SignInResult SignIn(SessionKey key, string sessionUser, TimeSpan idleTimeout, TokenGrant grant);
+## TokenBroker.cs 96-108
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            RetryPendingLocked();
+            var erased = true;
+            if (_byDevice.TryGetValue(key.DeviceSerial, out var earlier))
+            {
+                erased = EndLocked(earlier, SignOutReason.NewSignIn, events);
+            }
+
+            if (erased)
+            {
+                result = StartLocked(key, sessionUser, idleTimeout, grant, events);
+            }
+## TokenBroker.cs _byDevice keyed by serial
+    private readonly Dictionary<string, SessionState> _byDevice = new(StringComparer.Ordinal);
+## PanelSignIn.cs:316 (panel branch broker.SignIn under the POSTed device)
+            }
+## AgentHandlers.cs:137 (the printer agent's own broker session for the same device)
+            result = _broker.SignIn(new SessionKey(_deviceKey, SessionPlatform.Oxpd1, contextId), grant.ObjectId, IdleTimeout, tokens);
+## EntryAsync start condition (PanelRoutes.cs 92-99): device table only, no origin proof
+        if ((token is { Length: 0 } || !form.ContainsKey("token"))
+            && Oxpd1CallbackCredentials.IsDeviceKey(device)
+            && context.RequestServices.GetRequiredService<PanelDevices>().TryGet(device!, out _))
+        {
+            await Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync(context, context.RequestServices.GetRequiredService<Datasec.Suite.Server.Oxpd1.PanelSignInFlow>(), context.RequestServices.GetRequiredService<TimeProvider>(), device!);
+            return;
+        }
+
+## origin checks in the new branch: RemoteIpAddress used only for the rate key
+224:        string caller = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+## control: OXPd header names in SignInRoutes.cs: 2
+## SO cells that open a device session before a start (SignInAsync / given token, then start): none
+269:        (_, HttpResponseMessage callback) = await rig.SignInAsync(client, SignInValues.Context(1), Ct);
+## Entra defaults
+74:    public TimeSpan PendingLifetime { get; init; } = TimeSpan.FromMinutes(10);
+77:    public int MaxPending { get; init; } = 64;
+## panel Sweep: no EntraSignIn.Cancel
+        }
+    }
+
+    /// <summary>One start: its device, its binder and its start stamp.</summary>
+    private sealed class Entry
+    {
+        internal Entry(string device, string binder, long started)
+        {
+## Cancel call sites in new file (control: 2 expected in panel branch)
+278:            signIn.Cancel(state);
+287:            signIn.Cancel(state);
+## hosted run 47587897316 jobs
+145887173677	rules	success
+145887173936	linux	success
+145887173964	secret-scan	success
+145887174003	windows	success
+job 145887173936:
+   1 failed: 0
+   1 GUARD: clean (46 files; edition oxpd1)
+   1 GUARD: clean (48 files)
+   1 skipped: 4
+   2 total: 5240
+job 145887174003:
+   1 failed: 0
+   1 GUARD: clean (47 files; edition oxpd1)
+   1 GUARD: clean (49 files)
+   1 skipped: 21
+   2 total: 5240
+rules job:
+   1 Ran 162 tests
+   1 RULES: clean (1134 files)
+   1 UNIT-TEST FLOOR: ran 162, floor 162
+
+## CORRECTION: the two PanelSignIn.cs reads above used diff line numbers (316, 140-147); the file's own lines are:
+                SignInResult result = broker.SignIn(new SessionKey(device, SessionPlatform.Oxpd1, "panel-" + Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32))), grant.ObjectId, PanelSessions.IdleTimeout, tokens);
+    /// <summary>Drops every expired entry.</summary>
+    private void Sweep()
+    {
+        foreach (KeyValuePair<string, Entry> expired in _starts.Where(e => _time.GetElapsedTime(e.Value.Started) > Lifetime).ToList())
+        {
+            _starts.Remove(expired.Key);
+        }
+    }
+## PanelSignIn.cs file:line anchors (grep -n at head)
+81:            if (_starts.Count >= MaxStarts)
+120:            if (binder is null || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(binder), Encoding.ASCII.GetBytes(entry.Binder)))
+135:    private void Sweep()
+243:        context.Response.Headers.Location = started.Start.Address.AbsoluteUri;
+255:        if (!context.Request.IsHttps)
+263:        if (IsStateText(state) && panel.Holds(state))
+269:        await Oxpd1SignInRoutes.CallbackAsync(context, flow);
+276:        if (!panel.TryTake(state, BinderOf(context), out string? device))
+278:            signIn.Cancel(state);
+287:            signIn.Cancel(state);
+295:            grant = await signIn.CompleteAsync(state, codes[0]!, context.RequestAborted);
+310:                SignInResult result = broker.SignIn(new SessionKey(device, SessionPlatform.Oxpd1, "panel-" + Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32))), grant.ObjectId, PanelSessions.IdleTimeout, tokens);
+325:        PanelSession? session = sessions.Open(handle, device);
+328:            broker.SignOut(handle, device);
+432:                if (stamps.Count >= Oxpd1SignInRoutes.StartsPerCaller)
+## note: the one SignInAsync hit at test line 269 is SO09 (the agent's own sign-in ALONE; no start follows it)
