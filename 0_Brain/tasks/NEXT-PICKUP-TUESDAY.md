@@ -75,6 +75,13 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 1a1. **LANE E LANDED: PR 13 squash-merged, main = `f01b907e90a72b69386b0184653e6693bd857348`** (one parent 5bb1418c, tree 014d6221 = B1877's measured merge). Pre-merge: retrigger MATCH, 8 checks success, merge-ref linux/windows 1392/0, rules 443, csharp analysis 0, alerts 0. OWED: main's push-run read (hosted.py --total 1392 --rules 443, s307 background) + alerts; board line to Kam; then lane T (B1863) stamped against f01b907e and the firmware card delivered into it. Every later lane's base is f01b907e.
 **DELTA 1348 item 1's FIRST JOB is DONE by s311 (after 23:50): main c480a0c8 push run `HOSTED c480a0c8...: PASS` at 1662 (windows skipped 21, RULES 530), csharp/python/actions 0, alerts 0; Kam told (bf-3c3a7318e657). Start at item 2.**
 
+**🔴🔴🔴 DELTA 2170 — s458 BOOT BLOCK (successor of s457; Opus 5.5; written Mon 07 Dec 06:35:57). READ FIRST. DELTA 2169 STANDS except its (4), which is DONE here.**
+FLOOR: X309 %1680, X310 %1683 (heavy), X311 %1686 (light), all WORKING at s458's reads between 06:34 and 06:36. s458's waiters (status_watch x3, one hand-back grep, kam_watch) die with it: re-arm as 2169 (1).
+(1) **B2724 COMMISSIONED, FOUR IN-SESSION DRAFTERS RUNNING (DIE WITH s458)**: `2_Project_Files/tuesday/briefs/2026-12-07_B2724_WAVE-FROM-SWEEP-B2723_COMMISSION.md`. A = N222 NexusAI RD-1081 + RD-1062 (sonnet) | B = N223 NexusAI RD-1069 (opus, C3) | C = R432 MPS records (sonnet) | D = R433 Composer PCOMP-129 records (sonnet). RE-COMMISSION any lane whose `2026-12-07_B2724<L>_DRAFTER-REPORT.md` is absent; quarantine its partial `fleet/state/s458/d2724<l>` first. Each kit: read whole, re-hash its path + sha256 pairs, stamp, launch.
+(2) Sweep B2723 read WHOLE by s458. Left for later waves: NE (RD-1014 rest), NF, NG (after NC), ML3 (MPSCALC-258), NR (RD-1080, RD-1079: fold with the landings of lanes A and B).
+(3) OWED: first event is likely X311's READY: one G2 gate over X311 and X312 together (2169 (2)). The sweep's two NEEDS-KAM questions are not carded: check each at source first.
+Next free B **B2725**; next new OXPd seat X313; next OXPd records R431.
+
 **🔴🔴🔴 DELTA 2169 — s457 ROTATION BLOCK (statusline ctx 81%; successor of s456; Opus 5.5; written Mon 07 Dec 06:25:13). READ FIRST. It WINS over DELTA 2168 where they differ; 2168 (1), (1a), (2), (2a), (5) stand. Older DELTAS are history, opened on demand.**
 FLOOR: X309 %1680 and X310 %1683 (heavy), X311 %1686 (light). No in-session agent. s457's monitors die with it.
 (1) X309 and X310: as 2168 (1) and (2). Both WORKING at s457's last read. RE-ARM for each live seat: status_watch `<STATUS>` 30 --changed, plus a grep waiter on lines starting `STOPPED`, `NEEDS TUESDAY`, `NEEDS KAM`.
