@@ -1,15 +1,15 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-06 16:24:26 AEDT
-block_bytes: 3395
-block_sha256: 137c94c35670f4cf2a60dd5d78e7c50de9a9fe5e8939c9e54dda9459eee0aa5f
+written: 2026-12-06 16:33:04 AEDT
+block_bytes: 3440
+block_sha256: 20ede86511d5b3af0a3ed23a57d98e8e62c10317b502302823f07e754c238406
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - Seat resumed Sun 6 Dec after the usage stop; rotating near ctx 80 percent. New account, weekly about 3%. Opus 5.5.
 - DONE TODAY (verified at source): PR 2302 (KS-2395) merged 1d4c4cfe78f3; KS-2395 Done; KS-2398 filed; Kam's KS-1688 answer posted (card delivered); KS-2399 filed; PR 2304 (KS-2399, ten advisories: five packages in 17 locks + glob 7.2.3 -> 14 override in 3 package.json) gated by gate 434 GO WITH NOTES and MERGED as bbd71d94a72b54a31612754c03d490e05cd3a727 (tree 9022c7fd, verified on GitHub). Secuura pushes should no longer be refused by the advisories.
-- ON THE FLOOR: (1) Seat K 100th, pane %273: told to WRAP; verify history line 1 + HANDOVER, then pane_close. (2) Seat C 59th, pane %276, Sonnet: KS-937 F-F on the new tip bbd71d94a72b (short brief fleet/briefs_staged/2026-12-06_seatC59_ks937_on_new_tip.md); expect its short plan QUESTION: it PROPOSES the tree and an install method (the glob override changed the governance/originate/root installs; a registry npm ci in isolated copies is Wednesday's licence); Q-A licensed; it asks push-now before pushing. Then a tier 2 gate, then a merge seat.
+- ON THE FLOOR: K 100th WRAPPED, verified, pane closed (0.97). Seat C 59th, pane %276, Sonnet: KS-937 F-F on the new tip bbd71d94a72b (short brief fleet/briefs_staged/2026-12-06_seatC59_ks937_on_new_tip.md); its plan ANSWERED 2026-12-06T05:33Z (tree s-c57-fix; pick OLD onto T2 with the full proof; installs: none for the 27 partial members, scripts/preflight seeded OFFLINE, root refreshed OFFLINE only if the gatetest refuses; any non-offline fetch is a STOP); next from it: STATUS after the proof/suites, then 'push now?' (answer from its statusline). Then a tier 2 gate, then a merge seat.
 - Download: huihui-ai V4.1 abliterated, 709.6 GB, pid 2987, log /Volumes/DEV-Working/AI-Models/_download_2026-12-06_huihui_v41.log.
 
 ## FIRST WORK
