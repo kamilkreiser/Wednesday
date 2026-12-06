@@ -1,0 +1,324 @@
+diff --git a/src/Datasec.Suite.Panel/Hub/HubPaths.cs b/src/Datasec.Suite.Panel/Hub/HubPaths.cs
+index 997c3e0..dda0d5a 100644
+--- a/src/Datasec.Suite.Panel/Hub/HubPaths.cs
++++ b/src/Datasec.Suite.Panel/Hub/HubPaths.cs
+@@ -2,9 +2,9 @@ namespace Datasec.Suite.Panel.Hub;
+ 
+ /// <summary>
+ /// Every address a sign-in hub page links to, each a path of the server under <c>/panel/hub/</c>. Every path is a link with
+-/// no query and no form field. The host answers <see cref="Prompt"/> with the sign-in prompt and <see cref="Microsoft"/>
+-/// with the error page, and has no route for the other three yet; which path a host answers with which page is the
+-/// host's.
++/// no query and no form field. The host answers <see cref="Prompt"/> and <see cref="Microsoft"/> with the sign-in
++/// prompt's form that says how to start a sign-in, and has no route for the other three yet; which path a host answers
++/// with which page is the host's.
+ /// </summary>
+ public static class HubPaths
+ {
+@@ -17,7 +17,7 @@ public static class HubPaths
+     /// <summary>Linking a badge to the person's account (a link).</summary>
+     public const string LinkBadge = "/panel/hub/link-badge";
+ 
+-    /// <summary>The Microsoft sign-in, a link from the sign-in prompt; the host starts the sign-in when it is followed.</summary>
++    /// <summary>The Microsoft sign-in, a link from the sign-in prompt; the host starts no sign-in when it is followed (the link names no printer).</summary>
+     public const string Microsoft = "/panel/hub/microsoft";
+ 
+     /// <summary>The Cancel of confirming the account and of linking a badge (a link).</summary>
+diff --git a/src/Datasec.Suite.Panel/Hub/HubStrings.cs b/src/Datasec.Suite.Panel/Hub/HubStrings.cs
+index 0bed060..28ea338 100644
+--- a/src/Datasec.Suite.Panel/Hub/HubStrings.cs
++++ b/src/Datasec.Suite.Panel/Hub/HubStrings.cs
+@@ -92,6 +92,42 @@ internal enum HubText
+ 
+     /// <summary>The small panel's note of linking a badge.</summary>
+     CompactIdentity,
++
++    /// <summary>The title of how to start a sign-in.</summary>
++    StartTitle,
++
++    /// <summary>The heading of how to start a sign-in.</summary>
++    StartHeading,
++
++    /// <summary>Starting by the app button.</summary>
++    StartButton,
++
++    /// <summary>Starting by the sign-in of the printer.</summary>
++    StartPrinter,
++
++    /// <summary>The heading for an app button that opens the page itself.</summary>
++    AgainHeading,
++
++    /// <summary>What it means when the app button opens the page itself.</summary>
++    AgainText,
++
++    /// <summary>The heading for a browser that is not the printer's.</summary>
++    ElsewhereHeading,
++
++    /// <summary>The text for a browser that is not the printer's.</summary>
++    ElsewhereText,
++
++    /// <summary>The small panel's line of starting by the app button.</summary>
++    CompactStart,
++
++    /// <summary>The small panel's line for an app button that opens the page itself.</summary>
++    CompactAgain,
++
++    /// <summary>The heading of a sign-in the server is not set up for.</summary>
++    NotSetUpHeading,
++
++    /// <summary>The text of a sign-in the server is not set up for.</summary>
++    NotSetUpText,
+ }
+ 
+ /// <summary>The texts of the sign-in hub pages: plain ASCII, English only, each encoded by the page that shows it.</summary>
+@@ -130,6 +166,18 @@ internal static class HubStrings
+         HubText.StepLinking => "Linking the badge to your account",
+         HubText.CompactLinking => "Linking this badge to your account.",
+         HubText.CompactIdentity => "Signed in with Microsoft first.",
++        HubText.StartTitle => "How to sign in",
++        HubText.StartHeading => "Sign-in does not start on this page",
++        HubText.StartButton => "At the printer, go to the home screen and press the app button. If the button is set up for sign-in, Microsoft sign-in opens by itself.",
++        HubText.StartPrinter => "If the printer has its own Microsoft sign-in, you can sign in there first, then press the app button.",
++        HubText.AgainHeading => "If the app button opens this page",
++        HubText.AgainText => "The button is not set up for sign-in on this printer. Ask your administrator.",
++        HubText.ElsewhereHeading => "Not at a printer?",
++        HubText.ElsewhereText => "You can sign in to these apps only at a printer, not from a computer or a phone.",
++        HubText.CompactStart => "Press the app button on the home screen.",
++        HubText.CompactAgain => "If it opens this page, ask your administrator.",
++        HubText.NotSetUpHeading => "Microsoft sign-in is not available",
++        HubText.NotSetUpText => "Sign-in is not set up correctly on the server, so nothing was started. Ask your administrator.",
+         _ => throw new ArgumentOutOfRangeException(nameof(key)),
+     };
+ }
+diff --git a/src/Datasec.Suite.Panel/Hub/README.md b/src/Datasec.Suite.Panel/Hub/README.md
+index bc4cbf9..62f848e 100644
+--- a/src/Datasec.Suite.Panel/Hub/README.md
++++ b/src/Datasec.Suite.Panel/Hub/README.md
+@@ -2,11 +2,11 @@
+ 
+ The first pages of the sign-in hub, pure renderers like the rest of this module, for a person who is not signed in yet:
+ each page is a function of its own view model that returns a `RenderedPage`. This folder references no project and no
+-package; it holds no token, no client of any service and no route. The host serves H1 alone, with the Microsoft
+-sign-in as its one method, at the Standard profile, on the panel entry's GET, on `HubPaths.Prompt`, and on the OXPd
+-1.x start route (`GET /oxpd1/signin`, in both editions) when the host refuses a setting there; it answers H1's
+-link (`HubPaths.Microsoft`) with the error page; it serves no other page of this folder, and no site sets which
+-methods are eligible on a printer yet.
++package; it holds no token, no client of any service and no route. The host serves H1 alone, in its two forms that
++draw no method, at the Standard profile: how to start a sign-in, on the panel entry's GET, on `HubPaths.Prompt` and
++on `HubPaths.Microsoft`; and a sign-in that is not set up, on the OXPd 1.x start route (`GET /oxpd1/signin`, in both
++editions) when the host refuses a setting there. It serves no form of H1 that draws a method and no other page of
++this folder, and no site sets which methods are eligible on a printer yet.
+ 
+ ## Pages
+ 
+@@ -16,7 +16,10 @@ design system's markup; none uses the landed `.v1` frame.
+ - H1, the sign-in prompt (`SignInPromptPage`): the employee badge and the digital badge first, Microsoft sign-in
+   beneath, and only the methods its view names. On Standard and Large each method has its own card; on Compact one card
+   holds the badges and the Sign in with Microsoft button follows it. The footer is empty. It draws no other method and
+-  no Help, Information, Terms of use, Privacy or About control.
++  no Help, Information, Terms of use, Privacy or About control. Two forms draw no method and no link, only fixed text
++  (they are not the design's): how to start a sign-in (`RenderStart`: the app button on the printer's home screen, or
++  the printer's own sign-in first; an app button that opens this page is not set up for sign-in; a computer or a phone
++  cannot sign in; on Compact the app button's two lines only), and a sign-in that is not set up (`RenderNotSetUp`).
+ - H2, confirming the account (`ConfirmingPage`): the method the person used and each step in words with its tag (Done,
+   Working or Waiting), with no percentage; on Compact one line. Cancel in the footer's left place. It does not draw
+   the design's note line or the Help and Information controls.
+@@ -28,7 +31,7 @@ design system's markup; none uses the landed `.v1` frame.
+ 
+ | View | Its values | Read from |
+ |---|---|---|
+-| `SignInPromptView` | badge, digital badge, Microsoft: each eligible or not (one at least) | the host: Microsoft only |
++| `SignInPromptView` | badge, digital badge, Microsoft: each eligible or not (one at least) | the host (not served yet) |
+ | `ConfirmingView` | the method used (`SignInMethod`), the stage reached (`ConfirmStage`) | the host (not served yet) |
+ 
+ ## Rules
+diff --git a/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs b/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
+index 6d707d7..6defc70 100644
+--- a/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
++++ b/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
+@@ -6,7 +6,8 @@ namespace Datasec.Suite.Panel.Hub;
+ /// The sign-in prompt (the design's page H1), in the hub frame at a profile: the employee badge and the digital badge
+ /// first, Microsoft sign-in beneath, and only the methods the view names. On Standard and Large each method has its own
+ /// card; on Compact one card holds the badges and the Microsoft button follows it. No other method is drawn, and the
+-/// footer is empty.
++/// footer is empty. Two more forms draw no method, no link and no form, only fixed text: how to start a sign-in
++/// (<see cref="RenderStart"/>), and a sign-in the server is not set up for (<see cref="RenderNotSetUp"/>).
+ /// </summary>
+ public static class SignInPromptPage
+ {
+@@ -53,4 +54,35 @@ public static class SignInPromptPage
+         b.Append("</div>\n");
+         return HubFrame.Render(profile, PanelHtml.Text(HubStrings.Get(HubText.PromptTitle)), b.ToString(), string.Empty, string.Empty);
+     }
++
++    /// <summary>
++    /// Renders the form for a page that no sign-in starts from (a browser opened the address itself): how to start one at
++    /// the printer, what it means when the app button opens this page, and that a computer or a phone cannot sign in; on
++    /// Compact one card with the first two. Fixed text only: no method, no link.
++    /// </summary>
++    public static RenderedPage RenderStart(PanelProfile profile)
++    {
++        string cards = profile == PanelProfile.Compact
++            ? Card(HubText.StartHeading, HubText.CompactStart, HubText.CompactAgain)
++            : Card(HubText.StartHeading, HubText.StartButton, HubText.StartPrinter)
++                + Card(HubText.AgainHeading, HubText.AgainText)
++                + Card(HubText.ElsewhereHeading, HubText.ElsewhereText);
++        return Fixed(profile, HubText.StartTitle, cards);
++    }
++
++    /// <summary>
++    /// Renders the form for a sign-in the server could not start because it refused one of its own settings. It names no
++    /// setting. Fixed text only: no method, no link.
++    /// </summary>
++    public static RenderedPage RenderNotSetUp(PanelProfile profile) =>
++        Fixed(profile, HubText.PromptTitle, Card(HubText.NotSetUpHeading, HubText.NotSetUpText));
++
++    /// <summary>The cards of a form with no method in the hub frame, under its title, with an empty footer.</summary>
++    private static RenderedPage Fixed(PanelProfile profile, HubText title, string cards) =>
++        HubFrame.Render(profile, PanelHtml.Text(HubStrings.Get(title)), "<div class=\"pad\">" + cards + "</div>\n", string.Empty, string.Empty);
++
++    /// <summary>One card: a heading and its lines of text.</summary>
++    private static string Card(HubText heading, params HubText[] lines) =>
++        "<div class=\"card\"><p class=\"sect\">" + PanelHtml.Text(HubStrings.Get(heading)) + "</p>"
++        + string.Concat(lines.Select(line => "<p class=\"tx\">" + PanelHtml.Text(HubStrings.Get(line)) + "</p>")) + "</div>";
+ }
+diff --git a/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs b/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
+index e17030f..6d25ce9 100644
+--- a/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
++++ b/src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs
+@@ -22,8 +22,8 @@ namespace Datasec.Suite.Server.Oxpd1;
+ /// (the redirect back to <see cref="CallbackAsync"/>) is matched by the sign-in's state. How a device really sends the
+ /// first request, and whether its browser follows the redirect, are UNMEASURED. The prompt page's 429 and 503 draw the
+ /// panel's error page, and the host's refusal of a setting at the start (a <see cref="SuiteHostException"/> of any kind
+-/// and any key: missing, or present and outside its rule, also inside another exception) draws the panel's sign-in
+-/// prompt page (the Microsoft sign-in not live) and writes one Warning log line naming the refused key when it is one
++/// and any key: missing, or present and outside its rule, also inside another exception) draws the panel's page of a
++/// sign-in that is not set up and writes one Warning log line naming the refused key when it is one
+ /// of the sign-in's own settings, else <see cref="OtherSetting"/>, never a value, rather than the host's 500; any other
+ /// exception of the start is left to the host's 500. Both routes
+ /// answer 403 to a request that did not come over HTTPS before anything else is read. No value of a request, a user, a
+@@ -93,7 +93,7 @@ internal static class Oxpd1SignInRoutes
+     /// the error page TryLater; then the flow starts the sign-in (503 with the error page TryLater when the flow or the
+     /// Entra sign-in holds its most) and the answer is 302 to the sign-in page address exactly as the Entra sign-in made it,
+     /// with no-store and no body. A host that refuses a setting at the start (a <see cref="SuiteHostException"/> of any
+-    /// kind and any key, also inside another exception) answers 200 with the panel's sign-in prompt page instead and
++    /// kind and any key, also inside another exception) answers 200 with the page of a sign-in that is not set up and
+     /// writes one Warning line naming the refused key when it is one of the sign-in's own settings, else
+     /// <see cref="OtherSetting"/>, never a value: the Microsoft sign-in is not live there, and nothing is started. Any
+     /// other exception of the start is not caught here (the host answers 500).
+@@ -137,7 +137,7 @@ internal static class Oxpd1SignInRoutes
+         catch (Exception missing) when (IsMissingSetting(missing))
+         {
+             LogRefusedSetting(context, missing);
+-            await PanelRoutes.RenderAsync(context, PanelRoutes.SignInPrompt);
++            await PanelRoutes.RenderAsync(context, PanelRoutes.SignInNotSetUp);
+             return;
+         }
+ 
+@@ -168,7 +168,7 @@ internal static class Oxpd1SignInRoutes
+     /// Writes the prompt page's one line for a refused setting, at Warning under <see cref="SettingLogCategory"/>: the key
+     /// of the innermost refusal when it is one of the sign-in's own settings, else <see cref="OtherSetting"/>; never a
+     /// value, never the exception. A host without a logger factory writes nothing, and the line's own failure is
+-    /// swallowed: the answer is the prompt page either way.
++    /// swallowed: the answer is the page of a sign-in that is not set up either way.
+     /// </summary>
+     private static void LogRefusedSetting(HttpContext context, Exception thrown)
+     {
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+index ef636d9..33a0200 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -23,7 +23,7 @@ namespace Datasec.Suite.Server.Panel;
+ /// The panel's routes on the OXPd 1.x route: the entry the home-screen button posts to, the pages of
+ /// <c>Datasec.Suite.Panel</c> (the launcher; OneDrive's browse, scan and print pages, each at the device's profile; the
+ /// sign-out question and the signed-out page; the error page) at the paths of <see cref="PanelPaths"/>, and the two assets;
+-/// the hub's sign-in prompt at the entry's GET and at <see cref="HubPaths.Prompt"/>, and the error page at
++/// the hub's page of how to start a sign-in at the entry's GET, at <see cref="HubPaths.Prompt"/> and at
+ /// <see cref="HubPaths.Microsoft"/>. Every route answers 403 to a
+ /// request that did not come over HTTPS before anything else is read. Every page but the assets and the two hub pages needs the panel session
+ /// of exactly one <c>Cookie</c> header line holding exactly one <see cref="PanelSessions.CookieName"/> pair, and every
+@@ -800,24 +800,26 @@ internal static class PanelRoutes
+     }
+ 
+     /// <summary>
+-    /// The sign-in prompt page of the entry's GET and of <see cref="HubPaths.Prompt"/>: Microsoft sign-in only (no badge
+-    /// method is served by any route yet), at Standard (a GET carries no device key; a device the table does not hold is
+-    /// drawn at Standard).
++    /// The page of how to start a sign-in, at Standard (a GET carries no device key): fixed text with no link. A GET names
++    /// no printer and proves none, so no sign-in can start from it; the entry's POST and the printer's own sign-in start one.
+     /// </summary>
+-    internal static RenderedPage SignInPrompt() => SignInPromptPage.Render(new SignInPromptView(false, false, true), PanelProfile.Standard);
++    internal static RenderedPage SignInStart() => SignInPromptPage.RenderStart(PanelProfile.Standard);
++
++    /// <summary>The page of the OXPd 1.x start when the host refuses a setting there, at Standard: fixed text that names no setting.</summary>
++    internal static RenderedPage SignInNotSetUp() => SignInPromptPage.RenderNotSetUp(PanelProfile.Standard);
+ 
+     /// <summary>
+     /// GET <see cref="EntryPath"/> and GET <see cref="HubPaths.Prompt"/> (the page a browser opens with no form): 403 with no
+-    /// body for a request that did not come over HTTPS, else 200 with <see cref="SignInPrompt"/>. No cookie is read or set,
+-    /// no session is opened and no sign-in is started.
++    /// body for a request that did not come over HTTPS, else 200 with <see cref="SignInStart"/>. No query, header or cookie
++    /// is read, no cookie is set, no session is opened and no sign-in is started.
+     /// </summary>
+-    internal static Task EntryPageAsync(HttpContext context) => NotHttps(context) ? Task.CompletedTask : RenderAsync(context, SignInPrompt);
++    internal static Task EntryPageAsync(HttpContext context) => NotHttps(context) ? Task.CompletedTask : RenderAsync(context, SignInStart);
+ 
+     /// <summary>
+-    /// GET <see cref="HubPaths.Microsoft"/> (the sign-in prompt's one link): 403 with no body for a request that did not come
+-    /// over HTTPS, else 503 with the error page General: the Microsoft step is drawn, not live. Nothing is started.
++    /// GET <see cref="HubPaths.Microsoft"/> (the link of the sign-in prompt's Microsoft method, which the host draws on no
++    /// page): as <see cref="EntryPageAsync"/>, the page of how to start a sign-in. Nothing is started.
+     /// </summary>
+-    internal static Task MicrosoftPageAsync(HttpContext context) => NotHttps(context) ? Task.CompletedTask : ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.General);
++    internal static Task MicrosoftPageAsync(HttpContext context) => NotHttps(context) ? Task.CompletedTask : RenderAsync(context, SignInStart);
+ 
+     internal static Task ErrorAsync(HttpContext context, int status, PanelError error) =>
+         WriteAsync(context, status, () => ErrorPage.Render(error, null));
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 0f99394..3d3da73 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -31,9 +31,9 @@ address only (UNMEASURED on a device).
+ | `GET /oxpd1/signin` | The OXPd 1.x prompt page: starts a Microsoft sign-in for the device's authentication context (`Oxpd1/SignInRoutes.cs`; below). |
+ | `GET /oxpd1/signin/callback` | The sign-in's redirect back: redeems the code once and reads the user (`Oxpd1/SignInRoutes.cs`; below); a state the panel's own start made goes to the panel's branch (`Oxpd1/PanelSignIn.cs`; below). |
+ | `POST /panel/entry` | The panel's entry: the button's posted token and device, proved against the broker, make a panel session and its cookie; with no token, for a device the table holds, it starts the Microsoft sign-in at once (`Panel/PanelRoutes.cs`, `Oxpd1/PanelSignIn.cs`; below). |
+-| `GET /panel/entry` | The sign-in prompt page (`SignInPromptPage`): Microsoft sign-in only, at Standard (below). |
+-| `GET /panel/hub/sign-in` | The same sign-in prompt page: Microsoft sign-in only, at Standard (below). |
+-| `GET /panel/hub/microsoft` | `503` with the error page General: the Microsoft step is drawn, not live (below). |
++| `GET /panel/entry` | The page of how to start a sign-in (`SignInPromptPage.RenderStart`), at Standard; it starts none (below). |
++| `GET /panel/hub/sign-in` | The same page of how to start a sign-in (below). |
++| `GET /panel/hub/microsoft` | The same page of how to start a sign-in (below). |
+ | `GET /panel/apps` | The launcher (`LauncherPage`). |
+ | `GET /panel/onedrive/browse` | A My Drive folder by handles, the v2 page (`BrowsePage`) at the device's profile, paged by that profile's page size (`BrowsePage.PageSize`: Compact 2, Standard 5, Large 7 entries). |
+ | `GET /panel/onedrive/scan` | The scan page of a folder, the v2 page (`ScanPage`) at the device's profile. |
+@@ -186,8 +186,9 @@ redirect to Microsoft's page, are UNMEASURED: every cell's request is the cell's
+   the Entra README), `Cache-Control: no-store` and no body. When the flow or the Entra sign-in holds its most started
+   sign-ins the answer is `503` with the error page TryLater. When the host refuses a setting at the start (the host's
+   refusal of its composition, of any kind: a setting missing, or present and outside its rule (Settings, below), also
+-  inside another exception), the answer is `200` with the panel's sign-in prompt page (Microsoft sign-in only, at
+-  Standard), not the handler's `500`: the Microsoft sign-in is not live there, and nothing is started. The route then
++  inside another exception), the answer is `200` with the panel's page of a sign-in that is not set up
++  (`SignInPromptPage.RenderNotSetUp`, at Standard: fixed text that names no setting and has no link), not the
++  handler's `500`: the Microsoft sign-in is not live there, and nothing is started. The route then
+   writes ONE line of category `Datasec.Suite.Server.Oxpd1.SignIn` at `Warning` naming the refused setting's key when
+   it is one of the sign-in's six (`Suite:Entra:TenantId`, `Suite:Entra:ClientId`, `Suite:Entra:Authority`,
+   `Suite:HostName`, `Suite:Graph:Cloud`, `Suite:Graph:BaseAddress`), else the words `another setting`; never a value
+@@ -238,11 +239,13 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   answer starts (cell NS03) included (`Panel/PanelPathGuard.cs`). What the server answers itself, outside the
+   pipeline, is in Limits.
+ - `GET /panel/entry` (what a browser opens on the button's target when the button's record holds no
+-  InitialPostQueryFormatString) and `GET /panel/hub/sign-in` answer `200` with the hub's sign-in prompt page
+-  (`SignInPromptPage`), Microsoft sign-in only (no badge method is served by any route yet), at Standard (a `GET`
+-  carries no device key); a `GET` of the entry is no longer the framework's `405`. `GET /panel/hub/microsoft`, the
+-  prompt's one link, answers `503` with the error page General: the Microsoft step is drawn, not live. None of the
+-  three reads or sets a cookie, opens a panel session or starts a sign-in.
++  InitialPostQueryFormatString), `GET /panel/hub/sign-in` and `GET /panel/hub/microsoft` answer `200` with the hub's
++  page of how to start a sign-in (`SignInPromptPage.RenderStart`), at Standard (a `GET` carries no device key): fixed
++  text with no link, the same for every request (cells E01, E03, E06, E07). It sends the person to the app button on
++  the printer's home screen (the `POST` below) or to the printer's own sign-in (above), and says that an app button
++  that opens this page is not set up for sign-in and that a computer or a phone cannot sign in. A `GET` names no
++  printer and proves none, so none of the three starts a sign-in; none reads a query, a header or a cookie, sets a
++  cookie or opens a panel session.
+ - `POST /panel/entry`: `Content-Type` `application/x-www-form-urlencoded` (else `415`); a declared or read body over 8192
+   bytes is `413`; exactly one `token` of 1 to 6144 characters and exactly one `device` of the device-key rule (1 to 64
+   ASCII letters, digits or hyphens), else `400`. Each of these three refusals draws the error page (`415` and `413`

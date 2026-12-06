@@ -1,0 +1,321 @@
+diff --git a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+index 5af14d5..28bffff 100644
+--- a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
++++ b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+@@ -9,8 +9,9 @@ using Xunit;
+ namespace Datasec.Suite.Panel.Hub.Tests;
+ 
+ /// <summary>
+-/// The sign-in hub pages in the hub frame: the sign-in prompt, confirming the account and linking a badge; the signed-out
+-/// header, the frame, the eligible methods, the steps in words, the links, the profile, the page rules and the texts.
++/// The sign-in hub pages in the hub frame: the sign-in prompt and its two forms that draw no method (how to start a
++/// sign-in, and a sign-in that is not set up), confirming the account and linking a badge; the signed-out header, the
++/// frame, the eligible methods, the steps in words, the links, the profile, the page rules and the texts.
+ /// </summary>
+ public sealed class HubPageTests
+ {
+@@ -155,7 +156,7 @@ public sealed class HubPageTests
+             }
+         }
+ 
+-        Assert.Equal(42, scanned);
++        Assert.Equal(48, scanned);
+         string confirming = ConfirmingPage.Render(new ConfirmingView(SignInMethod.Badge, ConfirmStage.Checking), PanelProfile.Large).Html;
+         string planted = confirming.Replace("</body>", "Use a passkey, a device code or a QR code</body>", StringComparison.Ordinal);
+         Assert.NotEqual(confirming, planted);
+@@ -289,12 +290,12 @@ public sealed class HubPageTests
+         Assert.NotEmpty(PageScan.Origins(outside));
+     }
+ 
+-    /// <summary>The texts: 30 keys, each printable ASCII without a markup character and distinct; another value is refused.</summary>
++    /// <summary>The texts: 42 keys, each printable ASCII without a markup character and distinct; another value is refused.</summary>
+     [Fact]
+     public void H16_the_texts_are_ascii_distinct_and_complete()
+     {
+         HubText[] keys = Enum.GetValues<HubText>();
+-        Assert.Equal(30, keys.Length);
++        Assert.Equal(42, keys.Length);
+         List<string> texts = keys.Select(HubStrings.Get).ToList();
+         foreach (string text in texts)
+         {
+@@ -349,7 +350,77 @@ public sealed class HubPageTests
+         Assert.Throws<ArgumentException>(() => StateRules.Href("/panel/Hub"));
+     }
+ 
+-    /// <summary>The 14 pages at a profile: the prompt for each of the seven method combinations, confirming for each method and stage, and linking a badge.</summary>
++    /// <summary>How to start a sign-in at Standard and Large is exact: three cards in order, no link, an empty footer.</summary>
++    [Theory]
++    [InlineData(PanelProfile.Standard)]
++    [InlineData(PanelProfile.Large)]
++    public void H19_how_to_start_a_sign_in_is_three_cards_with_no_link(PanelProfile profile)
++    {
++        AssertFixedForm(
++            SignInPromptPage.RenderStart(profile).Html,
++            "How to sign in",
++            "<div class=\"card\"><p class=\"sect\">Sign-in does not start on this page</p>"
++            + "<p class=\"tx\">At the printer, go to the home screen and press the app button. If the button is set up for sign-in, Microsoft sign-in opens by itself.</p>"
++            + "<p class=\"tx\">If the printer has its own Microsoft sign-in, you can sign in there first, then press the app button.</p></div>"
++            + "<div class=\"card\"><p class=\"sect\">If the app button opens this page</p>"
++            + "<p class=\"tx\">The button is not set up for sign-in on this printer. Ask your administrator.</p></div>"
++            + "<div class=\"card\"><p class=\"sect\">Not at a printer?</p>"
++            + "<p class=\"tx\">You can sign in to these apps only at a printer, not from a computer or a phone.</p></div>");
++    }
++
++    /// <summary>How to start a sign-in at Compact is exact: one card with the app button's two lines.</summary>
++    [Fact]
++    public void H20_how_to_start_a_sign_in_at_compact_is_one_card_with_no_link()
++    {
++        AssertFixedForm(
++            SignInPromptPage.RenderStart(PanelProfile.Compact).Html,
++            "How to sign in",
++            "<div class=\"card\"><p class=\"sect\">Sign-in does not start on this page</p>"
++            + "<p class=\"tx\">Press the app button on the home screen.</p>"
++            + "<p class=\"tx\">If it opens this page, ask your administrator.</p></div>");
++    }
++
++    /// <summary>A sign-in that is not set up is exact at every profile: one card with one line, no link, an empty footer.</summary>
++    [Theory]
++    [InlineData(PanelProfile.Compact)]
++    [InlineData(PanelProfile.Standard)]
++    [InlineData(PanelProfile.Large)]
++    public void H21_a_sign_in_that_is_not_set_up_is_one_card_with_no_link(PanelProfile profile)
++    {
++        AssertFixedForm(
++            SignInPromptPage.RenderNotSetUp(profile).Html,
++            "Sign in to this printer",
++            "<div class=\"card\"><p class=\"sect\">Microsoft sign-in is not available</p>"
++            + "<p class=\"tx\">Sign-in is not set up correctly on the server, so nothing was started. Ask your administrator.</p></div>");
++    }
++
++    /// <summary>A value that names no profile is refused by both forms that draw no method.</summary>
++    [Fact]
++    public void H22_a_value_that_names_no_profile_is_refused_by_both_forms_with_no_method()
++    {
++        PanelProfile none = (PanelProfile)9;
++        Assert.Throws<ArgumentOutOfRangeException>(() => SignInPromptPage.RenderStart(none));
++        Assert.Throws<ArgumentOutOfRangeException>(() => SignInPromptPage.RenderNotSetUp(none));
++    }
++
++    /// <summary>
++    /// A form that draws no method: its content is exactly the cards given, its title stands once in the head and once in the
++    /// context, both footer places are empty and it holds no anchor.
++    /// </summary>
++    private static void AssertFixedForm(string html, string title, string cards)
++    {
++        Assert.Equal("\n<div class=\"pad\">" + cards + "</div>\n", Inner(html, "cnt"));
++        Assert.Equal(1, Count(html, "<title>" + title + "</title>"));
++        Assert.Equal(1, Count(html, "<h1 class=\"ttl\">" + title + "</h1>"));
++        Assert.Empty(Inner(html, "ftr-l"));
++        Assert.Empty(Inner(html, "ftr-r"));
++        Assert.Equal(0, Count(html, "<a "));
++    }
++
++    /// <summary>
++    /// The 16 pages at a profile: the prompt for each of the seven method combinations, confirming for each method and stage,
++    /// linking a badge, and the prompt's two forms that draw no method.
++    /// </summary>
+     private static RenderedPage[] Pages(PanelProfile profile)
+     {
+         List<RenderedPage> pages = [];
+@@ -367,6 +438,8 @@ public sealed class HubPageTests
+         }
+ 
+         pages.Add(LinkBadgePage.Render(profile));
++        pages.Add(SignInPromptPage.RenderStart(profile));
++        pages.Add(SignInPromptPage.RenderNotSetUp(profile));
+         return [.. pages];
+     }
+ 
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
+index 92e883a..062f88e 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
+@@ -1,37 +1,47 @@
+ using System.Net;
+ using System.Text;
++using System.Text.RegularExpressions;
+ using Datasec.Suite.Panel;
++using Datasec.Suite.Panel.Hub;
++using Datasec.Suite.Server.Oxpd1;
+ using Datasec.Suite.Server.Panel;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Routing;
++using Microsoft.Extensions.DependencyInjection;
+ 
+ namespace Datasec.Suite.Server.Tests.PanelCells;
+ 
+ /// <summary>
+-/// The pages a browser opens on the panel's paths with no form: a GET of the entry and of the hub's sign-in path draws the
+-/// sign-in prompt page (Microsoft sign-in only, at Standard), a GET of the hub's Microsoft path draws the error page
+-/// General with 503, and the entry's early 415, 413 and 400 draw the error page; over plain HTTP each new GET is a bare 403
+-/// (E01 to E05). None sets a cookie or opens a panel session. Every request here is this class's ASSUMPTION of the
+-/// device's browser (how a real device opens these paths and what it renders is UNMEASURED); every value is synthetic and
+-/// made in the test.
++/// The pages a browser opens on the panel's paths with no form: a GET of the entry, of the hub's sign-in path and of the
++/// hub's Microsoft path draws the one page of how to start a sign-in, at Standard, with no link and no form, the same
++/// whatever the request carries, and starts no sign-in; the entry's early 415, 413 and 400 draw the error page; over plain
++/// HTTP each of the three GETs is a bare 403 (E01 to E07). None sets a cookie or opens a panel session. The page is always
++/// compared with the panel's own renderer, never with the host's member. Every request here is this class's ASSUMPTION of
++/// the device's browser (how a real device opens these paths and what it renders is UNMEASURED); every value is synthetic
++/// and made in the test.
+ /// </summary>
+ public sealed class PanelEntryPageCellTests
+ {
+     private const string HtmlType = "text/html; charset=utf-8";
+ 
++    private static readonly Regex AnchorTag = new("<a [^<>]*>", RegexOptions.CultureInvariant);
++
++    private static readonly Regex HrefValue = new(" href=\"([^\"]*)\"", RegexOptions.CultureInvariant);
++
+     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+ 
+     [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
+     [InlineData("/panel/entry")]
+     [InlineData("/panel/hub/sign-in")]
+-    public async Task E01_a_get_of_the_entry_or_the_hub_sign_in_path_draws_the_sign_in_prompt_page_microsoft_only(string path)
++    public async Task E01_a_get_of_the_entry_or_the_hub_sign_in_path_draws_how_to_start_a_sign_in_with_no_button(string path)
+     {
+         await using PanelRig rig = await PanelRig.StartAsync();
+         using HttpClient client = rig.Client();
+         using HttpResponseMessage answer = await rig.GetAsync(client, path, null);
+-        string html = await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, PanelRoutes.SignInPrompt());
+-        Assert.Equal(1, Count(html, "<title>Sign in to this printer</title>"));
+-        Assert.Equal(1, Count(html, "/panel/hub/microsoft"));
++        string html = await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, SignInPromptPage.RenderStart(PanelProfile.Standard));
++        Assert.Equal(1, Count(html, "<title>How to sign in</title>"));
++        Assert.Equal(0, Count(html, "/panel/hub/microsoft"));
++        Assert.Equal(0, Count(html, "Sign in with Microsoft"));
+         Assert.Equal(0, Count(html, "Tap your badge"));
+     }
+ 
+@@ -54,13 +64,13 @@ public sealed class PanelEntryPageCellTests
+     }
+ 
+     [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
+-    public async Task E03_a_get_of_the_hub_microsoft_path_draws_the_error_page_general_with_503()
++    public async Task E03_a_get_of_the_hub_microsoft_path_draws_how_to_start_a_sign_in_never_the_error_page()
+     {
+         await using PanelRig rig = await PanelRig.StartAsync();
+         using HttpClient client = rig.Client();
+         using HttpResponseMessage answer = await rig.GetAsync(client, "/panel/hub/microsoft", null);
+-        string html = await AssertPageAnswerAsync(rig, answer, HttpStatusCode.ServiceUnavailable, ErrorPage.Render(PanelError.General, null));
+-        Assert.Equal(1, Count(html, "<title>Something went wrong</title>"));
++        string html = await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, SignInPromptPage.RenderStart(PanelProfile.Standard));
++        Assert.Equal(0, Count(html, "<title>Something went wrong</title>"));
+     }
+ 
+     /// <summary>P02's own bodies for three of its shapes (its arrangement copied): each refusal now draws the error page.</summary>
+@@ -116,6 +126,71 @@ public sealed class PanelEntryPageCellTests
+         }
+     }
+ 
++    /// <summary>
++    /// The walk of a browser that opens one of the three paths itself, with no OXPd header and no cookie: the page of how to
++    /// start a sign-in holds no link and no form, so no press on it leads to a step that starts nothing. Control: the same
++    /// reading of the prompt that draws the Microsoft method finds its ONE link, and that link, followed the same way,
++    /// answers the same page.
++    /// </summary>
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("/panel/entry")]
++    [InlineData("/panel/hub/sign-in")]
++    [InlineData("/panel/hub/microsoft")]
++    public async Task E06_a_browser_that_opens_a_sign_in_path_itself_finds_nothing_to_press(string path)
++    {
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        RenderedPage start = SignInPromptPage.RenderStart(PanelProfile.Standard);
++        using HttpResponseMessage answer = await rig.GetAsync(client, path, null);
++        string html = await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, start);
++        Assert.Empty(Links(html));
++        Assert.Equal(0, Count(html, "<form"));
++
++        string withMethod = SignInPromptPage.Render(new SignInPromptView(false, false, true), PanelProfile.Standard).Html;
++        string link = Assert.Single(Links(withMethod));
++        Assert.Equal("/panel/hub/microsoft", link);
++        using HttpResponseMessage followed = await rig.GetAsync(client, link, null);
++        await AssertPageAnswerAsync(rig, followed, HttpStatusCode.OK, start);
++    }
++
++    /// <summary>
++    /// Nothing of the caller reaches the page, a cookie, a session, a started sign-in or a log line of the host's own
++    /// categories: each of the three paths, asked with the entry's three form names in the query, both OXPd context headers
++    /// and a panel cookie, answers the same bytes. Control: the host's log capture is not empty.
++    /// </summary>
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("/panel/entry")]
++    [InlineData("/panel/hub/sign-in")]
++    [InlineData("/panel/hub/microsoft")]
++    public async Task E07_nothing_of_the_caller_reaches_the_page_a_start_or_a_log_line(string path)
++    {
++        const string Posted = "SYNTHETICposted0000000000000000000000000071";
++        const string Printer = "SYNTHETIC-device-0072";
++        const string Proof = "SYNTHETICproof00000000000000000000000000073";
++        const string SignInContext = "SYNTHETICcontext0000000000000000000074";
++        const string UiContext = "SYNTHETICuicontext00000000000000000075";
++        const string Cookie = "SYNTHETICcookie0000000000000000000000000076";
++        string[] planted = [Posted, Printer, Proof, SignInContext, UiContext, Cookie];
++        Assert.Equal(planted.Length, planted.Distinct(StringComparer.Ordinal).Count());
++        await using PanelRig rig = await PanelRig.StartAsync();
++        using HttpClient client = rig.Client();
++        using var request = new HttpRequestMessage(
++            HttpMethod.Get, new Uri(rig.Https, path.TrimStart('/') + "?token=" + Posted + "&device=" + Printer + "&panelkey=" + Proof));
++        Assert.True(request.Headers.TryAddWithoutValidation("OXPd.AuthenticationContextId", SignInContext));
++        Assert.True(request.Headers.TryAddWithoutValidation("OXPd.UIContextId", UiContext));
++        Assert.True(request.Headers.TryAddWithoutValidation("Cookie", "__Host-dspanel=" + Cookie));
++        using HttpResponseMessage answer = await client.SendAsync(request, Ct);
++        await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, SignInPromptPage.RenderStart(PanelProfile.Standard));
++        Assert.Equal(0, rig.App.Services.GetRequiredService<PanelSignInFlow>().Count);
++        Assert.Equal(0, rig.App.Services.GetRequiredService<Oxpd1SignInFlow>().Count);
++        Assert.NotEmpty(rig.Logs.Lines);
++        string[] own = rig.Logs.Lines.Where(line => line.StartsWith("Datasec.", StringComparison.Ordinal)).ToArray();
++        foreach (string value in planted)
++        {
++            Assert.DoesNotContain(own, line => line.Contains(value, StringComparison.OrdinalIgnoreCase));
++        }
++    }
++
+     /// <summary>
+     /// The page's answer: the status; the content type; the body equal (ordinal) to the page's markup; the page's
+     /// Content-Security-Policy; ONE Cache-Control value no-store; no cookie set; no panel session. Returns the body.
+@@ -133,6 +208,10 @@ public sealed class PanelEntryPageCellTests
+         return html;
+     }
+ 
++    /// <summary>The address of every link of a page: the href of each anchor tag, or an empty text for an anchor without one.</summary>
++    private static string[] Links(string html) =>
++        AnchorTag.Matches(html).Select(tag => HrefValue.Match(tag.Value).Groups[1].Value).ToArray();
++
+     private static int Count(string text, string part)
+     {
+         int count = 0;
+diff --git a/tests/Datasec.Suite.Server.Tests/SignInCellTests.cs b/tests/Datasec.Suite.Server.Tests/SignInCellTests.cs
+index 7389a85..6f410e8 100644
+--- a/tests/Datasec.Suite.Server.Tests/SignInCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/SignInCellTests.cs
+@@ -428,7 +428,7 @@ public sealed class SignInCellTests
+         using HttpResponseMessage started = await rig.StartAsync(client, SignInValues.Context(14), Ct);
+         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+         Assert.Equal("text/html; charset=utf-8", started.Content.Headers.ContentType?.ToString());
+-        Assert.Equal(Datasec.Suite.Server.Panel.PanelRoutes.SignInPrompt().Html, Encoding.UTF8.GetString(await started.Content.ReadAsByteArrayAsync(Ct)));
++        Assert.Equal(Datasec.Suite.Panel.Hub.SignInPromptPage.RenderNotSetUp(Datasec.Suite.Panel.PanelProfile.Standard).Html, Encoding.UTF8.GetString(await started.Content.ReadAsByteArrayAsync(Ct)));
+         Assert.Null(started.Headers.Location);
+         string[] named = rig.Logs.Lines.Where(line => line.StartsWith(Oxpd1SignInRoutes.SettingLogCategory + " ", StringComparison.Ordinal)).ToArray();
+         Assert.StartsWith(Oxpd1SignInRoutes.SettingLogCategory + " Warning ", Assert.Single(named), StringComparison.Ordinal);
+@@ -873,7 +873,7 @@ public sealed class SignInCellTests
+         using HttpResponseMessage started = await rig.StartAsync(client, SignInValues.Context(26), Ct);
+         string page = Encoding.UTF8.GetString(await started.Content.ReadAsByteArrayAsync(Ct));
+         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+-        Assert.Equal(Datasec.Suite.Server.Panel.PanelRoutes.SignInPrompt().Html, page);
++        Assert.Equal(Datasec.Suite.Panel.Hub.SignInPromptPage.RenderNotSetUp(Datasec.Suite.Panel.PanelProfile.Standard).Html, page);
+         Assert.Null(started.Headers.Location);
+         string[] named = rig.Logs.Lines.Where(line => line.StartsWith(Oxpd1SignInRoutes.SettingLogCategory + " ", StringComparison.Ordinal)).ToArray();
+         Assert.StartsWith(Oxpd1SignInRoutes.SettingLogCategory + " Warning ", Assert.Single(named), StringComparison.Ordinal);
+@@ -956,7 +956,7 @@ public sealed class SignInCellTests
+             default:
+                 Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+                 Assert.Equal("text/html; charset=utf-8", answer.Content.Headers.ContentType?.ToString());
+-                Assert.Equal(Datasec.Suite.Server.Panel.PanelRoutes.SignInPrompt().Html, page);
++                Assert.Equal(Datasec.Suite.Panel.Hub.SignInPromptPage.RenderNotSetUp(Datasec.Suite.Panel.PanelProfile.Standard).Html, page);
+                 Assert.StartsWith(Oxpd1SignInRoutes.SettingLogCategory + " Warning ", Assert.Single(named), StringComparison.Ordinal);
+                 string expected = shape == "otherkey" ? Oxpd1SignInRoutes.OtherSetting : shape == "missing" ? SuiteHostOptions.HostNameKey : SuiteHostOptions.EntraTenantIdKey;
+                 Assert.Contains(expected, named[0], StringComparison.Ordinal);
