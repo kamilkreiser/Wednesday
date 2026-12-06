@@ -1,0 +1,225 @@
+diff --git a/src/Datasec.Suite.Panel/Hub/HubStrings.cs b/src/Datasec.Suite.Panel/Hub/HubStrings.cs
+index 28ea338..507443c 100644
+--- a/src/Datasec.Suite.Panel/Hub/HubStrings.cs
++++ b/src/Datasec.Suite.Panel/Hub/HubStrings.cs
+@@ -102,9 +102,6 @@ internal enum HubText
+     /// <summary>Starting by the app button.</summary>
+     StartButton,
+ 
+-    /// <summary>Starting by the sign-in of the printer.</summary>
+-    StartPrinter,
+-
+     /// <summary>The heading for an app button that opens the page itself.</summary>
+     AgainHeading,
+ 
+@@ -168,8 +165,7 @@ internal static class HubStrings
+         HubText.CompactIdentity => "Signed in with Microsoft first.",
+         HubText.StartTitle => "How to sign in",
+         HubText.StartHeading => "Sign-in does not start on this page",
+-        HubText.StartButton => "At the printer, go to the home screen and press the app button. If the button is set up for sign-in, Microsoft sign-in opens by itself.",
+-        HubText.StartPrinter => "If the printer has its own Microsoft sign-in, you can sign in there first, then press the app button.",
++        HubText.StartButton => "At the printer, go to the home screen and press the app button. If the button is set up for sign-in and nobody is signed in at the printer, Microsoft sign-in opens by itself.",
+         HubText.AgainHeading => "If the app button opens this page",
+         HubText.AgainText => "The button is not set up for sign-in on this printer. Ask your administrator.",
+         HubText.ElsewhereHeading => "Not at a printer?",
+diff --git a/src/Datasec.Suite.Panel/Hub/README.md b/src/Datasec.Suite.Panel/Hub/README.md
+index 62f848e..162591c 100644
+--- a/src/Datasec.Suite.Panel/Hub/README.md
++++ b/src/Datasec.Suite.Panel/Hub/README.md
+@@ -17,9 +17,9 @@ design system's markup; none uses the landed `.v1` frame.
+   beneath, and only the methods its view names. On Standard and Large each method has its own card; on Compact one card
+   holds the badges and the Sign in with Microsoft button follows it. The footer is empty. It draws no other method and
+   no Help, Information, Terms of use, Privacy or About control. Two forms draw no method and no link, only fixed text
+-  (they are not the design's): how to start a sign-in (`RenderStart`: the app button on the printer's home screen, or
+-  the printer's own sign-in first; an app button that opens this page is not set up for sign-in; a computer or a phone
+-  cannot sign in; on Compact the app button's two lines only), and a sign-in that is not set up (`RenderNotSetUp`).
++  (they are not the design's): how to start a sign-in (`RenderStart`: the app button on the printer's home screen; an
++  app button that opens this page is not set up for sign-in; a computer or a phone cannot sign in; on Compact the app
++  button's two lines only), and a sign-in that is not set up (`RenderNotSetUp`).
+ - H2, confirming the account (`ConfirmingPage`): the method the person used and each step in words with its tag (Done,
+   Working or Waiting), with no percentage; on Compact one line. Cancel in the footer's left place. It does not draw
+   the design's note line or the Help and Information controls.
+diff --git a/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs b/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
+index 6defc70..ca5ad2c 100644
+--- a/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
++++ b/src/Datasec.Suite.Panel/Hub/SignInPromptPage.cs
+@@ -64,7 +64,7 @@ public static class SignInPromptPage
+     {
+         string cards = profile == PanelProfile.Compact
+             ? Card(HubText.StartHeading, HubText.CompactStart, HubText.CompactAgain)
+-            : Card(HubText.StartHeading, HubText.StartButton, HubText.StartPrinter)
++            : Card(HubText.StartHeading, HubText.StartButton)
+                 + Card(HubText.AgainHeading, HubText.AgainText)
+                 + Card(HubText.ElsewhereHeading, HubText.ElsewhereText);
+         return Fixed(profile, HubText.StartTitle, cards);
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 3d3da73..a12927e 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -242,8 +242,8 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   InitialPostQueryFormatString), `GET /panel/hub/sign-in` and `GET /panel/hub/microsoft` answer `200` with the hub's
+   page of how to start a sign-in (`SignInPromptPage.RenderStart`), at Standard (a `GET` carries no device key): fixed
+   text with no link, the same for every request (cells E01, E03, E06, E07). It sends the person to the app button on
+-  the printer's home screen (the `POST` below) or to the printer's own sign-in (above), and says that an app button
+-  that opens this page is not set up for sign-in and that a computer or a phone cannot sign in. A `GET` names no
++  the printer's home screen (the `POST` below), and says that an app button that opens this page is not set up for
++  sign-in and that a computer or a phone cannot sign in. A `GET` names no
+   printer and proves none, so none of the three starts a sign-in; none reads a query, a header or a cookie, sets a
+   cookie or opens a panel session.
+ - `POST /panel/entry`: `Content-Type` `application/x-www-form-urlencoded` (else `415`); a declared or read body over 8192
+diff --git a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+index 28bffff..8832b3c 100644
+--- a/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
++++ b/tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs
+@@ -290,12 +290,12 @@ public sealed class HubPageTests
+         Assert.NotEmpty(PageScan.Origins(outside));
+     }
+ 
+-    /// <summary>The texts: 42 keys, each printable ASCII without a markup character and distinct; another value is refused.</summary>
++    /// <summary>The texts: 41 keys, each printable ASCII without a markup character and distinct; another value is refused.</summary>
+     [Fact]
+     public void H16_the_texts_are_ascii_distinct_and_complete()
+     {
+         HubText[] keys = Enum.GetValues<HubText>();
+-        Assert.Equal(42, keys.Length);
++        Assert.Equal(41, keys.Length);
+         List<string> texts = keys.Select(HubStrings.Get).ToList();
+         foreach (string text in texts)
+         {
+@@ -360,8 +360,7 @@ public sealed class HubPageTests
+             SignInPromptPage.RenderStart(profile).Html,
+             "How to sign in",
+             "<div class=\"card\"><p class=\"sect\">Sign-in does not start on this page</p>"
+-            + "<p class=\"tx\">At the printer, go to the home screen and press the app button. If the button is set up for sign-in, Microsoft sign-in opens by itself.</p>"
+-            + "<p class=\"tx\">If the printer has its own Microsoft sign-in, you can sign in there first, then press the app button.</p></div>"
++            + "<p class=\"tx\">At the printer, go to the home screen and press the app button. If the button is set up for sign-in and nobody is signed in at the printer, Microsoft sign-in opens by itself.</p></div>"
+             + "<div class=\"card\"><p class=\"sect\">If the app button opens this page</p>"
+             + "<p class=\"tx\">The button is not set up for sign-in on this printer. Ask your administrator.</p></div>"
+             + "<div class=\"card\"><p class=\"sect\">Not at a printer?</p>"
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
+index 062f88e..7462a09 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs
+@@ -1,4 +1,5 @@
+ using System.Net;
++using System.Security.Cryptography;
+ using System.Text;
+ using System.Text.RegularExpressions;
+ using Datasec.Suite.Panel;
+@@ -8,6 +9,7 @@ using Datasec.Suite.Server.Panel;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Routing;
+ using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Logging;
+ 
+ namespace Datasec.Suite.Server.Tests.PanelCells;
+ 
+@@ -155,8 +157,11 @@ public sealed class PanelEntryPageCellTests
+ 
+     /// <summary>
+     /// Nothing of the caller reaches the page, a cookie, a session, a started sign-in or a log line of the host's own
+-    /// categories: each of the three paths, asked with the entry's three form names in the query, both OXPd context headers
+-    /// and a panel cookie, answers the same bytes. Control: the host's log capture is not empty.
++    /// categories. The host holds the device, and the query carries that device and its TRUE panel key, once with an empty
++    /// token (the form that starts a sign-in when it is posted) and once with a token; both OXPd context headers and a
++    /// panel cookie go with it. Each of the three paths answers the same bytes and starts no sign-in. Controls: the same
++    /// form, posted to the entry, starts ONE sign-in on this host; and one line written through the host's own logger under
++    /// a category of the host, holding the key, is found by the same reading that found none.
+     /// </summary>
+     [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
+     [InlineData("/panel/entry")]
+@@ -165,37 +170,62 @@ public sealed class PanelEntryPageCellTests
+     public async Task E07_nothing_of_the_caller_reaches_the_page_a_start_or_a_log_line(string path)
+     {
+         const string Posted = "SYNTHETICposted0000000000000000000000000071";
+-        const string Printer = "SYNTHETIC-device-0072";
+         const string Proof = "SYNTHETICproof00000000000000000000000000073";
+         const string SignInContext = "SYNTHETICcontext0000000000000000000074";
+         const string UiContext = "SYNTHETICuicontext00000000000000000075";
+         const string Cookie = "SYNTHETICcookie0000000000000000000000000076";
+-        string[] planted = [Posted, Printer, Proof, SignInContext, UiContext, Cookie];
++        string[] planted = [Posted, SignInValues.DeviceKey, Proof, SignInContext, UiContext, Cookie];
+         Assert.Equal(planted.Length, planted.Distinct(StringComparer.Ordinal).Count());
+-        await using PanelRig rig = await PanelRig.StartAsync();
++        string[] device =
++        [
++            "--Suite:Devices:0:Serial=" + SignInValues.DeviceKey,
++            "--Suite:Devices:0:Host=127.0.0.1",
++            "--Suite:Devices:0:CertificateSha256=" + new string('a', 64),
++            "--Suite:Devices:0:PrinterUri=ipps://127.0.0.1:631/ipp/print",
++            "--Suite:Devices:0:AdminPasswordSecret=devices/synthetic-0001/admin",
++            "--Suite:Devices:0:PanelKeySha256=" + Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(Proof))),
++        ];
++        await using SignInRig rig = await SignInRig.StartAsync(extra: device);
+         using HttpClient client = rig.Client();
+-        using var request = new HttpRequestMessage(
+-            HttpMethod.Get, new Uri(rig.Https, path.TrimStart('/') + "?token=" + Posted + "&device=" + Printer + "&panelkey=" + Proof));
+-        Assert.True(request.Headers.TryAddWithoutValidation("OXPd.AuthenticationContextId", SignInContext));
+-        Assert.True(request.Headers.TryAddWithoutValidation("OXPd.UIContextId", UiContext));
+-        Assert.True(request.Headers.TryAddWithoutValidation("Cookie", "__Host-dspanel=" + Cookie));
+-        using HttpResponseMessage answer = await client.SendAsync(request, Ct);
+-        await AssertPageAnswerAsync(rig, answer, HttpStatusCode.OK, SignInPromptPage.RenderStart(PanelProfile.Standard));
+-        Assert.Equal(0, rig.App.Services.GetRequiredService<PanelSignInFlow>().Count);
+-        Assert.Equal(0, rig.App.Services.GetRequiredService<Oxpd1SignInFlow>().Count);
+-        Assert.NotEmpty(rig.Logs.Lines);
+-        string[] own = rig.Logs.Lines.Where(line => line.StartsWith("Datasec.", StringComparison.Ordinal)).ToArray();
+-        foreach (string value in planted)
++        PanelSessions sessions = rig.App.Services.GetRequiredService<PanelSessions>();
++        PanelSignInFlow starts = rig.App.Services.GetRequiredService<PanelSignInFlow>();
++        string[] Holding() => rig.Logs.Lines
++            .Where(line => line.StartsWith("Datasec.", StringComparison.Ordinal) && planted.Any(value => line.Contains(value, StringComparison.OrdinalIgnoreCase)))
++            .ToArray();
++
++        string starting = PanelValues.Form(("token", string.Empty), ("device", SignInValues.DeviceKey), ("panelkey", Proof));
++        string withToken = PanelValues.Form(("token", Posted), ("device", SignInValues.DeviceKey), ("panelkey", Proof));
++        foreach (string query in new[] { starting, withToken })
+         {
+-            Assert.DoesNotContain(own, line => line.Contains(value, StringComparison.OrdinalIgnoreCase));
++            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(rig.Https, path.TrimStart('/') + "?" + query));
++            Assert.True(request.Headers.TryAddWithoutValidation("OXPd.AuthenticationContextId", SignInContext));
++            Assert.True(request.Headers.TryAddWithoutValidation("OXPd.UIContextId", UiContext));
++            Assert.True(request.Headers.TryAddWithoutValidation("Cookie", "__Host-dspanel=" + Cookie));
++            using HttpResponseMessage answer = await client.SendAsync(request, Ct);
++            await AssertPageAnswerAsync(sessions, answer, HttpStatusCode.OK, SignInPromptPage.RenderStart(PanelProfile.Standard));
++            Assert.Equal(0, starts.Count);
++            Assert.Equal(0, rig.Flow.Count);
+         }
++
++        Assert.Empty(Holding());
++
++        // Control: the device and the key are the host's own, so the same form starts a sign-in when it is posted.
++        using var form = new StringContent(starting, Encoding.ASCII, "application/x-www-form-urlencoded");
++        form.Headers.ContentType!.CharSet = null;
++        using HttpResponseMessage posted = await client.PostAsync(new Uri(rig.Https, "panel/entry"), form, Ct);
++        Assert.Equal(HttpStatusCode.Found, posted.StatusCode);
++        Assert.Equal(1, starts.Count);
++
++        // Control: the reading of the log finds a line of the host's categories that holds a planted value.
++        rig.App.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Datasec.Suite.Server.Panel").LogTrace("control {Value}", Proof);
++        Assert.Contains(Proof, Assert.Single(Holding()), StringComparison.Ordinal);
+     }
+ 
+     /// <summary>
+     /// The page's answer: the status; the content type; the body equal (ordinal) to the page's markup; the page's
+     /// Content-Security-Policy; ONE Cache-Control value no-store; no cookie set; no panel session. Returns the body.
+     /// </summary>
+-    private static async Task<string> AssertPageAnswerAsync(PanelRig rig, HttpResponseMessage answer, HttpStatusCode status, RenderedPage page)
++    private static async Task<string> AssertPageAnswerAsync(PanelSessions sessions, HttpResponseMessage answer, HttpStatusCode status, RenderedPage page)
+     {
+         Assert.Equal(status, answer.StatusCode);
+         Assert.Equal(HtmlType, answer.Content.Headers.ContentType?.ToString());
+@@ -204,10 +234,13 @@ public sealed class PanelEntryPageCellTests
+         Assert.Equal(page.ContentSecurityPolicy, Assert.Single(answer.Headers.GetValues("Content-Security-Policy")));
+         Assert.Equal("no-store", Assert.Single(answer.Headers.GetValues("Cache-Control")));
+         Assert.False(answer.Headers.Contains("Set-Cookie"));
+-        Assert.Equal(0, rig.Sessions.Count);
++        Assert.Equal(0, sessions.Count);
+         return html;
+     }
+ 
++    private static Task<string> AssertPageAnswerAsync(PanelRig rig, HttpResponseMessage answer, HttpStatusCode status, RenderedPage page) =>
++        AssertPageAnswerAsync(rig.Sessions, answer, status, page);
++
+     /// <summary>The address of every link of a page: the href of each anchor tag, or an empty text for an anchor without one.</summary>
+     private static string[] Links(string html) =>
+         AnchorTag.Matches(html).Select(tag => HrefValue.Match(tag.Value).Groups[1].Value).ToArray();
