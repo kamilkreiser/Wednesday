@@ -1,0 +1,37 @@
+# COMMISSION B2729 (Tuesday s460, facts read at 2026-12-07 07:41:18): TWO read-only DRAFTERS, one lane each. Kits are STAGED; Tuesday stamps and launches.
+
+Why: Kam's next sign-in test at the M577 must meet two fixes now in build (X309, the sign-in start page; X313, the "Sign in again" page). The test server runs an older main, so it needs a new image after both land, and then the printer path has to open quickly at the hour Kam names. Kam has named no hour yet (card `datasec-oxpd-printer-retest-hour-1206`, open, default: hold the setup as it is).
+
+**Both lanes read whole first:** this file; `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` (it wins where it differs; name the difference); the 16-item stamp checklist `/Volumes/Datasec_DEV/TUESDAY/0_Brain/learnings/2026-11-18_the-kit-stamp-checklist.md` (report items 11 and 13 to 16 as pairs or values checked).
+
+**How to run commands:** every script in a file under your scratch, ONE plain command per call. No process substitution, no nested `$( )`, no compound one-liners. Never cd, never /tmp, never delete. Quote every heredoc (`<<'EOF'`).
+
+**Limits:** `<OXPd_2>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2` is READ-ONLY (git read verbs with `--no-optional-locks`). GitHub GETs only, with `<OXPd_2>/4_Credentials/.gh-config` as GH_CONFIG_DIR. No az, no printer, no network call to the test server, no deploy, no Jira, mail, board or card write. Never print or copy a secret, a key or a password: name the env variable or the file that holds it. Nothing of HPSM or HPSM-POC. STOP if a target file exists. Counts and absences by `/usr/bin/grep -i` with a positive control. Every clock is printed by a program. Scratch: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s460/d2729<a or b>/`.
+
+**Output per lane:** kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2729<L>_SEAT-<seat>_<slug>.md`, its `.measured` sidecar (stamp_check.py `--init`, filled, exit 0), report `2026-12-07_B2729<L>_DRAFTER-REPORT.md` beside it (line 1 `STARTABLE: YES|NO - <one line>`, line 2 the seat's read-list bytes, under 150 KB). Aim for a kit under 30 KB. A question with a safe default carries the default. Each line on which the seat hands back mid-run has one fixed literal, quoted in the report under `WAIT LINES`.
+
+**Every path + sha256 pair a kit makes a STOP is hashed by program in your last pass**; the report gives the count.
+
+## Lane A: seat X314, the test server to the new main (kit and tool)
+- FORM: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-06_B2717A_SEAT-X307_oxpd2-m577-panel-key-enrolment.md`, its STATUS `<OXPd_2>/1_Project_Definition/Briefs/2026-12-06_B2717A_X307_STATUS.md`, and the tool it used, `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s454/d2717T2/seat-tools/vm2717.py` (sha256 `789d9091d7aca4b30005821e4c41aaa2add4192e511847297c29f960b29fe87d`, hashed 07:41:18; re-hash first, never edit it).
+- X307's READY line (relayed: re-read): server image `datasec-suite-server:89f9a3b54745`, PanelKeySha256 set, health ok, listener 1, store 3 kept, entry 200, sign-in 302 to login.microsoftonline.com, 4 writes.
+- **Outcome:** the same server, the same settings and the same stored files, running the image built from the stamped main. The M577's key setting, the Entra settings and the store are unchanged and proved unchanged, without printing a secret value. No new Azure resource, no new key, no setting added.
+- **The base is a stamp slot.** Main was `4e0ea1800986f5d3d95365d1e0824f6043361d3b` by the handover, pull request 218 is about to land, and X309 and X313 follow. The kit takes one 40-character sha at the stamp, and the tool derives its pins from it or takes them as arguments with a refusal on a mismatch. Say which pins Tuesday must re-measure at the stamp (boot.sh and the packaging folder at least) and give one command for each.
+- Compare `packaging/` and anything the image build or the server's start reads between `89f9a3b5` and main now, by program: name each change and whether the deploy must carry it.
+- **Tool:** copy vm2717.py to your scratch as `vm2729.py` and make the smallest change that does an image swap with the settings kept. Its selftest passes whole, its mutants are killed with a passing control, a diff from vm2717.py maps each hunk to a line of this commission. It is never run on Azure by you. If vm2717.py can do this job unchanged with other arguments, use it unchanged and say so.
+- **Proof the kit must ask for:** beside health, the running image's tag equals the stamped sha; the sign-in start page and the "Sign in again" page each show the new text, fetched the way a panel fetches them with no injected header beyond those the M577 itself sends (the kit names those headers with their source). Take the two texts at the stamp from the landed code, as slots.
+- A way back: the previous image's tag and the exact entry that returns to it, with the condition that triggers it.
+
+## Lane B: seat X315, the printer path for the hour Kam names
+- FORM: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-06_B2717B_SEAT-X308_oxpd2-m577-button-key-and-step2-path.md`, its STATUS and its ANSWER-1 and ANSWER-2 in `<OXPd_2>/1_Project_Definition/Briefs/`.
+- X308's READY line (relayed: re-read): button `864b6ab7` applied with the panel key, dry run PASS, window 17:19:59 to 18:05:09, 0 connections from the M577, forwarder stopped.
+- **Outcome:** the path opens about 10 minutes before the hour, after a fresh dry run, and closes after the window. The button is already on the printer: the seat checks it and does not re-apply it unless the check fails, in which case it stops and asks.
+- The hour and the date are stamp slots. The kit must be launchable at short notice, so give the minimum minutes needed between launch and the hour, from X308's STATUS clocks.
+- Add the printer time-out reads designed in `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2721E_M577-TIMEOUT-READS-ADDENDUM.md` (Tuesday s455 ruled the second forwarder allowed for this hour under the printer and test environment grants; the rows are in `/Volumes/Datasec_DEV/TUESDAY/0_Brain/tasks/EXPIRING-GRANTS.md`, lines 10 and 19 by s455's reading).
+- **The dry run follows the step sheet's own steps**: fetch the page the sheet names, take the link the sheet says to press, follow it as the printer's browser would. On 2026-12-06 Kam walked to the printer on a sheet whose step led to a button that could not work, because the dry run had called a different route. Name each thing the printer sends that the probe does not.
+- **Step sheet:** a new version of `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-06_B2717_step2-sheet/step_sheet.md` in your scratch, for Kam: what to press, what he should see on each page after X309 and X313 land (read their branches or kits; mark each text a slot to confirm at the stamp), what to photograph if it differs, and the time-out reads that need his hands, if any. Plain words, one step per block.
+- X315 runs after X314 is READY. Say so as a REFUSE condition that reads X314's STATUS.
+
+**Who decided:** a card's words are quoted with its id; anything Tuesday or a drafter chose is written as that.
+
+**Reply** under 100 words: output paths and bytes, STARTABLE, read-list bytes, stamp_check result, Question count and any STOP-class one, and anything different from the facts above.
