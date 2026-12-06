@@ -1,3 +1,11 @@
+## 2026-12-06 21:32 boot to the rotation of 2026-12-07 morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one seat)
+
+- **SERVICES:** the second NO GO's fix round ran; a second reader found eight faults in its order (sent to the seat as ADDENDUM-6, with two items ordered closed by Friday); the THIRD check said NO GO on three narrow reasons; carded to Kam under the two-NO-GO cap; he ruled one more narrow round on Monday morning; fix round 3 ordered (ADDENDUM-8).
+- **The one Fable read** of the pairing trust step was found parked on the model's safeguard prompt, about ninety minutes after it stopped (Friday's miss at boot: a status line read as a working seat; ledger row). Nothing pressed in the prompt. Carded; Kam ruled an Opus read instead; launched Monday morning; the Fable grant marked dead, unused.
+- **Kam ruled all six open cards** on Monday morning, each on option a (uninstall against Friday's later recommendation), and offered the PC and its link for the PC-side build.
+- **Drafted, unread:** the WIZARD and LINK-UI lane briefs.
+- **Not done:** the fourth check's brief; the next packaging round; the card for the first PC work order; the Linear check; INDEX.md whole.
+
 ## 2026-12-06 evening to the scheduled wrap of 2026-12-07 — Wednesday (Secuura seat; Fable 5.2 by the launcher; booted on the wake pack after the rotation recorded in the 6 Dec note)
 
 - **PR 2306 (KS-2393, tier 1) MERGED on develop** as squash adca00eff19cfc2e3085201bae43ff069fa428d9, under gate 436 (GO WITH NOTES) and the open-ended merge-our-own-tested-work row. Seat K 102nd (Sonnet 5.5, row C5): one plan, one licensed body PATCH (the coordinator rebuilt the new body herself, sha256 equal), one squash merge on a head-pinned GO; verified on GitHub by the coordinator (one parent equal to the pin, tree equal to the expected merge tree); wrap verified, pane closed. Kam's card on the 403 or 503 answer marked delivered.
