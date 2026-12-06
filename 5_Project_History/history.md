@@ -1,3 +1,14 @@
+## 2026-12-06, from the 07:53 boot entry to the rotation after the 20:46 entry — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one seat, rotated at the start of the 80 to 90 band)
+
+- **Kam's word of the day:** the session T sheet is "a very involved and manual process"; he wants an application installed on the Mac and the PC, one click, a visual wizard, the services started for him. Session T withdrawn. Lesson `2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md`.
+- **New account:** this seat and the project's own sign-in folder signed in by Kam; the second through a command Friday first gave in double quotes (it failed in his zsh on the `!` path): lesson `2026-12-06_a-command-for-kam-with-a-bang-path-goes-in-single-quotes-and-is-run-first.md`.
+- **Designed and planned:** installer design (reference note 31) and the remaining-lanes plan (note 32), both by in-session Opus drafters.
+- **FIVE LANES LANDED on CoAgent main, each after an independent check and Friday's own clean-clone check:** DAEMON-SERVICE (33b6c12), APP-SHELL (746f8d5), APP-FIX (83e5387), PLUGIN-RENDER (6358137), PACKAGING (71a85fc; two checks, the first a NO GO: an upgrade could delete his filed audit logs, and the app carried build-machine paths).
+- **Running at the rotation:** PAIR-CODE (Opus check GO WITH NOTES; the ONE Fable read Kam granted is in progress), SERVICES (first check NO GO with five reasons, fix round done, second check running), LAUNCH (waits for SERVICES).
+- **Kam ruled seven installer cards** (pairing against the recommendation: wait for the short code; then the address beside the code; one Fable read). Four cards open at the rotation; Friday's recommendation on the uninstall card changed from a to b after the packaging verdict.
+- **New tool:** `2_Project_Files/friday/coagent_app_check.sh` (the app's own suite in a bare clone; it caught a defect two checks had passed).
+- **Ledger:** nine rows of 12-06 (the brief family to w=15 with the second-reader rule; the blind-part disclosure and the two-file check brief; the quoting correction; rulings); eight older rows archived, rows conserved.
+
 ## 2026-12-03 17:52 -> 2026-12-04 01:20 — Tuesday s372 (Datasec seat; rotation successor of s371; Opus 5.5; wrapped on Kam's word)
 
 - **Landed (each gated, every check row success incl CodeQL, head-pinned):** NexusAI PR 292 (data erasure, merge cf387a78); OXPd PRs 159 (X222 test keychains), 160 (X224 Universal Print minors), 161 (X223 device-code minors), 162 (X230 server verbs secret-put and oxpd1-onboard-agent: the code of Kam's ruling b). OXPd main 86a7a2f1 green at 4692.
