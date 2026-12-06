@@ -1,3 +1,10 @@
+## 2026-12-06 evening to the scheduled wrap of 2026-12-07 — Wednesday (Secuura seat; Fable 5.2 by the launcher; booted on the wake pack after the rotation recorded in the 6 Dec note)
+
+- **PR 2306 (KS-2393, tier 1) MERGED on develop** as squash adca00eff19cfc2e3085201bae43ff069fa428d9, under gate 436 (GO WITH NOTES) and the open-ended merge-our-own-tested-work row. Seat K 102nd (Sonnet 5.5, row C5): one plan, one licensed body PATCH (the coordinator rebuilt the new body herself, sha256 equal), one squash merge on a head-pinned GO; verified on GitHub by the coordinator (one parent equal to the pin, tree equal to the expected merge tree); wrap verified, pane closed. Kam's card on the 403 or 503 answer marked delivered.
+- **Two Secuura grants lapsed** at the end of Sun 6 Dec with the re-ask card unanswered (deploy; close, merge and archive): both register rows marked DEAD by a counted edit, Kam told on the panel. The Kintsugi deploy round for PR 2304, PR 2305, PR 2306 and the board follow-up seat were NOT started.
+- **Wrap:** retro filled in the 6 Dec note; one consolidated ledger row; ledger rows older than three days moved to the archive (38 rows, conservation asserted: 1987 rows before and after with the new row counted); both boot digests regenerated; rules index check clean; handover block replaced through the tool.
+- **Not done:** scoreboard rows for the day's seats and gates; INDEX.md refresh; the 1 Dec retro.
+
 ## 2026-12-06, from the 07:53 boot entry to the rotation after the 20:46 entry — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one seat, rotated at the start of the 80 to 90 band)
 
 - **Kam's word of the day:** the session T sheet is "a very involved and manual process"; he wants an application installed on the Mac and the PC, one click, a visual wizard, the services started for him. Session T withdrawn. Lesson `2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md`.
