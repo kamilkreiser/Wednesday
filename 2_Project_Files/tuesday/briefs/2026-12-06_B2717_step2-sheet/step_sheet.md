@@ -2,7 +2,7 @@
 title: "OXPd: second sign-in test at the M577 (STEP2)"
 ---
 
-**Step sheet for Kam. DRAFT, Sunday 6 December 2026. Nothing touches the printer until Tuesday names the hour.**
+**Step sheet for Kam, Sunday 6 December 2026. The hour: 5:20 pm today; the path stays open until 6:05 pm.**
 
 ## What we are testing and why
 
@@ -22,7 +22,7 @@ This visit answers three questions:
 - **Nobody is signed in at the printer.** If the top of the screen shows a name, press Sign Out first. *(The new button only starts the Microsoft sign-in when nobody is signed in at the printer.)*
 - **Your account:** one from the test organisation (datasec-rd.com). You type its password only on Microsoft's page. Never send it to us.
 - **A phone camera.** A photo of each screen is the quickest way to tell us what you saw.
-- **Reply with your hour.** Tell us when you are standing at the printer. Someone watches the connection while you press.
+- **At 5:20 pm.** Tell us when you are standing at the printer. Someone watches the connection while you press.
 
 ## Part A: the app signs you in when you open it
 
