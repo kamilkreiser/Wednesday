@@ -209,3 +209,5 @@ Ruled by Friday on 2026-12-06. These bind the seat. "As proposed" means the text
 - Point 11: yes, the stale citation in `client.rs:10` is in the lane (words only; re-read the cited lines at {{BASE}}).
 - This lane shares exactly one file with lane PLUGIN-RENDER, which runs beside it: `apps/desktop/src-tauri/src/lib.rs`. You add your `mod` or registration lines only where your work list says; if you find you need any other line of a file PLUGIN-RENDER's brief owns (its owned list will be named to you in an addendum at launch), `STOP Q<n>`.
 - The lane launches no window.
+- UPDATE, same day, before launch: lane PLUGIN-RENDER's brief is ruled. Files it owns that you may NOT touch: `apps/desktop/src-tauri/src/plugin/**`, `apps/desktop/templates/**`, and the test file `as_client_has_six_commands` (it narrows that test's step 7 for its own folder). In `apps/desktop/src-tauri/src/lib.rs` it adds one line, `pub mod plugin;`, between `mod commands;` and `mod tray;` (lines 8 and 9 at `96375ad`): keep off lines 6 to 11 of that file. `BACKLOG.md`: you append; PLUGIN-RENDER does not. If your work list needs any of the above, `STOP Q<n>`.
+
