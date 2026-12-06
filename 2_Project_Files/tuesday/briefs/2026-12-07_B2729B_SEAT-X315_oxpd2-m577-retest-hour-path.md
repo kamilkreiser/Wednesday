@@ -117,13 +117,13 @@ Refuse when ANY of these is true. On a correctly stamped kit and a ready server 
 
 ## Stamp
 - (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole; grant rows re-printed): ____
-- (S2) SERVER (the sha40 the server runs; X314's STATUS path, by default `<B>/2026-12-07_B2730A_X314_STATUS.md`; its READY line quoted): ____
-- (S3) Q-ANSWERS (Q-1 in words; Q-2 to Q-4): ____
-- (S4) PANES (live OXPd2 panes allowed beside; no azbridge; 443 free): ____
-- (S5) MODEL (`claude-opus-5-5`, `models_latest.json` line 17; `<project>/CLAUDE.md` model rule; level opus): ____
+- (S2) SERVER (the sha40 the server runs; X314's STATUS path, by default `<B>/2026-12-07_B2730A_X314_STATUS.md`; its READY line quoted): `c3f26116536ebd5d8694cb851a4b4812f2336fe1` (main after pull requests 219, 220 and 221). X314's STATUS: `<B>/2026-12-07_B2730A_X314_STATUS.md`. Its READY line, pasted by program: `READY B2730A-X314: server datasec-suite-server:c3f26116536e | settings kept | health ok | listener 1 | store 3 kept | start page new | sign-in-again page new | signin 302 to login.microsoftonline.com | 3 writes A$0.01 new`
+- (S3) Q-ANSWERS (Q-1 in words; Q-2 to Q-4): Q-1: YES, the second forwarder `azb-r` opens with the window and closes with it. Q-2: default, sheet steps 8 to 10 stay. Q-3: default, the printer's own Sign In is left off this sheet. Q-4: default, the window is at most 45 minutes from the hour.
+- (S4) PANES (live OXPd2 panes allowed beside; no azbridge; 443 free): none allowed beside you. Tuesday opens no other OXPd2 pane, and no other azbridge, while you run.
+- (S5) MODEL (`claude-opus-5-5`, `models_latest.json` line 17; `<project>/CLAUDE.md` model rule; level opus): `claude-opus-5-5`, models_latest.json line 17; `<project>/CLAUDE.md` line 7; level opus.
 - (S6) LATEST START (the hour minus 25 minutes) AND HARD STOP (absolute, at least 15 minutes after the window's end): ____
 - (S7) DATE, HOUR AND WINDOW END (AEDT, HH:MM; the product owner's words naming the hour, quoted): ____
-- (S8) `expect.json` (its path and sha256); THE TOOLS, `<AZB>` and `<ROOT>` re-hashed 6 of 6: ____
+- (S8) `expect.json` (its path and sha256); THE TOOLS, `<AZB>` and `<ROOT>` re-hashed 6 of 6: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s460/d2729b/expect.json`, sha256 `b649bb0699c76adccffa0698f95659d4822ca26ac7667a7041cbddd73960ec50`, `"source"` = S2's sha. Re-hashed by Tuesday s464 on 2026-12-07: the four tools, `<AZB>` and `<ROOT>`, 6 of 6 equal. The three selftests and `envsecret.py --shape` were also run by Tuesday s464, rc 0 each, with TMPDIR in `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s460/d2729b/tmp-s464` (Tuesday's tree, NOT your `<lane>/tmp`, which is inside the project). Only `watch_x315.py` makes a temporary folder. If a selftest fails in `<lane>/tmp` and passes with TMPDIR outside the project, write both results in STATUS and go on.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X315 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2729B_SEAT-X315_oxpd2-m577-retest-hour-path.md'"`
 
