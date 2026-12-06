@@ -1,0 +1,27 @@
+== diff -r h m4
+diff -r /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri/src/service/mod.rs /private/tmp/qa-s3-95859e/m4/apps/desktop/src-tauri/src/service/mod.rs
+948a949
+>         let _ = self.inner.client.ask(&Request::Shutdown);
+== diff -r h m4b
+diff -r /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri/src/service/mod.rs /private/tmp/qa-s3-95859e/m4b/apps/desktop/src-tauri/src/service/mod.rs
+1100a1101
+>                 let _ = self.inner.client.ask(&Request::Shutdown);
+== diff -r h m4c
+diff -r /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri/src/service/mod.rs /private/tmp/qa-s3-95859e/m4c/apps/desktop/src-tauri/src/service/mod.rs
+1468a1469
+>                 let _ = self.inner.client.ask(&Request::Shutdown);
+== diff -r h m13
+diff -r /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri/src/service/state.rs /private/tmp/qa-s3-95859e/m13/apps/desktop/src-tauri/src/service/state.rs
+160c160
+<     if let Ok(mut f) = super::record::open_log(&service_dir.join(APP_LOG)) {
+---
+>     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(service_dir.join(APP_LOG)) {
+== diff -r h m14
+Only in /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri: gen
+diff -r /private/tmp/qa-s3-95859e/h/apps/desktop/src-tauri/src/service/mod.rs /private/tmp/qa-s3-95859e/m14/apps/desktop/src-tauri/src/service/mod.rs
+1010d1009
+<         st.seal_failed = None;
+1250c1249
+<                 .map(|(t, k)| t.elapsed() < SEAL_RETRY && k != 0 && k == session)
+---
+>                 .map(|(t, _k)| t.elapsed() < SEAL_RETRY)

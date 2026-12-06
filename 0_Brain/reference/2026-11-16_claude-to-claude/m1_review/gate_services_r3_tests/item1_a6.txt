@@ -1,0 +1,25 @@
+=== a6 exit=0 seconds=21.4
+  test a6 ... ROW a6 s1_start=Running
+  ROW a6 s1_session_start=Ok("wss://127.0.0.1:49829/v1")
+  ROW a6 s1_daemon=pid=31820 relay=Some(31504) live=true
+  ROW a6 s2_start=SessionLeftOpen daemon_pid=Some(31820) live=true
+  ROW a6 session_start=Err("The meeting point did not start: see its log") swapped_at_s=1.21 returned_at_s=3.16
+  ROW a6 after_session_start=line=SessionLeftOpen running_line=true held_pid=Some(31820) answering_pid=Some(31827) stranger_pid=31827 gate="off" relay_pid=None
+  ROW a6 FLAG=session_start: a running line (SessionLeftOpen) while the stranger answers
+  ROW a6 after_11s=line=RunningOutsideUnchecked answering_pid=Some(Number(31827))
+  ROW a6 end=Err("CoAgent's program was not started by this app, so this app does not end its session or file its log.") line=RunningOutsideUnchecked
+  ROW a6 quit=Exit
+  ROW a6 sent_to_stranger=shutdown=0 other=0 stranger_alive=true stranger_shutdown_lines=0
+  ROW a6 app_log=2026-12-06 11:36:00 the daemon started and answered | 2026-12-06 11:36:04 the relay started | 2026-12-06 11:36:04 the daemon stopped | 2026-12-06 11:36:04 the daemon started and answered | 2026-12-06 11:36:06 adopted the daemon this app started before (its pid is the recorded one; its check and log are on; it runs exactly the arguments this app would give it now) | 2026-12-06 11:36:09 the relay did not start (no banner within 10 s, or it exited) | 2026-12-06 11:36:16 the adopted daemon is gone and another one answers | 2026-12-06 11:36:16 a daemon answers that this app did not start or cannot vouch for (its pid is not the one this app recorded); it is left alone and never stopped | 2026-12-06 11:36:20 End refused: the daemon answering was not started by this app; nothing was sent to it | 
+  ROW a6 flags=1
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 21.44s
+  LISTING a6: 10 -> 56 entries; outside-allowed changes: 6
+    OUTSIDE ('bin', None, ('dir', '0o700'))
+    OUTSIDE ('bin/coagent', None, ('file', 136, '0o700', '1d71179680b3c76a'))
+    OUTSIDE ('bin/coagentd', None, ('file', 1651, '0o700', 'bf16948d7cacea1c'))
+    OUTSIDE ('d2', None, ('dir', '0o700'))
+    OUTSIDE ('d2/identity.key', None, ('file', 101, '0o600', 'b9ff954c7611ac24'))
+    OUTSIDE ('d2/ipc', None, ('dir', '0o700'))
+  Q/out: changes outside allowed: 0
+  WRAPPER starts in row: {'coagentd': 2, 'coagent': 2}; record lines 2..6
+  PGREP a6: 31504 /private/tmp/qa-s3-95859e/sb/coagent relay --listen 127.0.0.1:49829 --allow-non-loopback --status-secs 60 --identity-file /private/tmp/qa-s3-95859e/s/a6/h/Library/Application Support/CoAgent/relay/relay.id
