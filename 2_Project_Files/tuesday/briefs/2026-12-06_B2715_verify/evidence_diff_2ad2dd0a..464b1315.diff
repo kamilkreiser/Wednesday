@@ -1,0 +1,437 @@
+diff --git a/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs b/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs
+index e306b84..2a54720 100644
+--- a/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs
++++ b/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs
+@@ -25,7 +25,8 @@ internal PanelSignInFull()
+ /// The Microsoft sign-ins the panel's entry starts by itself, held in memory under ONE lock: for each started sign-in
+ /// its state, the device it was started for, its binder (32 random bytes, base64url, 43 characters, which the browser
+ /// carries back in a host-only cookie) and its start time. At most <see cref="MaxStarts"/> at once (half the Entra
+-/// sign-in's default bound of pending sign-ins, so the agent's own sign-in always has room), each for at most
++/// sign-in's default bound of pending sign-ins, so the agent's own sign-in has room while the host leaves Entra's bounds
++/// at their defaults, as it does), each for at most
+ /// <see cref="Lifetime"/> from its start (the Entra sign-in's default lifetime of a pending sign-in). Expired entries
+ /// are swept at every call. A restart drops every entry (the user starts again). Nothing here prints a state, a binder
+ /// or a device.
+@@ -164,7 +165,8 @@ internal Entry(string device, string binder, long started)
+ /// <summary>
+ /// The Microsoft sign-in the panel starts by itself when the app opens. The trigger is the entry's POST
+ /// (<c>PanelRoutes.EntryAsync</c>): a form that holds no <c>token</c>, or one empty <c>token</c>, with a <c>device</c>
+-/// of the device-key rule that the device table holds, comes to <see cref="StartAsync"/>, which answers 302 to the
++/// of the device-key rule that the device table holds, and the device's panel key (<see cref="ProvesDevice"/>), comes to
++/// <see cref="StartAsync"/>, which answers 302 to the
+ /// sign-in page at once. The bounds: at most <see cref="Oxpd1SignInRoutes.StartsPerCaller"/> starts per caller in any
+ /// <see cref="Oxpd1SignInRoutes.StartWindow"/> (else 429 TryLater) and at most <see cref="PanelSignInFlow.MaxStarts"/>
+ /// held (else 503 TryLater). The two cookies: the start sets <see cref="BinderCookie"/> (host-only, Lax, ten minutes),
+@@ -177,7 +179,9 @@ internal Entry(string device, string binder, long started)
+ /// <c>panel-</c> session id for the panel's idle time (a broker refusal or no handle is 503 TryLater); a panel session
+ /// opened (none at the bound: the broker session is signed out and the answer is 503 TryLater); then 200 with
+ /// <see cref="ContinuePage"/>, which moves the browser to the launcher. No Graph call is made. This signs in the panel
+-/// and the broker, not the printer: the printer's own sign-in stays the agent's. No value of a request, a user, a
++/// and the broker, not the printer's own sign-in; but the broker holds ONE session per device, so a finished sign-in on
++/// open ENDS the device's live broker session (the agent's, and the panel session built on it), as a new sign-in at the
++/// printer does, and only a start that carries the device's panel key comes this far. No value of a request, a user, a
+ /// token, a state or a binder reaches a page, a log line or an exception text, and nothing here writes a log line. How
+ /// a printer expands an empty token, follows the redirect and keeps the cookie is UNMEASURED.
+ /// </summary>
+@@ -189,6 +193,9 @@ internal static class PanelSignInRoutes
+     /// <summary>The binder cookie's attributes as the start sets them.</summary>
+     internal const string BinderAttributes = "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600";
+ 
++    /// <summary>The length of a panel key: 32 random bytes in base64url without padding.</summary>
++    internal const int PanelKeyLength = 43;
++
+     /// <summary>
+     /// The page of a finished panel sign-in: fixed text of this host's own, holding no value. The browser arrives from
+     /// a cross-site redirect, so the next step is a same-site navigation that carries the panel's Strict cookie.
+@@ -245,6 +252,21 @@ internal static async Task StartAsync(HttpContext context, PanelSignInFlow flow,
+         context.Response.Headers.SetCookie = BinderCookie + "=" + started.Binder + BinderAttributes;
+     }
+ 
++    /// <summary>
++    /// True only when the device names a panel key hash and the key is 43 base64url characters whose SHA-256 equals it
++    /// (compared in fixed time): the proof that a start comes from the device's own home-screen button.
++    /// </summary>
++    internal static bool ProvesDevice(PanelDevice device, string? key)
++    {
++        ArgumentNullException.ThrowIfNull(device);
++        if (device.PanelKeySha256 is not string pin || key is not { Length: PanelKeyLength } || !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
++        {
++            return false;
++        }
++
++        return CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.ASCII.GetBytes(key)), Convert.FromHexString(pin));
++    }
++
+     /// <summary>
+     /// GET of the sign-in's callback address: 403 with no body for a request not over HTTPS; a request with exactly one
+     /// state of 1 to 256 printable ASCII characters that the panel's table holds takes the panel branch; every other
+diff --git a/src/Datasec.Suite.Server/Panel/PanelDevices.cs b/src/Datasec.Suite.Server/Panel/PanelDevices.cs
+index 3a44400..c66dd15 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelDevices.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelDevices.cs
+@@ -18,6 +18,12 @@ internal sealed record PanelDevice(string Serial, string Host, int SoapPort, str
+     /// <summary>The panel profile the device's pages are drawn at: the entry's <c>PanelProfile</c>, Standard when it names none.</summary>
+     internal PanelProfile Profile { get; init; } = PanelProfile.Standard;
+ 
++    /// <summary>
++    /// The SHA-256 (64 hexadecimal characters) of the device's panel key, the 43 characters its home-screen button posts
++    /// as <c>panelkey</c>; null when the entry names none, and then the device has no sign-in on open.
++    /// </summary>
++    internal string? PanelKeySha256 { get; init; }
++
+     /// <summary>A fixed text: no address, pin or secret name.</summary>
+     public override string ToString() => "PanelDevice";
+ }
+@@ -76,7 +82,8 @@ internal bool TryGet(string serial, [MaybeNullWhen(false)] out PanelDevice devic
+     /// that case, with no space, number or list; absent or empty is <c>Standard</c>; no OXPd 1.x interface reports a
+     /// panel's size, so the profile is written in the table when the device is enrolled). The port rule is the printer
+     /// transport's own: an <c>ipps</c> address without a port has none (.NET knows no default port for <c>ipps</c>), and
+-    /// the transport refuses every print to it, so the table refuses it.
++    /// the transport refuses every print to it, so the table refuses it. <c>PanelKeySha256</c> is optional: 64
++    /// hexadecimal characters (the SHA-256 of the device's panel key, never the key); absent or empty is none.
+     /// </summary>
+     internal static PanelDevices Read(IConfiguration configuration)
+     {
+@@ -141,7 +148,13 @@ internal static PanelDevices Read(IConfiguration configuration)
+                 throw new SuiteHostException(SuiteHostFailure.InvalidOptions, entry.Path + ":PanelProfile");
+             }
+ 
+-            if (!table.TryAdd(serial, new PanelDevice(serial, host, soapPort, pin, printer, secret) { Profile = profile }))
++            string? panelKey = entry["PanelKeySha256"];
++            if (panelKey is { Length: > 0 } && !IsPin(panelKey))
++            {
++                throw new SuiteHostException(SuiteHostFailure.InvalidOptions, entry.Path + ":PanelKeySha256");
++            }
++
++            if (!table.TryAdd(serial, new PanelDevice(serial, host, soapPort, pin, printer, secret) { Profile = profile, PanelKeySha256 = panelKey is { Length: > 0 } ? panelKey : null }))
+             {
+                 throw new SuiteHostException(SuiteHostFailure.InvalidOptions, serialKey);
+             }
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+index d71fe55..ef636d9 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -64,7 +64,7 @@ internal static class PanelRoutes
+     /// exactly one <c>token</c> of 1 to 6144 characters and exactly one <c>device</c> of the device-key rule (else 400).
+     /// Each of these three refusals draws the error page (415 and 413 General, 400 SignInAgain). The broker must give the token's session on that device (else 403 SignInAgain); then a panel session is made (503
+     /// TryLater at the bound) and the answer is 303 to the launcher with the host-only cookie.
+-    /// A form that holds no <c>token</c>, or one empty <c>token</c>, with a <c>device</c> of the device-key rule that the device table holds, starts the Microsoft sign-in for that device at once instead (<see cref="Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync"/>).
++    /// A form that holds no <c>token</c>, or one empty <c>token</c>, with a <c>device</c> of the device-key rule that the device table holds, and exactly one <c>panelkey</c> that proves that device (<see cref="Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.ProvesDevice"/>), starts the Microsoft sign-in for that device at once instead (<see cref="Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync"/>).
+     /// </summary>
+     internal static async Task EntryAsync(HttpContext context, PanelSessions sessions)
+     {
+@@ -91,7 +91,8 @@ internal static async Task EntryAsync(HttpContext context, PanelSessions session
+         string? device = One(form, "device");
+         if ((token is { Length: 0 } || !form.ContainsKey("token"))
+             && Oxpd1CallbackCredentials.IsDeviceKey(device)
+-            && context.RequestServices.GetRequiredService<PanelDevices>().TryGet(device!, out _))
++            && context.RequestServices.GetRequiredService<PanelDevices>().TryGet(device!, out PanelDevice? held)
++            && Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.ProvesDevice(held, One(form, "panelkey")))
+         {
+             await Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync(context, context.RequestServices.GetRequiredService<Datasec.Suite.Server.Oxpd1.PanelSignInFlow>(), context.RequestServices.GetRequiredService<TimeProvider>(), device!);
+             return;
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 0e65f57..3a40c7d 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -247,15 +247,19 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   page SignInAgain. Then a panel session is made and the answer is `303` to `/panel/apps` with
+   `Set-Cookie: __Host-dspanel=<id>; Path=/; Secure; HttpOnly; SameSite=Strict`. The device key is the device's serial.
+ - The sign-in on open (`Oxpd1/PanelSignIn.cs`): a `POST /panel/entry` whose form holds no `token`, or one empty
+-  `token`, with a `device` of the device-key rule that the device table holds, starts a Microsoft sign-in for that
+-  device at once: at most 6 starts per caller in 60 seconds (else `429` TryLater), at most 32 held for 10 minutes
++  `token`, with a `device` of the device-key rule that the device table holds, and exactly one `panelkey` of 43
++  base64url characters whose SHA-256 is that device's `PanelKeySha256` (the device table, below), starts a Microsoft
++  sign-in for that device at once (a device with no `PanelKeySha256` has no sign-in on open, and a form without its
++  key takes the `400` SignInAgain above, with nothing started): at most 6 starts per caller in 60 seconds (else `429` TryLater), at most 32 held for 10 minutes
+   (else `503` TryLater), then `302` to the sign-in page with
+   `Set-Cookie: __Host-dssignin=<binder>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600` and no body. The
+   callback's one address serves both starts: a state this start made needs that cookie's binder, then the code is
+   redeemed once, the user is signed into the broker for 330 seconds under the device and a new `panel-` session id, a
+   panel session is made, and the answer is `200` with a fixed page that moves the browser to `/panel/apps` with the
+-  panel's cookie; any other ending is `403` SignInAgain, and a full table `503` TryLater. This signs in the panel, not
+-  the device: the device's own sign-in stays the agent's. How a device expands an empty token, follows the redirect
++  panel's cookie; any other ending is `403` SignInAgain, and a full table `503` TryLater. It signs in the panel and the
++  broker, not the device's own sign-in; but the broker holds ONE session per device, so a finished sign-in on open
++  ENDS the device's live broker session (the agent's sign-in, and the panel session built on its token), as a new
++  sign-in at the printer does. How a device expands an empty token, follows the redirect
+   and keeps the cookie is UNMEASURED.
+ - The panel sessions (`Panel/PanelSessions.cs`) live in memory under one lock: at most 64 (`503` TryLater at the bound,
+   nothing made), each dropped after 330 seconds idle (the broker session's own idle time), swept at every lookup. A
+@@ -531,6 +535,7 @@ The device table (`Panel/PanelDevices.cs`) is read from configuration at build.
+ | `Suite:Devices:<i>:PrinterUri` | an absolute `ipps` or `https` address with no user information, query or fragment, with a port of 1 or more, whose host is the entry's `Host`. An `ipps` address names its port (for example `ipps://<host>:631/ipp/print`): without one it has none, and the printer transport refuses every print to it. |
+ | `Suite:Devices:<i>:AdminPasswordSecret` | the NAME of the secret that holds the device's admin password (the secret store's name rule). |
+ | `Suite:Devices:<i>:PanelProfile` | optional: exactly `Compact`, `Standard` or `Large` (that case, no space, number or list); absent or empty is `Standard`. The profile the device's OneDrive pages are drawn at. It is read from the table, written when the device is enrolled, because no OXPd 1.x interface reports a panel's size. |
++| `Suite:Devices:<i>:PanelKeySha256` | optional: 64 hexadecimal characters, the SHA-256 of the device's panel key (32 random bytes, base64url, 43 characters), never the key; absent or empty is none, and the device then has no sign-in on open. The key itself is written only into the device's home-screen button string (`panelkey=`). |
+ 
+ The admin password is never in configuration: it is read from the secret store, by that name, at each device call, and
+ the store's value is disposed at once. An entry that breaks a rule, or a serial given twice, refuses the build with a
+@@ -644,6 +649,16 @@ verb: the agent is removed by its id with another tool, and the stored hash then
+   in `Oxpd1/SignInRoutes.cs` (its HTTPS test and its one-header-line test) as conditions a request controls: the same
+   unbound start as (c). The two alerts are closed as won't fix; their results stay in the analysis while a
+   context is not bound to its device.
++- The sign-in on open is bound to its device by a STATIC key: the device's panel key is the same at every press, so
++  whoever holds it (from the device's button record, which its admin password reads, or from a copy of the key) can
++  start a sign-in for that device from any host that reaches this one, and its finished sign-in ends the device's
++  live broker session. A key cannot be used once only: the device posts the button's string as written, and only
++  HP's macros in it change. The connection address is no proof here: behind the site connector every request
++  reaches this host from the connector's own address (`deploy/azure/site/azbridge/server.azbridge.yml` passes each
++  stream to `127.0.0.1`), so the per-caller bound of the sign-in starts counts every printer behind it as ONE caller
++  (6 starts a minute in all). The panel's 32 held starts leave the agent's sign-in room only at Entra's default
++  bounds (`MaxPending` 64, `PendingLifetime` 10 minutes), which this host never changes; with `PendingLifetime`
++  above 10 minutes or `MaxPending` below 64 the agent's start could meet a full Entra table.
+ - The sign-in flow and the start table live in memory: a restart drops every started sign-in (the user starts again),
+   and two server processes behind one address do not share them.
+ - Request logging of the framework's hosting category (`Microsoft.AspNetCore.Hosting.Diagnostics`) is off (`None`),
+diff --git a/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs b/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs
+index 97ac64b..15119e5 100644
+--- a/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs
+@@ -7,15 +7,18 @@
+ using System.Text;
+ using System.Text.RegularExpressions;
+ using Datasec.Suite.Panel;
++using Datasec.Suite.Server.Composition;
+ using Datasec.Suite.Server.Oxpd1;
+ using Datasec.Suite.Server.Panel;
++using Datasec.Suite.Sessions;
++using Microsoft.Extensions.Configuration;
+ using Microsoft.Extensions.DependencyInjection;
+ 
+ namespace Datasec.Suite.Server.Tests;
+ 
+ /// <summary>
+-/// The cells of the sign-in on open (SO01 to SO11): the entry's POST with no token, or one empty token, for a device
+-/// the table holds starts the Microsoft sign-in at once, and the callback's panel branch opens the panel session. Every
++/// The cells of the sign-in on open (SO01 to SO15): the entry's POST with no token, or one empty token, for a device
++/// the table holds, with that device's panel key, starts the Microsoft sign-in at once, and the callback's panel branch opens the panel session. Every
+ /// request a cell sends as the printer is this class's ASSUMPTION of the printer's shape (a POST of the button's form
+ /// with no OXPd header, no cookie but the one the host set, each Location and link followed as a browser follows it);
+ /// how a printer really expands an empty token, follows a redirect and keeps a cookie is UNMEASURED. Every Microsoft
+@@ -38,7 +41,16 @@ public sealed class SignInOnOpenCellTests
+ 
+     private static readonly Regex PageLink = new("href=\"([^\"]+)\"", RegexOptions.CultureInvariant);
+ 
+-    /// <summary>The ONE device of the cells' table: synthetic values of the table's rules.</summary>
++    /// <summary>The synthetic panel key of the cells' device: 43 base64url characters, letters and digits only.</summary>
++    private const string PanelKey = "SYNTHETICpanelkey00000000000000000000000001";
++
++    /// <summary>The synthetic panel key of the second device (SO12, SO13).</summary>
++    private const string OtherPanelKey = "SYNTHETICpanelkey00000000000000000000000002";
++
++    /// <summary>The serial of the second device (SO12, SO13): of the device-key rule, synthetic.</summary>
++    private const string OtherDevice = "SYNTHETIC-device-0003";
++
++    /// <summary>The ONE device of the cells' table: synthetic values of the table's rules, with its panel key's hash.</summary>
+     private static readonly string[] Device =
+     [
+         "--Suite:Devices:0:Serial=" + SignInValues.DeviceKey,
+@@ -46,11 +58,12 @@ public sealed class SignInOnOpenCellTests
+         "--Suite:Devices:0:CertificateSha256=" + new string('a', 64),
+         "--Suite:Devices:0:PrinterUri=ipps://127.0.0.1:631/ipp/print",
+         "--Suite:Devices:0:AdminPasswordSecret=devices/synthetic-0001/admin",
++        "--Suite:Devices:0:PanelKeySha256=" + HashOf(PanelKey),
+     ];
+ 
+     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+ 
+-    private static string Empty => "token=&device=" + SignInValues.DeviceKey;
++    private static string Empty => "token=&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey;
+ 
+     [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
+     [InlineData("absent")]
+@@ -59,7 +72,7 @@ public async Task SO01_an_entry_with_no_token_for_a_held_device_starts_the_sign_
+     {
+         await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
+         using HttpClient client = Browser(rig);
+-        using HttpResponseMessage answer = await EntryAsync(rig, client, shape == "absent" ? "device=" + SignInValues.DeviceKey : Empty);
++        using HttpResponseMessage answer = await EntryAsync(rig, client, shape == "absent" ? "device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey : Empty);
+ 
+         Assert.Equal(HttpStatusCode.Found, answer.StatusCode);
+         Uri location = answer.Headers.Location ?? throw new InvalidOperationException("no Location");
+@@ -193,11 +206,11 @@ public async Task SO05_an_entry_outside_the_start_rule_takes_the_landed_refusal(
+         using HttpClient client = Browser(rig);
+         string form = shape switch
+         {
+-            "unknowndevice" => "token=&device=SYNTHETIC-device-0002",
+-            "devicecolon" => "token=&device=" + Uri.EscapeDataString("SYNTHETIC:panel"),
+-            "nodevice" => "token=",
+-            "twotokens" => "token=&token=&device=" + SignInValues.DeviceKey,
+-            _ => "token=" + new string('A', 6145) + "&device=" + SignInValues.DeviceKey,
++            "unknowndevice" => "token=&device=SYNTHETIC-device-0002" + "&panelkey=" + PanelKey,
++            "devicecolon" => "token=&device=" + Uri.EscapeDataString("SYNTHETIC:panel") + "&panelkey=" + PanelKey,
++            "nodevice" => "token=" + "&panelkey=" + PanelKey,
++            "twotokens" => "token=&token=&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey,
++            _ => "token=" + new string('A', 6145) + "&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey,
+         };
+ 
+         using HttpResponseMessage answer = await EntryAsync(rig, client, form);
+@@ -212,7 +225,7 @@ public async Task SO06_a_given_token_the_broker_refuses_takes_the_landed_refusal
+     {
+         await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
+         using HttpClient client = Browser(rig);
+-        using HttpResponseMessage answer = await EntryAsync(rig, client, "token=SYNTHETICnotasession&device=" + SignInValues.DeviceKey);
++        using HttpResponseMessage answer = await EntryAsync(rig, client, "token=SYNTHETICnotasession&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey);
+         Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
+         Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
+         Assert.Equal(0, Panel(rig).Count);
+@@ -312,6 +325,159 @@ public async Task SO11_a_start_past_its_lifetime_is_gone()
+         Assert.Equal(0, rig.Entra.Requests);
+     }
+ 
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nokey")]
++    [InlineData("emptykey")]
++    [InlineData("devicewithnokey")]
++    public async Task SO12_an_entry_without_the_devices_panel_key_starts_nothing_and_the_agent_session_stays(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: [.. Device, .. SecondDevice(withKey: false)]);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        string form = shape switch
++        {
++            "nokey" => "token=&device=" + SignInValues.DeviceKey,
++            "emptykey" => "token=&device=" + SignInValues.DeviceKey + "&panelkey=",
++            _ => "token=&device=" + OtherDevice + "&panelkey=" + PanelKey,
++        };
++
++        using HttpResponseMessage answer = await EntryAsync(rig, client, form);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Entra.Requests);
++        await AgentLivesAsync(rig);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("otherdevicekey")]
++    [InlineData("onecharacter")]
++    [InlineData("twokeys")]
++    [InlineData("key42")]
++    public async Task SO13_another_devices_key_an_altered_key_two_keys_or_a_short_key_start_nothing(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: [.. Device, .. SecondDevice(withKey: true)]);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        string device = "token=&device=" + SignInValues.DeviceKey;
++        string form = shape switch
++        {
++            "otherdevicekey" => device + "&panelkey=" + OtherPanelKey,
++            "onecharacter" => device + "&panelkey=" + PanelKey[..^1] + (PanelKey[^1] == '1' ? '2' : '1'),
++            "twokeys" => device + "&panelkey=" + PanelKey + "&panelkey=" + PanelKey,
++            _ => device + "&panelkey=" + PanelKey[..42],
++        };
++
++        using HttpResponseMessage answer = await EntryAsync(rig, client, form);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Entra.Requests);
++        await AgentLivesAsync(rig);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO14_the_right_key_signs_in_and_ends_the_devices_live_agent_session()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client);
++        string query = Redeem(state);
++        string cookie = BinderText + "=" + binder;
++
++        using (HttpResponseMessage answer = await CallbackAsync(rig, client, query, cookie))
++        {
++            Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++            Assert.Equal(Encoding.UTF8.GetBytes(PanelSignInRoutes.ContinuePage), await answer.Content.ReadAsByteArrayAsync(Ct));
++        }
++
++        Assert.Equal(1, Sessions(rig).Count);
++        await Assert.ThrowsAsync<TokenBrokerException>(() => rig.Broker.GetTokenAsync(SignInRig.KeyOf(SignInValues.Context(1)), Ct));
++
++        using HttpResponseMessage again = await CallbackAsync(rig, client, query, cookie);
++        Assert.NotEqual(HttpStatusCode.OK, again.StatusCode);
++        Assert.Equal(1, Sessions(rig).Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("hex63")]
++    [InlineData("nothex")]
++    [InlineData("empty")]
++    [InlineData("absent")]
++    public Task SO15_the_device_table_takes_a_64_hex_panel_key_hash_or_none_and_refuses_any_other_by_its_key(string shape)
++    {
++        var values = new Dictionary<string, string?>
++        {
++            ["Suite:Devices:0:Serial"] = SignInValues.DeviceKey,
++            ["Suite:Devices:0:Host"] = "127.0.0.1",
++            ["Suite:Devices:0:CertificateSha256"] = new string('a', 64),
++            ["Suite:Devices:0:PrinterUri"] = "ipps://127.0.0.1:631/ipp/print",
++            ["Suite:Devices:0:AdminPasswordSecret"] = "devices/synthetic-0001/admin",
++        };
++        string planted = shape == "hex63" ? new string('c', 63) : new string('c', 63) + "x";
++        if (shape is "hex63" or "nothex")
++        {
++            values["Suite:Devices:0:PanelKeySha256"] = planted;
++        }
++        else if (shape == "empty")
++        {
++            values["Suite:Devices:0:PanelKeySha256"] = string.Empty;
++        }
++
++        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
++        if (shape is "empty" or "absent")
++        {
++            Assert.True(PanelDevices.Read(configuration).TryGet(SignInValues.DeviceKey, out PanelDevice? device));
++            Assert.Null(device.PanelKeySha256);
++            return Task.CompletedTask;
++        }
++
++        SuiteHostException refused = Assert.Throws<SuiteHostException>(() => PanelDevices.Read(configuration));
++        Assert.Equal(SuiteHostFailure.InvalidOptions, refused.Kind);
++        Assert.Equal("Suite:Devices:0:PanelKeySha256", refused.Setting);
++        Assert.Contains("Suite:Devices:0:PanelKeySha256", refused.Message, StringComparison.Ordinal);
++        Assert.DoesNotContain("ccc", refused.Message, StringComparison.Ordinal);
++        return Task.CompletedTask;
++    }
++
++    /// <summary>The SHA-256 of a synthetic key as the device table holds it: 64 hexadecimal characters.</summary>
++    private static string HashOf(string key) => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(key)));
++
++    /// <summary>A second table device (SO12, SO13): synthetic values of the table's rules, with its own key's hash or none.</summary>
++    private static string[] SecondDevice(bool withKey)
++    {
++        var entry = new List<string>
++        {
++            "--Suite:Devices:1:Serial=" + OtherDevice,
++            "--Suite:Devices:1:Host=127.0.0.1",
++            "--Suite:Devices:1:CertificateSha256=" + new string('b', 64),
++            "--Suite:Devices:1:PrinterUri=ipps://127.0.0.1:631/ipp/print",
++            "--Suite:Devices:1:AdminPasswordSecret=devices/synthetic-0003/admin",
++        };
++        if (withKey)
++        {
++            entry.Add("--Suite:Devices:1:PanelKeySha256=" + HashOf(OtherPanelKey));
++        }
++
++        return entry.ToArray();
++    }
++
++    /// <summary>A live agent session on the cells' device, keyed as the agent's sign-in keys it (a context of the device), from a synthetic grant.</summary>
++    private static void AgentSession(SignInRig rig)
++    {
++        using var grant = new TokenGrant(Encoding.ASCII.GetBytes(SignInValues.Access), Encoding.ASCII.GetBytes(SignInValues.Refresh), SignInValues.ObjectId, rig.Clock.GetUtcNow().AddHours(10));
++        SignInResult result = rig.Broker.SignIn(SignInRig.KeyOf(SignInValues.Context(1)), SignInValues.ObjectId, TimeSpan.FromSeconds(330), grant);
++        Assert.NotNull(result.Handle);
++    }
++
++    /// <summary>The agent session of <see cref="AgentSession"/> still gives its token (the token disposed at once).</summary>
++    private static async Task AgentLivesAsync(SignInRig rig)
++    {
++        using AccessToken token = await rig.Broker.GetTokenAsync(SignInRig.KeyOf(SignInValues.Context(1)), Ct);
++        Assert.NotNull(token);
++    }
++
+     private static PanelSignInFlow Panel(SignInRig rig) => rig.App.Services.GetRequiredService<PanelSignInFlow>();
+ 
+     private static PanelSessions Sessions(SignInRig rig) => rig.App.Services.GetRequiredService<PanelSessions>();

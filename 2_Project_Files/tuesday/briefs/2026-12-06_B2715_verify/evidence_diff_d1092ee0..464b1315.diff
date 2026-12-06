@@ -1,0 +1,1272 @@
+diff --git a/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs b/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs
+new file mode 100644
+index 0000000..2a54720
+--- /dev/null
++++ b/src/Datasec.Suite.Server/Oxpd1/PanelSignIn.cs
+@@ -0,0 +1,464 @@
++using System.Buffers.Text;
++using System.Diagnostics.CodeAnalysis;
++using System.Runtime.CompilerServices;
++using System.Security.Cryptography;
++using System.Text;
++using Datasec.Suite.Identity.Entra;
++using Datasec.Suite.Panel;
++using Datasec.Suite.Server.Composition;
++using Datasec.Suite.Server.Panel;
++using Datasec.Suite.Sessions;
++using Microsoft.Extensions.Primitives;
++
++namespace Datasec.Suite.Server.Oxpd1;
++
++/// <summary>The panel's start table holds <see cref="PanelSignInFlow.MaxStarts"/> starts: no sign-in is started.</summary>
++internal sealed class PanelSignInFull : Exception
++{
++    internal PanelSignInFull()
++        : base("Too many panel sign-ins are held.")
++    {
++    }
++}
++
++/// <summary>
++/// The Microsoft sign-ins the panel's entry starts by itself, held in memory under ONE lock: for each started sign-in
++/// its state, the device it was started for, its binder (32 random bytes, base64url, 43 characters, which the browser
++/// carries back in a host-only cookie) and its start time. At most <see cref="MaxStarts"/> at once (half the Entra
++/// sign-in's default bound of pending sign-ins, so the agent's own sign-in has room while the host leaves Entra's bounds
++/// at their defaults, as it does), each for at most
++/// <see cref="Lifetime"/> from its start (the Entra sign-in's default lifetime of a pending sign-in). Expired entries
++/// are swept at every call. A restart drops every entry (the user starts again). Nothing here prints a state, a binder
++/// or a device.
++/// </summary>
++internal sealed class PanelSignInFlow
++{
++    /// <summary>The most starts held at once.</summary>
++    internal const int MaxStarts = 32;
++
++    /// <summary>The longest a start is held.</summary>
++    internal static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
++
++    private readonly Lock _sync = new();
++    private readonly Dictionary<string, Entry> _starts = new(StringComparer.Ordinal);
++    private readonly Func<EntraSignIn> _signIn;
++    private readonly TimeProvider _time;
++
++    /// <param name="signIn">The host's Entra sign-in, resolved at the first start (so the host starts without its settings).</param>
++    /// <param name="time">The clock of the lifetime.</param>
++    internal PanelSignInFlow(Func<EntraSignIn> signIn, TimeProvider time)
++    {
++        ArgumentNullException.ThrowIfNull(signIn);
++        ArgumentNullException.ThrowIfNull(time);
++        _signIn = signIn;
++        _time = time;
++    }
++
++    /// <summary>The number of starts held, after a sweep.</summary>
++    internal int Count
++    {
++        get
++        {
++            lock (_sync)
++            {
++                Sweep();
++                return _starts.Count;
++            }
++        }
++    }
++
++    /// <summary>
++    /// Starts a sign-in for a device: the sign-in page address, its state and a new binder. Throws
++    /// <see cref="PanelSignInFull"/> when <see cref="MaxStarts"/> starts are held, and what the Entra sign-in throws (its
++    /// <see cref="EntraException"/>, or the host's refusal of a setting); in each case nothing is kept.
++    /// </summary>
++    internal (SignInStart Start, string Binder) Start(string device)
++    {
++        ArgumentNullException.ThrowIfNull(device);
++        EntraSignIn signIn = _signIn();
++        lock (_sync)
++        {
++            Sweep();
++            if (_starts.Count >= MaxStarts)
++            {
++                throw new PanelSignInFull();
++            }
++
++            SignInStart start = signIn.Begin(null);
++            string binder = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
++            _starts[start.State] = new Entry(device, binder, _time.GetTimestamp());
++            return (start, binder);
++        }
++    }
++
++    /// <summary>True only for a state this table started and still holds.</summary>
++    internal bool Holds(string state)
++    {
++        ArgumentNullException.ThrowIfNull(state);
++        lock (_sync)
++        {
++            Sweep();
++            return _starts.ContainsKey(state);
++        }
++    }
++
++    /// <summary>
++    /// Takes a held state: it is removed whatever the binder (one try per state). True, with its device, only when the
++    /// binder is given and its bytes equal the start's (compared in fixed time).
++    /// </summary>
++    internal bool TryTake(string state, string? binder, [MaybeNullWhen(false)] out string device)
++    {
++        ArgumentNullException.ThrowIfNull(state);
++        lock (_sync)
++        {
++            Sweep();
++            if (!_starts.Remove(state, out Entry? entry))
++            {
++                device = null;
++                return false;
++            }
++
++            if (binder is null || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(binder), Encoding.ASCII.GetBytes(entry.Binder)))
++            {
++                device = null;
++                return false;
++            }
++
++            device = entry.Device;
++            return true;
++        }
++    }
++
++    /// <summary>A fixed text, never a value.</summary>
++    public override string ToString() => "PanelSignInFlow";
++
++    /// <summary>Drops every expired entry.</summary>
++    private void Sweep()
++    {
++        foreach (KeyValuePair<string, Entry> expired in _starts.Where(e => _time.GetElapsedTime(e.Value.Started) > Lifetime).ToList())
++        {
++            _starts.Remove(expired.Key);
++        }
++    }
++
++    /// <summary>One start: its device, its binder and its start stamp.</summary>
++    private sealed class Entry
++    {
++        internal Entry(string device, string binder, long started)
++        {
++            Device = device;
++            Binder = binder;
++            Started = started;
++        }
++
++        internal string Device { get; }
++
++        internal string Binder { get; }
++
++        internal long Started { get; }
++
++        /// <summary>A fixed mask, never a value.</summary>
++        public override string ToString() => "[panel sign-in entry]";
++    }
++}
++
++/// <summary>
++/// The Microsoft sign-in the panel starts by itself when the app opens. The trigger is the entry's POST
++/// (<c>PanelRoutes.EntryAsync</c>): a form that holds no <c>token</c>, or one empty <c>token</c>, with a <c>device</c>
++/// of the device-key rule that the device table holds, and the device's panel key (<see cref="ProvesDevice"/>), comes to
++/// <see cref="StartAsync"/>, which answers 302 to the
++/// sign-in page at once. The bounds: at most <see cref="Oxpd1SignInRoutes.StartsPerCaller"/> starts per caller in any
++/// <see cref="Oxpd1SignInRoutes.StartWindow"/> (else 429 TryLater) and at most <see cref="PanelSignInFlow.MaxStarts"/>
++/// held (else 503 TryLater). The two cookies: the start sets <see cref="BinderCookie"/> (host-only, Lax, ten minutes),
++/// whose value binds the sign-in to the browser that started it; the end sets the panel's own session cookie (Strict)
++/// and clears the binder. The dispatch: the sign-in's one callback address serves both starts; a request whose one
++/// state this table holds takes the panel branch, every other request goes to the agent's callback unchanged. The panel
++/// branch, in this order: the binder (else 403 SignInAgain, the state spent and the Entra sign-in cancelled, nothing
++/// redeemed); an <c>error</c>, or not exactly one non-empty <c>code</c> (403 SignInAgain, cancelled); the code redeemed
++/// once (an Entra refusal is 403 SignInAgain); the user signed into the broker under the device and a new
++/// <c>panel-</c> session id for the panel's idle time (a broker refusal or no handle is 503 TryLater); a panel session
++/// opened (none at the bound: the broker session is signed out and the answer is 503 TryLater); then 200 with
++/// <see cref="ContinuePage"/>, which moves the browser to the launcher. No Graph call is made. This signs in the panel
++/// and the broker, not the printer's own sign-in; but the broker holds ONE session per device, so a finished sign-in on
++/// open ENDS the device's live broker session (the agent's, and the panel session built on it), as a new sign-in at the
++/// printer does, and only a start that carries the device's panel key comes this far. No value of a request, a user, a
++/// token, a state or a binder reaches a page, a log line or an exception text, and nothing here writes a log line. How
++/// a printer expands an empty token, follows the redirect and keeps the cookie is UNMEASURED.
++/// </summary>
++internal static class PanelSignInRoutes
++{
++    /// <summary>The cookie that binds a started sign-in to the browser that started it: host-only by its prefix.</summary>
++    internal const string BinderCookie = "__Host-dssignin";
++
++    /// <summary>The binder cookie's attributes as the start sets them.</summary>
++    internal const string BinderAttributes = "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600";
++
++    /// <summary>The length of a panel key: 32 random bytes in base64url without padding.</summary>
++    internal const int PanelKeyLength = 43;
++
++    /// <summary>
++    /// The page of a finished panel sign-in: fixed text of this host's own, holding no value. The browser arrives from
++    /// a cross-site redirect, so the next step is a same-site navigation that carries the panel's Strict cookie.
++    /// </summary>
++    internal const string ContinuePage = "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=/panel/apps\"><title>Sign-in</title></head><body><p><a href=\"/panel/apps\">Continue</a></p></body></html>\n";
++
++    /// <summary>The panel's own cookie attributes (the entry's).</summary>
++    private const string PanelCookieAttributes = "; Path=/; Secure; HttpOnly; SameSite=Strict";
++
++    /// <summary>The binder cookie cleared.</summary>
++    private const string BinderCleared = BinderCookie + "=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0";
++
++    /// <summary>The most callers the start table tracks at once: a new caller beyond it is refused as over its limit.</summary>
++    private const int MaxCallers = 1024;
++
++    /// <summary>The longest state the callback reads.</summary>
++    private const int MaxStateLength = 256;
++
++    private static readonly byte[] ContinueBytes = Encoding.UTF8.GetBytes(ContinuePage);
++
++    /// <summary>One start table per flow (so per host), never shared between hosts of one process.</summary>
++    private static readonly ConditionalWeakTable<PanelSignInFlow, StartTable> Starts = new();
++
++    /// <summary>
++    /// The entry's start for a device the table holds (the entry checked HTTPS, the form and the device): the caller
++    /// within its bound (else 429 TryLater), then the flow starts the sign-in (503 TryLater when the flow or the Entra
++    /// sign-in holds its most, or the host refuses a setting; nothing is logged), then 302 to the sign-in page address
++    /// exactly as the Entra sign-in made it, no-store, ONE binder cookie and no body. Any other exception of the start
++    /// is left to the host.
++    /// </summary>
++    internal static async Task StartAsync(HttpContext context, PanelSignInFlow flow, TimeProvider time, string device)
++    {
++        string caller = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
++        if (!Starts.GetValue(flow, _ => new StartTable(time)).TryTake(caller))
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status429TooManyRequests, PanelError.TryLater);
++            return;
++        }
++
++        (SignInStart Start, string Binder) started;
++        try
++        {
++            started = flow.Start(device);
++        }
++        catch (Exception refused) when (refused is PanelSignInFull || (refused is EntraException entra && entra.Reason == EntraError.TooManyPending) || IsHostRefusal(refused))
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status302Found;
++        context.Response.Headers.Location = started.Start.Address.AbsoluteUri;
++        context.Response.Headers.CacheControl = "no-store";
++        context.Response.Headers.SetCookie = BinderCookie + "=" + started.Binder + BinderAttributes;
++    }
++
++    /// <summary>
++    /// True only when the device names a panel key hash and the key is 43 base64url characters whose SHA-256 equals it
++    /// (compared in fixed time): the proof that a start comes from the device's own home-screen button.
++    /// </summary>
++    internal static bool ProvesDevice(PanelDevice device, string? key)
++    {
++        ArgumentNullException.ThrowIfNull(device);
++        if (device.PanelKeySha256 is not string pin || key is not { Length: PanelKeyLength } || !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
++        {
++            return false;
++        }
++
++        return CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.ASCII.GetBytes(key)), Convert.FromHexString(pin));
++    }
++
++    /// <summary>
++    /// GET of the sign-in's callback address: 403 with no body for a request not over HTTPS; a request with exactly one
++    /// state of 1 to 256 printable ASCII characters that the panel's table holds takes the panel branch; every other
++    /// request goes to the agent's callback unchanged.
++    /// </summary>
++    internal static async Task CallbackAsync(HttpContext context, Oxpd1SignInFlow flow, PanelSignInFlow panel, PanelSessions sessions)
++    {
++        if (!context.Request.IsHttps)
++        {
++            context.Response.StatusCode = StatusCodes.Status403Forbidden;
++            return;
++        }
++
++        StringValues states = context.Request.Query["state"];
++        string? state = states.Count == 1 ? states[0] : null;
++        if (IsStateText(state) && panel.Holds(state))
++        {
++            await PanelBranchAsync(context, panel, sessions, state);
++            return;
++        }
++
++        await Oxpd1SignInRoutes.CallbackAsync(context, flow);
++    }
++
++    /// <summary>The panel branch, in the order the class summary gives.</summary>
++    private static async Task PanelBranchAsync(HttpContext context, PanelSignInFlow panel, PanelSessions sessions, string state)
++    {
++        EntraSignIn signIn = context.RequestServices.GetRequiredService<EntraSignIn>();
++        if (!panel.TryTake(state, BinderOf(context), out string? device))
++        {
++            signIn.Cancel(state);
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        IQueryCollection query = context.Request.Query;
++        StringValues codes = query["code"];
++        if (query.ContainsKey("error") || codes.Count != 1 || string.IsNullOrEmpty(codes[0]))
++        {
++            signIn.Cancel(state);
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        EntraUserGrant grant;
++        try
++        {
++            grant = await signIn.CompleteAsync(state, codes[0]!, context.RequestAborted);
++        }
++        catch (EntraException)
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        ITokenBroker broker = context.RequestServices.GetRequiredService<ITokenBroker>();
++        SessionHandle? signedIn;
++        using (grant)
++        using (TokenGrant tokens = grant.ToTokenGrant())
++        {
++            try
++            {
++                SignInResult result = broker.SignIn(new SessionKey(device, SessionPlatform.Oxpd1, "panel-" + Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32))), grant.ObjectId, PanelSessions.IdleTimeout, tokens);
++                signedIn = result.Handle;
++            }
++            catch (TokenBrokerException)
++            {
++                signedIn = null;
++            }
++        }
++
++        if (signedIn is not SessionHandle handle)
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        PanelSession? session = sessions.Open(handle, device);
++        if (session is null)
++        {
++            broker.SignOut(handle, device);
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status503ServiceUnavailable, PanelError.TryLater);
++            return;
++        }
++
++        context.Response.StatusCode = StatusCodes.Status200OK;
++        context.Response.ContentType = "text/html; charset=utf-8";
++        context.Response.Headers.CacheControl = "no-store";
++        context.Response.Headers.XContentTypeOptions = "nosniff";
++        context.Response.Headers.ContentSecurityPolicy = "default-src 'none'";
++        context.Response.Headers.SetCookie = new StringValues([PanelSessions.CookieName + "=" + session.Id + PanelCookieAttributes, BinderCleared]);
++        await context.Response.Body.WriteAsync(ContinueBytes, context.RequestAborted);
++    }
++
++    /// <summary>The binder of exactly one Cookie line holding exactly one binder pair; null otherwise.</summary>
++    private static string? BinderOf(HttpContext context)
++    {
++        StringValues lines = context.Request.Headers.Cookie;
++        if (lines.Count != 1 || lines[0] is not string line)
++        {
++            return null;
++        }
++
++        string? value = null;
++        foreach (string part in line.Split(';'))
++        {
++            string pair = part.Trim();
++            if (pair.StartsWith(BinderCookie + "=", StringComparison.Ordinal))
++            {
++                if (value is not null)
++                {
++                    return null;
++                }
++
++                value = pair[(BinderCookie.Length + 1)..];
++            }
++        }
++
++        return value;
++    }
++
++    /// <summary>True when the exception or one of its inner exceptions is the host's refusal of a setting.</summary>
++    private static bool IsHostRefusal(Exception thrown)
++    {
++        for (Exception? at = thrown; at is not null; at = at.InnerException)
++        {
++            if (at is SuiteHostException)
++            {
++                return true;
++            }
++        }
++
++        return false;
++    }
++
++    /// <summary>1 to 256 printable ASCII characters (a space to a tilde).</summary>
++    private static bool IsStateText([NotNullWhen(true)] string? state) =>
++        state is { Length: >= 1 and <= MaxStateLength } && state.All(c => c is >= ' ' and <= '~');
++
++    /// <summary>
++    /// The starts of each caller in the last <see cref="Oxpd1SignInRoutes.StartWindow"/>, by the host's clock (the form
++    /// of the agent's start table). A caller with no start left counting is forgotten at the next start, and at most
++    /// <see cref="MaxCallers"/> callers are tracked at once (a new caller beyond that is refused).
++    /// </summary>
++    private sealed class StartTable
++    {
++        private readonly Lock _sync = new();
++        private readonly Dictionary<string, Queue<long>> _callers = new(StringComparer.Ordinal);
++        private readonly TimeProvider _time;
++
++        internal StartTable(TimeProvider time)
++        {
++            _time = time;
++        }
++
++        internal bool TryTake(string caller)
++        {
++            lock (_sync)
++            {
++                long now = _time.GetTimestamp();
++                foreach (KeyValuePair<string, Queue<long>> entry in _callers.ToList())
++                {
++                    while (entry.Value.Count > 0 && _time.GetElapsedTime(entry.Value.Peek(), now) >= Oxpd1SignInRoutes.StartWindow)
++                    {
++                        entry.Value.Dequeue();
++                    }
++
++                    if (entry.Value.Count == 0)
++                    {
++                        _callers.Remove(entry.Key);
++                    }
++                }
++
++                if (!_callers.TryGetValue(caller, out Queue<long>? stamps))
++                {
++                    if (_callers.Count >= MaxCallers)
++                    {
++                        return false;
++                    }
++
++                    stamps = new Queue<long>();
++                    _callers[caller] = stamps;
++                }
++
++                if (stamps.Count >= Oxpd1SignInRoutes.StartsPerCaller)
++                {
++                    return false;
++                }
++
++                stamps.Enqueue(now);
++                return true;
++            }
++        }
++    }
++}
+diff --git a/src/Datasec.Suite.Server/Panel/PanelDevices.cs b/src/Datasec.Suite.Server/Panel/PanelDevices.cs
+index 3a44400..c66dd15 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelDevices.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelDevices.cs
+@@ -18,6 +18,12 @@ internal sealed record PanelDevice(string Serial, string Host, int SoapPort, str
+     /// <summary>The panel profile the device's pages are drawn at: the entry's <c>PanelProfile</c>, Standard when it names none.</summary>
+     internal PanelProfile Profile { get; init; } = PanelProfile.Standard;
+ 
++    /// <summary>
++    /// The SHA-256 (64 hexadecimal characters) of the device's panel key, the 43 characters its home-screen button posts
++    /// as <c>panelkey</c>; null when the entry names none, and then the device has no sign-in on open.
++    /// </summary>
++    internal string? PanelKeySha256 { get; init; }
++
+     /// <summary>A fixed text: no address, pin or secret name.</summary>
+     public override string ToString() => "PanelDevice";
+ }
+@@ -76,7 +82,8 @@ internal bool TryGet(string serial, [MaybeNullWhen(false)] out PanelDevice devic
+     /// that case, with no space, number or list; absent or empty is <c>Standard</c>; no OXPd 1.x interface reports a
+     /// panel's size, so the profile is written in the table when the device is enrolled). The port rule is the printer
+     /// transport's own: an <c>ipps</c> address without a port has none (.NET knows no default port for <c>ipps</c>), and
+-    /// the transport refuses every print to it, so the table refuses it.
++    /// the transport refuses every print to it, so the table refuses it. <c>PanelKeySha256</c> is optional: 64
++    /// hexadecimal characters (the SHA-256 of the device's panel key, never the key); absent or empty is none.
+     /// </summary>
+     internal static PanelDevices Read(IConfiguration configuration)
+     {
+@@ -141,7 +148,13 @@ internal static PanelDevices Read(IConfiguration configuration)
+                 throw new SuiteHostException(SuiteHostFailure.InvalidOptions, entry.Path + ":PanelProfile");
+             }
+ 
+-            if (!table.TryAdd(serial, new PanelDevice(serial, host, soapPort, pin, printer, secret) { Profile = profile }))
++            string? panelKey = entry["PanelKeySha256"];
++            if (panelKey is { Length: > 0 } && !IsPin(panelKey))
++            {
++                throw new SuiteHostException(SuiteHostFailure.InvalidOptions, entry.Path + ":PanelKeySha256");
++            }
++
++            if (!table.TryAdd(serial, new PanelDevice(serial, host, soapPort, pin, printer, secret) { Profile = profile, PanelKeySha256 = panelKey is { Length: > 0 } ? panelKey : null }))
+             {
+                 throw new SuiteHostException(SuiteHostFailure.InvalidOptions, serialKey);
+             }
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+index 488dd32..ef636d9 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -64,6 +64,7 @@ internal static class PanelRoutes
+     /// exactly one <c>token</c> of 1 to 6144 characters and exactly one <c>device</c> of the device-key rule (else 400).
+     /// Each of these three refusals draws the error page (415 and 413 General, 400 SignInAgain). The broker must give the token's session on that device (else 403 SignInAgain); then a panel session is made (503
+     /// TryLater at the bound) and the answer is 303 to the launcher with the host-only cookie.
++    /// A form that holds no <c>token</c>, or one empty <c>token</c>, with a <c>device</c> of the device-key rule that the device table holds, and exactly one <c>panelkey</c> that proves that device (<see cref="Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.ProvesDevice"/>), starts the Microsoft sign-in for that device at once instead (<see cref="Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync"/>).
+     /// </summary>
+     internal static async Task EntryAsync(HttpContext context, PanelSessions sessions)
+     {
+@@ -88,6 +89,15 @@ internal static async Task EntryAsync(HttpContext context, PanelSessions session
+ 
+         string? token = One(form, "token");
+         string? device = One(form, "device");
++        if ((token is { Length: 0 } || !form.ContainsKey("token"))
++            && Oxpd1CallbackCredentials.IsDeviceKey(device)
++            && context.RequestServices.GetRequiredService<PanelDevices>().TryGet(device!, out PanelDevice? held)
++            && Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.ProvesDevice(held, One(form, "panelkey")))
++        {
++            await Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.StartAsync(context, context.RequestServices.GetRequiredService<Datasec.Suite.Server.Oxpd1.PanelSignInFlow>(), context.RequestServices.GetRequiredService<TimeProvider>(), device!);
++            return;
++        }
++
+         if (token is null || token.Length is < 1 or > MaxTokenLength || !Oxpd1CallbackCredentials.IsDeviceKey(device))
+         {
+             await ErrorAsync(context, StatusCodes.Status400BadRequest, PanelError.SignInAgain);
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index a08b341..3a40c7d 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -27,8 +27,8 @@ address only (UNMEASURED on a device).
+ | `POST /oxpd2/devices/{serial}/notifications` | A printer's solution notifications, `ntAuthCode` among them (`NotificationEndpoint.cs`) (not in the OXPd 1.x edition). |
+ | `POST /oxpd1/agents/authentication` | The OXPd 1.x authentication agent's three calls (`Oxpd1/AgentRoute.cs`; below). |
+ | `GET /oxpd1/signin` | The OXPd 1.x prompt page: starts a Microsoft sign-in for the device's authentication context (`Oxpd1/SignInRoutes.cs`; below). |
+-| `GET /oxpd1/signin/callback` | The sign-in's redirect back: redeems the code once and reads the user (`Oxpd1/SignInRoutes.cs`; below). |
+-| `POST /panel/entry` | The panel's entry: the button's posted token and device, proved against the broker, make a panel session and its cookie (`Panel/PanelRoutes.cs`; below). |
++| `GET /oxpd1/signin/callback` | The sign-in's redirect back: redeems the code once and reads the user (`Oxpd1/SignInRoutes.cs`; below); a state the panel's own start made goes to the panel's branch (`Oxpd1/PanelSignIn.cs`; below). |
++| `POST /panel/entry` | The panel's entry: the button's posted token and device, proved against the broker, make a panel session and its cookie; with no token, for a device the table holds, it starts the Microsoft sign-in at once (`Panel/PanelRoutes.cs`, `Oxpd1/PanelSignIn.cs`; below). |
+ | `GET /panel/entry` | The sign-in prompt page (`SignInPromptPage`): Microsoft sign-in only, at Standard (below). |
+ | `GET /panel/hub/sign-in` | The same sign-in prompt page: Microsoft sign-in only, at Standard (below). |
+ | `GET /panel/hub/microsoft` | `503` with the error page General: the Microsoft step is drawn, not live (below). |
+@@ -246,6 +246,21 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   device (`ITokenBroker.GetTokenAsync(SessionHandle, device)`; the token is disposed at once), else `403` with the error
+   page SignInAgain. Then a panel session is made and the answer is `303` to `/panel/apps` with
+   `Set-Cookie: __Host-dspanel=<id>; Path=/; Secure; HttpOnly; SameSite=Strict`. The device key is the device's serial.
++- The sign-in on open (`Oxpd1/PanelSignIn.cs`): a `POST /panel/entry` whose form holds no `token`, or one empty
++  `token`, with a `device` of the device-key rule that the device table holds, and exactly one `panelkey` of 43
++  base64url characters whose SHA-256 is that device's `PanelKeySha256` (the device table, below), starts a Microsoft
++  sign-in for that device at once (a device with no `PanelKeySha256` has no sign-in on open, and a form without its
++  key takes the `400` SignInAgain above, with nothing started): at most 6 starts per caller in 60 seconds (else `429` TryLater), at most 32 held for 10 minutes
++  (else `503` TryLater), then `302` to the sign-in page with
++  `Set-Cookie: __Host-dssignin=<binder>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600` and no body. The
++  callback's one address serves both starts: a state this start made needs that cookie's binder, then the code is
++  redeemed once, the user is signed into the broker for 330 seconds under the device and a new `panel-` session id, a
++  panel session is made, and the answer is `200` with a fixed page that moves the browser to `/panel/apps` with the
++  panel's cookie; any other ending is `403` SignInAgain, and a full table `503` TryLater. It signs in the panel and the
++  broker, not the device's own sign-in; but the broker holds ONE session per device, so a finished sign-in on open
++  ENDS the device's live broker session (the agent's sign-in, and the panel session built on its token), as a new
++  sign-in at the printer does. How a device expands an empty token, follows the redirect
++  and keeps the cookie is UNMEASURED.
+ - The panel sessions (`Panel/PanelSessions.cs`) live in memory under one lock: at most 64 (`503` TryLater at the bound,
+   nothing made), each dropped after 330 seconds idle (the broker session's own idle time), swept at every lookup. A
+   session's id is 32 random bytes (base64url, 43 characters); its form key is another 32. Every page but the two assets
+@@ -520,6 +535,7 @@ The device table (`Panel/PanelDevices.cs`) is read from configuration at build.
+ | `Suite:Devices:<i>:PrinterUri` | an absolute `ipps` or `https` address with no user information, query or fragment, with a port of 1 or more, whose host is the entry's `Host`. An `ipps` address names its port (for example `ipps://<host>:631/ipp/print`): without one it has none, and the printer transport refuses every print to it. |
+ | `Suite:Devices:<i>:AdminPasswordSecret` | the NAME of the secret that holds the device's admin password (the secret store's name rule). |
+ | `Suite:Devices:<i>:PanelProfile` | optional: exactly `Compact`, `Standard` or `Large` (that case, no space, number or list); absent or empty is `Standard`. The profile the device's OneDrive pages are drawn at. It is read from the table, written when the device is enrolled, because no OXPd 1.x interface reports a panel's size. |
++| `Suite:Devices:<i>:PanelKeySha256` | optional: 64 hexadecimal characters, the SHA-256 of the device's panel key (32 random bytes, base64url, 43 characters), never the key; absent or empty is none, and the device then has no sign-in on open. The key itself is written only into the device's home-screen button string (`panelkey=`). |
+ 
+ The admin password is never in configuration: it is read from the secret store, by that name, at each device call, and
+ the store's value is disposed at once. An entry that breaks a rule, or a serial given twice, refuses the build with a
+@@ -633,6 +649,16 @@ verb: the agent is removed by its id with another tool, and the stored hash then
+   in `Oxpd1/SignInRoutes.cs` (its HTTPS test and its one-header-line test) as conditions a request controls: the same
+   unbound start as (c). The two alerts are closed as won't fix; their results stay in the analysis while a
+   context is not bound to its device.
++- The sign-in on open is bound to its device by a STATIC key: the device's panel key is the same at every press, so
++  whoever holds it (from the device's button record, which its admin password reads, or from a copy of the key) can
++  start a sign-in for that device from any host that reaches this one, and its finished sign-in ends the device's
++  live broker session. A key cannot be used once only: the device posts the button's string as written, and only
++  HP's macros in it change. The connection address is no proof here: behind the site connector every request
++  reaches this host from the connector's own address (`deploy/azure/site/azbridge/server.azbridge.yml` passes each
++  stream to `127.0.0.1`), so the per-caller bound of the sign-in starts counts every printer behind it as ONE caller
++  (6 starts a minute in all). The panel's 32 held starts leave the agent's sign-in room only at Entra's default
++  bounds (`MaxPending` 64, `PendingLifetime` 10 minutes), which this host never changes; with `PendingLifetime`
++  above 10 minutes or `MaxPending` below 64 the agent's start could meet a full Entra table.
+ - The sign-in flow and the start table live in memory: a restart drops every started sign-in (the user starts again),
+   and two server processes behind one address do not share them.
+ - Request logging of the framework's hosting category (`Microsoft.AspNetCore.Hosting.Diagnostics`) is off (`None`),
+diff --git a/src/Datasec.Suite.Server/ServerHost.cs b/src/Datasec.Suite.Server/ServerHost.cs
+index c49ac6a..3b6448a 100644
+--- a/src/Datasec.Suite.Server/ServerHost.cs
++++ b/src/Datasec.Suite.Server/ServerHost.cs
+@@ -101,6 +101,7 @@ internal static WebApplication Build(string[] args, Action<IServiceCollection>?
+         builder.Services.AddSingleton(new Oxpd1AgentHostOptions());
+         builder.Services.AddSingleton(services => new Oxpd1CallbackCredentials(new SecretStoreCallbackHashStore(() => services.GetRequiredService<ISecretStore>())));
+         builder.Services.AddSingleton(services => new Oxpd1SignInFlow(() => services.GetRequiredService<EntraSignIn>(), services.GetRequiredService<TimeProvider>()));
++        builder.Services.AddSingleton(services => new PanelSignInFlow(() => services.GetRequiredService<EntraSignIn>(), services.GetRequiredService<TimeProvider>()));
+         builder.Services.AddSingleton(services => new Oxpd1CheckedAgentEndpoint(
+             services.GetRequiredService<Oxpd1CallbackCredentials>(),
+             device => new BoundedAgentHandler(
+@@ -192,7 +193,7 @@ internal static WebApplication Build(string[] args, Action<IServiceCollection>?
+ #endif
+         app.MapPost(Oxpd1AgentRoute.Path, Oxpd1AgentRoute.HandleAsync);
+         app.MapGet(Oxpd1SignInRoutes.StartPath, Oxpd1SignInRoutes.StartAsync);
+-        app.MapGet(Oxpd1SignInRoutes.CallbackPath, Oxpd1SignInRoutes.CallbackAsync);
++        app.MapGet(Oxpd1SignInRoutes.CallbackPath, PanelSignInRoutes.CallbackAsync);
+         app.MapPost(PanelRoutes.EntryPath, PanelRoutes.EntryAsync);
+         app.MapGet(PanelRoutes.EntryPath, PanelRoutes.EntryPageAsync);
+         app.MapGet(HubPaths.Prompt, PanelRoutes.EntryPageAsync);
+diff --git a/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs b/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs
+new file mode 100644
+index 0000000..15119e5
+--- /dev/null
++++ b/tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs
+@@ -0,0 +1,643 @@
++using System.Globalization;
++using System.Net;
++using System.Net.Http.Headers;
++using System.Net.Security;
++using System.Net.Sockets;
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.RegularExpressions;
++using Datasec.Suite.Panel;
++using Datasec.Suite.Server.Composition;
++using Datasec.Suite.Server.Oxpd1;
++using Datasec.Suite.Server.Panel;
++using Datasec.Suite.Sessions;
++using Microsoft.Extensions.Configuration;
++using Microsoft.Extensions.DependencyInjection;
++
++namespace Datasec.Suite.Server.Tests;
++
++/// <summary>
++/// The cells of the sign-in on open (SO01 to SO15): the entry's POST with no token, or one empty token, for a device
++/// the table holds, with that device's panel key, starts the Microsoft sign-in at once, and the callback's panel branch opens the panel session. Every
++/// request a cell sends as the printer is this class's ASSUMPTION of the printer's shape (a POST of the button's form
++/// with no OXPd header, no cookie but the one the host set, each Location and link followed as a browser follows it);
++/// how a printer really expands an empty token, follows a redirect and keeps a cookie is UNMEASURED. Every Microsoft
++/// answer is a fake's (FakeEntra, FakeGraph), an ASSUMPTION of the cell that scripts it. Every serial, address, pin,
++/// secret name, code, state, token and binder is synthetic and made in the test.
++/// </summary>
++public sealed class SignInOnOpenCellTests
++{
++    private const string FormType = "application/x-www-form-urlencoded";
++
++    private const string BinderText = "__Host-dssignin";
++
++    private const string BinderAttributesText = "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600";
++
++    private const string BinderClearedText = "__Host-dssignin=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0";
++
++    private const string PanelAttributesText = "; Path=/; Secure; HttpOnly; SameSite=Strict";
++
++    private static readonly Regex Binder43 = new("^[A-Za-z0-9_-]{43}$", RegexOptions.CultureInvariant);
++
++    private static readonly Regex PageLink = new("href=\"([^\"]+)\"", RegexOptions.CultureInvariant);
++
++    /// <summary>The synthetic panel key of the cells' device: 43 base64url characters, letters and digits only.</summary>
++    private const string PanelKey = "SYNTHETICpanelkey00000000000000000000000001";
++
++    /// <summary>The synthetic panel key of the second device (SO12, SO13).</summary>
++    private const string OtherPanelKey = "SYNTHETICpanelkey00000000000000000000000002";
++
++    /// <summary>The serial of the second device (SO12, SO13): of the device-key rule, synthetic.</summary>
++    private const string OtherDevice = "SYNTHETIC-device-0003";
++
++    /// <summary>The ONE device of the cells' table: synthetic values of the table's rules, with its panel key's hash.</summary>
++    private static readonly string[] Device =
++    [
++        "--Suite:Devices:0:Serial=" + SignInValues.DeviceKey,
++        "--Suite:Devices:0:Host=127.0.0.1",
++        "--Suite:Devices:0:CertificateSha256=" + new string('a', 64),
++        "--Suite:Devices:0:PrinterUri=ipps://127.0.0.1:631/ipp/print",
++        "--Suite:Devices:0:AdminPasswordSecret=devices/synthetic-0001/admin",
++        "--Suite:Devices:0:PanelKeySha256=" + HashOf(PanelKey),
++    ];
++
++    private static CancellationToken Ct => TestContext.Current.CancellationToken;
++
++    private static string Empty => "token=&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey;
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("absent")]
++    [InlineData("empty")]
++    public async Task SO01_an_entry_with_no_token_for_a_held_device_starts_the_sign_in_at_once(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        using HttpResponseMessage answer = await EntryAsync(rig, client, shape == "absent" ? "device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey : Empty);
++
++        Assert.Equal(HttpStatusCode.Found, answer.StatusCode);
++        Uri location = answer.Headers.Location ?? throw new InvalidOperationException("no Location");
++        Assert.Equal(SignInValues.AuthorizeAddress, location.GetLeftPart(UriPartial.Path));
++        Dictionary<string, string> query = SignInRig.QueryOf(location);
++        foreach (string name in new[] { "state", "nonce", "code_challenge" })
++        {
++            Assert.False(string.IsNullOrEmpty(query[name]), name);
++        }
++
++        Assert.Equal("login", query["prompt"]);
++        Assert.Equal(SignInValues.RedirectUri, query["redirect_uri"]);
++        Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++        string line = Assert.Single(answer.Headers.GetValues("Set-Cookie"));
++        string binder = BinderFrom(line);
++        Assert.Matches(Binder43, binder);
++        Assert.Equal(PanelSignInRoutes.BinderCookie + "=" + binder + PanelSignInRoutes.BinderAttributes, line);
++        Assert.Equal(BinderText + "=" + binder + BinderAttributesText, line);
++        Assert.Equal(1, Panel(rig).Count);
++        Assert.Equal(0, rig.Flow.Count);
++        Assert.Equal(0, rig.Entra.Requests);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO02_the_browser_walk_ends_on_the_launcher_with_the_panel_cookie()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client);
++
++        using HttpResponseMessage answer = await CallbackAsync(rig, client, Redeem(state), BinderText + "=" + binder);
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        Assert.Equal(Encoding.UTF8.GetBytes(PanelSignInRoutes.ContinuePage), await answer.Content.ReadAsByteArrayAsync(Ct));
++        Assert.Equal("text/html; charset=utf-8", answer.Content.Headers.ContentType?.ToString());
++        Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        Assert.Equal("nosniff", Assert.Single(answer.Headers.GetValues("X-Content-Type-Options")));
++        Assert.Equal("default-src 'none'", Assert.Single(answer.Headers.GetValues("Content-Security-Policy")));
++        string[] cookies = answer.Headers.GetValues("Set-Cookie").ToArray();
++        Assert.Equal(2, cookies.Length);
++        string prefix = PanelSessions.CookieName + "=";
++        Assert.StartsWith(prefix, cookies[0], StringComparison.Ordinal);
++        Assert.EndsWith(PanelAttributesText, cookies[0], StringComparison.Ordinal);
++        string id = cookies[0][prefix.Length..^PanelAttributesText.Length];
++        Assert.Matches(Binder43, id);
++        Assert.Equal(BinderClearedText, cookies[1]);
++
++        string page = await answer.Content.ReadAsStringAsync(Ct);
++        string link = PageLink.Match(page).Groups[1].Value;
++        Assert.Equal("/panel/apps", link);
++        using var launcher = new HttpRequestMessage(HttpMethod.Get, new Uri(rig.Https, link.TrimStart('/')));
++        launcher.Headers.TryAddWithoutValidation("Cookie", prefix + id);
++        using HttpResponseMessage apps = await client.SendAsync(launcher, Ct);
++        Assert.Equal(HttpStatusCode.OK, apps.StatusCode);
++        Assert.Equal(1, rig.Entra.Count("authorization_code"));
++        Assert.Equal(0, rig.Graph.Requests);
++        Assert.Equal(1, Sessions(rig).Count);
++        Assert.Equal(0, Panel(rig).Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nocookie")]
++    [InlineData("wrongbinder")]
++    [InlineData("twocookielines")]
++    public async Task SO03_a_callback_without_the_starting_browsers_binder_is_refused_and_spends_the_state(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client);
++        string query = Redeem(state);
++
++        int status;
++        byte[] body;
++        if (shape == "twocookielines")
++        {
++            string[] lines = ["Cookie: " + BinderText + "=" + binder, "Cookie: other=synthetic"];
++            (status, body) = await RawGetAsync(rig, "/oxpd1/signin/callback?" + query, lines);
++        }
++        else
++        {
++            string? cookie = shape == "wrongbinder" ? BinderText + "=" + (binder[0] == 'A' ? 'B' : 'A') + binder[1..] : null;
++            using HttpResponseMessage answer = await CallbackAsync(rig, client, query, cookie);
++            status = (int)answer.StatusCode;
++            body = await answer.Content.ReadAsByteArrayAsync(Ct);
++        }
++
++        Assert.Equal(403, status);
++        Assert.Equal(Encoding.UTF8.GetBytes(ErrorPage.Render(PanelError.SignInAgain, null).Html), body);
++        Assert.Equal(0, rig.Entra.Requests);
++
++        using HttpResponseMessage again = await CallbackAsync(rig, client, query, BinderText + "=" + binder);
++        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
++        Assert.Equal(0, rig.Entra.Requests);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("error")]
++    [InlineData("nocode")]
++    [InlineData("twocodes")]
++    [InlineData("entrarefuses")]
++    public async Task SO04_a_callback_that_brings_no_usable_code_is_refused_with_no_session(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client, setNonce: shape != "entrarefuses");
++        string escaped = Uri.EscapeDataString(state);
++        string query = shape switch
++        {
++            "error" => "state=" + escaped + "&error=access_denied",
++            "nocode" => "state=" + escaped,
++            "twocodes" => "state=" + escaped + "&code=" + SignInValues.Code + "&code=" + SignInValues.Code,
++            _ => Redeem(state),
++        };
++
++        using HttpResponseMessage answer = await CallbackAsync(rig, client, query, BinderText + "=" + binder);
++        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Sessions(rig).Count);
++        Assert.Equal(0, Panel(rig).Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("unknowndevice")]
++    [InlineData("devicecolon")]
++    [InlineData("nodevice")]
++    [InlineData("twotokens")]
++    [InlineData("token6145")]
++    public async Task SO05_an_entry_outside_the_start_rule_takes_the_landed_refusal(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        string form = shape switch
++        {
++            "unknowndevice" => "token=&device=SYNTHETIC-device-0002" + "&panelkey=" + PanelKey,
++            "devicecolon" => "token=&device=" + Uri.EscapeDataString("SYNTHETIC:panel") + "&panelkey=" + PanelKey,
++            "nodevice" => "token=" + "&panelkey=" + PanelKey,
++            "twotokens" => "token=&token=&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey,
++            _ => "token=" + new string('A', 6145) + "&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey,
++        };
++
++        using HttpResponseMessage answer = await EntryAsync(rig, client, form);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Entra.Requests);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO06_a_given_token_the_broker_refuses_takes_the_landed_refusal()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        using HttpResponseMessage answer = await EntryAsync(rig, client, "token=SYNTHETICnotasession&device=" + SignInValues.DeviceKey + "&panelkey=" + PanelKey);
++        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO07_one_caller_starts_at_most_six_in_a_minute()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        for (int i = 0; i < 6; i++)
++        {
++            using HttpResponseMessage started = await EntryAsync(rig, client, Empty);
++            Assert.Equal(HttpStatusCode.Found, started.StatusCode);
++        }
++
++        using HttpResponseMessage seventh = await EntryAsync(rig, client, Empty);
++        Assert.Equal(HttpStatusCode.TooManyRequests, seventh.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await seventh.Content.ReadAsStringAsync(Ct));
++
++        rig.Clock.Advance(TimeSpan.FromSeconds(60));
++        using HttpResponseMessage later = await EntryAsync(rig, client, Empty);
++        Assert.Equal(HttpStatusCode.Found, later.StatusCode);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO08_at_most_thirty_two_starts_are_held()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        for (int i = 0; i < 32; i++)
++        {
++            if (i > 0 && i % 6 == 0)
++            {
++                rig.Clock.Advance(TimeSpan.FromSeconds(60));
++            }
++
++            using HttpResponseMessage started = await EntryAsync(rig, client, Empty);
++            Assert.Equal(HttpStatusCode.Found, started.StatusCode);
++        }
++
++        Assert.Equal(32, Panel(rig).Count);
++        using HttpResponseMessage full = await EntryAsync(rig, client, Empty);
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, full.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.TryLater, null).Html, await full.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(32, Panel(rig).Count);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO09_the_agents_own_sign_in_still_ends_on_its_closing_page()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = rig.Client();
++        (_, HttpResponseMessage callback) = await rig.SignInAsync(client, SignInValues.Context(1), Ct);
++        using (callback)
++        {
++            Assert.Equal(HttpStatusCode.OK, callback.StatusCode);
++            Assert.Equal(Encoding.UTF8.GetBytes(Oxpd1SignInRoutes.ClosingPage), await callback.Content.ReadAsByteArrayAsync(Ct));
++        }
++
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, Sessions(rig).Count);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO10_over_plain_http_the_entry_and_the_callback_are_403_with_nothing_started()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(plainHttpToo: true, extra: Device);
++        Uri http = rig.Http ?? throw new InvalidOperationException("no plain listener");
++        using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(60) };
++
++        using var content = new ByteArrayContent(Encoding.ASCII.GetBytes(Empty));
++        content.Headers.ContentType = new MediaTypeHeaderValue(FormType);
++        using HttpResponseMessage entry = await client.PostAsync(new Uri(http, "panel/entry"), content, Ct);
++        Assert.Equal(HttpStatusCode.Forbidden, entry.StatusCode);
++        Assert.Empty(await entry.Content.ReadAsByteArrayAsync(Ct));
++
++        using HttpResponseMessage callback = await client.GetAsync(new Uri(http, "oxpd1/signin/callback?state=SYNTHETICstate&code=" + SignInValues.Code), Ct);
++        Assert.Equal(HttpStatusCode.Forbidden, callback.StatusCode);
++        Assert.Empty(await callback.Content.ReadAsByteArrayAsync(Ct));
++
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Flow.Count);
++        Assert.Equal(0, rig.Entra.Requests);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO11_a_start_past_its_lifetime_is_gone()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client);
++        rig.Clock.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
++
++        using HttpResponseMessage answer = await CallbackAsync(rig, client, Redeem(state), BinderText + "=" + binder);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(0, rig.Entra.Requests);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nokey")]
++    [InlineData("emptykey")]
++    [InlineData("devicewithnokey")]
++    public async Task SO12_an_entry_without_the_devices_panel_key_starts_nothing_and_the_agent_session_stays(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: [.. Device, .. SecondDevice(withKey: false)]);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        string form = shape switch
++        {
++            "nokey" => "token=&device=" + SignInValues.DeviceKey,
++            "emptykey" => "token=&device=" + SignInValues.DeviceKey + "&panelkey=",
++            _ => "token=&device=" + OtherDevice + "&panelkey=" + PanelKey,
++        };
++
++        using HttpResponseMessage answer = await EntryAsync(rig, client, form);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Entra.Requests);
++        await AgentLivesAsync(rig);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("otherdevicekey")]
++    [InlineData("onecharacter")]
++    [InlineData("twokeys")]
++    [InlineData("key42")]
++    public async Task SO13_another_devices_key_an_altered_key_two_keys_or_a_short_key_start_nothing(string shape)
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: [.. Device, .. SecondDevice(withKey: true)]);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        string device = "token=&device=" + SignInValues.DeviceKey;
++        string form = shape switch
++        {
++            "otherdevicekey" => device + "&panelkey=" + OtherPanelKey,
++            "onecharacter" => device + "&panelkey=" + PanelKey[..^1] + (PanelKey[^1] == '1' ? '2' : '1'),
++            "twokeys" => device + "&panelkey=" + PanelKey + "&panelkey=" + PanelKey,
++            _ => device + "&panelkey=" + PanelKey[..42],
++        };
++
++        using HttpResponseMessage answer = await EntryAsync(rig, client, form);
++        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
++        Assert.Equal(ErrorPage.Render(PanelError.SignInAgain, null).Html, await answer.Content.ReadAsStringAsync(Ct));
++        Assert.Equal(0, Panel(rig).Count);
++        Assert.Equal(0, rig.Entra.Requests);
++        await AgentLivesAsync(rig);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task SO14_the_right_key_signs_in_and_ends_the_devices_live_agent_session()
++    {
++        await using SignInRig rig = await SignInRig.StartAsync(extra: Device);
++        AgentSession(rig);
++        using HttpClient client = Browser(rig);
++        (string state, string binder) = await StartAsync(rig, client);
++        string query = Redeem(state);
++        string cookie = BinderText + "=" + binder;
++
++        using (HttpResponseMessage answer = await CallbackAsync(rig, client, query, cookie))
++        {
++            Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++            Assert.Equal(Encoding.UTF8.GetBytes(PanelSignInRoutes.ContinuePage), await answer.Content.ReadAsByteArrayAsync(Ct));
++        }
++
++        Assert.Equal(1, Sessions(rig).Count);
++        await Assert.ThrowsAsync<TokenBrokerException>(() => rig.Broker.GetTokenAsync(SignInRig.KeyOf(SignInValues.Context(1)), Ct));
++
++        using HttpResponseMessage again = await CallbackAsync(rig, client, query, cookie);
++        Assert.NotEqual(HttpStatusCode.OK, again.StatusCode);
++        Assert.Equal(1, Sessions(rig).Count);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("hex63")]
++    [InlineData("nothex")]
++    [InlineData("empty")]
++    [InlineData("absent")]
++    public Task SO15_the_device_table_takes_a_64_hex_panel_key_hash_or_none_and_refuses_any_other_by_its_key(string shape)
++    {
++        var values = new Dictionary<string, string?>
++        {
++            ["Suite:Devices:0:Serial"] = SignInValues.DeviceKey,
++            ["Suite:Devices:0:Host"] = "127.0.0.1",
++            ["Suite:Devices:0:CertificateSha256"] = new string('a', 64),
++            ["Suite:Devices:0:PrinterUri"] = "ipps://127.0.0.1:631/ipp/print",
++            ["Suite:Devices:0:AdminPasswordSecret"] = "devices/synthetic-0001/admin",
++        };
++        string planted = shape == "hex63" ? new string('c', 63) : new string('c', 63) + "x";
++        if (shape is "hex63" or "nothex")
++        {
++            values["Suite:Devices:0:PanelKeySha256"] = planted;
++        }
++        else if (shape == "empty")
++        {
++            values["Suite:Devices:0:PanelKeySha256"] = string.Empty;
++        }
++
++        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
++        if (shape is "empty" or "absent")
++        {
++            Assert.True(PanelDevices.Read(configuration).TryGet(SignInValues.DeviceKey, out PanelDevice? device));
++            Assert.Null(device.PanelKeySha256);
++            return Task.CompletedTask;
++        }
++
++        SuiteHostException refused = Assert.Throws<SuiteHostException>(() => PanelDevices.Read(configuration));
++        Assert.Equal(SuiteHostFailure.InvalidOptions, refused.Kind);
++        Assert.Equal("Suite:Devices:0:PanelKeySha256", refused.Setting);
++        Assert.Contains("Suite:Devices:0:PanelKeySha256", refused.Message, StringComparison.Ordinal);
++        Assert.DoesNotContain("ccc", refused.Message, StringComparison.Ordinal);
++        return Task.CompletedTask;
++    }
++
++    /// <summary>The SHA-256 of a synthetic key as the device table holds it: 64 hexadecimal characters.</summary>
++    private static string HashOf(string key) => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(key)));
++
++    /// <summary>A second table device (SO12, SO13): synthetic values of the table's rules, with its own key's hash or none.</summary>
++    private static string[] SecondDevice(bool withKey)
++    {
++        var entry = new List<string>
++        {
++            "--Suite:Devices:1:Serial=" + OtherDevice,
++            "--Suite:Devices:1:Host=127.0.0.1",
++            "--Suite:Devices:1:CertificateSha256=" + new string('b', 64),
++            "--Suite:Devices:1:PrinterUri=ipps://127.0.0.1:631/ipp/print",
++            "--Suite:Devices:1:AdminPasswordSecret=devices/synthetic-0003/admin",
++        };
++        if (withKey)
++        {
++            entry.Add("--Suite:Devices:1:PanelKeySha256=" + HashOf(OtherPanelKey));
++        }
++
++        return entry.ToArray();
++    }
++
++    /// <summary>A live agent session on the cells' device, keyed as the agent's sign-in keys it (a context of the device), from a synthetic grant.</summary>
++    private static void AgentSession(SignInRig rig)
++    {
++        using var grant = new TokenGrant(Encoding.ASCII.GetBytes(SignInValues.Access), Encoding.ASCII.GetBytes(SignInValues.Refresh), SignInValues.ObjectId, rig.Clock.GetUtcNow().AddHours(10));
++        SignInResult result = rig.Broker.SignIn(SignInRig.KeyOf(SignInValues.Context(1)), SignInValues.ObjectId, TimeSpan.FromSeconds(330), grant);
++        Assert.NotNull(result.Handle);
++    }
++
++    /// <summary>The agent session of <see cref="AgentSession"/> still gives its token (the token disposed at once).</summary>
++    private static async Task AgentLivesAsync(SignInRig rig)
++    {
++        using AccessToken token = await rig.Broker.GetTokenAsync(SignInRig.KeyOf(SignInValues.Context(1)), Ct);
++        Assert.NotNull(token);
++    }
++
++    private static PanelSignInFlow Panel(SignInRig rig) => rig.App.Services.GetRequiredService<PanelSignInFlow>();
++
++    private static PanelSessions Sessions(SignInRig rig) => rig.App.Services.GetRequiredService<PanelSessions>();
++
++    /// <summary>A client that accepts the served certificate only, follows no redirect and keeps no cookie (each cell sends the cookie a browser would).</summary>
++    private static HttpClient Browser(SignInRig rig)
++    {
++        var handler = new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false };
++        handler.SslOptions.RemoteCertificateValidationCallback = (_, presented, _, _) =>
++            presented is not null && string.Equals(Convert.ToHexString(SHA256.HashData(presented.GetRawCertData())), rig.Pin, StringComparison.Ordinal);
++        return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
++    }
++
++    /// <summary>The button's POST: the form as its string expands, of the urlencoded type exactly.</summary>
++    private static async Task<HttpResponseMessage> EntryAsync(SignInRig rig, HttpClient client, string form)
++    {
++        using var content = new ByteArrayContent(Encoding.ASCII.GetBytes(form));
++        content.Headers.ContentType = new MediaTypeHeaderValue(FormType);
++        return await client.PostAsync(new Uri(rig.Https, "panel/entry"), content, Ct);
++    }
++
++    /// <summary>The start of SO01 (empty token): its state and binder; the nonce handed to the fake token address unless told not to.</summary>
++    private static async Task<(string State, string Binder)> StartAsync(SignInRig rig, HttpClient client, bool setNonce = true)
++    {
++        using HttpResponseMessage started = await EntryAsync(rig, client, Empty);
++        Assert.Equal(HttpStatusCode.Found, started.StatusCode);
++        Dictionary<string, string> query = SignInRig.QueryOf(started.Headers.Location!);
++        if (setNonce)
++        {
++            rig.Entra.Nonce = query["nonce"];
++        }
++
++        return (query["state"], BinderFrom(Assert.Single(started.Headers.GetValues("Set-Cookie"))));
++    }
++
++    /// <summary>Microsoft's redirect back with the state and the synthetic code (the cells' ASSUMPTION).</summary>
++    private static string Redeem(string state) => "state=" + Uri.EscapeDataString(state) + "&code=" + Uri.EscapeDataString(SignInValues.Code);
++
++    /// <summary>The callback GET with ONE Cookie line when one is given.</summary>
++    private static async Task<HttpResponseMessage> CallbackAsync(SignInRig rig, HttpClient client, string query, string? cookie)
++    {
++        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(rig.Https, "oxpd1/signin/callback?" + query));
++        if (cookie is not null)
++        {
++            request.Headers.TryAddWithoutValidation("Cookie", cookie);
++        }
++
++        return await client.SendAsync(request, Ct);
++    }
++
++    private static string BinderFrom(string setCookie)
++    {
++        Assert.StartsWith(BinderText + "=", setCookie, StringComparison.Ordinal);
++        int end = setCookie.IndexOf(';', StringComparison.Ordinal);
++        return end < 0 ? setCookie[(BinderText.Length + 1)..] : setCookie[(BinderText.Length + 1)..end];
++    }
++
++    /// <summary>
++    /// A GET written byte for byte over TLS to the served certificate only (HttpClient folds two lines of one header
++    /// into one): the status and the body, read by its Content-Length or its chunks. Bounded by <see cref="RawBound"/>.
++    /// </summary>
++    private static Task<(int Status, byte[] Body)> RawGetAsync(SignInRig rig, string path, IEnumerable<string> headerLines) =>
++        RawBound.RunAsync("SignInOnOpen.RawGetAsync", bounded => RawGetOnceAsync(rig, path, headerLines, bounded), Ct);
++
++    private static async Task<(int Status, byte[] Body)> RawGetOnceAsync(SignInRig rig, string path, IEnumerable<string> headerLines, CancellationToken cancellationToken)
++    {
++        using var tcp = new TcpClient();
++        await tcp.ConnectAsync(rig.Https.Host, rig.Https.Port, cancellationToken);
++        await using var tls = new SslStream(tcp.GetStream(), false, (_, presented, _, _) =>
++            presented is not null && string.Equals(Convert.ToHexString(SHA256.HashData(presented.GetRawCertData())), rig.Pin, StringComparison.Ordinal));
++        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = "localhost" }, cancellationToken);
++        var head = new StringBuilder();
++        head.Append("GET ").Append(path).Append(" HTTP/1.1\r\nHost: ").Append(rig.Https.Authority).Append("\r\n");
++        foreach (string line in headerLines)
++        {
++            head.Append(line).Append("\r\n");
++        }
++
++        head.Append("Connection: close\r\n\r\n");
++        await tls.WriteAsync(Encoding.ASCII.GetBytes(head.ToString()), cancellationToken);
++        await tls.FlushAsync(cancellationToken);
++
++        var reader = new ByteReader(tls);
++        string status = await reader.LineAsync(cancellationToken);
++        string[] parts = status.Split(' ');
++        int code = parts.Length >= 2 && parts[0].StartsWith("HTTP/", StringComparison.Ordinal)
++            ? int.Parse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture)
++            : throw new InvalidOperationException("no status line in the answer");
++        int? length = null;
++        bool chunked = false;
++        string next;
++        while ((next = await reader.LineAsync(cancellationToken)).Length > 0)
++        {
++            if (next.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
++            {
++                length = int.Parse(next["Content-Length:".Length..].Trim(), NumberStyles.None, CultureInfo.InvariantCulture);
++            }
++            else if (next.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase) && next.Contains("chunked", StringComparison.OrdinalIgnoreCase))
++            {
++                chunked = true;
++            }
++        }
++
++        using var body = new MemoryStream();
++        if (chunked)
++        {
++            int size;
++            while ((size = int.Parse(await reader.LineAsync(cancellationToken), NumberStyles.HexNumber, CultureInfo.InvariantCulture)) > 0)
++            {
++                body.Write(await reader.BytesAsync(size, cancellationToken));
++                Assert.Equal(string.Empty, await reader.LineAsync(cancellationToken));
++            }
++        }
++        else if (length is int count)
++        {
++            body.Write(await reader.BytesAsync(count, cancellationToken));
++        }
++        else
++        {
++            throw new InvalidOperationException("the answer carries neither a length nor chunks");
++        }
++
++        return (code, body.ToArray());
++    }
++
++    /// <summary>Reads lines and byte counts from a stream, one byte buffer at a time.</summary>
++    private sealed class ByteReader(Stream stream)
++    {
++        private readonly byte[] _one = new byte[1];
++
++        internal async Task<string> LineAsync(CancellationToken cancellationToken)
++        {
++            var line = new StringBuilder();
++            while (true)
++            {
++                byte b = await ReadAsync(cancellationToken);
++                if (b == (byte)'\n')
++                {
++                    return line.ToString().TrimEnd('\r');
++                }
++
++                line.Append((char)b);
++            }
++        }
++
++        internal async Task<byte[]> BytesAsync(int count, CancellationToken cancellationToken)
++        {
++            byte[] bytes = new byte[count];
++            for (int i = 0; i < count; i++)
++            {
++                bytes[i] = await ReadAsync(cancellationToken);
++            }
++
++            return bytes;
++        }
++
++        private async Task<byte> ReadAsync(CancellationToken cancellationToken)
++        {
++            int read = await stream.ReadAsync(_one, cancellationToken);
++            return read == 1 ? _one[0] : throw new InvalidOperationException("the answer ended early");
++        }
++    }
++}

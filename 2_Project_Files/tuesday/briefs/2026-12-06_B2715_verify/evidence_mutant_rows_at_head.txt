@@ -1,0 +1,53 @@
+mNoBinder | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO03']
+   OLD: if (binder is null || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(binder), Encoding.ASCII.GetBytes(entry.Binder)))
+   NEW: if (entry.Binder.Length < 0)
+mNoTake | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO03']
+   OLD: if (!_starts.Remove(state, out Entry? entry))
+   NEW: if (!_starts.TryGetValue(state, out Entry? entry))
+mAnyToken | PanelRoutes.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO06']
+   OLD: if ((token is { Length: 0 } || !form.ContainsKey("token"))
+   NEW: if ((form.Count >= 0)
+mStrictBinder | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO01']
+   OLD: SameSite=Lax; Max-Age=600";
+   NEW: SameSite=Strict; Max-Age=600";
+mNoRate | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO07']
+   OLD: if (stamps.Count >= Oxpd1SignInRoutes.StartsPerCaller)
+   NEW: if (stamps.Count < 0)
+mNoBound | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO08']
+   OLD: if (_starts.Count >= MaxStarts)
+   NEW: if (_starts.Count < 0)
+mAllToPanel | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO09']
+   OLD: if (IsStateText(state) && panel.Holds(state))
+   NEW: if (IsStateText(state))
+mRedirect | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO02']
+   OLD:         context.Response.StatusCode = StatusCodes.Status200OK;
+
+   NEW:         if (session.Id.Length > 0)
+        {
+            context.Response.StatusCode = StatusCodes.Status303SeeOther;
+            context.Response.Headers.Location = "/panel/apps";
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Headers.SetCookie = PanelSessions.CookieName + "=" + session.Id + PanelCookieAttributes;
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status200OK;
+
+mNoKey | PanelRoutes.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO12 SignInOnOpenCellTests.SO13']
+   OLD:             && Datasec.Suite.Server.Oxpd1.PanelSignInRoutes.ProvesDevice(held, One(form, "panelkey")))
+
+   NEW:             && held.Serial.Length > 0)
+
+mOneKey | PanelRoutes.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO13']
+   OLD: ProvesDevice(held, One(form, "panelkey")))
+   NEW: ProvesDevice(held, form.TryGetValue("panelkey", out StringValues panelKeys) ? panelKeys[0] : null))
+mKeyAnyValue | PanelSignIn.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO13']
+   OLD: return CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.ASCII.GetBytes(key)), Convert.FromHexString(pin));
+   NEW: return pin.Length == 64;
+mKeyDropped | PanelDevices.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO14']
+   OLD: PanelKeySha256 = panelKey is { Length: > 0 } ? panelKey : null }
+   NEW: PanelKeySha256 = null }
+mKeyRule | PanelDevices.cs | OLD count 1 | NEW count 0 | expected ['SignInOnOpenCellTests.SO15']
+   OLD: if (panelKey is { Length: > 0 } && !IsPin(panelKey))
+   NEW: if (panelKey is { Length: > 64 })
+control: row1 OLD in ServerHost.cs 0

@@ -1,0 +1,29 @@
+Evidence reads, gate B2715 (all GET under OXPd's GH_CONFIG_DIR, or reads of the head/base tarballs in scratch s451/g2715)
+
+13:02:44 commits/main = d1092ee0e869ce6820fd746536c2cf9b2f173810
+matching-refs/heads/b2702a: x299 2fc662b3, rb1 48e49eb9, rb2 464b13150f116b18793f46668a1ef67fc89ce235
+pulls?state=open: 0 rows
+compare main...464b1315: ahead, ahead 2 behind 0, 6 files:
+  added PanelSignIn.cs +464; PanelDevices.cs +15 -2; PanelRoutes.cs +10; README.md +28 -2; ServerHost.cs +2 -1; added SignInOnOpenCellTests.cs +643
+  commits 2ad2dd0a (parent d1092ee0), 464b1315 (parent 2ad2dd0a)
+check-runs on 464b1315: windows, linux, secret-scan, rules: completed success (run 47595297093, ci, push, attempt 1)
+Job logs (ANSI stripped), counts by grep -o | sort | uniq -c:
+  linux: total: 5259 x2, failed: 0, skipped: 4, GUARD: clean (48 files), GUARD: clean (46 files; edition oxpd1)
+  windows: total: 5259 x2, failed: 0, skipped: 21, GUARD: clean (49 files), GUARD: clean (47 files; edition oxpd1)
+  rules: Ran 162 tests, UNIT-TEST FLOOR: ran 162, floor 162, RULES: clean (1134 files)
+  secret-scan: no leaks found x3; leaks found: 1 = PLANTED-CONTROL (line 398-399); leaks found: 25 = the hardened scan's planted files (line 457 plants them)
+  control: 'total' absent from the rules log (0 matches above)
+
+Rebase: round-1 +/- body lines of 2bc821b2..48e49eb9 (946) vs d1092ee0..2ad2dd0a (946): cmp BODY-EQUAL; control (one planted line) cmp rc 1.
+  B2711's evidence diff == my GET of 2bc821b2..48e49eb9 (cmp rc 0).
+Head sha256: PanelSignIn 6ab42f38..., PanelDevices bac0edf3..., PanelRoutes 266d9710..., README 46d5dad1... (= the kit's four after-hashes, 4 of 4); ServerHost 8005921f... (= kit BASE, unchanged round 2).
+Mutant rows (mutants_x304.json sha256 74be88d2..., read-only from the lane): every OLD counts 1 at head, NEW 0 (13 of 13); control row-1 OLD in ServerHost.cs 0. File: evidence_mutant_rows_at_head.txt
+PR 213's cell file PanelSharePointScanCellTests.cs: panel/entry 0, panelkey 0, CallbackAsync 0, SignInRig 0 (control PanelRig 26); it enters via rig.EntryAsync with a non-empty token (line 510).
+
+T3: 'stays the agent' head README 0, head PanelSignIn.cs 0; control: round-1 diff d1092ee0..2ad2dd0a counts 2. 'ENDS the device' head README 2, PanelSignIn.cs 1.
+m-1: PendingLifetime|MaxPending outside Identity.Entra/: only doc lines (SignInFlow.cs:58-59 comments, README:660-661); control EntraOptions.cs 4. EntraOptions named only in LibraryWiring.cs and SignInFlow.cs (comment); 'new EntraOptions(' 1 in LibraryWiring.cs; LibraryWiring.cs:159-164 sets RedirectUri and ExtraScopes only.
+Network: deploy/azure/site/azbridge/server.azbridge.yml:7 'Host : 127.0.0.1', :8 'HostPort : 443' (stream relay to the server's HTTPS port; TLS terminates at the server).
+README T14 'which its admin password reads': Oxpd1Writer.cs:94 'GetTopLevelButtonRecords ... admin credentials'.
+IsPin: PanelDevices.cs:186 'text.Length == PinLength && text.All(char.IsAsciiHexDigit)', PinLength 64 (:41).
+Heavy slots: heavy-slots '2\n'; one lock folder wave1-heavy.lock.d present (held). Not taken: see VERDICT NOT RUN.
+Kam card panel-vs-printer-signin-1206: B2705_SWEEP.md:131 "sign the apps in, the printer in, or both?", default a (both); B2702A stamp line 250 "it decides a later lane, not this one".
