@@ -1,3 +1,12 @@
+## 2026-12-07 10:37 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
+
+- **Pairing:** the seat had made comment edits in two files outside its lane before that order was withdrawn; answered ahead of its stop (ADDENDUM-7: kept as a patch file, taken out of the tree). Its short check is ruled in two files and waits for the seat's READY line and head.
+- **PACKAGING-2 part 1 reached READY** at ae0714e; its check brief was drafted in-session, read whole, ruled, and the check launched (pane %77, Opus; one real build allowed).
+- **Uninstall on the Mac ruled:** SERVICES owns the delete branch in a follow-up round; the delete choice moves the folder to the Trash (told to Kam on the board with an offer to change it).
+- **The PC:** no first work-order results at the one inbox read; the Mac listener on 7443 restarted for forty minutes and the helper told.
+- **Boot steps long owed, made:** Linear lesson count (a validated zero), the stale-card check (0), commit and push; one count on the 12-06 ledger row (w 16).
+- **Not done:** INDEX.md, the scoreboard, the grants register past line 52, the pickup's cut (now 879 lines), the LINK-UI draft, a home for L-1 and L-3.
+
 ## 2026-12-07 10:19 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one short seat)
 
 - **Kam's two taps of 10:18 ruled in the store:** pairing = fix the guess, amend the promise, re-check; add-on = replace on his click.
