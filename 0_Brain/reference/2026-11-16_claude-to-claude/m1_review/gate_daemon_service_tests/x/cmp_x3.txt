@@ -1,0 +1,49 @@
+ALLOWED 2
+  allowed step4.stop.shutdown null | {"ctl_exit": 0, "reply": "{\"id\":1,\"ok\":true,\"result\":{\"stopping\":true},\"v\":1}"}
+  allowed step4.stop.stderr "coagentd: SIGTERM received; stopping" | "coagentd: shutdown requested; stopping"
+DIFFERENCES 15
+  diff step3(peer_session).session.not_connected_since 
+     term: 1 
+     sd  : null
+  diff step4(stop).files[5].text.kk1_seen 
+     term: [] 
+     sd  : ["<B>"]
+  diff step4(stop).stderr[24] 
+     term: "coagentd: key exchange confirmed by the responder's first frame" 
+     sd  : "coagentd: key exchange confirmed by the peer's first frame"
+  diff step4(stop).stderr[28] 
+     term: "relay| relay-guard: end of input; the relay was stopped and reaped in 0 ms; exiting" 
+     sd  : "relay| relay-guard: end of input; the relay was stopped and reaped in 1 ms; exiting"
+  diff step5(peer_session).session.not_connected_since 
+     term: 3 
+     sd  : 2
+  diff step8(status).reply.result.session.epoch 
+     term: 1 
+     sd  : 2
+  diff step8(status).reply.result.session.not_connected_since 
+     term: 0 
+     sd  : null
+  diff step9(peer_session).session.epoch 
+     term: 1 
+     sd  : 2
+  diff step9(peer_session).session.not_connected_since 
+     term: 4 
+     sd  : null
+  diff step10(cleanup).stderr.a[13] 
+     term: "coagentd: key exchange confirmed by the responder's first frame" 
+     sd  : "coagentd: key exchange confirmed by the peer's first frame"
+  diff step10(cleanup).stderr.a[14] 
+     term: "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position" 
+     sd  : "coagentd: channel up: epoch 2 (fresh KK); 0 queued message(s) wait for the peer's position"
+  diff step10(cleanup).stderr.a[18] 
+     term: "coagentd: relay guard stopped 0 ms after its end of input" 
+     sd  : "coagentd: relay guard stopped 1 ms after its end of input"
+  diff step10(cleanup).stderr.b[7] 
+     term: "coagentd: key exchange confirmed by the peer's first frame" 
+     sd  : "coagentd: key exchange confirmed by the responder's first frame"
+  diff step10(cleanup).stderr.b[13] 
+     term: "coagentd: key exchange confirmed by the peer's first frame" 
+     sd  : "coagentd: key exchange confirmed by the responder's first frame"
+  diff step10(cleanup).stderr.b[14] 
+     term: "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position" 
+     sd  : "coagentd: channel up: epoch 2 (fresh KK); 0 queued message(s) wait for the peer's position"

@@ -1,0 +1,29 @@
+diff -r /private/tmp/qa-ds-44f38e/h/crates/coagent-daemon/src/engine.rs /private/tmp/qa-ds-44f38e/pl2/crates/coagent-daemon/src/engine.rs
+1230,1242d1229
+<         if matches!(r.cmd, Command::Shutdown) {
+<             // RED CONTROL `shutdown_ends_session` (DS-2): the broken variant ends the session first.
+<             if cfg!(coagent_red = "shutdown_ends_session") {
+<                 let _ = self.cmd_end(r.id).await;
+<             }
+<             let _ = r.reply.send(Response::ok(r.id, json!({"stopping": true})));
+<             log!("shutdown requested; stopping");
+<             // RED CONTROL `shutdown_no_quit` (DS-1): the broken variant answers and keeps running.
+<             if !cfg!(coagent_red = "shutdown_no_quit") {
+<                 self.quit = true;
+<             }
+<             return;
+<         }
+1255a1243,1255
+>             return;
+>         }
+>         if matches!(r.cmd, Command::Shutdown) {
+>             // RED CONTROL `shutdown_ends_session` (DS-2): the broken variant ends the session first.
+>             if cfg!(coagent_red = "shutdown_ends_session") {
+>                 let _ = self.cmd_end(r.id).await;
+>             }
+>             let _ = r.reply.send(Response::ok(r.id, json!({"stopping": true})));
+>             log!("shutdown requested; stopping");
+>             // RED CONTROL `shutdown_no_quit` (DS-1): the broken variant answers and keeps running.
+>             if !cfg!(coagent_red = "shutdown_no_quit") {
+>                 self.quit = true;
+>             }

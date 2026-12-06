@@ -1,0 +1,472 @@
+{
+ "scenario": "x10",
+ "twin": "term",
+ "steps": [
+  {
+   "daemon": "a",
+   "cmd": "invite",
+   "args": null,
+   "ctl_exit": 0,
+   "reply": "{\"id\":1,\"ok\":true,\"result\":{\"expires_in_s\":600,\"line\":\"coagent join eyJ2IjoxLCJrIjoiaW52aXRlIiwicmVsYXlzIjpbeyJ1cmwiOiJ3c3M6Ly8xMjcuMC4wLjE6NTI0MDMvdjEiLCJwaW4iOiI2MzA2MWVjOTVjMWZlYjU0NDA5NmM5ODQwYzBjODIxOTVjNDViMDVmMzE4OTYwODFhNTVjMGMzMWE4MDc2OGU1In1dLCJtYWlsYm94IjoiNzhhODkyOTVhZjk3ZjhiY2U5MjhjZmViNmQ0MzgyZTgiLCJzZWNyZXQiOiI2NjQ5YzE1YTBkMGYxOWYxMzViYjk4ZDUyNzc0NDM3NThhMDE2MDViMTRhNTczZGE4OTVkNGU2ZjYxMmY4ODVkIn0\",\"link\":\"coagent://join#eyJ2IjoxLCJrIjoiaW52aXRlIiwicmVsYXlzIjpbeyJ1cmwiOiJ3c3M6Ly8xMjcuMC4wLjE6NTI0MDMvdjEiLCJwaW4iOiI2MzA2MWVjOTVjMWZlYjU0NDA5NmM5ODQwYzBjODIxOTVjNDViMDVmMzE4OTYwODFhNTVjMGMzMWE4MDc2OGU1In1dLCJtYWlsYm94IjoiNzhhODkyOTVhZjk3ZjhiY2U5MjhjZmViNmQ0MzgyZTgiLCJzZWNyZXQiOiI2NjQ5YzE1YTBkMGYxOWYxMzViYjk4ZDUyNzc0NDM3NThhMDE2MDViMTRhNTczZGE4OTVkNGU2ZjYxMmY4ODVkIn0\"},\"v\":1}",
+   "step": "req",
+   "t": 1796522125.216
+  },
+  {
+   "daemon": "b",
+   "cmd": "join",
+   "args": {
+    "blob": "coagent join eyJ2IjoxLCJrIjoiaW52aXRlIiwicmVsYXlzIjpbeyJ1cmwiOiJ3c3M6Ly8xMjcuMC4wLjE6NTI0MDMvdjEiLCJwaW4iOiI2MzA2MWVjOTVjMWZlYjU0NDA5NmM5ODQwYzBjODIxOTVjNDViMDVmMzE4OTYwODFhNTVjMGMzMWE4MDc2OGU1In1dLCJtYWlsYm94IjoiNzhhODkyOTVhZjk3ZjhiY2U5MjhjZmViNmQ0MzgyZTgiLCJzZWNyZXQiOiI2NjQ5YzE1YTBkMGYxOWYxMzViYjk4ZDUyNzc0NDM3NThhMDE2MDViMTRhNTczZGE4OTVkNGU2ZjYxMmY4ODVkIn0"
+   },
+   "ctl_exit": 0,
+   "reply": "{\"id\":1,\"ok\":true,\"result\":{\"paired\":true,\"peer_key_id\":\"5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721\",\"session_id\":\"b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa\"},\"v\":1}",
+   "step": "req",
+   "t": 1796522125.276
+  },
+  {
+   "daemon": "b",
+   "cmd": "send",
+   "args": {
+    "kind": "chat",
+    "text": "QA message while read-only"
+   },
+   "ctl_exit": 0,
+   "reply": "{\"id\":1,\"ok\":true,\"result\":{\"id\":\"948c0b315389bed56e611d7f0985bb62\",\"sent_now\":true,\"seq\":1},\"v\":1}",
+   "step": "req",
+   "t": 1796522126.655
+  },
+  {
+   "what": "a received",
+   "step": "wait_timeout",
+   "t": 1796522136.704
+  },
+  {
+   "daemon": "a",
+   "ctl_exit": 3,
+   "reply": {
+    "error": {
+     "code": "state_not_saved",
+     "message": "state could not be saved"
+    },
+    "id": 1,
+    "ok": false,
+    "v": 1
+   },
+   "step": "status",
+   "t": 1796522137.314
+  },
+  {
+   "daemon": "a",
+   "cmd": "send",
+   "args": {
+    "kind": "chat",
+    "text": "QA a state-changing request"
+   },
+   "ctl_exit": 3,
+   "reply": "{\"error\":{\"code\":\"state_not_saved\",\"message\":\"state could not be saved\"},\"id\":1,\"ok\":false,\"v\":1}",
+   "step": "req",
+   "t": 1796522137.319
+  },
+  {
+   "daemon": "a",
+   "method": "term",
+   "shutdown": null,
+   "exit": 0,
+   "exit_ms": 79,
+   "alive_2s": {
+    "daemon": false,
+    "relay": null,
+    "guard": null
+   },
+   "had_relay": false,
+   "sock_after": false,
+   "lock_after": false,
+   "ipc_listing": [],
+   "stderr": [
+    "coagentd: created a new device identity 5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721",
+    "coagentd: started: key id 5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721, IPC socket ready",
+    "coagentd: relay identity: a new one (sha256:63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5), kept in memory for this session only",
+    "relay| 1796522125 relay listening on 127.0.0.1:52403 (certificate sha256:63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5)",
+    "coagentd: relay child started: wss://127.0.0.1:52403/v1 (pid 47870, guard pid 47869)",
+    "relay| 1796522125 conn#1 127.0.0.1:52404: connected",
+    "relay| 1796522125 conn#1: mailbox 78a89295 opened",
+    "coagentd: invite created: mailbox 78a89295",
+    "relay| 1796522125 conn#2 127.0.0.1:52405: connected",
+    "relay| 1796522125 conn#2: joined mailbox 78a89295",
+    "coagentd: paired with a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5 (convener)",
+    "coagentd: session b5c7a0f7 created; welcome sent",
+    "relay| 1796522125 conn#2: mailbox 78a89295 burned",
+    "relay| 1796522125 conn#2 127.0.0.1:52405: closed (mailbox_ended) after 2 frames, 1420 payload bytes in",
+    "relay| 1796522125 conn#1 127.0.0.1:52404: closed (mailbox_ended) after 4 frames, 3571 payload bytes in",
+    "relay| 1796522125 conn#3 127.0.0.1:52406: connected",
+    "relay| 1796522125 conn#3 127.0.0.1:52406: closed (peer_closed) after 0 frames, 0 payload bytes in",
+    "relay| 1796522125 conn#4 127.0.0.1:52407: connected",
+    "relay| 1796522125 conn#4: channel 372a2ee7 created (cap 2)",
+    "relay| 1796522125 conn#4: channel 372a2ee7 slots updated (2)",
+    "relay| 1796522125 conn#4: attached to channel 372a2ee7 slot 0",
+    "coagentd: attached to the session channel (slot 0)",
+    "relay| 1796522126 conn#5 127.0.0.1:52408: connected",
+    "relay| 1796522126 conn#5: attached to channel 372a2ee7 slot 1",
+    "coagentd: key exchange confirmed by the responder's first frame",
+    "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position",
+    "coagentd: message 1 received (chat.msg)",
+    "coagentd: could not save state: data directory: i/o error: PermissionDenied; refusing state changes until a save succeeds",
+    "coagentd: could not save state: data directory: i/o error: PermissionDenied; refusing state changes until a save succeeds",
+    "coagentd: could not save state: data directory: i/o error: PermissionDenied; refusing state changes until a save succeeds",
+    "coagentd: could not save state: data directory: i/o error: PermissionDenied; refusing state changes until a save succeeds",
+    "coagentd: could not save state: data directory: i/o error: PermissionDenied; refusing state changes until a save succeeds",
+    "coagentd: SIGTERM received; stopping",
+    "coagentd: link closed: daemon stopping",
+    "relay| relay-guard: end of input; the relay was stopped and reaped in 0 ms; exiting",
+    "coagentd: relay guard stopped 0 ms after its end of input",
+    "coagentd: relay child stopped",
+    "coagentd: stopped"
+   ],
+   "files": [
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "contacts.json",
+     "size": 594,
+     "text": "[{\"key_id\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"keys\":{\"noise_static\":\"8295b0c41c083cac45470382f0529f42b0f8df844541fbc4ea747b9bca69a369\",\"sign_pub\":\"a753d7df18acf9446885b126a4fa49a519e3f1fa97fab4b7d539059d8eb272fe\",\"binding_sig\":\"d731fad961cff23f4ce484b3e992260752574627ad9100611ff4778f56cc2e5a2b38c98100552a87f885511235660addf22795dbb2fd35d159a21a51f3837f01\"},\"nickname\":\"peer-a57e5121\",\"provenance\":[\"by_code_with_me\"],\"relays\":[{\"url\":\"wss://127.0.0.1:52403/v1\",\"pin\":\"63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5\"}],\"added_at\":1796522125}]"
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "identity.key",
+     "size": 101,
+     "text": null
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "inbox.json",
+     "size": 47,
+     "text": "{\"v\":1,\"recv_upto\":0,\"next_local\":0,\"items\":[]}"
+    },
+    {
+     "kind": "d",
+     "mode": "0o700",
+     "path": "ipc",
+     "size": null
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "outbox.json",
+     "size": 41,
+     "text": "{\"send_next\":1,\"items\":[],\"unsendable\":0}"
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "session.json",
+     "size": 2318,
+     "text": "{\"session_id\":\"b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa\",\"role\":\"convener\",\"local_slot\":0,\"peer_slot\":1,\"peer\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"roster\":{\"body\":{\"session_id\":\"b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa\",\"version\":1,\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"convener\":\"5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721\",\"cap\":8,\"members\":[{\"key_id\":\"5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721\",\"noise_static\":\"afa69f4c78391c0639dc7f1759cd3b07fa5a4c47a1465db1dd82499c51b1de1a\",\"sign_pub\":\"5b12ceebc09e594794724679e94b099b89b5f20594fc2b74a7fcfe7a9767ddf7\",\"binding_sig\":\"4cc9eda210248d2fd6b25172d331de6b690a6c4531130ea2a94187cbf5d7b430c84a70f80c89d00ced25060556b986a1a27dc8e1d6fd2d25ddb4a052cf97050a\",\"role\":\"guest\",\"slot\":0,\"added_in\":1,\"added_at\":\"2026-12-06T01:55:25Z\"},{\"key_id\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"noise_static\":\"8295b0c41c083cac45470382f0529f42b0f8df844541fbc4ea747b9bca69a369\",\"sign_pub\":\"a753d7df18acf9446885b126a4fa49a519e3f1fa97fab4b7d539059d8eb272fe\",\"binding_sig\":\"d731fad961cff23f4ce484b3e992260752574627ad9100611ff4778f56cc2e5a2b38c98100552a87f885511235660addf22795dbb2fd35d159a21a51f3837f01\",\"role\":\"guest\",\"slot\":1,\"added_in\":1,\"added_at\":\"2026-12-06T01:55:25Z\"}],\"removed\":[]},\"sig\":\"bb63b024a2861bfc3ab9d4c1b4457901fa59545e7245aadb06498d8b19af822e3790cd7d03e097f3931039ecc02492e21cda0ede1caa2b1a95e9b5fdd6fc4b0e\"},\"chan_id\":\"372a2ee76c60bba155135944f8b20850d06aa07730d1582f8b0d72c01d31a51f\",\"admin_token\":\"389126c8864f871344137e43c81e5a1b5633da2856ab48354ae7e8cfe984c795\",\"local_slot_token\":\"28006e315c030d4dc31f0ba59703053c6f5d2f729db850c6fc83a2834645c17e\",\"peer_slot_token\":\"59f56f8ae1abc55f96447e51b54061ae932e804fe26cfa912a6bd7cdec387418\",\"relays\":[{\"url\":\"wss://127.0.0.1:52403/v1\",\"pin\":\"63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5\"}],\"relay_port\":52403,\"external_relay\":false,\"kk_label\":0,\"relay_send_seq\":4097,\"send_next\":1,\"recv_upto\":0,\"verify\":{\"attempts_used\":0,\"hard_stop\":false,\"shown_words\":[],\"verified\":false},\"ended\":false,\"exhausted\":false,\"notice_lost_inbound\":0,\"notice_lost_outbound\":0,\"inbox_count\":0,\"created_at\":1796522125,\"kk1_seen\":[]}"
+    }
+   ],
+   "step": "stop",
+   "t": 1796522139.413
+  },
+  {
+   "mode": "0o700",
+   "files": [
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "contacts.json",
+     "size": 594,
+     "text": "[{\"key_id\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"keys\":{\"noise_static\":\"8295b0c41c083cac45470382f0529f42b0f8df844541fbc4ea747b9bca69a369\",\"sign_pub\":\"a753d7df18acf9446885b126a4fa49a519e3f1fa97fab4b7d539059d8eb272fe\",\"binding_sig\":\"d731fad961cff23f4ce484b3e992260752574627ad9100611ff4778f56cc2e5a2b38c98100552a87f885511235660addf22795dbb2fd35d159a21a51f3837f01\"},\"nickname\":\"peer-a57e5121\",\"provenance\":[\"by_code_with_me\"],\"relays\":[{\"url\":\"wss://127.0.0.1:52403/v1\",\"pin\":\"63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5\"}],\"added_at\":1796522125}]"
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "identity.key",
+     "size": 101,
+     "text": null
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "inbox.json",
+     "size": 47,
+     "text": "{\"v\":1,\"recv_upto\":0,\"next_local\":0,\"items\":[]}"
+    },
+    {
+     "kind": "d",
+     "mode": "0o700",
+     "path": "ipc",
+     "size": null
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "outbox.json",
+     "size": 41,
+     "text": "{\"send_next\":1,\"items\":[],\"unsendable\":0}"
+    },
+    {
+     "kind": "f",
+     "mode": "0o600",
+     "path": "session.json",
+     "size": 2318,
+     "text": "{\"session_id\":\"b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa\",\"role\":\"convener\",\"local_slot\":0,\"peer_slot\":1,\"peer\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"roster\":{\"body\":{\"session_id\":\"b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa\",\"version\":1,\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"convener\":\"5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721\",\"cap\":8,\"members\":[{\"key_id\":\"5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721\",\"noise_static\":\"afa69f4c78391c0639dc7f1759cd3b07fa5a4c47a1465db1dd82499c51b1de1a\",\"sign_pub\":\"5b12ceebc09e594794724679e94b099b89b5f20594fc2b74a7fcfe7a9767ddf7\",\"binding_sig\":\"4cc9eda210248d2fd6b25172d331de6b690a6c4531130ea2a94187cbf5d7b430c84a70f80c89d00ced25060556b986a1a27dc8e1d6fd2d25ddb4a052cf97050a\",\"role\":\"guest\",\"slot\":0,\"added_in\":1,\"added_at\":\"2026-12-06T01:55:25Z\"},{\"key_id\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"noise_static\":\"8295b0c41c083cac45470382f0529f42b0f8df844541fbc4ea747b9bca69a369\",\"sign_pub\":\"a753d7df18acf9446885b126a4fa49a519e3f1fa97fab4b7d539059d8eb272fe\",\"binding_sig\":\"d731fad961cff23f4ce484b3e992260752574627ad9100611ff4778f56cc2e5a2b38c98100552a87f885511235660addf22795dbb2fd35d159a21a51f3837f01\",\"role\":\"guest\",\"slot\":1,\"added_in\":1,\"added_at\":\"2026-12-06T01:55:25Z\"}],\"removed\":[]},\"sig\":\"bb63b024a2861bfc3ab9d4c1b4457901fa59545e7245aadb06498d8b19af822e3790cd7d03e097f3931039ecc02492e21cda0ede1caa2b1a95e9b5fdd6fc4b0e\"},\"chan_id\":\"372a2ee76c60bba155135944f8b20850d06aa07730d1582f8b0d72c01d31a51f\",\"admin_token\":\"389126c8864f871344137e43c81e5a1b5633da2856ab48354ae7e8cfe984c795\",\"local_slot_token\":\"28006e315c030d4dc31f0ba59703053c6f5d2f729db850c6fc83a2834645c17e\",\"peer_slot_token\":\"59f56f8ae1abc55f96447e51b54061ae932e804fe26cfa912a6bd7cdec387418\",\"relays\":[{\"url\":\"wss://127.0.0.1:52403/v1\",\"pin\":\"63061ec95c1feb544096c9840c0c82195c45b05f31896081a55c0c31a80768e5\"}],\"relay_port\":52403,\"external_relay\":false,\"kk_label\":0,\"relay_send_seq\":4097,\"send_next\":1,\"recv_upto\":0,\"verify\":{\"attempts_used\":0,\"hard_stop\":false,\"shown_words\":[],\"verified\":false},\"ended\":false,\"exhausted\":false,\"notice_lost_inbound\":0,\"notice_lost_outbound\":0,\"inbox_count\":0,\"created_at\":1796522125,\"kk1_seen\":[]}"
+    }
+   ],
+   "step": "mode_restored",
+   "t": 1796522139.413
+  },
+  {
+   "daemon": "a",
+   "running": true,
+   "stderr_first": [
+    "coagentd: started: key id 5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721, IPC socket ready",
+    "coagentd: restored session b5c7a0f7 (role Convener, peer a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5, outbox 0, unread 0, attempts 0, hard stop false)",
+    "coagentd: relay identity: a new one (sha256:652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2), kept in memory for this session only",
+    "relay| 1796522139 relay listening on 127.0.0.1:52403 (certificate sha256:652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2)",
+    "coagentd: relay child started: wss://127.0.0.1:52403/v1 (pid 48276, guard pid 48275)",
+    "coagentd: relay restarted with a new certificate; the joiner needs the relay.moved line (status)",
+    "relay| 1796522139 conn#1 127.0.0.1:52432: connected",
+    "relay| 1796522139 conn#1: channel 372a2ee7 created (cap 2)",
+    "relay| 1796522139 conn#1: channel 372a2ee7 slots updated (2)",
+    "relay| 1796522139 conn#1: attached to channel 372a2ee7 slot 0",
+    "coagentd: attached to the session channel (slot 0)"
+   ],
+   "step": "restart",
+   "t": 1796522140.003
+  },
+  {
+   "daemon": "b",
+   "cmd": "join",
+   "args": {
+    "blob": "coagent join eyJ2IjoxLCJrIjoicmVsYXkubW92ZWQiLCJyZWxheXMiOlt7InVybCI6IndzczovLzEyNy4wLjAuMTo1MjQwMy92MSIsInBpbiI6IjY1MmI2ZDQ3M2M5ZGEyMDUyNDAwNDEwMjI5ODQxODA0ZTE0Yzc4ZGE3MDNlY2UwYmJkZWI0MTIwNGY4YTFiYTIifV0sInNlc3Npb25faWQiOiJiNWM3YTBmN2FhNzAyZjQzOTJjMjIzMjIxMjI1NjVhMjFlODEwYjgwYWEzNGM0NjBkYzdhOWZhNmVlYjBmNmFhIn0"
+   },
+   "ctl_exit": 0,
+   "reply": "{\"id\":1,\"ok\":true,\"result\":{\"relay_updated\":true},\"v\":1}",
+   "step": "req",
+   "t": 1796522140.04
+  },
+  {
+   "daemon": "a",
+   "ctl_exit": 0,
+   "reply": {
+    "id": 1,
+    "ok": true,
+    "result": {
+     "contacts": [
+      {
+       "key_id": "a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5",
+       "nickname": "peer-a57e5121",
+       "provenance": [
+        "by_code_with_me"
+       ]
+      }
+     ],
+     "gate": "off",
+     "key_id": "5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721",
+     "pairing": null,
+     "pid": 48274,
+     "relay": {
+      "guard_pid": 48275,
+      "relay_pid": 48276,
+      "url": "wss://127.0.0.1:52403/v1"
+     },
+     "relay_identity": {
+      "refused": null,
+      "retry_in_s": null,
+      "source": "memory"
+     },
+     "relay_moved_line": "coagent join eyJ2IjoxLCJrIjoicmVsYXkubW92ZWQiLCJyZWxheXMiOlt7InVybCI6IndzczovLzEyNy4wLjAuMTo1MjQwMy92MSIsInBpbiI6IjY1MmI2ZDQ3M2M5ZGEyMDUyNDAwNDEwMjI5ODQxODA0ZTE0Yzc4ZGE3MDNlY2UwYmJkZWI0MTIwNGY4YTFiYTIifV0sInNlc3Npb25faWQiOiJiNWM3YTBmN2FhNzAyZjQzOTJjMjIzMjIxMjI1NjVhMjFlODEwYjgwYWEzNGM0NjBkYzdhOWZhNmVlYjBmNmFhIn0",
+     "session": {
+      "arrived_while_full": 0,
+      "attached": true,
+      "clamped": 0,
+      "connected": true,
+      "desync": false,
+      "ended": false,
+      "epoch": 1,
+      "exchange_in_flight": false,
+      "exhausted": false,
+      "failed_opens": 0,
+      "gap_hints": 0,
+      "gaps": 0,
+      "inbox_full": false,
+      "kk1_dropped": 0,
+      "last_proven_frame_s": 0,
+      "local_slot": 0,
+      "logs_suppressed": 0,
+      "lost_inbound": 0,
+      "lost_outbound": 0,
+      "not_connected_since": null,
+      "oldest_unacked_s": null,
+      "outbox": 0,
+      "peer_full": false,
+      "peer_key_id": "a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5",
+      "peer_nickname": "peer-a57e5121",
+      "peer_present": true,
+      "peer_slot": 1,
+      "pending_exchanges": 0,
+      "quarantined": [],
+      "reconnects": 0,
+      "recv_upto": 1,
+      "refused": 0,
+      "relay_identity_changed": false,
+      "relay_refused": 0,
+      "relays": [
+       {
+        "pin": "652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2",
+        "url": "wss://127.0.0.1:52403/v1"
+       }
+      ],
+      "resyncs": {},
+      "role": "convener",
+      "send_next": 1,
+      "session_id": "b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa",
+      "stale_frames": 0,
+      "unknown_frames": 0,
+      "unread": 1,
+      "unread_bytes": 26,
+      "unsendable": 0,
+      "verify": {
+       "attempts_used": 0,
+       "ceremony": "Unverified",
+       "hard_stop": false,
+       "peer_asks_to_verify": false,
+       "shown_words": [],
+       "verified": false,
+       "words": null
+      }
+     }
+    },
+    "v": 1
+   },
+   "step": "status",
+   "t": 1796522140.21
+  },
+  {
+   "daemon": "b",
+   "label": "after_restart",
+   "session": {
+    "arrived_while_full": 0,
+    "attached": true,
+    "clamped": 0,
+    "connected": true,
+    "desync": false,
+    "ended": false,
+    "epoch": 1,
+    "exchange_in_flight": false,
+    "exhausted": false,
+    "failed_opens": 0,
+    "gap_hints": 0,
+    "gaps": 0,
+    "inbox_full": false,
+    "kk1_dropped": 0,
+    "last_proven_frame_s": 0,
+    "local_slot": 1,
+    "logs_suppressed": 0,
+    "lost_inbound": 0,
+    "lost_outbound": 0,
+    "not_connected_since": null,
+    "oldest_unacked_s": 0,
+    "outbox": 1,
+    "peer_full": false,
+    "peer_key_id": "5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721",
+    "peer_nickname": "peer-5550f0a8",
+    "peer_present": true,
+    "peer_slot": 0,
+    "pending_exchanges": 0,
+    "quarantined": [],
+    "reconnects": 3,
+    "recv_upto": 0,
+    "refused": 0,
+    "relay_identity_changed": false,
+    "relay_refused": 0,
+    "relays": [
+     {
+      "pin": "652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2",
+      "url": "wss://127.0.0.1:52403/v1"
+     }
+    ],
+    "resyncs": {},
+    "role": "joiner",
+    "send_next": 2,
+    "session_id": "b5c7a0f7aa702f4392c22322122565a21e810b80aa34c460dc7a9fa6eeb0f6aa",
+    "stale_frames": 0,
+    "unknown_frames": 0,
+    "unread": 0,
+    "unread_bytes": 0,
+    "unsendable": 0,
+    "verify": {
+     "attempts_used": 0,
+     "ceremony": "Unverified",
+     "hard_stop": false,
+     "peer_asks_to_verify": false,
+     "shown_words": [],
+     "verified": false,
+     "words": null
+    }
+   },
+   "step": "peer_session",
+   "t": 1796522140.215
+  },
+  {
+   "daemon": "a",
+   "cmd": "inbox_read",
+   "args": null,
+   "ctl_exit": 0,
+   "reply": "{\"id\":1,\"ok\":true,\"result\":{\"ack\":1,\"messages\":[{\"audience\":\"agent\",\"from_key_id\":\"a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5\",\"from_nickname\":\"peer-a57e5121\",\"id\":\"948c0b315389bed56e611d7f0985bb62\",\"possibly_repeated\":false,\"re\":null,\"text\":\"QA message while read-only\",\"type\":\"chat.msg\"}],\"more\":false,\"unread\":1,\"withheld_oversize\":0},\"v\":1}",
+   "step": "req",
+   "t": 1796522140.228
+  },
+  {
+   "stderr": {
+    "a": [
+     "coagentd: started: key id 5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721, IPC socket ready",
+     "coagentd: restored session b5c7a0f7 (role Convener, peer a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5, outbox 0, unread 0, attempts 0, hard stop false)",
+     "coagentd: relay identity: a new one (sha256:652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2), kept in memory for this session only",
+     "relay| 1796522139 relay listening on 127.0.0.1:52403 (certificate sha256:652b6d473c9da2052400410229841804e14c78da703ece0bbdeb41204f8a1ba2)",
+     "coagentd: relay child started: wss://127.0.0.1:52403/v1 (pid 48276, guard pid 48275)",
+     "coagentd: relay restarted with a new certificate; the joiner needs the relay.moved line (status)",
+     "relay| 1796522139 conn#1 127.0.0.1:52432: connected",
+     "relay| 1796522139 conn#1: channel 372a2ee7 created (cap 2)",
+     "relay| 1796522139 conn#1: channel 372a2ee7 slots updated (2)",
+     "relay| 1796522139 conn#1: attached to channel 372a2ee7 slot 0",
+     "coagentd: attached to the session channel (slot 0)",
+     "relay| 1796522140 conn#2 127.0.0.1:52435: connected",
+     "relay| 1796522140 conn#2: attached to channel 372a2ee7 slot 1",
+     "coagentd: key exchange confirmed by the responder's first frame",
+     "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position",
+     "coagentd: message 1 received (chat.msg)",
+     "coagentd: handed out 1 message(s) to the agent (0 withheld as oversize); 1 unread in all",
+     "coagentd: SIGTERM received; stopping",
+     "coagentd: link closed: daemon stopping",
+     "relay| relay-guard: end of input; the relay was stopped and reaped in 0 ms; exiting",
+     "coagentd: relay guard stopped 1 ms after its end of input",
+     "coagentd: relay child stopped",
+     "coagentd: stopped"
+    ],
+    "b": [
+     "coagentd: created a new device identity a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5",
+     "coagentd: started: key id a57e512158d6923b1c1b83b46e990e0dccd91334efc89f483604ba01a6252de5, IPC socket ready",
+     "coagentd: joining: mailbox 78a89295",
+     "coagentd: paired with 5550f0a8f075357b88f7026348abf5b03605b2a498a577d1802c1bfb163f5721 (joiner); waiting for the welcome",
+     "coagentd: joined session b5c7a0f7",
+     "coagentd: session link down (relay refused chan.open (not_found)); reconnecting",
+     "coagentd: attached to the session channel (slot 1)",
+     "coagentd: key exchange confirmed by the peer's first frame",
+     "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position",
+     "coagentd: session link down (relay connection lost (IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof)); reconnecting",
+     "coagentd: session link down (relay unreachable (candidate 1: tcp connect)); reconnecting",
+     "coagentd: relay candidates updated from a relay.moved line",
+     "coagentd: attached to the session channel (slot 1)",
+     "coagentd: key exchange confirmed by the peer's first frame",
+     "coagentd: channel up: epoch 1 (fresh KK); 1 queued message(s) wait for the peer's position",
+     "coagentd: session link down (relay connection lost (IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof)); reconnecting",
+     "coagentd: SIGTERM received; stopping",
+     "coagentd: stopped"
+    ]
+   },
+   "step": "cleanup",
+   "t": 1796522141.392
+  }
+ ]
+}

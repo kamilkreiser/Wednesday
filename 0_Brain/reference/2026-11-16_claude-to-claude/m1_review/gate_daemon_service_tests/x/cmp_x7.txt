@@ -1,0 +1,13 @@
+ALLOWED 2
+  allowed step10.stop.shutdown null | {"ctl_exit": 0, "reply": "{\"id\":1,\"ok\":true,\"result\":{\"stopping\":true},\"v\":1}"}
+  allowed step10.stop.stderr "coagentd: SIGTERM received; stopping" | "coagentd: shutdown requested; stopping"
+DIFFERENCES 3
+  diff step10(stop).stderr[35] 
+     term: "coagentd: relay guard stopped 1 ms after its end of input" 
+     sd  : "coagentd: relay guard stopped 0 ms after its end of input"
+  diff step18(peer_session).session.not_connected_since 
+     term: null 
+     sd  : 2
+  diff step19(cleanup).stderr.a[21] 
+     term: "coagentd: relay guard stopped 1 ms after its end of input" 
+     sd  : "coagentd: relay guard stopped 0 ms after its end of input"

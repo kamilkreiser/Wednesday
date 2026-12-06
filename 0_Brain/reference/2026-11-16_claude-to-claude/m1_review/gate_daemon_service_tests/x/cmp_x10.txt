@@ -1,0 +1,40 @@
+ALLOWED 2
+  allowed step6.stop.shutdown null | {"ctl_exit": 0, "reply": "{\"id\":1,\"ok\":true,\"result\":{\"stopping\":true},\"v\":1}"}
+  allowed step6.stop.stderr "coagentd: SIGTERM received; stopping" | "coagentd: shutdown requested; stopping"
+DIFFERENCES 12
+  diff step6(stop).files[5].text.kk1_seen 
+     term: [] 
+     sd  : ["<B>"]
+  diff step6(stop).stderr[24] 
+     term: "coagentd: key exchange confirmed by the responder's first frame" 
+     sd  : "coagentd: key exchange confirmed by the peer's first frame"
+  diff step6(stop).stderr[35] 
+     term: "coagentd: relay guard stopped 0 ms after its end of input" 
+     sd  : "coagentd: relay guard stopped 1 ms after its end of input"
+  diff step7(mode_restored).files[5].text.kk1_seen 
+     term: [] 
+     sd  : ["<B>"]
+  diff step10(status).reply.result.session.epoch 
+     term: 1 
+     sd  : 2
+  diff step11(peer_session).session.epoch 
+     term: 1 
+     sd  : 2
+  diff step13(cleanup).stderr.a[13] 
+     term: "coagentd: key exchange confirmed by the responder's first frame" 
+     sd  : "coagentd: key exchange confirmed by the peer's first frame"
+  diff step13(cleanup).stderr.a[14] 
+     term: "coagentd: channel up: epoch 1 (fresh KK); 0 queued message(s) wait for the peer's position" 
+     sd  : "coagentd: channel up: epoch 2 (fresh KK); 0 queued message(s) wait for the peer's position"
+  diff step13(cleanup).stderr.a[20] 
+     term: "coagentd: relay guard stopped 1 ms after its end of input" 
+     sd  : "coagentd: relay guard stopped 0 ms after its end of input"
+  diff step13(cleanup).stderr.b[7] 
+     term: "coagentd: key exchange confirmed by the peer's first frame" 
+     sd  : "coagentd: key exchange confirmed by the responder's first frame"
+  diff step13(cleanup).stderr.b[13] 
+     term: "coagentd: key exchange confirmed by the peer's first frame" 
+     sd  : "coagentd: key exchange confirmed by the responder's first frame"
+  diff step13(cleanup).stderr.b[14] 
+     term: "coagentd: channel up: epoch 1 (fresh KK); 1 queued message(s) wait for the peer's position" 
+     sd  : "coagentd: channel up: epoch 2 (fresh KK); 1 queued message(s) wait for the peer's position"
