@@ -128,10 +128,10 @@ RD-1040 (pull request 254: refusal, `refuseDataSourceReadForRole`, `server.js` 1
 
 ## Stamp
 Tuesday fills each slot at launch, after copying this file to `.pre-stamp`.
-- STAMP (what Tuesday read, and Q-ANSWERS for Q-1 to Q-7): ____
-- HEADS AT LAUNCH (main sha40, `backend/server.js` blob, refs/heads/b2724b, open PRs, lane A's state, slots-jest): ____
-- LAUNCH WINDOW (load1, live seats beside you): ____
-- HARD STOP (absolute AEDT clock): ____
+- STAMP (what Tuesday read, and Q-ANSWERS for Q-1 to Q-7): Tuesday s459, 07:30. Read: this kit whole; the drafter report's Questions, WAIT LINES, checklist items and Last pass (s458 read the report whole). Checked by program at main acf8d166: 16 of 16 frozen files equal in sha256 and bytes; stamp_check 53 of 53; main2724b.py on lane A's real five paths prints REBUILD, on backend/server.js STOP. Read at source: static/js/index.js checkServiceStatus, showServiceAlert and the load that calls them; the role table in backend/services/capabilities.js; the /first-run-setup route. Q-ANSWERS: Q-1 default. Q-2 refusal on all four, Tuesday's decision inside option a ('a refusal where they need nothing'). Stated exactly: a signed-in user of these roles CAN still be served the Setup page itself; the role table grants them no settings or setup write, and the workspace save is administrator-only, so the notice's two buttons lead them to nothing they can change. Do not write in STATUS that they cannot open those pages. Q-3 default (refused; Tuesday's reading, not the product owner's words for these routes). Q-4 default. Q-5 default. Q-6 default. Q-7 default.
+- HEADS AT LAUNCH (main sha40, `backend/server.js` blob, refs/heads/b2724b, open PRs, lane A's state, slots-jest): read by GET in the stamp pass that ended before 07:30: main acf8d1662aab9c84fe43f4d34fda640fee7bbb83; backend/server.js blob 8f88ac88f12cdf85c10dee63d3b19e8eff1fc2c2; refs under heads/b2724: 0 (control heads/b2620: 1); open PRs 0; lane A (N222) not launched at this stamp, it may start beside you; slots-jest 2.
+- LAUNCH WINDOW (load1, live seats beside you): the launch waiter gates on load. Live seats beside you: Datasec/OXPd2-X309 and Datasec/OXPd2-X310 (another project, no shared file or lock); Datasec/NexusAI-N222 may join.
+- HARD STOP (absolute AEDT clock): Mon 2026-12-07 12:30 AEDT
 Pane `Datasec/NexusAI-N223`. Launch (Tuesday), after the Stamp: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N223 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2724B_SEAT-N223_nexusai-rd1069-four-reads-roles.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s459 07:30

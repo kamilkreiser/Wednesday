@@ -1,0 +1,29 @@
+# COMMISSION B2727 (Tuesday s459, facts read at 2026-12-07 07:28:44, written 2026-12-07 07:29:11): TWO read-only DRAFTERS, one lane each. Kits are STAGED; Tuesday stamps and launches.
+
+Under Kam's standing order of 2026-10-24 ("check tickets that can be actioned and if there are any, always start the process of working through it.  You dont need to wait on me to request") and OXPd FIRST (2026-11-27 "please keep prioritising OXPd as I would like a working copy before chistmas").
+
+**Both lanes read whole first:** this file; `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` (it wins where it differs; name the difference); the 16-item stamp checklist `/Volumes/Datasec_DEV/TUESDAY/0_Brain/learnings/2026-11-18_the-kit-stamp-checklist.md` (report items 11 and 13 to 16 as pairs or values checked).
+
+**How to run commands (a drafter hung for half an hour this morning on a permission dialog):** put every script in a file under your scratch and run it with ONE plain command per call. No process substitution, no nested `$( )`, no compound diff one-liners. Never cd, never /tmp, never delete. Quote every heredoc (`<<'EOF'`).
+
+**Limits:** every project folder is READ-ONLY (git read verbs with `--no-optional-locks`); no Jira, GitHub, mail, board or card write (GETs allowed with that project's own `4_Credentials/.gh-config` as GH_CONFIG_DIR, key values never printed); no az, no printer, no deploy; nothing of HPSM or HPSM-POC. STOP if a target file exists. Counts and absences by `/usr/bin/grep -i` with a positive control. Every clock is printed by a program. Scratch: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s459/d2727<a or b>/`.
+
+**Every path + sha256 pair a kit makes a STOP is hashed by program at BASE in your last pass**; the report gives the count.
+
+**Output:** kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2727<L>_SEAT-<seat>_<slug>.md`, its `.measured` sidecar (stamp_check.py `--init`, filled, exit 0), report `2026-12-07_B2727<L>_DRAFTER-REPORT.md` beside it (line 1 `STARTABLE: YES|NO - <one line>`, line 2 the seat's read-list bytes, under 220 KB). Kit as short as its form allows, aim under 40 KB. A question with a safe default carries the default. Each mid-run hand-back has one fixed literal STATUS line, quoted in the report under `WAIT LINES`.
+
+## Lane A: OXPd, seat X313 (HEAVY slot), gate G1: the "Sign in again" page that leads back to itself
+- `<OXPd_2>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`. Main `4e0ea1800986f5d3d95365d1e0824f6043361d3b` = BASE; 0 open PRs.
+- **The defect:** gate B2726's finding M-2, `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2726_verify/VERDICT.md` (RELAYED from a review by reading: re-read at source). The error page for `PanelError.SignInAgain` has one link, to the apps page, which answers a person with no panel session 403 with the same page and the same link. It must land BEFORE Kam's printer retest.
+- **Outcome:** every person who gets the SignInAgain page is told a step that works from where they are, and no link on it leads back to it. Likely place: `src/Datasec.Suite.Panel/ErrorPage.cs` and `PanelStrings.cs` (Tuesday listed the call sites, and has not read those two files whole). You choose the smallest design from the code and give the alternative as a Question with a default.
+- **Check before choosing:** (1) every call site of SignInAgain in `src` by program, and for each whether the person can still hold a live panel session (if any can, the link may work for them: say so and cover it); (2) what a press of the app button then does for each, from `EntryAsync` (a token that is not empty skips the sign-in start: no sentence may promise that sign-in opens by itself to a person it does not open for); (3) the approved screen designs and Kam's C-entries on the error page and its words: if his approved text covers this page, quote it and make the change of words your first Question; (4) both panel profiles, Compact included; (5) the other error kinds keep their page byte for byte.
+- **X309 and X310 are live.** X309 (branch `b2721a/x309-signin-start-page`, in a fix round) owns the Hub folder files, `SignInRoutes.cs`, `PanelRoutes.cs`, the Server `README.md`, `HubPageTests.cs`, `PanelEntryPageCellTests.cs`, `SignInCellTests.cs`; X310 owns `UniversalPrintRoutes.cs`, `RegistrationId.cs`, `JobMap.cs`, the Release `README.md`, `PanelUniversalPrintCellTests.cs`, `JobMapTests.cs`. X313 touches none of them; if the outcome needs one, say so in the report and write the kit to start after that landing. Both landings are an expected MAIN MOVED. Read X309's ANSWER-1 and ANSWER-2 in `<OXPd_2>/1_Project_Definition/Briefs/`: the two pages should use the same words for the same step.
+- FORM: kit B2721A (X309), its report and its STATUS. At least one cell follows the page's links as a person with no session and fails if any of them answers the same page; its mutant restores today's link. Round 1 of 2. Records files are not touched: list what records owe (this defect has no BACKLOG item yet).
+
+## Lane B: MPS records, seat R432, no gate
+- The scope, limits and form of lane C in `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2724_WAVE-FROM-SWEEP-B2723_COMMISSION.md` (its table row C), unchanged. Output names use B2727B. MPS main read again at 07:28:44: `4494f2d9bbba40eff816731660e605a1e0e56b72`.
+- The stopped drafter's partial work is in `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s458/d2724c/` (a 40009-byte `kit_template.md`, Jira and GitHub reads). Use it as a starting text only: re-read every fact at source.
+
+**Who decided:** a card's words are quoted with its id; anything Tuesday or a drafter chose is written as that.
+
+**Reply** under 80 words: output paths and bytes, STARTABLE, read-list bytes, stamp_check result, Question count and any STOP-class one, and anything different from the facts above.
