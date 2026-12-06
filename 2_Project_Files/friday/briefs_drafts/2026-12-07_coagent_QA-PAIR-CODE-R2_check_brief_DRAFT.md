@@ -19,7 +19,7 @@ From Friday. Project CoAgent; no client. You are a NEW seat **QA-PAIR-CODE-R2**,
 4. Facts (`git --no-optional-locks -C '<repo>'`); one differs: `STOP Q1`. `ls-remote origin pair-code` = `rev-parse pair-code` = `{{HEAD}}`; `merge-base --is-ancestor H0 {{HEAD}}` exits 0; `log --merges --oneline BASE..{{HEAD}}` empty; the lane STATUS `<proj>/5_Project_History/STATUS_PAIR_CODE.md`'s last two non-empty lines `{{HEAD}}` and `READY FOR QA PAIR-CODE R2` (nothing more of it now); `diff --numstat H0 {{HEAD}}` quoted.
 
 ## 1. THE BLIND PART
-**MAY read:** `git diff H0 {{HEAD}} -- crates/coagent-daemon/src`; any `crates/` file whole at either sha (zsh: `"${H0}:path"`; `"$H0:c…"` is eaten by a modifier [RAN]); the order, the verdict parts above, this file. **NOT:** test, `docs/`, `BACKLOG.md` diffs; commit messages; more of the lane STATUS; the AFTER-BLIND file; `…ADDENDUM-4_second-reader_findings.md`.
+**MAY read:** `git diff H0 {{HEAD}} -- crates/coagent-daemon/src`; any `crates/` file at either sha (zsh: write `"${H0}:path"` [RAN]); the order, the verdict parts above. **NOT:** test, `docs/`, `BACKLOG.md` diffs; commit messages; more of the lane STATUS; the AFTER-BLIND file; `…ADDENDUM-4_second-reader_findings.md`.
 
 Under STATUS heading `BLIND LIST R2`, file:line at `{{HEAD}}`:
 - **(a)** What value the refusal is keyed on, formed where, and which typed inputs map to it. What is kept (memory/disk, bytes, place), when dropped; whether a holder free to try every possible code gets the words back, at what cost.
@@ -27,7 +27,7 @@ Under STATUS heading `BLIND LIST R2`, file:line at `{{HEAD}}`:
 - **(c)** Every way a code pairing on the joining machine ends (each caller; daemon stop included): can a peer's pake message have arrived; is the code then recorded dead.
 - **(d)** Case table: the order's five rows plus each row (a)-(c) shows missing (at most six), HEAD's result by line.
 - **(e)** At most eight attacks for a second guess at one code past the fix, each with the run that would show it.
-- `date` when finished; next line, the time you first open the AFTER-BLIND file.
+- `date` when done; next line, when you first open AFTER-BLIND.
 
 ## 2. Then read WHOLE
 AFTER-BLIND (its rulings bind); lane STATUS from `## ADDENDUM-4`; `git diff H0 {{HEAD}}`; commit messages. Before any run: (a)-(d) against the lane's claims, each disagreement with its lines. **Your lists are the reference.**
@@ -51,7 +51,7 @@ Only `Q`, your STATUS, the verdict and evidence. **Never `cd`** (`git -C`, `--ma
 **W. Words.** Each sentence added or changed (docs, BACKLOG, comments, replies, logs), old/new, true/wider/false; `grep -n -i -w -E 'each|every|all|only|never|always|once|one'` over added lines (control: a planted line).
 
 ## 5. NO GO (CLOSED)
-(R2-1) a row not as ordered (an added row the order's words cover counts); (R2-2) anything sent on the refused row; (R2-3) what is kept gives back the words; (R2-4) a new test not red at `H0`, a "runs" row failing, or a count that cannot fire; (R2-5) more than one guess per machine per code in a P run; (R2-6) a false sentence of this round; (R2-7) scope or wire change. Else Major/Minor/Note.
+(R2-1) a row not as ordered (added rows the order's words cover count); (R2-2) anything sent on the refused row; (R2-3) what is kept gives back the words; (R2-4) a new test not red at `H0`, a "runs" row failing, a count that cannot fire; (R2-5) over one guess per machine per code in a P run; (R2-6) a false sentence of this round; (R2-7) scope or wire. Else rated.
 
 ## 6. The verdict
 Line 1 exactly `GO`, `GO WITH NOTES` or `NO GO`; line 2 `head {{HEAD}}`. Then BLUF (four points); facts; BLIND LIST R2, times, comparison; S, T, P, M, W; findings against the lane (rating, file:line, reproduction, fix; NO GO = CLOSED fix list); against the coordinator apart; for the owner (three plain sentences); NOT CHECKED (the PC, the home network, the backlog).
@@ -68,7 +68,7 @@ Line 1 exactly `GO`, `GO WITH NOTES` or `NO GO`; line 2 `head {{HEAD}}`. Then BL
 ## FOR FRIDAY TO RULE
 1. Item 3 names `pairing.rs` (crypto) and `handshake.rs` (proto), FORBIDDEN to the lane; S flags any change there. Widen for those comments, or backlog them. Rule BEFORE launch (Job 2 fault 1).
 2. Restart row: after a lane `STOP Q10`, graded as Friday answered; until then not a NO GO.
-3. `Run::finish` removes each test run folder under `Q` (`tests/common/mod.rs:506` [READ]): allow as the only removal, or forbid.
-4. Verdict line 1 `GO`…, or the house form `VERDICT: GO — head <sha>`.
+3. `Run::finish` removes its run folder under `Q` (`tests/common/mod.rs:506` [READ]): allow, or forbid.
+4. Verdict line 1 `GO`…, or `VERDICT: GO — head <sha>`.
 5. `cargo fetch --locked` once as the only network use, or none.
-6. Rename the AFTER-BLIND draft to the name in line 1 when ruled.
+6. Rename the AFTER-BLIND `_DRAFT` to the name in line 1.
