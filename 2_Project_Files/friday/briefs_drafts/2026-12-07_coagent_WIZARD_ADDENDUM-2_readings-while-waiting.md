@@ -1,0 +1,13 @@
+ADDENDUM-2 to the WIZARD brief, from Friday, 2026-12-07. Seat WIZARD only. Your early part is received at `d1fa16eaeec766a9729f06d55bdd4a3827a2fc86` (Friday read your STATUS from "## Open (for Friday)" to the end; the rest and the code are unread by her, and the early part gets its check with part 2). Part 2 still waits for SERVICES and LAUNCH to land. Until then, a READING job: read verbs only, nothing built, nothing committed, no file changed but your STATUS. Answer under "## ADDENDUM-2".
+
+On your three open points: the unused-dependency warning stays until part 2; the `NoHome` wording and the order slip at the fetch are noted, nothing to do.
+
+THE JOB. Read `origin/services` at `21374a5e38578211ff076d5cea3a680cbefdc67f` and `origin/launch` at its head (`git ls-remote` first; quote both) with `git show` and `git grep`, and write:
+
+1. PART 2's MERGE MAP. Every file part 2 will touch that either branch also changes (the module list in `lib.rs`, the handler list, the tray, the capabilities, the UI files), with the lines on each side and how you would keep both. Every function of SERVICES or LAUNCH that a wizard screen must call, by name and signature at those heads, and any screen in your brief that has no function to call yet.
+
+2. THE MAC UNINSTALL'S DELETE BRANCH. The owner ruled "Ask, with keep selected" (card general-c2c-installer-uninstall-data-1206 = a: "Uninstall asks whether to keep the data; keep is already selected, so one more click keeps everything."). On the PC the installer already asks. On the Mac nothing asks and nothing deletes: `service/uninstall.rs` on `services` keeps the data, and no lane owns the question or the delete. Read `service/uninstall.rs`, the tray's Uninstall item and your own screens, and say: where the question would be shown, which function would delete, what exactly it would remove and what it must never remove (filed audit logs are the owner's records: say what the code and the design say about them), which rows of a case table it needs (data folder a link; a session running; the daemon holding files; delete fails half way), and which lane's files it lands in. Give ONE recommendation for the owner of that work, SERVICES, WIZARD part 2 or a small lane of its own, with the reason. Friday rules it; do not build it.
+
+3. L-1 and L-3 of the PLUGIN-RENDER check have no home yet. If your STATUS or brief tells you what they are, say in two lines each what they need and which lane's files they touch; if not, say "not known to me".
+
+Tag each statement [READ] with path:line at the sha, or [INFERRED]. Keep the section under 150 lines. When done, your last two lines are again your head SHA and `READY FOR PART 2 WIZARD`.

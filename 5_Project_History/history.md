@@ -1,3 +1,13 @@
+## 2026-12-07 10:19 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one short seat)
+
+- **Kam's two taps of 10:18 ruled in the store:** pairing = fix the guess, amend the promise, re-check; add-on = replace on his click.
+- **Pairing:** the fix order went to the seat (ADDENDUM-4, from the Opus read's findings); the seat asked about a restart of the PC's program (no file can hold a dead code today); Friday ruled memory only for this round with the exception written into the promise (ADDENDUM-5) and carded Kam (default: land, then close it in a small lane).
+- **PACKAGING-2 ruled and launched** (pane %71, Opus) on its first part, to land BEFORE services: Friday read the identifier test on main and counted the placeholder on the services branch (read, not run). Its second reader's twelve findings went to the seat as ADDENDUM-1.
+- **SERVICES reached READY FOR QA R4** at 21374a5; the fourth check was ruled (two files) and launched (pane %74, Opus). A fourth NO GO is Kam's.
+- **WIZARD's early part is done** (d1fa16e); it holds for part 2 on a reading job: the merge map and who should own the Mac uninstall's delete question.
+- **The PC:** no results yet at this seat's one inbox read; the Mac listened on port 7443 for the reach test's second half and the helper was told.
+- **Not done:** the pairing check's brief (its drafter still out); the design notes amended to the new promise; the LINK-UI draft; Linear, the stale-card run, INDEX.md, the grants register past line 52.
+
 ## 2026-12-07 10:01 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one short seat)
 
 - **The PC:** the card listing what the first PC work order downloads and does went up; Kam tapped "Send it as written" and started the PC helper; WO-P1 was sent with today's code bundle and read back in the helper's inbox. Its results had not arrived at the rotation; the second half of its connection test is not set up.
