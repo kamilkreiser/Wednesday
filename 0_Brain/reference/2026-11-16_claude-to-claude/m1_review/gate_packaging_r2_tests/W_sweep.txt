@@ -1,0 +1,70 @@
+== F-4 (never opens|mounts?\b|hidden|removes its own|attach|createdmg|rw\.\*|two volumes|may stay): 26 lines
+  apps/desktop/scripts/package-mac.sh:16: # The Tauri bundler it runs (bundle_dmg.sh) attaches a temporary read-write image of its own, kept
+  apps/desktop/scripts/package-mac.sh:17: # under the target folder, at a hidden, randomly named mount point while it builds the disk image,
+  apps/desktop/scripts/package-mac.sh:18: # and detaches it when it succeeds. When a step after the attach fails, its own script (set -e)
+  apps/desktop/scripts/package-mac.sh:19: # leaves it attached; it detaches only when its Finder script fails, which CI=true skips. So when
+  apps/desktop/scripts/package-mac.sh:20: # anything fails after the bundler started, this script lists the attached images
+  apps/desktop/scripts/package-mac.sh:22: # with -force), says what it did and what is still attached, and touches no other image. A failed
+  apps/desktop/scripts/package-mac.sh:23: # build can also leave that rw.*.dmg file under the target folder. Every build leaves an empty
+  apps/desktop/scripts/package-mac.sh:24: # createdmg.tmp.* file in the user's temporary folder. The script itself opens, installs and signs
+  apps/desktop/scripts/package-mac.sh:101: # hdiutil info: "image-path : <file>" then, for each attached image, "/dev/diskN ..." lines.
+  apps/desktop/scripts/package-mac.sh:120: echo "package-mac.sh: still attached under $target_real: $(echo $left)" >&2
+  apps/desktop/scripts/package-mac.sh:122: echo "package-mac.sh: no image under $target_real is attached" >&2
+  apps/desktop/src-tauri/tests/pk_scripts.rs:12: //! Red controls inside: a copy without `CI=true`, a copy with `rm -rf`, a copy with `hdiutil attach`,
+  STATUS:370: 2. The Tauri CLI from `tools/tauri-kit` builds `CoAgent.app` and `CoAgent_<version>_aarch64.dmg` with `--config src-tauri/bundle/macos.json --no-sign`, `CI=true
+  STATUS:432: - [ ] Every Mac package build leaves an empty createdmg.tmp.* file in the user's temporary folder
+  STATUS:659: - prints each step and then what is still attached under that folder. It never touches another image.
+  STATUS:661: **The test [RAN, log `B/a2/f3.log`].** Failure injected with a PATH shim: `B/a2/shim/SetFile` prints "F-3 test shim: SetFile fails on purpose" and exits 1. `bun
+  STATUS:663: As a control, my own older image `B/_moved_a2/CoAgent_0.0.1_aarch64-NOT-FOR-INSTALL.dmg` (OUTSIDE the target folder) was attached read-only first (`hdiutil atta
+  STATUS:672: package-mac.sh: no image under /private/tmp/pk-649f0c/pkg is attached
+  STATUS:683: "The Tauri bundler it runs (bundle_dmg.sh) attaches a temporary read-write image of its own, kept under the target folder, at a hidden random /Volumes/dmg.* fol
+  STATUS:686: - **"Two volumes":** I state the one attach the bundler's script makes (`:431`). Whether `hdiutil create -srcfolder` (`:382`) mounts a volume of its own interna
+  STATUS:687: - **"May stay attached":** this is now handled by the script, as said.
+  STATUS:720: 1. Save the attached bundle as `C:\c2c\coagent-woP3.bundle` (new file). Its SHA256 must equal `{{WOP3_BUNDLE_SHA256}}` (ignoring case) and its size `{{WOP3_BUND
+  STATUS:779: - F-4: "may stay attached" was true of the bundler and is now handled by the script. The new words are written from `package-mac.sh` at `c0e5e31`.
+  STATUS:798: - `e3b9346`: one comment line in `package-mac.sh`. The byte scan's rule bans the system mount folder's name, which my new header comment had written.
+  STATUS:841: - Whether `hdiutil create -srcfolder` mounts a volume of its own (F-4).
+  STATUS:855: - `createdmg.tmp.*`;
+== F-5 (nothing was changed|not touched|having changed nothing|stopped before|nothing is removed): 6 lines
+  apps/desktop/src-tauri/windows/hooks.nsh:21: ; copies or removes any file in that step; the data folder is not touched. It is never ended by
+  apps/desktop/src-tauri/windows/hooks.nsh:53: MessageBox MB_OK|MB_ICONSTOP "CoAgent cannot find your user profile folder, so it cannot ask its program (coagentd.exe) to stop. It stopped before copying or re
+  apps/desktop/src-tauri/windows/hooks.nsh:71: MessageBox MB_OK|MB_ICONSTOP "CoAgent's program (coagentd.exe) did not stop within 10 seconds. Its data folder is $CoAgentData. It stopped before copying or rem
+  apps/desktop/src-tauri/windows/hooks.nsh:77: MessageBox MB_OK|MB_ICONSTOP "CoAgent's program (coagentd.exe) did not accept the request to stop (answer $CoAgentExit) for the data folder $CoAgentData. It sto
+  STATUS:591: **F-5 words (the three boxes and the header).** They now say "It stopped before copying or removing any file in this step; your CoAgent data was not touched." I
+  STATUS:780: - F-5: "CoAgent's files and data were not touched" is wider than true on the upgrade path. The boxes now say "It stopped before copying or removing any file in 
+== F-6 (NOT-FOR-INSTALL|every other output): 9 lines
+  apps/desktop/src-tauri/tests/pk_scripts.rs:5: //! ...-NOT-FOR-INSTALL... unless built for the owner; both give `cargo tauri build` the same
+  STATUS:375: Without `--for-owner` the image is renamed `…-NOT-FOR-INSTALL.dmg`. With it, the script refuses (exit 4) while the identifier in `tauri.conf.json` is still the 
+  STATUS:427: - [ ] Commit 1d77207's message overstates the NOT-FOR-INSTALL rule
+  STATUS:428: - Where: git log 1d77207 (branch packaging), body: "mark every other output NOT-FOR-INSTALL"
+  STATUS:663: As a control, my own older image `B/_moved_a2/CoAgent_0.0.1_aarch64-NOT-FOR-INSTALL.dmg` (OUTSIDE the target folder) was attached read-only first (`hdiutil atta
+  STATUS:675: After: `hdiutil info` listed ONLY my control image (`image-path : …/_moved_a2/…NOT-FOR-INSTALL.dmg`, `/dev/disk4`): untouched. I then detached it myself (`"disk
+  STATUS:690: - **F-6** (commit `1d77207`'s message says "mark every other output NOT-FOR-INSTALL"). The message cannot be changed without rewriting history, so it gets the B
+  STATUS:725: 3. **Two builds.** For `<n>` = 1 and 2: `Set-Location C:\c2c\mU<n>; $env:RUSTUP_TOOLCHAIN = '1.100.0'; rustc --version; $env:PATH = 'C:\c2c\pkkit\bin;' + $env:P
+  STATUS:824: - the image `CoAgent_0.0.1_aarch64-NOT-FOR-INSTALL.dmg`, 8517914 bytes, sha256 `528730699bcc9f7d5a0c51046b23f8b1d05b056d25a65d3d6790be44f7758361`.
+== F-7 (keeps it|Enter keeps|Yes or Enter|never during an upgrade|without asking|Upgrades never ask): 6 lines
+  apps/desktop/src-tauri/windows/hooks.nsh:120: ; everything in it. Every other start (any set-up, passive, silent, update) keeps it, asking
+  STATUS:381: It builds `coagentd.exe` and `coagent-mcp.exe` for the PC, stages them, and builds `CoAgent_<version>_x64-setup.exe` (per-user, no administrator password, insta
+  STATUS:386: | `%USERPROFILE%\AppData\Local\CoAgent\data\` | CoAgent's data (audit, identity) | only if the owner, uninstalling CoAgent himself, answers No to "Keep your CoA
+  STATUS:625: Owner row 3, corrected: "… His CoAgent data is a separate Yes/No question at the end, asked only when he uninstalls CoAgent himself (Settings → Apps); Yes, or E
+  STATUS:626: Owner row 4, corrected: "*Upgrades never ask about the data:* installing another version over CoAgent offers 'Uninstall before installing' (selected) or 'Do not
+  STATUS:860: - RULING 7's upgrade column ("the box appears during the upgrade; Enter keeps") is now untrue of the code and needs re-ruling to "not asked";
+== F-8 (Gatekeeper|Windows protected|Smart App Control): 2 lines
+  STATUS:392: First open, unsigned (as ruled): on the Mac an image built and opened on the same Mac normally shows no Gatekeeper prompt [UNVERIFIED: never opened]; one that c
+  STATUS:694: - **F-8:** the README's Gatekeeper sentence is now marked UNVERIFIED (below).
+== F-9 (does not exist|doesn.t exist|127-128|lib\.rs:384): 1 lines
+  STATUS:691: - **F-9 / R-9** [READ]. A missing `externalBin` fails in `tauri-build-2.8.0/src/lib.rs:146` (`let src = src?;` in `copy_binaries`), from `tauri-utils-2.11.0/src
+== N-1 (auto.merged|per-system|parse\.rs): 7 lines
+  apps/desktop/src-tauri/tests/pk_no_auto_merged_config.rs:3: //! passed only by the package scripts with `--config`; a per-system file would make every plain
+  apps/desktop/src-tauri/tests/pk_no_auto_merged_config.rs:5: //! `src/config/parse.rs:43-75` (`into_file_name`, `into_platform_file_name`): 3 base names and 15
+  apps/desktop/src-tauri/tests/pk_no_auto_merged_config.rs:6: //! per-system names. Only `tauri.conf.json` may exist. Static: lists one folder.
+  apps/desktop/src-tauri/tests/pk_no_auto_merged_config.rs:11: /// tauri-utils 2.11.0 `parse.rs:45-47` and `:54-72`, minus `tauri.conf.json` (the app's one file).
+  STATUS:692: - **N-1** [RAN]: `tests/pk_no_auto_merged_config.rs` lists `src-tauri/` against `tauri-utils-2.11.0/src/config/parse.rs:43-75` (3 base and 15 per-system names; 
+  STATUS:803: - `tests/pk_nsis_hooks.rs`, `pk_scripts.rs`, `pk_bundler_pin.rs` (new), `pk_no_auto_merged_config.rs` (new).
+  STATUS:813: The red controls: **47 `red control … fired` lines**, the same set by `diff` as the run at `c0e5e31` (`B/r2.log`, also `SUITE fail=0`). The new ones are quoted 
+== N-2 (reproducib|LC_UUID|EQUAL length|different.*length): 5 lines
+  STATUS:397: - [ ] Release programs are not byte-reproducible across target folders of DIFFERENT path length on the Mac (LC_UUID only)
+  STATUS:399: - Symptom: two release builds of one commit from two folders whose paths differ in length give coagentd/coagent differing only in LC_UUID (offset 1944) and the 
+  STATUS:693: - **N-2:** the BACKLOG reproducibility line, refined below (the check found byte-identical builds from equal-length folders).
+  STATUS:828: The staged `coagent` now hashes `893e61b4…` (it was `e4039483…` from `B/pkg`): the different-length target folder, as the BACKLOG line says.
+  STATUS:856: - N-2's refined reproducibility line;
