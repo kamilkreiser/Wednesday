@@ -370,13 +370,13 @@ PRIOR-WORK CHECK as above (a READY without a PRIOR WORK section is returned). No
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 10 slot lines (the nine below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (his OXPd board rows after 10:21 on 2026-12-06, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- JIRA (WRITE or NONE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): Tuesday s450 read this kit whole with the Read tool (lines 1 to 382, 82174 bytes) and the drafter report whole (12817 bytes). Checklist item 2: the three cards read by decision_queue.sh show, each status ruled for Datasec/OXPd at the ruled_ts this kit quotes (09:15:21.034309, 10:21:42.954370, 10:22:14.426900). Item 9: lane live (handover DELTA 2154 item 3). Item 13: this is a records lane; the build lanes beside it (X303, and the SIGN1 fix-round seat to come) write no records file. Item 12: the drafter ran every STOP-class check on prototype output (report: selftest 154 cases, 0 FAIL). Stamped at 2026-12-06 11:49:11 AEDT.
+- RULINGS-NEW (his OXPd board rows after 10:21 on 2026-12-06, at the stamp, and what to do with each): the live board read at 11:48:34 holds two rows after 10:21: 11:10:59 'astic' and 11:13:14 'it was just a comment abouut the update and proposed plan'. Neither bears on this kit: nothing to do.
+- QUESTIONS (Q1 to Q10: each default kept, or the re-draft it needs): every default kept, Q1 to Q10. Q9: the two-space form stands; Tuesday's board reader prints single spaces because it collapses whitespace (kam_rulings_today.sh lines 142 and 171), so its print is not evidence against the design note's bytes. Q10: JIRA WRITE, the four uploads and one comment on OXPD2-55 only, by the product owner's rule of 2026-11-24 (C-82) and the 07:52 pass's precedent.
+- RECORDS (HOLD or WRITE): WRITE
+- JIRA (WRITE or NONE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): 2bc821b23c50b9626e1bebd1024cf7188bb8a387
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5, BRIEF_SEAT_LEVEL=opus
+- HARD-STOP (an absolute clock): 2026-12-06 14:30 AEDT
+- PANES (the panes at the stamp, printed): cockpit.sh status at 11:48:49: %0 tuesday, %1653 Datasec/OXPd2-X303, %1650 Datasec/OXPd2-X300; no OXPd2-R pane
+READ-WHOLE-BY-TUESDAY: DONE 2026-12-06 11:49:11 AEDT (Tuesday s450)
