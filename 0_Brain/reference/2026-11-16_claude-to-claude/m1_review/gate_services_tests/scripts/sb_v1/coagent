@@ -1,0 +1,7 @@
+#!/usr/bin/python3 -I
+import os, sys, json, time
+rec = {'t': time.time(), 'pid': os.getpid(), 'argv': [os.fsencode(a).hex() for a in sys.argv],
+       'cwd': os.getcwdb().hex(), 'env': [[k.hex(), v.hex()] for k, v in os.environb.items()]}
+with open('/private/tmp/qa-sv-4d3cea/sb/rec.jsonl', 'a') as f:
+    f.write(json.dumps(rec) + '\n')
+os.execv('/private/tmp/qa-sv-4d3cea/tr/debug/coagent', [sys.argv[0]] + sys.argv[1:])

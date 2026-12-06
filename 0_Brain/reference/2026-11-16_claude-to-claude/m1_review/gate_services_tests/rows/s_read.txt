@@ -1,0 +1,28 @@
+=== s_read exit=0 seconds=0.0
+  test s_read ... ROW sr 01 absent -> Ok(None)
+  ROW sr 02 valid no exclude -> Ok(Some(Settings { workspace: "/w/ws", exclude: None }))
+  ROW sr 03 valid exclude -> Ok(Some(Settings { workspace: "/w/ws", exclude: Some("secret") }))
+  ROW sr 04 a link at the file -> Err(NotAFile)
+  ROW sr 05 mode 0644 -> Err(WrongMode)
+  ROW sr 06 4097 bytes -> Err(TooBig)
+  ROW sr 07 not JSON -> Err(NotTheFormat)
+  ROW sr 08 unknown field -> Err(NotTheFormat)
+  ROW sr 09 v 2 -> Err(NotTheFormat)
+  ROW sr 10 relative work folder -> Err(BadWorkspace)
+  ROW sr 11 a .. component -> Err(BadWorkspace)
+  ROW sr 12 trailing separator -> Err(BadWorkspace)
+  ROW sr 13 work folder holds \ -> Err(BadWorkspace)
+  ROW sr 14 work folder holds [ -> Err(BadWorkspace)
+  ROW sr 15 work folder holds ] -> Err(BadWorkspace)
+  ROW sr 16 work folder holds { -> Err(BadWorkspace)
+  ROW sr 17 work folder holds } -> Err(BadWorkspace)
+  ROW sr 18 work folder holds * -> Err(BadWorkspace)
+  ROW sr 19 work folder holds ? -> Err(BadWorkspace)
+  ROW sr 20 exclude /x -> Err(BadExclude)
+  ROW sr 21 exclude x/ -> Err(BadExclude)
+  ROW sr 22 exclude a//b -> Err(BadExclude)
+  ROW sr 23 exclude nine components -> Err(BadExclude)
+  ROW sr 24 exclude names a work-folder component -> Err(BadExclude)
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.01s
+  Q/out: changes outside allowed: 0
+  WRAPPER starts in row: {}; record lines 51..51
