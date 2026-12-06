@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-06 16:47 from 301 lesson files (1,260,192 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 9 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-06 16:54 from 302 lesson files (1,262,874 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 10 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (9) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md
+**UNTAGGED (10) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8348,3 +8348,17 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 
 
 - **P-General/Claude to Claude** · What I hand Kam to try is a product he clicks, never a sheet of commands he pastes — cases in the file: `0_Brain/learnings/2026-12-06_owner-test-must-be-one-click-install-not-a-paste-sheet.md`
+
+## Seat briefs are short and standalone; the predecessor's HANDOVER is the recipe
+`2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md` · principle · 2026-12-06 · status: live · tier: UNTAGGED
+
+**The lesson:** A seat brief is short (about 6 to 10 KB) and stands alone. It names the predecessor's HANDOVER (and the line ranges of any verdict) as the recipe, carries only the pins, the steps, the authority and the out-of-scope list, and tells the seat to open no memory note except the one its lane's predecessor wrote. A successor is never briefed by stacking an addendum on top of the previous seat's stamped brief.
+
+**How to apply:**
+- Write the brief from the K 100th model (`2_Project_Files/fleet/briefs_staged/2026-12-06_seatK100_merge_pr2304.md`): CONTEXT RULES, IDENTITY, the row or facts with their instrument, STEPS, AUTHORITY, RULED BY KAM, OUT OF SCOPE, PROVENANCE, SELF-CHECK.
+- Point at files and line ranges; do not paste what the seat can read. Read the pointed file myself first (the validate-brief-pointers rule still binds).
+- A successor's brief is rewritten short from the predecessor's HANDOVER, never the old brief plus an addendum.
+- Tell every seat: no memory note but the one named; long outputs to files; Wednesday reads the statusline.
+- A push, a merge or any step that must not be cut gets a seat with room: ask 'push now?' before it and read the statusline before answering.
+- Two Sonnet seats running out of context on one item is a brief fault first; shorten the brief before escalating the model.
+

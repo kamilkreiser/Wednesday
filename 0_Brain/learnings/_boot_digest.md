@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-06 16:47 from 301 lesson files (1,259,982 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-06 16:54 from 302 lesson files (1,262,664 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 23 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8444,4 +8444,18 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - For Claude to Claude: the installer application is the next lane. Session T as written is withdrawn; his test is the installed product. The design goes to him as a short document before the build, with what is his (signing accounts and any spend) as cards.
 - For any owner test I prepare: count the commands he would type. If it is more than a launch and a few clicks, the missing work is a launcher or installer, and I build that first. The rehearsal sheet stays mine, as the script the installer automates.
 - A rehearsal answers "is the sheet right". Ask the earlier question too: "is a sheet the right thing to hand him".
+
+
+## Seat briefs are short and standalone; the predecessor's HANDOVER is the recipe
+`2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md` · principle · 2026-12-06 · status: live
+
+**The lesson:** A seat brief is short (about 6 to 10 KB) and stands alone. It names the predecessor's HANDOVER (and the line ranges of any verdict) as the recipe, carries only the pins, the steps, the authority and the out-of-scope list, and tells the seat to open no memory note except the one its lane's predecessor wrote. A successor is never briefed by stacking an addendum on top of the previous seat's stamped brief.
+
+**How to apply:**
+- Write the brief from the K 100th model (`2_Project_Files/fleet/briefs_staged/2026-12-06_seatK100_merge_pr2304.md`): CONTEXT RULES, IDENTITY, the row or facts with their instrument, STEPS, AUTHORITY, RULED BY KAM, OUT OF SCOPE, PROVENANCE, SELF-CHECK.
+- Point at files and line ranges; do not paste what the seat can read. Read the pointed file myself first (the validate-brief-pointers rule still binds).
+- A successor's brief is rewritten short from the predecessor's HANDOVER, never the old brief plus an addendum.
+- Tell every seat: no memory note but the one named; long outputs to files; Wednesday reads the statusline.
+- A push, a merge or any step that must not be cut gets a seat with room: ask 'push now?' before it and read the statusline before answering.
+- Two Sonnet seats running out of context on one item is a brief fault first; shorten the brief before escalating the model.
 
