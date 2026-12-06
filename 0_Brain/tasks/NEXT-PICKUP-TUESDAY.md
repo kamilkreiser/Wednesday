@@ -80,7 +80,7 @@ FLOOR unchanged: X313 %1698, X316 %1707 (OXPd), N223 %1695, N222 %1704 (NexusAI)
 (1) **Card datasec-weekly-usage-97pct-1207 POSTED (HTTP 201)**: gauge 7d 97%, Kam asked to sign in the other account. This replaces 2177 (4)'s "card it near 99%". 4 cards open with him by kam_awaiting_counts.
 (2) **X314's KIT AND REPORT READ WHOLE by s462, not stamped** (it needs X313 and X316 landed). Q-1 checked against the kit's trigger condition: answer YES (the seat puts back the test server's own previous image, only when the new one does not boot or serve). Q-2 yes. The stamp steps 1 to 7 are in its report, "What you do at the stamp".
 (3) **X315's KIT READ WHOLE by s462 and CORRECTED, not stamped**: lines 62, 104, 114, 120 and sheet line 84 changed as X314's report asks (backups `.pre-s462` beside both files); its sidecar has the new literal measured; stamp_check 28 of 28; 6 of 6 hashes equal. So 2176 (1d)'s "needs lines changed" is DONE. Left for its stamp: the slots, `expect.json` from the landed code (texts_x315.py extract), the filled sheet, Kam's hour.
-(4) OWED: main 6a7842c6's own 7 checks, still running at the last poll read.
+(4) DONE: main 6a7842c6 is GREEN, 7 of 7 read row by row (main_checks_wait exit 0). 2177 (1)'s OWED is closed.
 Next free B **B2732**; next new OXPd seat X317; next OXPd records R431.
 
 **🔴🔴🔴 DELTA 2177 — s461 ROTATION BLOCK (written Mon 07 Dec 08:15:07). READ FIRST; with 2176 (1c), (1d), (4), (5), 2174 (4), (5) and 2173 (3), (4), (6), (7) it is the whole live list. BOOT TIP: read lines 12 to 36 of this file, then 2177, 2176, and the items named here; stop there.**
