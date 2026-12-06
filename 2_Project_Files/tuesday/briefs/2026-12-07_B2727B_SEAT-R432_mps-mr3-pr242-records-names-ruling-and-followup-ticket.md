@@ -192,13 +192,13 @@ PRIOR-WORK CHECK (a READY without a `## PRIOR WORK` section is returned unread).
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 such lines (8 slots and the last line).
-- STAMP (what Tuesday read whole and re-printed at source; the sidecar is the drafter's proof, Tuesday spot-measures at least five lines; the names ruling's option and detail re-read by `decision_queue.sh show` against C218-2 and L439-P3): ____
-- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): ____
-- BASE (code main, pull request 242 as Tuesday reads it, MPSCALC-439's state and comment count, the highest MPSCALC key, the root HEAD): ____
-- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): ____
-- MOVE-439 (exactly `MOVE` or `STAY`; default STAY; MOVE posts C439 with -P6-MOVE then the move and selects every `-MOVE` text, STAY posts C439 with -P6-STAY, no move; the drafter proposes MOVE, Q-1): ____
-- RECORDS (exactly `WRITE` or `DRY`; default DRY; WRITE needs JIRA WRITE; DRY builds the four files in scratch and commits nothing): ____
-- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): ____
-- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 25 minutes before it, no commit from 15): ____
+- STAMP (what Tuesday read whole and re-printed at source; the sidecar is the drafter's proof, Tuesday spot-measures at least five lines; the names ruling's option and detail re-read by `decision_queue.sh show` against C218-2 and L439-P3): Tuesday s460 read this kit and its drafter report whole (07:42). Re-printed at source by Tuesday: the names card by its saved show output (ruled, choice a, ruled_ts 2026-12-05T11:52:02, option a detail equal to C218-2); nine code lines at 4494f2d9 by GitHub GET (P01, P02, P03, P04, P06, P10, P11, P12, P13), all as THE EVIDENCE says; the scanner source's full sha256 and the four root files' sha256 prefixes, all as THE CHAIN says; MPSCALC-439's acceptance text at Jira; stamp_check 69 of 69.
+- LAUNCH WINDOW (now or after; every pane whose name holds MPS and the kit each runs): Now. No pane name holds MPS by cockpit.sh status (live: Tuesday, X309, X310, X313, N223).
+- BASE (code main, pull request 242 as Tuesday reads it, MPSCALC-439's state and comment count, the highest MPSCALC key, the root HEAD): Code main 4494f2d9bbba40eff816731660e605a1e0e56b72; pull request 242 closed and merged, 15 files, +822 -70, head 0d1d1038; MPSCALC-439 Backlog with 0 comments; MPSCALC-442 answers 404 and MPSCALC-441 exists; root HEAD = main = 4bfef1d87f120afbe6b066e9e9c7cf4161669a30, no tracked change.
+- JIRA (exactly `WRITE` or `DRY`; default DRY; DRY runs Steps 0 to 3 and posts nothing): WRITE
+- MOVE-439 (exactly `MOVE` or `STAY`; default STAY; MOVE posts C439 with -P6-MOVE then the move and selects every `-MOVE` text, STAY posts C439 with -P6-STAY, no move; the drafter proposes MOVE, Q-1): MOVE
+- RECORDS (exactly `WRITE` or `DRY`; default DRY; WRITE needs JIRA WRITE; DRY builds the four files in scratch and commits nothing): WRITE
+- Q-ANSWERS (Q-1 to Q-5 of the drafter's report; defaults as the report says): Q-1 MOVE (Tuesday's decision under the Done rule C-79: each acceptance line reads met; the real book's header texts belong to the import, which the ticket calls separate). Q-2 no. Q-3 no. Q-4 no. Q-5 Tuesday read THE TEXTS whole and approves them byte for byte.
+- Hard stop (absolute outer limit AEDT; drafter's default is the stamp clock plus 75 minutes; no Jira write from 25 minutes before it, no commit from 15): 09:15 AEDT on 2026-12-07.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s460, 07:42
