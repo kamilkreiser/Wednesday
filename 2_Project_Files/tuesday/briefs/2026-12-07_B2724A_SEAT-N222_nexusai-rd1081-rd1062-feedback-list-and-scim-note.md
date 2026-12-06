@@ -174,10 +174,10 @@ PRIOR-WORK CHECK (a READY without a PRIOR WORK section is returned). No deploy, 
 
 ## Stamp
 Tuesday fills each slot at launch; the drafter fills none. Tuesday copies this file to `.pre-stamp` BEFORE filling a slot.
-- STAMP (Tuesday, time, what Tuesday read, and the Q-ANSWERS line for Q-1 to Q-9 of the drafter report): ____
-- HEADS AT LAUNCH (origin main sha40, both product blobs and the counts blob at it, refs/heads/b2724a, open PRs, RD-1081's and RD-1062's status, the lock and slots-jest, live NexusAI panes): ____
-- LAUNCH WINDOW (load1, live seats beside you, FIFO lengths, latest start): ____
-- HARD STOP (absolute AEDT clock): ____
+- STAMP (Tuesday, time, what Tuesday read, and the Q-ANSWERS line for Q-1 to Q-9 of the drafter report): Tuesday s460 read this kit and its drafter report whole (07:43), re-hashed the 23 frozen and source files by program (23 equal, 0 different), printed feedback-admin.js 70 to 74 and 92, entraProvisioning.js 450 to 458 and entra-provisioning-ui.js 1307 to 1311 at acf8d166, stamp_check 102 of 102. Q-ANSWERS: Q-1 default (Sonnet, G1 gate round 1 of 2); Q-2 default; Q-3 default; Q-4 default; Q-5 default; Q-6 default (no PATCH check); Q-7 the two texts as frozen; Q-8 default; Q-9 default.
+- HEADS AT LAUNCH (origin main sha40, both product blobs and the counts blob at it, refs/heads/b2724a, open PRs, RD-1081's and RD-1062's status, the lock and slots-jest, live NexusAI panes): main acf8d1662aab9c84fe43f4d34fda640fee7bbb83; blobs 49a2e31c, 38500ec8 and counts 0320227d at it; refs/heads/b2724a absent; open pull requests 0; RD-1081 and RD-1062 To Do with 0 comments by the drafter's 06:36:23 read (re-read both at Step 0); slots-jest 2; live NexusAI pane: Datasec/NexusAI-N223 (lane B), allowed.
+- LAUNCH WINDOW (load1, live seats beside you, FIFO lengths, latest start): Now, beside Datasec/NexusAI-N223, which holds or queues for the jest lock: wait your turn in the queue. Other live seats are in other projects. Latest start 09:00.
+- HARD STOP (absolute AEDT clock): 11:15 AEDT on 2026-12-07.
 Pane `Datasec/NexusAI-N222`. Commission `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2724_WAVE-FROM-SWEEP-B2723_COMMISSION.md` (read-only). No fixed port; jest worktree slots 16 (`b2724a-nodot/lane`) and 10 (`b2724a-nodot/vf`). Model level `sonnet` (row C2; `claude-sonnet-5-5`); the gate after you G1, round 1 of 2. Launch (Tuesday), after the Stamp, through the one-waiter load gate, level and config inside the quotes: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N222 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2724A_SEAT-N222_nexusai-rd1081-rd1062-feedback-list-and-scim-note.md'"` (run it as a tracked background task).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s460, 07:43
