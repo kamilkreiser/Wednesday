@@ -1,3 +1,12 @@
+## 2026-12-07 10:01 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one short seat)
+
+- **The PC:** the card listing what the first PC work order downloads and does went up; Kam tapped "Send it as written" and started the PC helper; WO-P1 was sent with today's code bundle and read back in the helper's inbox. Its results had not arrived at the rotation; the second half of its connection test is not set up.
+- **WIZARD launched on an early part** on today's main (pane %68, Opus), ruled by Friday against the drafter's "wait"; a second reader found twelve points in its brief, one blocking (the dependency step needs crates.io), answered by ADDENDUM-1 with a narrow crates.io allowance.
+- **SERVICES fix round 3:** the fourth check's brief is drafted in two files; its drafter found twelve faults in Friday's fix order, sent to the seat as ADDENDUM-9 with one sentence of hers withdrawn.
+- **PACKAGING-2 drafted:** the round splits; its first part can start today and, by the drafter's unverified reading, should land before SERVICES because of a packaging test on main.
+- **One new card open for Kam** (a different add-on found in CoAgent's folder: replace on his click or by itself).
+- **Not done:** the PACKAGING-2 draft and both check-brief files unread and unruled; the LINK-UI draft; the Opus trust-step verdict (still running); INDEX.md whole; the grants register past line 52; the Linear lesson count (an unvalidated zero).
+
 ## 2026-12-06 21:32 boot to the rotation of 2026-12-07 morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2; one seat)
 
 - **SERVICES:** the second NO GO's fix round ran; a second reader found eight faults in its order (sent to the seat as ADDENDUM-6, with two items ordered closed by Friday); the THIRD check said NO GO on three narrow reasons; carded to Kam under the two-NO-GO cap; he ruled one more narrow round on Monday morning; fix round 3 ordered (ADDENDUM-8).
