@@ -59,7 +59,7 @@ The texts come from `expect.json`, taken from the landed code at S2, and the sam
 - **A, the printer's setting:** `m577_x315.py timeout` in Step 3. It was 60 seconds on 2026-11-24, range 10 to 300 (MEASURED in the saved page).
 - **B, his timings of sheet steps 6 and 7:** within 5 s of A means the printer's own timer ended the screen.
 - **C, the sign-out call (sheet step 10):** a new `R ended` line in the watch file near his time means the call reached the printer. The log has a line only when such a connection ENDS (MEASURED in X233's log).
-- **PREDICTED for C: the call arrives and the printer refuses it.** The server makes it with the client's default addressing, WS-Addressing 2005/08 (`src/Datasec.Suite.Server/Panel/PanelSessionEnder.cs:55` names no version; the default is at `src/Datasec.Suite.Adapters.Oxpd1/Oxpd1ClientOptions.cs:128`; MEASURED at X309's first head `ec5d62a6`). The M577 answered that version with an empty HTTP 400 and the 2004/08 version with 200, for another call (RELAYED, the project's history.md line 448). The home screen would then return only by the idle timer. Record it; fix nothing.
+- **C's result on the M577 is UNMEASURED.** Until seat X316 the server sent this call in WS-Addressing 2005/08, the version the M577 answered with an empty HTTP 400 on another call; it answered 2004/08 with 200 (RELAYED, the project's history.md line 448). The server in S2 carries X316's change, so the call now goes out in 2004/08 (RELAYED, kit B2730C). Whether the M577 accepts the sign-out call itself is what this step finds out. If it does not, the home screen returns only by the idle timer. Record it; fix nothing.
 
 | `R ended` near his time | Home screen at once | Reading |
 |---|---|---|
@@ -101,7 +101,7 @@ PRIOR-WORK CHECK (a READY without `## PRIOR WORK` is returned). No message to an
 ## REFUSE AT ONCE (before `<lane>` exists; last line `STOPPED: NEEDS TUESDAY <which>`)
 Refuse when ANY of these is true. On a correctly stamped kit and a ready server none is.
 - `/usr/bin/grep -c -E '_''_''_''_'` over this kit prints a number other than 0, or its last line does not begin `READ-WHOLE-BY-TUESDAY: DONE`.
-- **Seat X314 is not READY:** the last non-empty line of the STATUS file S2 names does not begin `READY B2729A-X314:`, or that line does not hold the first 12 characters of S2's sha.
+- **Seat X314 is not READY:** the last non-empty line of the STATUS file S2 names does not begin `READY B2730A-X314:`, or that line does not hold the first 12 characters of S2's sha.
 - The sha256 of a tool, of `expect.json`, of `<AZB>` or of `<ROOT>` is not the one in THE TOOLS, S8 or PLACES.
 - `"source"` in `expect.json` is not S2's sha.
 - `<lane>` or a STATUS of yours exists and no HANDOVER of yours names it.
@@ -111,13 +111,13 @@ Refuse when ANY of these is true. On a correctly stamped kit and a ready server 
 
 ## Questions with defaults
 - **Q-1 (STOP-class: S3 must answer it): the second forwarder opens with the window** and closes with it (default). The design opened it only before the sign-out step, on a "go" he would have waited for at the printer. Until that step the server makes no call to the printer on the sheet's path (DERIVED: its other caller is a scan, which the sheet does not start). Alternative: the design's way, with a 3-minute wait for him.
-- **Q-2: sheet steps 8 to 10 stay, although the sign-out call is PREDICTED to fail** (default). They cost about 3 minutes and one more sign-in, and the sheet tells him so. Alternative: end the sheet at step 7 and do not open `azb-r`.
+- **Q-2: sheet steps 8 to 10 stay, although the sign-out call has never been measured on the M577** (default). They cost about 3 minutes and one more sign-in, and the sheet tells him so. Alternative: end the sheet at step 7 and do not open `azb-r`.
 - **Q-3: the printer's own Sign In ("Datasec X233 agent") is left off this sheet** (default). Its last press, on 2026-12-04, showed a blank page (RELAYED C-262), and no probe can send the printer's first call to that agent, so it would repeat the fault named at the top. Alternative: offer it last, marked as not checked.
 - **Q-4: the window is at most 45 minutes from the hour** (default, as in X308).
 
 ## Stamp
 - (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole; grant rows re-printed): ____
-- (S2) SERVER (the sha40 the server runs; X314's STATUS path, by default `<B>/2026-12-07_B2729A_X314_STATUS.md`; its READY line quoted): ____
+- (S2) SERVER (the sha40 the server runs; X314's STATUS path, by default `<B>/2026-12-07_B2730A_X314_STATUS.md`; its READY line quoted): ____
 - (S3) Q-ANSWERS (Q-1 in words; Q-2 to Q-4): ____
 - (S4) PANES (live OXPd2 panes allowed beside; no azbridge; 443 free): ____
 - (S5) MODEL (`claude-opus-5-5`, `models_latest.json` line 17; `<project>/CLAUDE.md` model rule; level opus): ____
