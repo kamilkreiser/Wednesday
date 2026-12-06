@@ -330,12 +330,12 @@ PRIOR-WORK CHECK as above (a READY without a PRIOR WORK section is returned). No
 
 ## Stamp
 Tuesday stamps; leave every slot as it stands. The unstamped copy reads 9 slot lines (the eight below and the READ-WHOLE line).
-- STAMP (what Tuesday read whole and re-printed at source, and the clock): ____
-- RULINGS-NEW (the product owner's OXPd board rows after 12:37 on 2026-12-06, at the stamp, and what to do with each): ____
-- QUESTIONS (Q1 to Q9: each default kept, or the re-draft it needs): ____
-- RECORDS (HOLD or WRITE): ____
-- BASE (the OXPd main sha at the stamp, 40 hex): ____
-- MODEL-AND-LEVEL (the model id and level): ____
-- HARD-STOP (an absolute clock): ____
-- PANES (the panes at the stamp, printed): ____
-READ-WHOLE-BY-TUESDAY: ____
+- STAMP (what Tuesday read whole and re-printed at source, and the clock): STAMPED 13:31 AEDT 2026-12-06 by Tuesday s452. Tuesday read the drafter report and this kit WHOLE with the Read tool (lines 1-232, then 233-342; no cut -c). Re-printed at source at 13:30:55: the three records files' sha256 heads `b44dd19a18af1692` / `f627ea7bec6e65a2` / `63e355b0284dd3ec` = the pins; TOOL `28f43138e8d3735e...` and SCANNER `5e766b28f9b90f8f...` equal THE SOURCES; `<lane>` absent; Briefs `B2714A|R429` 0 (control B2708A 2). Main has moved past d1092ee0 TWICE since drafting: pull request 214 (the sign-in lane, X304; squash e373a5ee; its paths are the six the kit names, so owed item 381's PanelRoutes.cs lines may have moved down, handled by the any-line read) and pull request 215 (seat X306, Mailflow test file only: `tests/Datasec.Suite.Mailflow.Tests` reconcile cells, squash c1226a92, not among the files this tool reads). Both landings are a LATER records pass's (R430), never this one's; the `NOTE MAIN moved` line is expected and not a STOP.
+- RULINGS-NEW (the product owner's OXPd board rows after 12:37 on 2026-12-06, at the stamp, and what to do with each): NONE. kam_rulings_today.sh LIVE board read at 13:30:56 (seat=tuesday, 44 live rows): newest Kam row 12:33:30 ('great. in that case I will wait for you to be ready'), none after 12:37, and none bears on pull requests 211 to 213, their reviews or THE ITEMS.
+- QUESTIONS (Q1 to Q9: each default kept, or the re-draft it needs): Q1 to Q9: every default KEPT (Tuesday's): Q1 377 TICK; Q2 380, 381 TICK; Q3 363 TICK on its second option, README Limits new item 388; Q4 365, 371 TICK, 364 NOTE; Q5 ONE new item 386; Q6 new item 387; Q7 I-3 new item 388, I-4/I-1/I-2/I-5 notes; Q8 X298's line one sentence in C-329, not filed; Q9 Jira NONE. No re-draft.
+- RECORDS (HOLD or WRITE): WRITE
+- BASE (the OXPd main sha at the stamp, 40 hex): c1226a9236227ce0a6a5dcdc3122cf72c40035db
+- MODEL-AND-LEVEL (the model id and level): claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (C2 records; the launch line carries both variables inside the quotes).
+- HARD-STOP (an absolute clock): 15:00 AEDT 2026-12-06 (no write from 14:45).
+- PANES (the panes at the stamp, printed): at 13:30:55 by `tmux list-panes -a -F '#{pane_id} #{@cockpit_name}'`: `%0 tuesday`, `%1665 Datasec/OXPd2-X305` (a build pane, U3 settings; its own clone; not a bar), unnamed `%1519 %1520 %1666 %1667`. No OXPd2-R pane.
+READ-WHOLE-BY-TUESDAY: DONE 13:31 AEDT 2026-12-06 by Tuesday s452 (Read tool, lines 1-342, report whole)
