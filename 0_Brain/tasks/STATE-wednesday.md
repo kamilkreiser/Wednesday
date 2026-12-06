@@ -1,30 +1,31 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-06 15:48:50 AEDT
-block_bytes: 3063
-block_sha256: 7c139d70ddd8416d074cd710bc074e1769fdf2fa1db7757603f0674875951a95
+written: 2026-12-06 16:24:26 AEDT
+block_bytes: 3395
+block_sha256: 137c94c35670f4cf2a60dd5d78e7c50de9a9fe5e8939c9e54dda9459eee0aa5f
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
-- Seat resumed Sun 6 Dec after the usage stop. New account, weekly about 3%. Opus 5.5.
-- DONE TODAY (verified at source): PR 2302 (KS-2395) merged 1d4c4cfe78f3; KS-2395 Done; KS-2398 filed; Kam's KS-1688 answer posted; KS-2399 filed; PR 2304 raised (KS-2399: five packages refreshed in 17 locks + glob 7.2.3 -> 14 by override in 3 package.json; head 1443f70e7166e4d468b10be16ad56eca73b0c0ed, base develop 1d4c4cfe78f3, tree 9022c7fd; hook 13/16, nothing failed; legs 6 and 7 green on the branch).
-- ON THE FLOOR: QA/gate434, pane %270, Opus tier 1 (row G1), commission 2_Project_Files/qa-checks/gate434-ks2399-ten-advisories/COMMISSION.md; verdict.md + STATUS.md line 1 there. Q6 judges the accepted test-exclude break (option a, within Kam's card secuura-glob-minimatch-advisory-freeze-1031 = b; Kam told on the panel with a revert offer).
-- KS-937: C 56th's commit re-applied as 189025c3eb80 in s-c57-fix (C 57th), shared dist built (C 58th); re-apply again on the tip after PR 2304 merges, then steps 2-9 of C 58th's HANDOVER (short standalone brief).
-- Download: huihui-ai V4.1 abliterated, 709.6 GB, pid 2987, log /Volumes/DEV-Working/AI-Models/_download_2026-12-06_huihui_v41.log (posts its end to the WED panel).
+- Seat resumed Sun 6 Dec after the usage stop; rotating near ctx 80 percent. New account, weekly about 3%. Opus 5.5.
+- DONE TODAY (verified at source): PR 2302 (KS-2395) merged 1d4c4cfe78f3; KS-2395 Done; KS-2398 filed; Kam's KS-1688 answer posted (card delivered); KS-2399 filed; PR 2304 (KS-2399, ten advisories: five packages in 17 locks + glob 7.2.3 -> 14 override in 3 package.json) gated by gate 434 GO WITH NOTES and MERGED as bbd71d94a72b54a31612754c03d490e05cd3a727 (tree 9022c7fd, verified on GitHub). Secuura pushes should no longer be refused by the advisories.
+- ON THE FLOOR: (1) Seat K 100th, pane %273: told to WRAP; verify history line 1 + HANDOVER, then pane_close. (2) Seat C 59th, pane %276, Sonnet: KS-937 F-F on the new tip bbd71d94a72b (short brief fleet/briefs_staged/2026-12-06_seatC59_ks937_on_new_tip.md); expect its short plan QUESTION: it PROPOSES the tree and an install method (the glob override changed the governance/originate/root installs; a registry npm ci in isolated copies is Wednesday's licence); Q-A licensed; it asks push-now before pushing. Then a tier 2 gate, then a merge seat.
+- Download: huihui-ai V4.1 abliterated, 709.6 GB, pid 2987, log /Volumes/DEV-Working/AI-Models/_download_2026-12-06_huihui_v41.log.
 
 ## FIRST WORK
-- Gate 434 verdict: read WHOLE. GO / GO WITH NOTES -> a merge seat (K lane, Sonnet row C5, SHORT standalone brief modelled on K 99th's record; head-pinned GO under the TESTED row; KS-2399 closes on merge under CLOSE ON MERGE if nothing else open). NO GO -> fix round from S 156th's HANDOVER recipe.
-- Then C 59th for KS-937 on the new tip (short brief from C 58th's HANDOVER).
+- C 59th plan ANSWER (read its pane statusline; short briefs keep seats near 33-50 percent at READY).
+- KS-2399 close under CLOSE ON MERGE (merged and gated; the follow-up line on KS-1894 is owned by KS-1894): a short board-seat licence; plus that KS-1894 line naming test-exclude, jest/reporters and jest-runtime (gate 434 G1, G4).
+- A ticket for the CI image-build break: node:24-alpine dropped postgresql16-client (originate and migrations Dockerfiles; gate 434 G3); likely breaks the next Kintsugi build too.
 - Then the KS-2393 503 build (Kam's card = b).
-- Card secuura-grants-reask-after-stop-1206 (open; default c: deploy and close/merge/archive lapse tonight).
+- Card secuura-grants-reask-after-stop-1206 (open; default c: deploy and close/merge/archive lapse at the end of tonight).
 
 ## OWED
-- LESSON (file at the wrap): seat briefs are short and standalone, pointing at the predecessor's HANDOVER; no memory notes but one. Measured today: five seats on 40-51 KB layered briefs filled before their work; S 156th on 6 KB reached READY near 50%.
-- Follow-ups: test-exclude fix (option b) line on KS-1894; root glob selector ^14.0.2; stale GHSA-gcqx row; S 152nd items 2 and 4; KS-562 layout; Blockchain CLAUDE.md lines 224-227 stale; a Kintsugi round for the bumped locks when a deploy grant stands.
+- LESSON (file at the wrap, with its rules-index row): seat briefs are SHORT and standalone, pointing at the predecessor's HANDOVER; no memory notes but one. Measured today: five seats on 40-51 KB layered briefs filled before their work; S 156th (6 KB) READY near 50 percent, K 100th merged in 14 min.
+- Ledger at the wrap: the 'GO sent' note line written before the send's refusal was read (withdrawn by name, x110 family); today's other slips are already in (39 rows).
+- Follow-ups: root glob selector ^14.0.2; stale GHSA-gcqx row; engines '>=18' vs minimatch '20 || >=22' with engine-strict (gate 434 G6); S 152nd items 2 and 4; KS-562 layout; Blockchain CLAUDE.md lines 224-227 stale (Actions).
 - Register: mark DEAD keep-working-past-90% (6 Dec login), board-clear (4 Dec); deploy and close/merge/archive end tonight unless renewed.
 - Kam: Secuura env GH_TOKEN 401 (told); principal secuura-mail-claude-deploy.
-- The 1 Dec retro was never written; today's retro at the wrap. Ledger row for today's slips is IN (39 rows).
+- The 1 Dec retro was never written; today's retro at the wrap.
 - Carried: KS-2103 gate note; D 94th findings; ARTEX norma review; WED-177 re-ask; consolidation AUDIT NOTE.
 
 ## OPEN CARDS
