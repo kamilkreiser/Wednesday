@@ -1,0 +1,9 @@
+rc=0 :: cargo build --manifest-path apps/desktop/Cargo.toml --locked
+rc=0 :: cargo fmt --manifest-path apps/desktop/Cargo.toml --all --check
+rc=0 :: cargo clippy --manifest-path apps/desktop/Cargo.toml --all-targets --locked -- -D warnings
+rc=0 :: env COAGENT_TEST_BIN_DIR=/private/tmp/qa-pk-68aacc/tr/debug COAGENT_TEST_SCRATCH=/private/tmp/qa-pk-68aacc/it cargo test --manifest-path apps/desktop/Cargo.toml --locked -- --test-threads=1 --nocapture
+rc=0 :: cargo test --manifest-path apps/desktop/Cargo.toml --locked -- --list
+rc=0 :: cargo deny --manifest-path apps/desktop/Cargo.toml -t aarch64-apple-darwin check licenses
+rc=0 :: cargo deny --manifest-path apps/desktop/Cargo.toml -t x86_64-apple-darwin check licenses
+rc=0 :: cargo deny --manifest-path apps/desktop/Cargo.toml -t x86_64-pc-windows-msvc check licenses
+rc=0 :: cargo deny --manifest-path apps/desktop/Cargo.toml -t aarch64-pc-windows-msvc check licenses
