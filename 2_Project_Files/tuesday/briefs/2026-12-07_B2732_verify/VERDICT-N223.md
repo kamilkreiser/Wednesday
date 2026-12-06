@@ -1,0 +1,35 @@
+# VERDICT B2732, subject N223: RD-1069, branch b2724b/four-reads-roles, round 1 of 2
+
+The four reads refuse every role without `config.read` as the first statement of each handler, no other registration serves the same handlers, and I found nobody who loses something they need. There is no Blocker, Major or Minor, and four Info notes; my own jest run is NOT RUN, so the test results below are the seat's raw files, which I read by program.
+
+Subject re-measured at GitHub: head `26889327e446858ca52de7ab615ee16578a1ec19`, base and merge base `acf8d1662aab9c84fe43f4d34fda640fee7bbb83`, 2 ahead, 0 behind, 3 files (24/0, 318/0, 3/3). Main has not moved. Open pull requests: 0.
+
+## Findings
+- **I-1 (Info), kit B2724B line 27.** "An administrator can store any role text" is not true at this base. Since pull request 284 (RD-1068) the create route refuses any role except admin and viewer (`backend/server.js` 3642-3646), the edit route accepts only those two, and a first sign-in stores viewer. So through the product's own routes nobody can be given a refused role today. The refusal bites only on a role stored before that change, or when the new roles go live. The STATUS and the committed text do not repeat the kit's sentence.
+- **I-2 (Info), `backend/server.js` 19441 and the routes of STATUS C-1.** A refused role can still read part of the same substance elsewhere: `GET /api/ai/status` sends the provider, endpoint and deployment name, and `/api/models`, `/api/log-analytics/status` and `/api/log-analytics/test` are also ungated. None is the same answer, the ruling names four routes, and the seat lists all 28. RD-1069 landing must not be recorded as "these roles can no longer read configuration".
+- **I-3 (Info), `static/js/index.js` 1083-1098.** A refused role also loses the setup link that `suggestSetup` reveals in the loading overlay. STATUS names the lost notice and the extra audit row, not this link; the kit does name it. Those roles can change nothing in setup.
+- **I-4 (Info), `backend/server.js` 2740 and 15444.** With sign-in enforced and no store object, `req.user` is never set and the rule passes the caller. This is older than the change, shared with RD-1040 and RD-1041, already recorded (C-350), and named as a limit in the kit and STATUS. I did not show it reachable.
+
+## Answers
+1. **Refusal.** Yes. `refuseSetupReadForRole` is the first statement at 15455, 18006, 18152 and 19559. It returns before the diagnostics log line, the connection tests, the AI probe and the settings write. I lifted the function and ran it on the real table: 7 roles pass, the 3 named roles are refused, and 18 odd string and non-string values plus empty, null and undefined are refused without a throw (the server turns an empty or missing stored role into viewer first, line 2792). A search of every route registration in `backend` finds one registration for each path. The guard sits inside the handler, so any spelling, and HEAD, that reaches the handler meets it. The middleware ahead of it only refuses, or records session activity. Similar content elsewhere: I-2.
+2. **Who loses.** Administrators and viewers: none, they hold `config.read`. No sign-in and first-run setup: `requireAuth` calls next before setting `req.user`, so the rule returns at its first line. `start-local.sh` 479-480 uses `curl -s` with no cookie: the answer is as before in open mode, and 401 as before when sign-in is enforced. Dashboard: `checkServiceStatus` returns null on a refusal, the caller tests for null, the load continues, and the body has no `code`, so no session prompt. Wizard: the two diagnostics links are in the workspace-save error box; the two validate-all callers need elements that no page holds (`dashboard-status` and `final-validate-btn` appear only in the script).
+3. **The ruling.** Met. Option a allows "a refusal where they need nothing", the per-route record exists, there is one cell per role per route (40), and nothing is deployed. The outcome equals option b for the three roles; Tuesday decided that at the stamp (Q-2), and STATUS FR-3 says so. The unnamed role is written as Tuesday's reading in the stamp (Q-3) and FR-3; the code comment, commit message and test state the behaviour and credit nobody.
+4. **Can each test fail?** The raw lane log holds 27 judge PASS lines. I read the failure message of every red cell in the 8 red runs: 17 at base, then M1 8, M2 7, M3 8, M4 7, M5 28, M6 1, M7 1. **All 77 are `expect` assertion failures on the intended value; none is a time-out, load error or suite error** (`N223-mutant-failures.txt`). M1 to M4: 200 where 403 is expected, the source pin, and for M1 and M3 the work check. M5: 403 where 200 is expected. M6: the setup window got 403. M7: unnamed roles got 200. The short time is plausible: the file takes about 6 seconds. Cells that no mutant or base run turned red: the 4 `admin` cells, N1, C1, F1 and F2. N1 and F2 are controls. By reading, the others can fail: `admin` on any status or shape change, C1 on a new caller, F1 if the refusal gains an auth code or the page stops returning null.
+5. **Counts.** Yes. Both raw verify logs read 7043 passed of 7043 in 456 suites, each with `VERDICT: PASS` (linux-update line 27967, plain line 27516). The plain log has 456 PASS suite lines, 0 FAIL and 0 EADDRINUSE. No existing test file is in the diff. The existing tests that drive these routes (rd395 two files, rd464 routes, rd523) do so in open mode or as administrator, so they still reach their checks.
+6. **Unordered content.** None. The product and test blobs equal the kit's frozen hashes (`390ef48b`, `010d9232`), and the counts file moved only in its three expected fields.
+7. **PRIOR WORK.** True where checked: over all 299 pull requests RD-1069 is named by 0, RD-1041 by 3 and RD-1040 by 3; the seat's branch list has 562 lines, 0 matching, control 1; no line of the base is removed, so both sibling rules are intact.
+
+## FOUND
+0 Blocker, 0 Major, 0 Minor, 4 Info.
+
+## TESTED
+- By me: the diff and test file read whole; the four handlers, the sign-in check, the role writers and every caller read at the head; the rule run in plain node (`N223-rule-probe.txt`); all red messages; both verify logs; the GitHub reads.
+- Read from the seat's output, not repeated: the lane, both whole-suite runs, local CodeQL (kept 0, new 0, rc 0).
+- **NOT RUN by me:** jest, in any form, and a live server. The machine's path guard refused first a link to, then a copy of, the project's installed dependencies; I did not override it or fetch them from a registry.
+- **NOT YET RUN:** the hosted build and hosted CodeQL (no pull request). The one hosted check on the head, `audit-production-deps`, reads success.
+- Not tested by anyone: real Linux, a real browser, a hosted instance, a real identity provider, the sign-in-unproven mode.
+
+## HOW
+Git read verbs and GitHub GET only. The head was exported with `git archive` to `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/g2732/n223`; its `server.js` and test blobs equal the head's. Programs `fails.py`, `probe223.js` and `prcount.py` are in the g2732 folder.
+
+GATE B2732-N223: GO

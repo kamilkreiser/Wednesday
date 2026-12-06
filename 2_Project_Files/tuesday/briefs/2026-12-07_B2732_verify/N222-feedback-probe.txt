@@ -1,0 +1,97 @@
+## census of the head: every line holding an HTML sink or an interpolation
+34: function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+49: const url = filter ? `/api/feedback?status=${filter}` : '/api/feedback';
+57: document.getElementById('fbTableBody').innerHTML = `<tr><td colspan="7" class="text-danger text-center py-3">${esc(e.message)}</td></tr>`;
+67: tbody.innerHTML = '<tr><td colspan="7" class="text-muted text-center py-4">No feedback items found.</td></tr>';
+70: tbody.innerHTML = items.map(i => `
+71: <tr class="fb-row" data-id="${i.id}">
+72: <td class="small text-muted">${i.id}</td>
+73: <td><span class="badge fb-badge-${i.type}">${TYPE_LABELS[i.type] || i.type}</span></td>
+74: <td>${esc(i.title)}</td>
+75: <td><span class="${labelClass('fb-clarity-', CLARITY_LABELS, i.clarity_status)}">${labelText(CLARITY_LABELS, i.clarity_status)}</span></td>
+76: <td><span class="${labelClass('fb-status-', STATUS_LABELS, i.status)}">${labelText(STATUS_LABELS, i.status)}</span></td>
+77: <td><span class="${labelClass('fb-priority-', PRIORITY_LABELS, i.priority)}">${labelText(PRIORITY_LABELS, i.priority)}</span></td>
+78: <td class="small text-muted">${fmtDate(i.created_at)}</td>
+89: document.getElementById('fbDetailTitle').innerHTML =
+90: `<span class="badge fb-badge-${item.type} me-2">${TYPE_LABELS[item.type]}</span>${esc(item.title)}`;
+92: `#${item.id} · ${item.created_by || 'anonymous'} · ${fmtDate(item.created_at)}`;
+96: document.getElementById('fbDetailPage').innerHTML = item.page_url
+98: ? `<i class="bi bi-link-45deg me-1"></i>Page: <a href="${escAttr(item.page_url)}" target="_blank">${esc(item.page_url)}</a>`
+99: : `<i class="bi bi-link-45deg me-1"></i>Page: ${esc(item.page_url)}`) : '';
+100: document.getElementById('fbDetailTriage').innerHTML = item.triage_notes
+101: ? `<i class="bi bi-robot me-1"></i>Triage: <span class="text-muted">${esc(item.triage_notes)}</span>` : '';
+113: head.innerHTML = `<i class="bi bi-paperclip me-1"></i>Attachments (${atts.length}):`;
+121: link.href = `/api/feedback/${item.id}/attachments/${encodeURIComponent(a.id)}`;
+122: // The filename is user-supplied: textContent, never innerHTML.
+124: link.setAttribute('download', a.filename || 'attachment');
+165: let res = await fetch(`/api/feedback/${selectedId}`, {
+174: res = await fetch(`/api/feedback/${selectedId}`, {
+193: let res = await fetch(`/api/feedback/${selectedId}`, { method: 'DELETE', headers, credentials: 'include' });
+198: res = await fetch(`/api/feedback/${selectedId}`, { method: 'DELETE', headers, credentials: 'include' });
+interpolations 31 base 30
+## list row, base against head
+known values: identical row 11, different 0
+undefined | base <span class="fb-status-undefined">undefined</span> | head <span class="fb-status-">undefined</span>
+null | base <span class="fb-status-null">null</span> | head <span class="fb-status-">null</span>
+"" | base <span class="fb-status-"></span> | head <span class="fb-status-"></span>
+0 | base <span class="fb-status-0">0</span> | head <span class="fb-status-">0</span>
+false | base <span class="fb-status-false">false</span> | head <span class="fb-status-">false</span>
+"waiting on customer" | base <span class="fb-status-waiting on customer">waiting on customer</span> | head <span class="fb-status-">waiting on customer</span>
+"a & b" | base <span class="fb-status-a & b">a & b</span> | head <span class="fb-status-">a &amp; b</span>
+"\"><img src=x onerror=1>" | base <span class="fb-status-"><img src=x onerror=1>">"><img src=x onerror=1></span> | head <span class="fb-status-">"&gt;&lt;img src=x onerror=1&gt;</span>
+"' onx='1" | base <span class="fb-status-' onx='1">' onx='1</span> | head <span class="fb-status-">' onx='1</span>
+"constructor" | base <span class="fb-status-constructor">function Object() { [native code] }</span> | head <span class="fb-status-">constructor</span>
+"__proto__" | base <span class="fb-status-__proto__">[object Object]</span> | head <span class="fb-status-">__proto__</span>
+["open"] | base <span class="fb-status-open">Open</span> | head <span class="fb-status-open">Open</span>
+["\"><b>"] | base <span class="fb-status-"><b>">"><b></span> | head <span class="fb-status-">"&gt;&lt;b&gt;</span>
+{"a":1} | base <span class="fb-status-[object Object]">[object Object]</span> | head <span class="fb-status-">[object Object]</span>
+## page link, named values: LINK or TEXT, base then head
+"https://app.example.test/index.html?x=1#y"          LINK   LINK
+"/index.html"                                        LINK   LINK
+"index.html"                                         LINK   LINK
+"?a=1"                                               LINK   LINK
+"#top"                                               LINK   LINK
+"//evil.example/x"                                   LINK   LINK
+"\\\\evil.example\\x"                                LINK   LINK
+"http:/x"                                            LINK   LINK
+"https:x"                                            LINK   LINK
+"http:javascript:alert(1)"                           LINK   TEXT
+"localhost:3001/index.html"                          LINK   TEXT
+"www.example.com"                                    LINK   LINK
+"http://[bad"                                        LINK   TEXT
+"http://"                                            LINK   TEXT
+"https://user:pw@h/"                                 LINK   LINK
+"javascript:alert(1)"                                LINK   TEXT
+"JAVASCRIPT:alert(1)"                                LINK   TEXT
+"\u0000javascript:alert(1)"                          LINK   TEXT
+"\u001f \tjavascript:alert(1)"                       LINK   TEXT
+"java\r\nscript:alert(1)"                            LINK   TEXT
+"javascript\t:alert(1)"                              LINK   TEXT
+"javascript\n:alert(1)"                              LINK   TEXT
+"java\u0000script:alert(1)"                          LINK   LINK
+" javascript:alert(1)"                               LINK   LINK
+"﻿javascript:alert(1)"                               LINK   LINK
+" javascript:alert(1)"                               LINK   LINK
+"java&#x0a;script:alert(1)"                          LINK   LINK
+"&#106;avascript:alert(1)"                           LINK   LINK
+"javascript&colon;alert(1)"                          LINK   LINK
+"javascript%3Aalert(1)"                              LINK   LINK
+"ｊavascript:alert(1)"                                LINK   LINK
+"view-source:javascript:alert(1)"                    LINK   TEXT
+"feed:javascript:alert(1)"                           LINK   TEXT
+"blob:https://app.example.test/1"                    LINK   TEXT
+"filesystem:https://x/"                              LINK   TEXT
+"data:text/html,<script>1</script>"                  LINK   TEXT
+"about:blank"                                        LINK   TEXT
+"file:///etc/passwd"                                 LINK   TEXT
+"mailto:a@b.c"                                       LINK   TEXT
+"ftp://h/x"                                          LINK   TEXT
+"intent://x#Intent;end"                              LINK   TEXT
+"C:\\temp\\x"                                        LINK   TEXT
+["javascript:alert(1)"]                              LINK   TEXT
+{"a":1}                                              LINK   LINK
+{"toString":1,"valueOf":1}                           THROW TypeError: Cannot convert object to primitive value THROW TypeError: Cannot convert object to primitive value
+0                                                    EMPTY  EMPTY
+""                                                   EMPTY  EMPTY
+null                                                 EMPTY  EMPTY
+fuzz 300000: head links 255051 texts 44949; non-web link at head 0; CONTROL non-web link at base 33892
