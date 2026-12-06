@@ -1,0 +1,542 @@
++//! What the renderer refuses (RULING 5: refuse, never repair). Every check here only reads; a
++//! refusal leaves the disk as it was.
++//!
++//! 1. A path that is not absolute or not already normal (an empty name, `.`, `..`, a trailing or
++//!    doubled separator): Python's `normpath` is then the identity, which the byte proof relies on.
++//! 2. A path holding `'`, a character below U+0020 or DEL (the Mac hook is a single-quoted shell
++//!    word), a placeholder's own text, or that is not valid UTF-8.
++//! 3. On the Mac: a `\ [ ] { } * ?` in the add-on or data folder (the daemon turns each into a
++//!    hard-deny pattern of its glob dialect, which refuses the first five and widens on the last
++//!    two); a socket path `<data>/ipc/daemon.sock` over 103 bytes; a programs folder without a
++//!    regular, executable `coagent-hook` and `coagent-mcp`.
++//! 4. On the PC: a path that is not `X:\…`, holds `/`, starts `\\`, or has a name the daemon's
++//!    Windows rule refuses; a programs folder without a regular `coagent-mcp.exe`.
++//! 5. An add-on folder that is, or is under, a Claude Code settings or sign-in folder:
++//!    `<HOME>/.claude`, `$CLAUDE_CONFIG_DIR`, `<USERPROFILE>\.claude`, `<HOME>/.claude.json`, or
++//!    any folder named `.claude` (a widening: the project's own sign-in folder is one), compared
++//!    case-folded in the given spelling and in the resolved spelling of every existing ancestor.
++//! 6. A link (Mac), a reparse point (PC) or a non-folder anywhere from the home folder down to the
++//!    add-on folder; an add-on folder outside the home folder. The walk never follows a link.
++//! 7. (In `write`) an existing add-on folder that is not exactly what this render would write.
++/// The macOS socket-path bound (`sun_path`); a test ties it to the daemon's own constant.
++/// What the daemon appends to its data folder for its socket.
++/// The file attribute that marks a reparse point on Windows (`FILE_ATTRIBUTE_REPARSE_POINT`).
++/// The daemon's 33 reserved device names (`docs/DAEMON.md`, the Windows data-folder rule, step 3);
++/// a test compares this rule with the daemon's own on every name.
++    "CON",
++    "PRN",
++    "AUX",
++    "NUL",
++    "COM1",
++    "COM2",
++    "COM3",
++    "COM4",
++    "COM5",
++    "COM6",
++    "COM7",
++    "COM8",
++    "COM9",
++    "LPT1",
++    "LPT2",
++    "LPT3",
++    "LPT4",
++    "LPT5",
++    "LPT6",
++    "LPT7",
++    "LPT8",
++    "LPT9",
++    "COM0",
++    "LPT0",
++    "COM\u{b9}",
++    "COM\u{b2}",
++    "COM\u{b3}",
++    "LPT\u{b9}",
++    "LPT\u{b2}",
++    "LPT\u{b3}",
++    "CONIN$",
++    "CONOUT$",
++    "CLOCK$",
++/// The three paths of a render, as text (RULING 5.2 has already refused non-UTF-8).
++    /// The bundled programs' folder.
++    /// The daemon's data folder, baked into the add-on.
++    /// The add-on folder.
++/// RULING 5.2's text part: the path as UTF-8, or the refusal.
++/// RULINGS 5.1 to 5.4 on the texts alone (no disk read): normal absolute form, characters, the
++/// Mac glob characters and socket bound, the PC path rule.
++/// RULING 5.4 (and 5.1 for the PC): `X:\` then names separated by `\` only, each allowed by the
++/// daemon's Windows name rule.
++/// RULING 5.3 / 5.4, the programs: each must be a regular file; on the Mac also executable (an
++/// execute bit; Windows has none to check).
++/// A spelling folded for comparison: separators as `/`, no `\\?\` prefix, no trailing `/`,
++/// lower case (APFS and NTFS are case-insensitive by default).
++/// Every spelling of `p` to compare: as given, and for each existing ancestor (itself included)
++/// its resolved spelling with the rest of `p` appended.
++/// RULING 5.5: the add-on folder must not be, or be under, a Claude Code settings or sign-in
++/// folder, in any spelling.
++/// RULING 5.6 for one existing entry of the walk, from what its metadata says (pure, so the
++/// reparse-point row runs on every system).
++/// What the walk found below the home folder.
++    /// The add-on folder's parent (the `CoAgent` folder) exists.
++    /// The add-on folder exists.
++/// RULING 5.6: from the home folder (`HOME` on the Mac, `USERPROFILE` on the PC, trusted as
++/// given) down to the add-on folder, each existing entry read with `symlink_metadata` (never
++/// followed) must be a folder that is neither a link nor a reparse point. Only the add-on folder
++/// and its parent may be missing (the renderer makes the parent, one level, and nothing above).
++//! The one substitution rule of the renderer (lane PLUGIN-RENDER, RULING 2): a path goes into a
++//! JSON string literal escaped exactly as Python's `json.dumps` (with its default
++//! `ensure_ascii=True`) escapes a string's characters, because `preview/make-plugin.sh` writes
++//! the Mac add-on with Python and the app's files must equal its bytes.
++//!
++//! Measured against Python 3.14.9 (`python3 -I`, each class passed as an argument): `"` → `\"`,
++//! `\` → `\\`, the five short forms `\b \f \n \r \t`, every other character below U+0020 →
++//! `\u00XX`, and every character from U+007F up → `\uXXXX` in lower-case hex, a character above
++//! U+FFFF as a surrogate pair. DEL (U+007F) is escaped too (`\u007f`): Python is the reference,
++//! although the brief's text said DEL passes unchanged. `/` is never escaped. JSON escaping is
++//! per character, so escaping a placeholder's value alone equals escaping the whole string.
++/// `s` as the inside of a JSON string literal, escaped as Python's `json.dumps` escapes it.
++    /// Item 0 (4): each class with Python's own answer (`json.dumps(s)` without its two quotes).
++//! How a window CoAgent opens starts Claude Code (RULING 7), as DATA only: this module starts
++//! nothing, finds nothing on disk and opens no window. Lane PACKAGING owns the start.
++//!
++//! * The argument list is exactly `--plugin-dir <add-on folder>` on both systems: the add-on is
++//!   loaded only into windows CoAgent opens (the owner's ruling of 2026-12-06 12:02:50). No model
++//!   flag (Claude Code starts with the owner's default model), no print mode, no settings or MCP
++//!   file flags; the work folder is the process's working directory, not an argument.
++//! * `--dangerously-skip-permissions` is added ONLY on the PC and ONLY when
++//!   [`LaunchOptions::pc_skip_permissions`] is set; the default is off ("Ask as normal", the
++//!   owner's ruling of 2026-12-06 12:03:04). The development case of CLARIFICATIONS C-1 stays
++//!   reachable only as that explicit option.
++//! * [`classify_version`] reads `claude --version` (`2.1.333 (Claude Code)`). The floor is
++//!   2.1.295: `preview/plugin-template/README.md:38-40` says `"onFailure": "block"` "needs Claude
++//!   Code v2.1.295 or later" and "On an older Claude Code a crashed or missing hook FAILS OPEN".
++//!   The measured range is 2.1.332 (`docs/DAEMON.md:887-889`, the plugin's own MCP server loaded
++//!   with `--plugin-dir`) to 2.1.333 (the rehearsal). Five results (ADDENDUM-1 B2): for a gated
++//!   Mac window, below the floor REFUSE; from the floor to below the range WARN; inside the range
++//!   OK; above it WARN; text that is not a version UNREADABLE, a result of its own. On the PC,
++//!   where no CoAgent check runs, never REFUSE on this ground: OK inside the range, WARN
++//!   otherwise, UNREADABLE for unreadable text. What a screen does with UNREADABLE is PACKAGING's
++//!   and the owner's.
++/// The lowest Claude Code version whose hooks honour `"onFailure": "block"`.
++/// The lowest version CoAgent was measured on (`docs/DAEMON.md:887-889`, the `--plugin-dir` run).
++/// The highest version CoAgent was measured on (the rehearsal of 2026-12-01, its sheet's L14).
++/// Choices for the start.
++    /// PC only: start Claude Code without its permission questions (development only; off by
++    /// default).
++/// The argument list for `claude` in a window CoAgent opens.
++/// What `claude --version` says about this Claude Code (five values).
++    /// Below 2.1.295: a crashed or missing hook fails open.
++    /// From 2.1.295 to below the measured range.
++    /// Inside the measured range (2.1.332 to 2.1.333).
++    /// Above the measured range.
++    /// The text is not `<n>.<n>.<n>`, optionally followed by `(Claude Code)`.
++/// The result PACKAGING shows before it starts a window.
++    /// Start.
++    /// Start, and show this line.
++    /// Do not start; show this line.
++    /// The version could not be read: PACKAGING and the owner decide (the coordinator's default
++    /// for a gated Mac window is to treat it as a refusal).
++/// The refusal for a gated Mac window on a Claude Code below the floor.
++/// The warning for a version older than the measured range.
++/// The warning for a version newer than the measured range.
++/// Classify the output of `claude --version`.
++/// The result for a window on this system: the Mac's window carries the hook (gated); the PC's
++/// add-on has none, so the floor never refuses there.
++//! The CoAgent add-on (plugin) for Claude Code, written by the app into its own folder (lane
++//! PLUGIN-RENDER). Nothing calls this module yet: lane PACKAGING wires the install step and the
++//! "Start Claude with CoAgent" button. It adds no app command and starts no program.
++//!
++//! * **Where.** `<parent of the data folder>/plugin`: on the Mac
++//!   `~/Library/Application Support/CoAgent/plugin`, on the PC
++//!   `<USERPROFILE>\AppData\Local\CoAgent\plugin` (the data folder's own spelling, from
++//!   `USERPROFILE`'s text; [`paths`]). Nothing is ever written into a Claude Code settings or
++//!   sign-in folder (the owner's ruling of 2026-12-06 12:02:50): the add-on is loaded only with
++//!   `--plugin-dir` in windows CoAgent opens ([`launch`]).
++//! * **What, Mac.** Four files, the set and the bytes `preview/make-plugin.sh` writes:
++//!   `.claude-plugin/plugin.json` and `README.md` (copies), `hooks/hooks.json` and `.mcp.json`
++//!   (Python's layout, paths escaped as Python escapes them; [`escape`]). Folders 0700, files 0600.
++//! * **What, PC.** Two files: `.claude-plugin/plugin.json` (a manifest that claims no check) and
++//!   `.mcp.json` in the hand-written layout the PC ran. Never a hooks folder: there is no CoAgent
++//!   check on Windows, and a hook there would block every tool call. The folder's access list is
++//!   not set (it inherits the profile's, as the daemon's own Windows data folder does).
++//! * **How.** [`render_into`] checks everything first ([`checks`]: refuse, never repair), then
++//!   writes through a staging folder and one rename ([`write`]; its notes say what a same-user
++//!   program can still do in the moment between the last check and the rename).
++//! * **The other half.** The daemon must be started with this module's `data_dir` as
++//!   `--data-dir` and its `plugin_dir` as `--gate-dir`: that flag is the only thing that keeps a
++//!   checked agent from rewriting `hooks/hooks.json`.
++/// The manifest's `name`: with the server key it makes the tool names the daemon matches.
++/// The MCP server's key in `.mcp.json`.
++/// The two systems the app is built for.
++    /// macOS: the add-on carries the hook.
++    /// Windows: the add-on carries the message tools only.
++    /// The system this build runs on.
++/// The data folder (baked into the add-on, the daemon's `--data-dir`) and the add-on folder (the
++/// daemon's `--gate-dir`).
++    /// `client::data_dir()`, unchanged.
++    /// Its sibling `plugin`.
++/// What a render did.
++    /// The add-on folder was written.
++    /// The add-on folder already held exactly these files; nothing was written.
++/// Why nothing was written. Each refusal leaves the disk as it was.
++    /// No data folder (no `HOME` / `USERPROFILE`).
++    /// The programs' folder could not be found.
++    /// No home folder to walk from.
++    /// The add-on folder is not inside the home folder.
++    /// The add-on folder is not the data folder's sibling `plugin`.
++    /// A path is not a full path.
++    /// A path is not in its plain form (an empty name, `.`, `..`, a trailing or doubled separator).
++    /// A path is not valid Unicode.
++    /// A path holds `'`, a control character, DEL or a placeholder's text.
++    /// A Mac folder holds one of `\ [ ] { } * ?`.
++    /// The daemon's socket path would be too long.
++    /// A program is missing from the programs' folder.
++    /// A PC path breaks the Windows path rule.
++    /// The add-on folder would be in a Claude Code settings or sign-in folder.
++    /// A link or reparse point on the way to the add-on folder.
++    /// Something that is not a folder on the way to the add-on folder.
++    /// A folder above the CoAgent folder is missing.
++    /// The add-on folder exists and differs from this render (never replaced or merged).
++    /// The disk refused a step.
++/// The add-on folder for a data folder on a system (pure): the data folder's sibling `plugin`.
++/// The two folders from the app's one data-folder rule, with the process's own environment.
++/// The ONE form (ADDENDUM-1 A1): the two folders from [`crate::client::data_dir_from`] over a
++/// given environment, so a test sets a throwaway home without touching the test process's own
++/// environment. [`paths`] is this with the process's environment. The add-on folder is made from
++/// the data folder's TEXT ([`plugin_dir_for`]), so the PC rule is the same on every system.
++/// The bundled programs' folder: the folder of the running app's own program (REASONED for an
++/// installed bundle, where the build places the extra programs beside the main one; PACKAGING
++/// confirms).
++/// The Mac add-on's files (relative path, bytes) for these two paths (pure).
++            ".claude-plugin/plugin.json",
++/// The PC add-on's files (relative path, bytes) for these two paths (pure). No hooks file.
++            ".claude-plugin/plugin.json",
++/// The files for `os` (pure).
++/// RULING 5 in order, on this system's disk; nothing is written. `Ok` carries what the walk found.
++    // ADDENDUM-1 A3: the add-on folder is always the data folder's sibling (one rule, so the
++    // daemon's `--gate-dir` and `--data-dir` are the pair this render names). A data folder
++    // outside the home folder therefore gives an add-on folder outside it, which the walk
++    // refuses. The data folder itself is judged as text only (RULING 5.1 to 5.4) and never read,
++    // made or walked here: the daemon checks its own data folder when it starts.
++/// Write this system's add-on into `p.plugin_dir`, baking in `bin_dir` and `p.data_dir`, with the
++/// process's own environment.
++/// [`render_into`] with a given environment (`HOME`, `USERPROFILE`, `CLAUDE_CONFIG_DIR`).
++/// The test seam: `fail_after` makes the write fail after that many files.
++//! The folder write (RULING 6): all of the add-on is written into a fresh staging folder beside
++//! it, `<CoAgent>/.plugin-staging-<16 hex>`, then moved into place with one `rename`, so a crash
++//! never leaves a half add-on that Claude Code might load without its hook.
++//!
++//! * The staging folder is made exclusively (an existing name fails; at most 8 names are tried).
++//!   Its name comes from the clock, a counter and the standard library's per-process random hash
++//!   keys (no new crate).
++//! * Each file is created with `create_new` (a planted file or link makes it fail), mode 0600 on
++//!   the Mac, folders 0700, and each file is flushed to disk before the move.
++//! * Before the move the add-on folder is checked absent again. A program of the same user that
++//!   plants an EMPTY folder there between that check and the move can have it replaced (POSIX
++//!   `rename` replaces an empty folder); a non-empty one makes the move fail, which is returned
++//!   as the refusal.
++//! * On any error before the move, exactly the files and folders this call made are removed, by
++//!   name, file by file and folder by folder (never a whole tree), and the error is returned.
++//! * An existing add-on folder is never replaced or merged (RULING 5.7): identical, it is left as
++//!   it is ([`Rendered::AlreadyCurrent`]); different, it is refused.
++/// One folder, one level, exclusive (fails if anything is there), 0700 on the Mac whatever the
++/// umask.
++        // Set again, so the mode does not depend on the process's umask (ADDENDUM-1 A5).
++        // If that fails, the folder this call just made is removed before the error returns.
++/// A new file, exclusive, 0600 on the Mac whatever the umask, written and flushed to disk.
++        // On the open file, so the mode does not depend on the umask (ADDENDUM-1 A5).
++/// The folders of a file set (relative, parents first), from the files' paths.
++/// Whether the existing folder `dir` holds exactly `files` (file set, folders, bytes; on the Mac
++/// also modes 0700 / 0600), read without following any link.
++/// Remove, newest first, exactly what this call made.
++        // A failed removal leaves the entry; the original error is the one returned.
++/// The write of RULING 6 after every check of RULING 5 passed. `fail_after`: the test seam (fail
++/// as if the disk refused, after that many files were written).
++        // Recorded when this call created it, even if writing it then failed (so a half-written
++        // file is removed too); a file that was there before is never recorded.
++        // The move itself is made durable; a failure here comes after the add-on is complete.
++    /// The staging clean-up on an injected write failure: nothing of this call remains, for a
++    /// failure before the first, the second and the last file.
++                "after failure at file {k}"
++        // With the parent present: the parent stays, holding nothing.
++        // Control: without the seam the same call writes the add-on and no staging folder stays.
++    /// Idempotence: a second render is `AlreadyCurrent` and changes no byte, mode or mtime; one
++    /// changed byte makes it a refusal.
++        // Red control: a render for another data folder is refused, not merged.
++//! starts no program and makes no folder (lane PLUGIN-RENDER: but for the add-on renderer under `src-tauri/src/plugin/`, which makes and removes its own folders; red controls 4 to 8 below).
++    // 7. The app starts no program (N7) and makes no folder (RULING 8). Lane PLUGIN-RENDER
++    //    (its RULING 8): files under `src-tauri/src/plugin/` may make and remove their own
++    //    folders and files (`create_dir`, `remove_`); a whole-tree removal and every program
++    //    start stay banned in every file.
++            "remove_dir_all",
++    // Red control 4 (lane PLUGIN-RENDER): a folder made outside the renderer still fails.
++    // Red control 5: a whole-tree removal inside the renderer fails.
++    // Red control 6: a program start inside the renderer fails.
++    // Red controls 7 and 8 (ADDENDUM-1 A6): the exemption is the folder WITH its trailing slash,
++    // so neither a sibling folder `src/plugins/` nor a file `src/plugin_x.rs` is exempt.
++                "fn planted() { let _ = std::fs::create_dir(\"x\"); }\n".into()
++//! The renderer's copies of the daemon's constants equal the daemon's: the socket-path bound, and
++//! the tool names the daemon's witness matches, built from the rendered manifest's `name` and the
++//! rendered `.mcp.json`'s server key.
++//! Red control inside: the name `coagent2` fails.
++//! Every add-on and data folder the renderer accepts, the gated daemon accepts as `--gate-dir`
++//! (`gate::validate`, the check `coagentd --gate` makes before it starts); for each of
++//! `\ [ ] { }` in a path the daemon refuses AND the renderer refuses the same path. `*` and `?`
++//! the daemon accepts but reads as wildcards (a wider hard deny than the folder): the renderer
++//! refuses them too (RULING 5.3).
++//! Red control inside: the `[` row's `validate` result is an error (the call is not vacuous).
++        "/Applications/CoAgent.app/Contents/MacOS".into(),
++        "/Users/ab/Library/Application Support/CoAgent/data".into(),
++        "{} accepted paths: renderer Ok, validate Ok",
++            "{ch:?}: renderer {r:?}"
++    // Red control: the `[` row is refused by the daemon itself.
++//! The launch as data (RULING 7): `--plugin-dir <folder>` on both systems; the PC's
++//! `--dangerously-skip-permissions` only when asked for (default off, the owner's 12:03:04
++//! ruling); never a print-mode, model, settings or MCP-file flag. The version check (ADDENDUM-1 B2):
++//! five results; a gated Mac window below 2.1.295 is refused; the PC never refuses on this ground.
++//! Red control inside: with the default flipped (a copy built with the flag on), the "default
++//! holds no skip flag" check fails.
++    "-p",
++    "--model",
++    "--settings",
++    "--mcp-config",
++    "--strict-mcp-config",
++                "{os:?}: the default list holds the skip flag: {v:?}"
++    // ADDENDUM-1 B2: the table written into STATUS before this ran.
++//! The Mac add-on the app renders equals, byte for byte and file for file, what
++//! `preview/make-plugin.sh` wrote for each of the six committed fixture cases (ASCII; spaces and
++//! `!`; NFC `é` `ü`; NFD `e` + U+0301; an astral character; a `"`). The fixtures are kept fresh by
++//! `pr_make_plugin_live`, which runs the script itself.
++//! Red controls inside: the comparer is fed the render with two keys swapped in `hooks.json`, with
++//! `é` written as a raw `é`, and without its final newline; each must be reported.
++    // Red control (i): two keys swapped in hooks.json.
++        // "timeout" and "onFailure" change places (still valid JSON, same values).
++            "\"timeout\": 30,\n            \"onFailure\": \"block\"\n",
++            "\"onFailure\": \"block\",\n            \"timeout\": 30\n",
++    // Red control (ii): é written raw.
++            ".mcp.json".into(),
++    // Red control (iii): no final newline.
++//! Keeps the fixtures from going stale: runs the repository's own `preview/make-plugin.sh` (with
++//! `bash`, which execs `python3 -I`) for each of the six cases, in a clean environment
++//! (`PATH=/usr/bin:/bin`, `HOME` in the scratch), with stub programs, and compares the script's
++//! folder with (a) the committed fixture and (b) the app renderer's on-disk output for the same
++//! arguments: files, bytes AND modes (folders 0700, files 0600).
++//!
++//! Runs only with `COAGENT_TEST_MAKE_PLUGIN=1` and `COAGENT_TEST_SCRATCH` set (it says so and
++//! returns otherwise); it writes only under `COAGENT_TEST_SCRATCH/pr/`. The fixtures carry the
++//! neutral root `FIXTURE_ROOT`; this run makes the same tree under its own scratch root, so (a)
++//! compares with the fixture's bytes after that one ASCII root is replaced by the run's root (the
++//! escaped part of every path lies below the root). The script runs under `umask 022` (its modes
++//! depend on the umask) with the `python3` that `PATH=/usr/bin:/bin` finds (`/usr/bin/python3`
++//! on the Mac this was made on, 3.9.6; the fixtures' bytes were also reproduced with 3.14.9).
++//! Red control inside: the mode comparer is fed the script's folder with one file at 0644.
++/// Relative path (the folder itself is "") → mode bits.
++        // The umask is set explicitly: the script's modes depend on it (ADDENDUM-1 A5).
++            "mac-{}: make-plugin.sh {:?}: {}",
++        // (a) the committed fixture, root replaced.
++        // (b) the renderer on disk, same arguments; its folder is the data folder's sibling
++        // (the one rule), beside the script's.
++            "mac-{}",
++            "mac-{}: script = fixture = renderer (files, bytes, modes)",
++    // Red control: one file at 0644 is reported by the mode check.
++    *m.get_mut(".mcp.json").unwrap() = 0o644;
++//! The PC add-on is exactly `.claude-plugin/plugin.json` and `.mcp.json`: never a hooks file (a
++//! hook on the PC would block every tool call; there is no CoAgent check on Windows).
++//!
++//! `.mcp.json` is compared with the layout of the file written by hand on the PC (the work order
++//! "WO-T re-prepare", step 8b: `args` on one line, two-space indent), with NEUTRAL paths (the
++//! coordinator's ruling on point 7: no folder name from the owner's machines is committed), LF
++//! line ends and one final newline. UNVERIFIED: the real file's line ends and final newline were
++//! never read (its hash and size were NOT SUPPLIED, the ruling on point 6), so this pins the
++//! layout the Windows notes record, not the bytes of the file that ran.
++//!
++//! The manifest (RULING 3, option b) equals the Mac manifest in every field but `description`,
++//! and no PC file (ADDENDUM-1 B1) says or implies that a gate, a check or a log runs there.
++//! Red controls inside: a render with a `hooks/hooks.json` added, a render with `args` broken
++//! over lines, and the PC manifest carrying the Mac's description, must each fail.
++  "mcpServers": {
++    "link": {
++      "command": "C:\\Users\\Ab\\AppData\\Local\\Programs\\CoAgent\\coagent-mcp.exe",
++      "args": ["--data-dir", "C:\\Users\\Ab\\AppData\\Local\\CoAgent\\data"]
++"#;
++            ".mcp.json differs:\n{}",
++    // The parsed values too: the command and the exact argument pair coagent-mcp accepts.
++    // ADDENDUM-1 B1: no file of the PC add-on says or implies that a gate, a check or a log runs
++    // there; the description says plainly that CoAgent does not check.
++            "gate",
++            "goes through",
++            "log",
++            "audit",
++            "monitor",
++            "blocks",
++            "only check",
++            "checked by",
++            "approve",
++            "protect",
++            "the PC description does not say CoAgent does not check: {d}"
++    // Red control 1: a hooks file added.
++    // Red control 2: args broken over lines (Python's layout, not the hand-written one).
++        "\"args\": [\"--data-dir\", ",
++        "\"args\": [\n        \"--data-dir\",\n        ",
++    // Red control 3 (B1): the PC manifest given the Mac's description (it names the gate).
++        ".claude-plugin/plugin.json".into(),
++//! One row per refusal of RULING 5 (1 to 7), each on its own scratch tree: the refusal is
++//! returned and a snapshot of the whole scratch tree (every path, type, length, bytes, mode, link
++//! target) is equal before and after. The PC rows (5.4, and the reparse-point part of 5.6) are
++//! pure-path checks that run on every system; each PC name refusal is also refused by the
++//! daemon's own Windows rule (`datadir::win_data_dir_rule`). The PC walk itself is
++//! `cfg(windows)` and NEVER RUN here.
++//! Red control inside: the snapshot comparer is fed a tree with one byte changed.
++/// ADDENDUM-1 A2: the PC folder rule works on the TEXT of the path, on every system (on the Mac a
++/// backslash path is one path component, so `Path::parent` cannot be used for it).
++            "C:\\Users\\Ab\\AppData\\Local\\CoAgent\\data",
++        // The text rule's add-on folder passes the PC path rule.
++    // Why the text: the same string through `Path` on this system.
++        "Path::parent of that text here: {:?} (components: {})",
++    // And the Mac rule, on text too.
++            "/Users/ab/Library/Application Support/CoAgent/data"
++        "a.",
++        "a ",
++        "a:b",
++        "a*b",
++        "a?b",
++        "a\"b",
++        "a<b",
++        "a>b",
++        "a|b",
++        "CON",
++        "con.txt",
++        "COM1",
++        "lpt9",
++        "COM0",
++        "LPT0",
++        "COM\u{b9}",
++        "LPT\u{b3}",
++        "CONIN$",
++        "CONOUT$",
++        "CLOCK$",
++        "NUL .x",
++        ".",
++        "..",
++            "{n:?}: the daemon's rule accepts it, the renderer refuses"
++            "PC name {n:?}: renderer {}; daemon refuses too",
++        "C:/Users/Ab/data",
++        "C:\\Users/Ab\\data",
++        "\\\\server\\share\\data",
++        "\\\\?\\C:\\Users\\Ab\\data",
++        "C:data",
++        "\\Users\\Ab\\data",
++        "Users\\Ab\\data",
++        "C:\\Users\\Ab\\data\\",
++        "C:\\Users\\\\Ab\\data",
++        "C:\\",
++        "C:\\Users\\Ab\\it's",
++        "C:\\Users\\Ab\\a\u{1}b",
++    // 5.4, the programs: no regular coagent-mcp.exe (checked on this system's disk).
++        "a folder is not a program"
++    // 5.6, the reparse-point part, from the metadata the walk reads (pure).
++        "a plain folder passes"
++    /// Set up, snapshot, render, snapshot: the refusal must match and the tree must not change.
++        // 5.1 not absolute / not normal.
++            "1 relative programs folder",
++        // 5.2 characters.
++            "2 quote in data",
++            "2 control in programs",
++            "2 DEL in add-on",
++            "2 tab in data",
++            "2 placeholder in programs",
++            "2 not UTF-8",
++        // 5.3 the Mac glob characters, socket bound, programs.
++            "3 socket over 103 bytes",
++            "3 coagent-hook missing",
++            "3 coagent-mcp not executable",
++            "3 coagent-hook a folder",
++        // 5.5 Claude Code settings and sign-in folders.
++            "5 under HOME/.claude",
++            "5 under .CLAUDE (case)",
++            "5 names HOME/.claude.json",
++            "5 under CLAUDE_CONFIG_DIR",
++            "5 resolved spelling (a link into HOME/.claude)",
++        // 5.6 the walk.
++            "6 CoAgent is a link",
++            "6 a link above CoAgent",
++            "6 CoAgent is a file",
++            "6 a folder above CoAgent is missing",
++            "6 outside the home folder",
++        // ADDENDUM-1 A3: a data folder outside the home folder. Its add-on folder (the sibling)
++        // is outside too, and the walk refuses; the data folder itself is judged as text only.
++            "A3 data folder outside the home folder",
++            "A3 an add-on folder that is not the data folder's sibling",
++            "6 no home folder",
++        // 5.7 an existing add-on folder.
++            "7 a dangling link at the add-on folder",
++            "7 an empty different folder",
++        // Not a refusal: the same render again is AlreadyCurrent and changes nothing.
++        // Red control: one byte changed is reported by the snapshot comparer.
++//! Shared helpers for the `pr_*` tests (lane PLUGIN-RENDER): the committed fixtures, a file-set
++//! comparer, a whole-tree snapshot, and scratch folders under `COAGENT_TEST_SCRATCH/pr/`.
++/// The neutral root every fixture path starts with (ADDENDUM-1 A4). The fixtures were made by
++/// `make-plugin.sh` under a scratch root, which was then replaced by this text (one ASCII prefix;
++/// the escaped part of every path lies below it). `pr_make_plugin_live` repeats that on every
++/// run: it runs the script under its own scratch root and compares with the fixture whose root is
++/// replaced by that scratch root.
++/// Relative path → bytes.
++/// `apps/desktop/src-tauri/`.
++/// The repository root (read only).
++/// One fixture case: its three paths and the four files `make-plugin.sh` wrote.
++/// The six committed cases, in order.
++/// Every regular file under `dir` (relative, `/`-separated) with its bytes.
++/// A render as a file map.
++/// The comparer: equal file sets and equal bytes, or the first difference in words.
++                "{k}: bytes differ at offset {at} (got {} bytes, want {})",
++/// A scratch folder `<COAGENT_TEST_SCRATCH or /private/tmp>/pr/<tag>-<unique>`, made fresh. The
++/// fallback is short on purpose: a test home must leave room for the 103-byte socket path.
++/// One entry of a snapshot: kind, length, bytes (files), link target (links), mode.
++/// Every path under `dir` (links not followed) → its entry.
++/// The whole tree under `dir`.
++/// The snapshot comparer: `Ok` when equal, else the first path that differs.
++                    "{k} changed: {} {} bytes mode {:o} -> {} {} bytes mode {:o}{}",
++                        " (contents differ)"
++                        ""
++/// An environment closure over fixed pairs, for the functions that take one.
++/// Stub programs (empty files, mode 0755) in `dir`.
++//! The app's templates track the preview's (read only from `preview/plugin-template/`): (a) the
++//! Mac manifest and README are byte copies; (b) each Mac `.tmpl`, its placeholders filled with a
++//! fixed path and parsed, has the same value as the preview's template filled and parsed the same
++//! way (order-insensitive); (c) the Windows `.mcp.json.tmpl` parses to the Mac one's value with
++//! `/coagent-mcp` → `\coagent-mcp.exe`.
++//! Red control inside: a copy of the app's hooks template with `"timeout": 31` fails (b).
++                "a Mac template's value differs from the preview's:\n{mine}"
++            "the Windows .mcp.json.tmpl differs from the Mac one beyond the program name".into(),
++//! The owner's ruling of 2026-12-06 12:02:50 as a test: the renderer writes nothing into a Claude
++//! Code settings or sign-in folder. A scratch `HOME` holds `.claude/settings.json` and
++//! `.claude.json`, and a separate `CLAUDE_CONFIG_DIR` holds `settings.json`; the add-on folder
++//! comes from the app's own data-folder rule (`plugin::paths_with`, the one form, over
++//! `client::data_dir_from`, with
++//! `COAGENT_APP_DATA_DIR=<HOME>/Library/Application Support/CoAgent/data`), the environment
++//! passed to the functions, never set process-wide. After the render the only new paths are the
++//! `CoAgent` folder and `CoAgent/plugin/**`, no staging folder is left, and every byte under
++//! `.claude`, `.claude.json` and `CLAUDE_CONFIG_DIR` is unchanged. Then three refusals, each with
++//! the tree unchanged: the data folder under `<HOME>/.claude`, `CLAUDE_CONFIG_DIR` set to the
++//! `CoAgent` folder, and `CoAgent` a link to `<HOME>/.claude`.
++//! Red control inside: the confinement checker fed a tree with a file planted under `.claude`.
++/// The data folder below the home folder, as the app's rule makes it on the Mac.
++    /// The scratch tree, which is also `HOME` (so the home path is as short as the scratch
++    /// allows: the real Mac data folder leaves 46 bytes for a home path, W-7).
++        "the scratch home {} is {} bytes; the Mac data folder leaves {room}: set COAGENT_TEST_SCRATCH to a shorter folder",
++    // A separate CLAUDE_CONFIG_DIR (not under .claude).
++/// The confinement checker: nothing before changed; every new path is the CoAgent folder or
++/// under it; no staging folder anywhere.
++        "CoAgent, plugin, two folders, four files: {new:?}"
++    // Three refusals, each on a fresh tree, each leaving it unchanged.
++        "refused (CLAUDE_CONFIG_DIR is the CoAgent folder): {}",
++    // The resolved spelling is what refuses it (the walk would refuse the link too, later).
++    // Red control: a file planted under .claude is reported.
++        ".claude/hooks.json".into(),
++  "name": "coagent",
++  "version": "0.0.1-preview",
++  "description": "CoAgent message tools only. On this PC, CoAgent does not check or record what Claude does.",
++  "license": "Apache-2.0"
++  "mcpServers": {
++    "link": {
++      "command": "@BIN@\\coagent-mcp.exe",
++      "args": ["--data-dir", "@DATA@"]

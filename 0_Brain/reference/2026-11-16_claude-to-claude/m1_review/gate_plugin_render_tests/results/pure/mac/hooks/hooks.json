@@ -1,0 +1,30 @@
+{
+  "description": "CoAgent gate (phase 1 preview): PreToolUse for every tool and ConfigChange go to the local coagentd. Fails closed.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Qa/bin/coagent-hook' --data-dir '/Qa/data'",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "ConfigChange": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Qa/bin/coagent-hook' --data-dir '/Qa/data'",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
