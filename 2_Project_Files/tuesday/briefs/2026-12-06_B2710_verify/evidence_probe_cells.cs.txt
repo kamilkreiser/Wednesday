@@ -1,0 +1,44 @@
+    public async Task GZ01_gate_probe_a_job_listed_twice_is_counted_twice_and_asked_twice()
+    {
+        FakeHeldJobs fake = Holding(2);
+        fake.Jobs.Add(Job(1));
+        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
+        using HttpClient client = rig.Client();
+        string cookie = await rig.OpenAsync(client);
+        await DialogAsync(rig, client, cookie, 3, PanelProfile.Standard);
+        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
+        Assert.Equal(HttpStatusCode.OK, press.StatusCode);
+        Assert.Equal(new[] { JobId(1), JobId(2), JobId(1) }, Assert.Single(fake.Released));
+    }
+
+    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
+    public async Task GZ02_gate_control_the_pick_page_refuses_a_handle_posted_twice()
+    {
+        FakeHeldJobs fake = Holding(2);
+        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
+        using HttpClient client = rig.Client();
+        string cookie = await rig.OpenAsync(client);
+        string[] h = await ListAsync(rig, client, cookie, 2);
+        using HttpResponseMessage twice = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, PanelValues.Form(("key", rig.KeyOf(cookie)), ("pick", h[0]), ("pick", h[0])));
+        AssertError(twice, await twice.Content.ReadAsStringAsync(Ct), HttpStatusCode.BadRequest, PanelError.General);
+        Assert.Empty(fake.Released);
+    }
+
+    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
+    public async Task GZ03_gate_probe_a_dialog_then_a_new_session_cookie_cannot_press()
+    {
+        FakeHeldJobs fake = Holding(2);
+        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
+        using HttpClient client = rig.Client();
+        string cookie = await rig.OpenAsync(client);
+        await DialogAsync(rig, client, cookie, 2, PanelProfile.Standard);
+        string other = await rig.OpenAsync(client);
+        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, other, PressForm(rig, other));
+        AssertError(press, await press.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
+        using HttpResponseMessage crossKey = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, other));
+        AssertError(crossKey, await crossKey.Content.ReadAsStringAsync(Ct), HttpStatusCode.Forbidden, PanelError.NotAllowed);
+        Assert.Empty(fake.Released);
+    }
+
+    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
+    public async Task UP24_a_later_dialog_replaces_the_pull_set()

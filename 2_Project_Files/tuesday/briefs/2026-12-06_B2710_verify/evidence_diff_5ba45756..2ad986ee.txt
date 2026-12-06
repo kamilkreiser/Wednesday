@@ -1,0 +1,728 @@
+diff --git a/src/Datasec.Suite.Panel/Apps/UniversalPrint/README.md b/src/Datasec.Suite.Panel/Apps/UniversalPrint/README.md
+index 78f63de..987420d 100644
+--- a/src/Datasec.Suite.Panel/Apps/UniversalPrint/README.md
++++ b/src/Datasec.Suite.Panel/Apps/UniversalPrint/README.md
+@@ -2,9 +2,9 @@
+ 
+ The Universal Print pages of the panel browser, pure renderers like the rest of this module: each page is a function
+ of its own view model that returns a `RenderedPage`. This folder references no project and no package; it holds no
+-token, no client of any service and no route. The host serves U1, its list-read error and the release result H6: it
+-lists the user's held jobs through a job source it does not wire yet, maps each job to a handle of its own and checks
+-the form key and each handle on the release; it serves no other page of this folder yet.
++token, no client of any service and no route. The host serves U1, its list-read error, the pull dialog H5 and the
++release result H6: it lists the user's held jobs through a job source it does not wire yet, maps each job to a handle
++of its own and checks the form key and each handle on each release; it serves no other page of this folder yet.
+ 
+ ## Pages
+ 
+@@ -43,10 +43,10 @@ system's markup; none uses the landed `.v1` frame.
+ 
+ | View | Its values | Read from |
+ |---|---|---|
+-| `HeldJobView` | handle, name, pages (or none), the time it was sent | the host's release core (not built yet) |
+-| `HeldJobsView` | one page of held jobs, the next page's cursor | the host's release core (not built yet) |
+-| `PullPromptView` | the count of held jobs (1 or more) | the host's release core (not built yet) |
+-| `ReleaseResultView` | the count sent and the count failed (not both 0) | the host's release core (not built yet) |
++| `HeldJobView` | handle, name, pages (or none), the time it was sent | the host, from its job source (not wired yet) |
++| `HeldJobsView` | one page of held jobs, the next page's cursor | the host, from its job source (not wired yet) |
++| `PullPromptView` | the count of held jobs (1 or more) | the host, from its job source (not wired yet) |
++| `ReleaseResultView` | the count sent and the count failed (not both 0) | the host, from its job source (not wired yet) |
+ | `AutoReleaseView` | on or off; set by the administrator's policy or not | the host (not built yet) |
+ | `RegistrationStatus` | not registered; registration started, not finished | the host (not built yet) |
+ 
+@@ -95,7 +95,8 @@ These are this folder's own, beside the module's rules in `../../README.md`.
+ 
+ ## Not built
+ 
+-The host routes of U3, U4 and H5, and a job source the host wires; the launcher link to these pages (the launcher
++The host routes of U3 and U4; the pull dialog H5 at sign-in (the host draws it on its own path, never after a
++sign-in yet); a job source the host wires; the launcher link to these pages (the launcher
+ shows Universal Print as not available yet); the header's Menu, Search and More and the user's name; the selection
+ count, Clear and
+ Select all (they need the script); the count on the Print selected button; the preview pane and the job's options; the
+diff --git a/src/Datasec.Suite.Panel/Apps/UniversalPrint/UniversalPrintPaths.cs b/src/Datasec.Suite.Panel/Apps/UniversalPrint/UniversalPrintPaths.cs
+index 51a96aa..8cb5c01 100644
+--- a/src/Datasec.Suite.Panel/Apps/UniversalPrint/UniversalPrintPaths.cs
++++ b/src/Datasec.Suite.Panel/Apps/UniversalPrint/UniversalPrintPaths.cs
+@@ -4,7 +4,8 @@ namespace Datasec.Suite.Panel.Apps.UniversalPrint;
+ /// Every address of this app that a Universal Print page links to or posts to, each a path of the server under
+ /// <c>/panel/universalprint/</c>; the pages also link the module's apps and sign-out addresses and the shell's own, which
+ /// are not this app's. The query name is <c>page</c>; the form field names are <c>pick</c>, <c>job</c>, <c>auto</c> and
+-/// <c>key</c>. The host's routes for these paths are not built yet.
++/// <c>key</c>. The host serves <c>Held</c>, <c>Release</c> and <c>Pull</c> (its GET draws the pull dialog), over a job
++/// source it does not wire yet; it serves none of the settings paths yet.
+ /// </summary>
+ public static class UniversalPrintPaths
+ {
+@@ -19,7 +20,10 @@ public static class UniversalPrintPaths
+     /// </summary>
+     public const string Release = "/panel/universalprint/release";
+ 
+-    /// <summary>The release of every held job the pull dialog counts (a POST): the form key <c>key</c>.</summary>
++    /// <summary>
++    /// The pull dialog (a GET; no query is read) and the release of every held job that dialog counted (a POST): the
++    /// form key <c>key</c>.
++    /// </summary>
+     public const string Pull = "/panel/universalprint/pull";
+ 
+     /// <summary>The user's settings page (a link).</summary>
+diff --git a/src/Datasec.Suite.Panel/README.md b/src/Datasec.Suite.Panel/README.md
+index d34b9d9..b98f4e3 100644
+--- a/src/Datasec.Suite.Panel/README.md
++++ b/src/Datasec.Suite.Panel/README.md
+@@ -7,8 +7,9 @@ The host serves the launcher, the sign-out pages, the error page, the OneDrive p
+ is on for the session: a Graph 403 on the root listing switches it off and the host then answers NotAllowed), the
+ sign-in hub's prompt, the SharePoint site list, libraries, folder pages and a folder's scan page, the Teams joined
+ teams and channels pages and a channel's scan page, the Mailflow inbox and message pages and the new-email form, and
+-the Universal Print pick page with its list-read error and the release result; it serves no other sign-in hub page,
+-no other Universal Print page and no Common or States page yet. The host mounts the pages, maps each item it lists
++the Universal Print pick page with its list-read error, the pull dialog and the release result; it serves no other
++sign-in hub page, no other Universal Print page and no Common or States page yet. The host mounts the pages, maps
++each item it lists
+ to a handle, checks the form key and the device's credential, and sends the Content-Security-Policy header.
+ 
+ ## Pages
+@@ -95,7 +96,8 @@ to a handle, checks the form key and the device's credential, and sends the Cont
+ ## Not built
+ 
+ The QR device-code page, any language but English, the second template, and the host routes of the sign-in hub's
+-pages after its prompt, of the Universal Print settings, registration and pull pages (`Apps/UniversalPrint/`), and
++pages after its prompt, of the Universal Print settings and registration pages (`Apps/UniversalPrint/`) and of the
++pull dialog after a sign-in, and
+ of every page under `Apps/Common/` and `States/` (each drawn by its folder, none served; the Universal Print list's
+ unavailable state is drawn through `HeldJobsPage`). For the shell: the
+ list and preview templates; the menu control and its side panel (the side-panel rules are not in the stylesheet),
+diff --git a/src/Datasec.Suite.Panel/States/README.md b/src/Datasec.Suite.Panel/States/README.md
+index dd7f18e..2328769 100644
+--- a/src/Datasec.Suite.Panel/States/README.md
++++ b/src/Datasec.Suite.Panel/States/README.md
+@@ -40,7 +40,8 @@ The common states of the panel pages and the message dialog, as pure renderers i
+   does. One caller exists: the Universal Print held-jobs page's list-read error
+   (`HeldJobsPage.RenderListUnavailable`, the service-unavailable state); the dialog has none.
+ - One page of this folder is served by the host: the service-unavailable state of the Universal Print held-jobs list
+-  (above), when the host's read of the held jobs fails; every other state and the dialog are not (a later change).
++  (above), when the host's read of the held jobs fails (the pick page and the pull dialog); every other state and the
++  dialog are not (a later change).
+ - The signed-out header has no Help control: no help page exists yet.
+ - The landed `ErrorPage` and `SignOutPage` are unchanged and remain the pages the host serves.
+ - The mapping of the sign-in hub's codes AI01 to AI09 to a text and a next action is not here (the hub's change).
+diff --git a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+index c194e8c..488dd32 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelRoutes.cs
+@@ -122,8 +122,8 @@ internal static async Task EntryAsync(HttpContext context, PanelSessions session
+     /// <summary>
+     /// GET the launcher at the device's profile, in this order: OneDrive, SharePoint and Teams, each available unless Graph
+     /// refused the app's root list for this session (<see cref="PanelSession.IsOff"/>); Mailflow so too, but never at the
+-    /// Compact profile (its routes refuse that profile and its pages are not drawn there); Universal Print not (no route
+-    /// serves its pages yet).
++    /// Compact profile (its routes refuse that profile and its pages are not drawn there); Universal Print not (its pick
++    /// page and pull dialog are served, over a job source the host does not wire yet).
+     /// </summary>
+     internal static async Task AppsAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
+     {
+diff --git a/src/Datasec.Suite.Server/Panel/PanelSessions.cs b/src/Datasec.Suite.Server/Panel/PanelSessions.cs
+index 3f90b0e..543a111 100644
+--- a/src/Datasec.Suite.Server/Panel/PanelSessions.cs
++++ b/src/Datasec.Suite.Server/Panel/PanelSessions.cs
+@@ -161,6 +161,7 @@ internal sealed class PanelSession
+     private readonly Dictionary<string, (PanelRef Ref, LinkedListNode<string> Age)> _refs = new(StringComparer.Ordinal);
+     private readonly Dictionary<(PanelRefKind, string?, string?, string?, int, MailCursor?), string> _byRef = [];
+     private readonly LinkedList<string> _refAge = new();
++    private IReadOnlyList<string>? _pull;
+ 
+     internal PanelSession(string id, SessionHandle handle, string device, string formKey)
+     {
+@@ -349,6 +350,44 @@ internal bool TryTakeRefs(IReadOnlyList<string> handles, PanelRefKind kind, [May
+         }
+     }
+ 
++    /// <summary>
++    /// Keeps a copy of the handles, in their order, as the session's one pull set (the jobs the last pull dialog counted),
++    /// under the one lock, replacing any earlier set. A null list or entry is an <see cref="ArgumentNullException"/>.
++    /// </summary>
++    internal void SetPull(IReadOnlyList<string> handles)
++    {
++        ArgumentNullException.ThrowIfNull(handles);
++        foreach (string handle in handles)
++        {
++            ArgumentNullException.ThrowIfNull(handle, nameof(handles));
++        }
++
++        string[] copy = [.. handles];
++        lock (_sync)
++        {
++            _pull = copy;
++        }
++    }
++
++    /// <summary>
++    /// Gives the session's pull set and forgets it, under the one lock (a later call finds none); false when none is held.
++    /// </summary>
++    internal bool TryTakePull([MaybeNullWhen(false)] out IReadOnlyList<string> handles)
++    {
++        lock (_sync)
++        {
++            if (_pull is null)
++            {
++                handles = null;
++                return false;
++            }
++
++            handles = _pull;
++            _pull = null;
++            return true;
++        }
++    }
++
+     /// <summary>
+     /// Whether an app is switched off for this session: the session's apps that Graph refused, read by the launcher and by
+     /// the app's routes. An app once off stays off for the session's life; a new sign-in is a new session, every app on.
+diff --git a/src/Datasec.Suite.Server/Panel/UniversalPrintRoutes.cs b/src/Datasec.Suite.Server/Panel/UniversalPrintRoutes.cs
+index a37ab35..e63d54f 100644
+--- a/src/Datasec.Suite.Server/Panel/UniversalPrintRoutes.cs
++++ b/src/Datasec.Suite.Server/Panel/UniversalPrintRoutes.cs
+@@ -26,6 +26,18 @@ namespace Datasec.Suite.Server.Panel;
+ /// not add up to the jobs asked, is 503 TryLater with the handles still spent; else 200 with the release result.
+ /// </para>
+ /// <para>
++/// GET <see cref="UniversalPrintPaths.Pull"/> draws the pull dialog and answers, in this order: 403 with no body over
++/// plain HTTP; 403 SignInAgain without the live panel session; no query is read; then ONE read of the held jobs. A
++/// failed read is 503 with the pick page's list-unavailable state; no held job is 303 to the apps with no dialog; else
++/// every job read gets a handle of the session (the same job keeps its handle), the session keeps those handles, in the
++/// order read, as its one pull set, replacing any earlier one, and the dialog is 200 with the count of every held job.
++/// POST <see cref="UniversalPrintPaths.Pull"/> answers, in this order: 403 with no body over plain HTTP; 403
++/// SignInAgain; 413 with no body for a form over the bound; 403 NotAllowed without the form key, the pull set kept;
++/// 404 NotFound when the session holds no pull set; 404 NotFound unless every handle of the set is a held job the
++/// session has not spent, all or none, the set forgotten either way. Then the release as above: the handles are spent
++/// before ONE release of those jobs, in the order the dialog read them. No sign-in leads to the dialog yet.
++/// </para>
++/// <para>
+ /// No job source is wired: the host's own (<see cref="NotWiredHeldJobs"/>) fails every read and every release, so the
+ /// pick page answers 503 with its list-unavailable state and nothing is released or printed. No job id is rendered or
+ /// read from a request. No route of this file calls the printer, the job spool, the print reconcile or any service but
+@@ -143,6 +155,116 @@ internal static async Task ReleaseAsync(HttpContext context, PanelSessions sessi
+             return;
+         }
+ 
++        await ReleaseTakenAsync(context, session, taken);
++    }
++
++    /// <summary>
++    /// GET the pull dialog: ONE read of the held jobs, each given a handle of the session and kept, in the order read, as
++    /// the session's pull set; none is a 303 to the apps.
++    /// </summary>
++    internal static async Task PullPromptAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
++    {
++        if (PanelRoutes.NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = await PanelRoutes.LiveSessionAsync(context, sessions, scans);
++        if (session is null)
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        PanelProfile profile = PanelRoutes.ProfileOf(context, session);
++        IReadOnlyList<PanelHeldJob> jobs;
++        try
++        {
++            IPanelHeldJobs source = context.RequestServices.GetRequiredService<IPanelHeldJobs>();
++            jobs = await source.ListAsync(session, context.RequestAborted);
++        }
++        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
++        {
++            return;
++        }
++        catch (PanelHeldJobsException)
++        {
++            if (!context.RequestAborted.IsCancellationRequested)
++            {
++                await PanelRoutes.RenderAsync(context, StatusCodes.Status503ServiceUnavailable, () => HeldJobsPage.RenderListUnavailable(profile));
++            }
++
++            return;
++        }
++
++        if (jobs.Count == 0)
++        {
++            context.Response.StatusCode = StatusCodes.Status303SeeOther;
++            context.Response.Headers.Location = PanelPaths.Apps;
++            context.Response.Headers.CacheControl = "no-store";
++            return;
++        }
++
++        var pull = new List<string>(jobs.Count);
++        foreach (PanelHeldJob job in jobs)
++        {
++            pull.Add(session.AddRef(PanelRef.HeldJob(job.JobId)));
++        }
++
++        session.SetPull(pull);
++        var view = new PullPromptView(pull.Count);
++        await PanelRoutes.RenderAsync(context, () => PullPromptPage.Render(view, session.FormKey, profile));
++    }
++
++    /// <summary>
++    /// POST the release of every held job the session's last pull dialog counted: the form (as the release reads it), its
++    /// key, the pull set taken, every handle of it taken all or none, then ONE release.
++    /// </summary>
++    internal static async Task PullAsync(HttpContext context, PanelSessions sessions, PanelScans scans)
++    {
++        if (PanelRoutes.NotHttps(context))
++        {
++            return;
++        }
++
++        PanelSession? session = await PanelRoutes.LiveSessionAsync(context, sessions, scans);
++        if (session is null)
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.SignInAgain);
++            return;
++        }
++
++        Dictionary<string, StringValues>? form = PanelRoutes.IsForm(context.Request.ContentType) ? await PanelRoutes.ReadFormAsync(context) : [];
++        if (form is null)
++        {
++            context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
++            return;
++        }
++
++        if (!session.KeyMatches(PanelRoutes.One(form, "key")))
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status403Forbidden, PanelError.NotAllowed);
++            return;
++        }
++
++        if (!session.TryTakePull(out IReadOnlyList<string>? handles))
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        if (!session.TryTakeRefs(handles, PanelRefKind.HeldJob, out IReadOnlyList<PanelRef>? taken))
++        {
++            await PanelRoutes.ErrorAsync(context, StatusCodes.Status404NotFound, PanelError.NotFound);
++            return;
++        }
++
++        await ReleaseTakenAsync(context, session, taken);
++    }
++
++    // The one release tail of both POSTs: the taken handles' jobs released ONCE, in their order, and the result drawn.
++    private static async Task ReleaseTakenAsync(HttpContext context, PanelSession session, IReadOnlyList<PanelRef> taken)
++    {
+         var jobIds = new List<string>(taken.Count);
+         foreach (PanelRef held in taken)
+         {
+diff --git a/src/Datasec.Suite.Server/README.md b/src/Datasec.Suite.Server/README.md
+index 6ac6480..a08b341 100644
+--- a/src/Datasec.Suite.Server/README.md
++++ b/src/Datasec.Suite.Server/README.md
+@@ -10,10 +10,11 @@ and the Mailflow new message (below), and the scan receiver that uploads a scan
+ chosen SharePoint library folder or the chosen Teams channel's files folder (below), the device table (below), the
+ scan start on the device through the
+ OXPd 1.x scan calls, and print from OneDrive to the device's printer over IPP. The panel also serves the scan of a
+-SharePoint library folder (its page and its POST) and the Universal Print pick page with its release, over a job
+-source the host does not wire yet (below). Not wired yet: the registry (no database start), the admin API, the
+-Universal Print service (no job source: the pick page answers that its list is unavailable, and no release reaches
+-the service), and the registration that writes a device's callback credential into its agent record. No device
++SharePoint library folder (its page and its POST) and the Universal Print pick page and pull dialog, each with its
++release, over a job source the host does not wire yet (below). Not wired yet: the registry (no database start), the
++admin API, the Universal Print service (no job source: the pick page and the pull dialog answer that the list is
++unavailable, and no release reaches the service), and the registration that writes a device's callback credential
++into its agent record. No device
+ has been called by this host: the scan start and the print are proved against fakes and the host's own loopback
+ address only (UNMEASURED on a device).
+ 
+@@ -52,6 +53,8 @@ address only (UNMEASURED on a device).
+ | `POST /panel/mailflow/compose` | Sends the new message through the Mailflow composer (ONE send) and answers the outcome page. |
+ | `GET /panel/universalprint/held` | The Universal Print pick page of the user's held jobs (`HeldJobsPage`) at the device's profile, paged by `HeldJobsPage.PageSize` (`Panel/UniversalPrintRoutes.cs`; below). |
+ | `POST /panel/universalprint/release` | Releases the jobs the pick page's form names, each once, through the host's job source and answers the release result (`ReleaseResultPage`); no job source is wired yet (below). |
++| `GET /panel/universalprint/pull` | The Universal Print pull dialog (`PullPromptPage`) at the device's profile: the count of every held job of the user, each kept as a handle of the session for the dialog's release (`Panel/UniversalPrintRoutes.cs`; below). |
++| `POST /panel/universalprint/pull` | Releases every held job the session's last pull dialog counted, all or none, once, through the host's job source and answers the release result (`ReleaseResultPage`); no job source is wired yet (below). |
+ | `GET /panel/sign-out` | The sign-out question (`SignOutPage.RenderAsk`). |
+ | `POST /panel/sign-out` | The sign-out: the broker's session, the panel session and its scan jobs end. |
+ | `GET /panel/assets/panel.css` | The stylesheet (`PanelAssets.Stylesheet`), no session needed. |
+@@ -269,7 +272,8 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+ - `GET /panel/apps`: the launcher. OneDrive, SharePoint and Teams are each a link to the app's first page unless
+   Graph refused that app's root list with `403` in this panel session (the app is then off, below); Mailflow so too,
+   but never at the Compact profile (its routes refuse that profile); Universal Print is shown as not available (its
+-  pick page is served, below, over a job source the host does not wire yet), and so is every app that is not a link.
++  pick page and pull dialog are served, below, over a job source the host does not wire yet), and so is every app
++  that is not a link.
+ - `GET /panel/onedrive/browse`: an optional `folder` handle (none: the root) and an optional `page` of 2 to 999 (else
+   `400`; a page past the listing's end is `404`). The folder's listing (`MyDriveBrowser`) is read whole under the session's Graph tokens and sliced by the profile's page size in its order (the profile: the device table's `PanelProfile` of the session's device, below; Standard for a device the table does not hold).
+   A `403` from Graph is `403` NotAllowed; on the root listing it also turns OneDrive off for the panel session: the
+@@ -396,9 +400,20 @@ The landed sign-in agent writer writes no such string yet. How a device posts it
+   every handle must be a held job the session listed and not yet released, all or none (else `404` NotFound,
+   nothing released); the handles are spent before the release, so a second press of the same form is `404` and
+   releases nothing. ONE release through the job source, in the order posted: its counts are the release result page
+-  (`ReleaseResultPage`); a failed release, or counts that do not add up to the jobs asked, is `503` TryLater with
+-  the handles still spent. The host wires no job source yet: its own (`NotWiredHeldJobs`) fails every read and
+-  every release, so the pick page answers its list-unavailable state and no job is released or printed.
++  (`ReleaseResultPage`); a failed release, or counts below 0 or that do not add up to the jobs asked, is `503`
++  TryLater with the handles still spent. The host wires no job source yet: its own (`NotWiredHeldJobs`) fails every
++  read and every release, so the pick page answers its list-unavailable state and no job is released or printed.
++- `GET /panel/universalprint/pull`: `403` with no body over plain HTTP; `403` SignInAgain without the live panel
++  session; no query is read; then ONE read of the user's held jobs. A failed read is `503` with the pick page's
++  list-unavailable state; no held job is `303` to the apps (no dialog is drawn for none); else every job read gets a
++  handle of the session (the same job keeps its handle), the session keeps those handles, in the order read, as its
++  one pull set (a later dialog replaces it), and the dialog (`PullPromptPage`) is `200` with their count.
++- `POST /panel/universalprint/pull`: `403` over plain HTTP; `403` SignInAgain; `413` with no body for a form over the
++  bound; the form key (`403` NotAllowed, nothing released, the pull set kept); then the session's pull set is taken
++  (none: `404` NotFound) and every handle in it must still be a held job the session has not spent, all or none
++  (else `404` NotFound, nothing released); the handles are spent before the release, so a second press is `404`.
++  ONE release of those jobs through the job source, in the order the dialog read them, answered as the pick page's
++  release is. No sign-in leads to the pull dialog yet: the host draws it on its own path only.
+ - `GET /panel/sign-out` asks; `POST /panel/sign-out` (form key) takes the panel session without asking the broker (so
+   it works after the broker's session ended), ends the broker's session of the handle, then ends the panel session as
+   above (its open scan forgotten and closed, the panel session dropped, every spool job of it wiped) and answers the signed-out
+@@ -590,9 +605,10 @@ verb: the agent is removed by its id with another tool, and the stored hash then
+ 
+ - The launcher, the sign-out pages and the error pages are the landed `.v1` pages at every profile (no v2 form of them
+   exists yet). The read pages of SharePoint, Teams and Mailflow, the scan of a SharePoint library folder and of a
+-  Teams channel, the Mailflow new message, and the Universal Print pick page and its release are served (above); the
+-  Universal Print settings, registration and pull pages, the common pages and the States pages (but the Universal
+-  Print list's unavailable state) are not served by the host yet, and no Universal Print job source is wired.
++  Teams channel, the Mailflow new message, and the Universal Print pick page, pull dialog and their releases are
++  served (above); the Universal Print settings and registration pages, the common pages and the States pages (but
++  the Universal Print list's unavailable state) are not served by the host yet, and no Universal Print job source
++  is wired.
+ - What a device sends in the `Authorization` header of a callback or a notification, whether it sends the callback
+   credential to its notification target at all, and what a device does with each status above, are UNMEASURED.
+ - The notification body is not read within a bound of the host's own clock; only the framework's request limits apply.
+diff --git a/src/Datasec.Suite.Server/ServerHost.cs b/src/Datasec.Suite.Server/ServerHost.cs
+index 2e41953..c49ac6a 100644
+--- a/src/Datasec.Suite.Server/ServerHost.cs
++++ b/src/Datasec.Suite.Server/ServerHost.cs
+@@ -218,6 +218,8 @@ internal static WebApplication Build(string[] args, Action<IServiceCollection>?
+         app.MapPost(Datasec.Suite.Panel.Apps.Mailflow.MailflowPaths.Compose, MailflowRoutes.SendAsync);
+         app.MapGet(Datasec.Suite.Panel.Apps.UniversalPrint.UniversalPrintPaths.Held, UniversalPrintRoutes.HeldAsync);
+         app.MapPost(Datasec.Suite.Panel.Apps.UniversalPrint.UniversalPrintPaths.Release, UniversalPrintRoutes.ReleaseAsync);
++        app.MapGet(Datasec.Suite.Panel.Apps.UniversalPrint.UniversalPrintPaths.Pull, UniversalPrintRoutes.PullPromptAsync);
++        app.MapPost(Datasec.Suite.Panel.Apps.UniversalPrint.UniversalPrintPaths.Pull, UniversalPrintRoutes.PullAsync);
+         app.MapGet(PanelPaths.SignOut, PanelRoutes.SignOutAskAsync);
+         app.MapPost(PanelPaths.SignOut, PanelRoutes.SignOutAsync);
+         app.MapGet(PanelPaths.Stylesheet, PanelRoutes.StylesheetAsync);
+diff --git a/tests/Datasec.Suite.Server.Tests/PanelUniversalPrintCellTests.cs b/tests/Datasec.Suite.Server.Tests/PanelUniversalPrintCellTests.cs
+index 2216f02..9d780d2 100644
+--- a/tests/Datasec.Suite.Server.Tests/PanelUniversalPrintCellTests.cs
++++ b/tests/Datasec.Suite.Server.Tests/PanelUniversalPrintCellTests.cs
+@@ -356,6 +356,291 @@ public async Task UP11_counts_with_a_failed_job_are_the_release_result_of_those_
+         Assert.Equal(new[] { JobId(1), JobId(2) }, Assert.Single(fake.Released));
+     }
+ 
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP12_a_handle_of_another_kind_for_a_job_s_id_is_not_found_and_stays_held()
++    {
++        FakeHeldJobs fake = Holding(3);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string[] h = await ListAsync(rig, client, cookie, 3);
++        PanelSession session = rig.Sessions.Find(cookie) ?? throw new InvalidOperationException("no session");
++        string other = session.AddRef(PanelRef.Message(JobId(1)));
++        string key = rig.KeyOf(cookie);
++        using HttpResponseMessage refused = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, PanelValues.Form(("key", key), ("job", other)));
++        AssertError(refused, await refused.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        Assert.Empty(fake.Released);
++        Assert.True(session.TryGetRef(other, PanelRefKind.Message, out _));
++
++        using HttpResponseMessage own = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, PanelValues.Form(("key", key), ("job", h[0])));
++        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
++        Assert.Equal(new[] { JobId(1) }, Assert.Single(fake.Released));
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("sentbelow")]
++    [InlineData("failedbelow")]
++    public async Task UP13_counts_below_zero_that_sum_to_the_jobs_asked_are_503_and_the_handle_stays_spent(string row)
++    {
++        FakeHeldJobs fake = Holding(3);
++        fake.Counts = row == "sentbelow" ? new PanelReleaseCounts(-1, 2) : new PanelReleaseCounts(2, -1);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string[] h = await ListAsync(rig, client, cookie, 3);
++        string form = PanelValues.Form(("key", rig.KeyOf(cookie)), ("job", h[0]));
++        using HttpResponseMessage failed = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, form);
++        AssertError(failed, await failed.Content.ReadAsStringAsync(Ct), HttpStatusCode.ServiceUnavailable, PanelError.TryLater);
++        using HttpResponseMessage again = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, form);
++        AssertError(again, await again.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        Assert.Equal(new[] { JobId(1) }, Assert.Single(fake.Released));
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData(PanelProfile.Compact, 1)]
++    [InlineData(PanelProfile.Standard, 3)]
++    [InlineData(PanelProfile.Large, 7)]
++    public async Task UP14_the_pull_dialog_counts_every_held_job_at_the_profile_with_no_job_id(PanelProfile profile, int count)
++    {
++        FakeHeldJobs fake = Holding(count);
++        await using PanelRig rig = await StartAsync(fake, profile);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string body = await DialogAsync(rig, client, cookie, count, profile);
++        Assert.Equal(1, fake.ListCalls);
++        Assert.DoesNotContain(JobIdPrefix, body, StringComparison.Ordinal);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP15_no_held_job_is_a_303_to_the_apps_with_no_dialog()
++    {
++        var fake = new FakeHeldJobs();
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage answer = await rig.GetAsync(client, UniversalPrintPaths.Pull, cookie);
++        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
++        Assert.Equal("/panel/apps", answer.Headers.Location?.OriginalString);
++        Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
++        Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++        Assert.Equal(1, fake.ListCalls);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP16_a_failed_read_of_the_dialog_is_503_with_the_list_unavailable_page_and_nothing_released()
++    {
++        FakeHeldJobs fake = Holding(2);
++        fake.ListFails = true;
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage answer = await rig.GetAsync(client, UniversalPrintPaths.Pull, cookie);
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, answer.StatusCode);
++        RenderedPage page = HeldJobsPage.RenderListUnavailable(PanelProfile.Standard);
++        Assert.Equal(page.Html, await answer.Content.ReadAsStringAsync(Ct));
++        AssertPageHeaders(answer, page.ContentSecurityPolicy);
++        Assert.Empty(fake.Released);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP17_the_host_s_own_job_source_draws_no_dialog_and_its_press_releases_nothing()
++    {
++        await using PanelRig rig = await StartAsync(null, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        using HttpResponseMessage dialog = await rig.GetAsync(client, UniversalPrintPaths.Pull, cookie);
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, dialog.StatusCode);
++        RenderedPage page = HeldJobsPage.RenderListUnavailable(PanelProfile.Standard);
++        Assert.Equal(page.Html, await dialog.Content.ReadAsStringAsync(Ct));
++        AssertPageHeaders(dialog, page.ContentSecurityPolicy);
++        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++        AssertError(press, await press.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("getplain")]
++    [InlineData("getnosession")]
++    [InlineData("postplain")]
++    [InlineData("postnosession")]
++    public async Task UP18_plain_http_and_no_session_are_403_on_the_pull_paths_with_no_read_and_no_release(string row)
++    {
++        FakeHeldJobs fake = Holding(2);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard, plainHttpToo: true);
++        using HttpClient client = rig.Client();
++        using HttpClient plain = PanelRig.PlainClient();
++        string cookie = await rig.OpenAsync(client);
++        string form = PressForm(rig, cookie);
++        Uri http = rig.Http ?? throw new InvalidOperationException("no plain endpoint");
++        switch (row)
++        {
++            case "getplain":
++            {
++                using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(http, UniversalPrintPaths.Pull.TrimStart('/')));
++                request.Headers.TryAddWithoutValidation("Cookie", PanelSessions.CookieName + "=" + cookie);
++                using HttpResponseMessage answer = await plain.SendAsync(request, Ct);
++                Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++                Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++                break;
++            }
++
++            case "postplain":
++            {
++                using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(http, UniversalPrintPaths.Pull.TrimStart('/')))
++                {
++                    Content = new StringContent(form, System.Text.Encoding.ASCII, "application/x-www-form-urlencoded"),
++                };
++                request.Headers.TryAddWithoutValidation("Cookie", PanelSessions.CookieName + "=" + cookie);
++                using HttpResponseMessage answer = await plain.SendAsync(request, Ct);
++                Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
++                Assert.Empty(await answer.Content.ReadAsByteArrayAsync(Ct));
++                break;
++            }
++
++            case "getnosession":
++            {
++                using HttpResponseMessage answer = await rig.GetAsync(client, UniversalPrintPaths.Pull, null);
++                AssertError(answer, await answer.Content.ReadAsStringAsync(Ct), HttpStatusCode.Forbidden, PanelError.SignInAgain);
++                break;
++            }
++
++            default:
++            {
++                using HttpResponseMessage answer = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, null, form);
++                AssertError(answer, await answer.Content.ReadAsStringAsync(Ct), HttpStatusCode.Forbidden, PanelError.SignInAgain);
++                break;
++            }
++        }
++
++        Assert.Equal(0, fake.ListCalls);
++        Assert.Empty(fake.Released);
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("three")]
++    [InlineData("seven")]
++    public async Task UP19_the_press_releases_every_job_the_dialog_counted_once_in_the_order_read(string row)
++    {
++        int count = row == "three" ? 3 : 7;
++        FakeHeldJobs fake = Holding(count);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        await DialogAsync(rig, client, cookie, count, PanelProfile.Standard);
++        using HttpResponseMessage answer = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        RenderedPage page = ReleaseResultPage.Render(new ReleaseResultView(count, 0), PanelProfile.Standard);
++        Assert.Equal(page.Html, await answer.Content.ReadAsStringAsync(Ct));
++        AssertPageHeaders(answer, page.ContentSecurityPolicy);
++        Assert.Equal(Enumerable.Range(1, count).Select(JobId).ToArray(), Assert.Single(fake.Released));
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("nokey")]
++    [InlineData("wrongkey")]
++    [InlineData("nodialog")]
++    public async Task UP20_a_press_without_the_key_or_without_a_dialog_releases_nothing_and_a_refusal_keeps_the_pull_set(string row)
++    {
++        FakeHeldJobs fake = Holding(2);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        if (row == "nodialog")
++        {
++            await ListAsync(rig, client, cookie, 2);
++            using HttpResponseMessage none = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++            AssertError(none, await none.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++            Assert.Empty(fake.Released);
++            return;
++        }
++
++        await DialogAsync(rig, client, cookie, 2, PanelProfile.Standard);
++        string form = row == "nokey" ? PanelValues.Form() : PanelValues.Form(("key", "SYNTHETICwrongkey" + new string('E', 26)));
++        using HttpResponseMessage refused = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, form);
++        AssertError(refused, await refused.Content.ReadAsStringAsync(Ct), HttpStatusCode.Forbidden, PanelError.NotAllowed);
++        Assert.Empty(fake.Released);
++
++        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++        Assert.Equal(HttpStatusCode.OK, press.StatusCode);
++        Assert.Equal(new[] { JobId(1), JobId(2) }, Assert.Single(fake.Released));
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP21_a_second_press_is_not_found_and_the_pick_page_s_handle_of_a_pulled_job_is_spent()
++    {
++        FakeHeldJobs fake = Holding(2);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        string[] h = await ListAsync(rig, client, cookie, 2);
++        await DialogAsync(rig, client, cookie, 2, PanelProfile.Standard);
++        string form = PressForm(rig, cookie);
++        using HttpResponseMessage first = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, form);
++        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
++        using HttpResponseMessage again = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, form);
++        AssertError(again, await again.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        using HttpResponseMessage picked = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, PanelValues.Form(("key", rig.KeyOf(cookie)), ("job", h[0])));
++        AssertError(picked, await picked.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        Assert.Equal(new[] { JobId(1), JobId(2) }, Assert.Single(fake.Released));
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP22_a_job_released_on_the_pick_page_after_the_dialog_makes_the_press_not_found_all_or_none()
++    {
++        FakeHeldJobs fake = Holding(3);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        await DialogAsync(rig, client, cookie, 3, PanelProfile.Standard);
++        string[] h = await ListAsync(rig, client, cookie, 3);
++        using HttpResponseMessage picked = await rig.PostFormAsync(client, UniversalPrintPaths.Release, cookie, PanelValues.Form(("key", rig.KeyOf(cookie)), ("job", h[0])));
++        Assert.Equal(HttpStatusCode.OK, picked.StatusCode);
++        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++        AssertError(press, await press.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        Assert.Equal(new[] { JobId(1) }, Assert.Single(fake.Released));
++    }
++
++    [Theory(Timeout = HostRig.CellTimeoutMilliseconds)]
++    [InlineData("throws")]
++    [InlineData("short")]
++    public async Task UP23_a_failed_pull_release_is_503_and_a_second_press_is_not_found(string row)
++    {
++        FakeHeldJobs fake = Holding(2);
++        if (row == "throws")
++        {
++            fake.ReleaseFails = true;
++        }
++        else
++        {
++            fake.Counts = new PanelReleaseCounts(1, 0);
++        }
++
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        await DialogAsync(rig, client, cookie, 2, PanelProfile.Standard);
++        string form = PressForm(rig, cookie);
++        using HttpResponseMessage failed = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, form);
++        AssertError(failed, await failed.Content.ReadAsStringAsync(Ct), HttpStatusCode.ServiceUnavailable, PanelError.TryLater);
++        using HttpResponseMessage again = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, form);
++        AssertError(again, await again.Content.ReadAsStringAsync(Ct), HttpStatusCode.NotFound, PanelError.NotFound);
++        Assert.Single(fake.Released);
++    }
++
++    [Fact(Timeout = HostRig.CellTimeoutMilliseconds)]
++    public async Task UP24_a_later_dialog_replaces_the_pull_set()
++    {
++        FakeHeldJobs fake = Holding(2);
++        await using PanelRig rig = await StartAsync(fake, PanelProfile.Standard);
++        using HttpClient client = rig.Client();
++        string cookie = await rig.OpenAsync(client);
++        await DialogAsync(rig, client, cookie, 2, PanelProfile.Standard);
++        fake.Jobs.Add(Job(3));
++        await DialogAsync(rig, client, cookie, 3, PanelProfile.Standard);
++        using HttpResponseMessage press = await rig.PostFormAsync(client, UniversalPrintPaths.Pull, cookie, PressForm(rig, cookie));
++        Assert.Equal(HttpStatusCode.OK, press.StatusCode);
++        Assert.Equal(new[] { JobId(1), JobId(2), JobId(3) }, Assert.Single(fake.Released));
++    }
++
+     /// <summary>
+     /// The rig at the profile given, with the cell's job source when one is given (none: the host's own registration).
+     /// </summary>
+@@ -431,6 +716,21 @@ private static void AssertPageHeaders(HttpResponseMessage answer, string policy)
+         Assert.Equal("no-store", answer.Headers.CacheControl?.ToString());
+         Assert.Equal("nosniff", string.Join(",", answer.Headers.GetValues("X-Content-Type-Options")));
+     }
++
++    /// <summary>A GET of the pull dialog that must answer 200, byte-equal to the Panel's own dialog of that count: its body.</summary>
++    private static async Task<string> DialogAsync(PanelRig rig, HttpClient client, string cookie, int count, PanelProfile profile)
++    {
++        using HttpResponseMessage answer = await rig.GetAsync(client, UniversalPrintPaths.Pull, cookie);
++        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
++        string body = await answer.Content.ReadAsStringAsync(Ct);
++        RenderedPage page = PullPromptPage.Render(new PullPromptView(count), rig.KeyOf(cookie), profile);
++        Assert.Equal(page.Html, body);
++        AssertPageHeaders(answer, page.ContentSecurityPolicy);
++        return body;
++    }
++
++    /// <summary>The press of the pull dialog: the form key only.</summary>
++    private static string PressForm(PanelRig rig, string cookie) => PanelValues.Form(("key", rig.KeyOf(cookie)));
+ }
+ 
+ /// <summary>
