@@ -110338,5 +110338,70 @@
    "CARD datasec-oxpd-public-client-switch-signin-1207",
    "CARD datasec-oxpd-phone-test-hour-typed-1207"
   ]
+ },
+ {
+  "id": "secuura-ks1690-oauth-refresh-needs-live-session-1207",
+  "client_project": "Secuura/Blockchain",
+  "title": "Secuura sign-in fix: apps connected by OAuth would have to renew within 24 hours. Accept?",
+  "bluf": "WHY THIS IS ASKED THOUGH YOU HAVE RULED ON OAUTH REFRESH AND SESSION ENDS BEFORE: the queue listed your earlier cards (I read each title); the nearest are the two September cards on refresh tokens minted before a fix and the November cards on ending sessions at a role change, and none decides whether a refresh token should stop working when its session ends by age. A fix now being built (KS-1690, with KS-1691, one pull request, not pushed yet, not merged) closes a hole: today an app connected through OAuth can keep renewing its access with a refresh token even after the person's session was revoked (signed out everywhere, role changed). After the fix a refresh token works only while the session it came from is still alive, and each renewal ends that session and starts a new one. THE SIDE EFFECT, and why I ask before any merge: sessions live 24 hours by default, refresh tokens 7 days. So a connected app that does not renew within 24 hours of sign-in loses its connection and the person must authorise it again, though the token itself says 7 days. Apps that renew at least daily are not affected. WHO THIS COULD HIT, from the build seat's search of the code (its read, not re-run by me): the repository sets up no OAuth app by itself; apps are registered only at run time by a signed-in user; every registered app may use refresh tokens. The one first-party code that renews this way is a method in our Python SDK for integrators, and nothing in the repository calls it. The web and mobile apps use a different sign-in renewal and are not affected. Platform S talks to us with an API key, with no token renewal, by the integration note in the repository. NOT KNOWN: whether any OAuth app is registered on Kintsugi, demo-pk or production, and whether a deployed setting changes the 24 hours; no database and no deployed settings file was read. WHERE IT LANDS: the develop branch, after its QA gate; no deploy without your own card.",
+  "default_action": "The pull request is built and gated but stays unmerged; the hole stays open on develop until you answer.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Accept it; merge after the QA gate",
+    "detail": "The security fix goes in as built. A connected app must renew within 24 hours or the person authorises again."
+   },
+   {
+    "key": "b",
+    "label": "First count the registered OAuth apps",
+    "detail": "One read-only count on Kintsugi and demo-pk (no change on either box), then I bring you the numbers and this question again. The pull request waits."
+   },
+   {
+    "key": "c",
+    "label": "Change the design first",
+    "detail": "OAuth connections get their own longer life so the 7 days hold. A larger change; the pull request is reworked before any gate."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-07T20:06:05.123790+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-08-21 09:56",
+   "2026-08-21 19:49",
+   "2026-08-21 20:06",
+   "2026-09-02 19:34",
+   "2026-09-14 14:45",
+   "2026-09-14 14:53",
+   "CARD secuura-ks329-refresh-token-size",
+   "CARD secuura-demo-stop-needs-kams-own-word",
+   "CARD secuura-934-blocks-every-push-needs-one-approval",
+   "CARD secuura-kintsugi-refresh-notice-release",
+   "CARD secuura-oauth-refresh-launder-forward-only-window",
+   "CARD secuura-oauth-refresh-window-iat-cutoff-or-marker",
+   "CARD secuura-ks1207-revoked-session-plus-junk-key-bypass",
+   "CARD secuura-ks839-oauth-wildcard-scope-grants-everything",
+   "CARD secuura-audit-fuse-0930-needs-your-email",
+   "CARD secuura-ks1360-wallet-session-delete-reply-shape",
+   "CARD wed-allowance-99pct-three-seats-live-1007",
+   "CARD secuura-done-rule-unit-pinned-deployed-no-live-check",
+   "CARD secuura-kintsugi-admin-qa-login-for-live-checks",
+   "CARD secuura-ks1114-title-lookup-needs-authentication-1013",
+   "CARD secuura-ks1385-anchor-identity-needs-ps895-ruling-1013",
+   "CARD secuura-advisory-freeze-lock-refresh-1021",
+   "CARD secuura-ks1717-live-row-check-key-1026",
+   "CARD secuura-ks1860-status-refresh-fails-at-startup-1101",
+   "CARD secuura-ks1202-live-leg-issuer-login-1104",
+   "CARD secuura-ks1215-live-connector-key-1104",
+   "CARD secuura-ks2032-non-live-admin-token-mints-tenant-keys-1106",
+   "CARD secuura-ks2063-add-session-end-on-role-change-1106",
+   "CARD secuura-ks2083-session-end-race-in-flight-1107",
+   "CARD general-c2c-relay-identity-in-session-1120",
+   "CARD general-c2c-first-link-session-1123",
+   "CARD general-c2c-two-agents-session-1123",
+   "CARD wed-live-board-app-goes-dark-daily-1127",
+   "CARD general-c2c-t-session-rehearsal-runs-1130"
+  ]
  }
 ]
