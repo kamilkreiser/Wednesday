@@ -1,0 +1,4 @@
+IN PROGRESS
+head 030241f250db68050fb4b07cf606ac8e1ae12357
+
+QA seat QA-PC-UNINSTALL-GUARD (Opus). Started Mon  7 Dec 2026 14:19:18 AEDT. Q=/private/tmp/qg-c8c078
