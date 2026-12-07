@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-07 22:15:07 AEDT
-block_bytes: 7746
-block_sha256: 0a5e1b00b095353a224d09643f5c5d544dbae90c5ca0be061ee75b0acc5c73b7
+written: 2026-12-07 22:16:19 AEDT
+block_bytes: 7807
+block_sha256: d49c75bfc01d704ec016df576ce6844c3bb3c249ad58d8c445554fa4b56286d2
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -18,7 +18,8 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 
 ## FIRST WORK
 - kam_rulings_today.sh (three open cards; the nod), newmail.sh, tmux list-panes (no seat pane was open at this write).
-- L3, L4, L5 reads (one read-only Sonnet board seat, brief to write). WHAT THE L LANES ARE was NOT found by this seat in a bounded look: the 7 Dec note names KS-1890 once (in the entry before the one stamped 19:16: 'then L3 (KS-1536, KS-1890)') and the archive repeats this same line in 23 blocks. So start from the five tickets themselves on Linear (KS-1536, KS-1890, KS-2051, KS-2049, KS-1831), not from the archive. Then the KS-2017 build (a small originate build guarding certifications.ts 1016 to 1018).
+- L3, L4, L5: their headers are in the note entry stamped 22:16 (my Linear read; not the whole tickets). My reading there: each is a 'who may do this' rule on a High ticket, so ONE read-only Sonnet board seat reads KS-1536, KS-1890, KS-2051, KS-2049 and KS-1831 whole and searches the card store for rules Kam already gave (KS-2038 transfer, KS-2314 platform settings), then one card per rule still open, then build seats. Brief to write.
+- The KS-2017 build needs no rule: a small originate build guarding certifications.ts 1016 to 1018, behind a gate. Brief to write.
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of today. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) the seat booted at 21:09: the FOR THE LEDGER ROW sentences of the entries stamped 21:12 to 21:37. (16) the seat before this one: the same sentences of the entries stamped 21:41 to 21:59. (17) this seat: the same sentences of the entries stamped 22:01 to its last. Then the retro block of the 7 Dec note and the history entry.
