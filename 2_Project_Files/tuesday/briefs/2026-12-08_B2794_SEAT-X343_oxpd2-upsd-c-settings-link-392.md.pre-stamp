@@ -1,0 +1,56 @@
+From Tuesday, Datasec / OXPd_2. **STATUS is the channel**; a question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **Seat X343 (kit B2794), lane UPSD-C: the "Your settings" link from the Universal Print pick page (item 392's link box only).** One commit, gate **G1** (a `src/` `.cs` line changes). Model `claude-opus-5-5` (`<project>/CLAUDE.md:7`; row C2, `fleet/specs/model-routing.md:92`). Marks: MEASURED, DERIVED, RELAYED, PREDICTED. **No C# here was compiled or run by the drafter.**
+
+## PLACES
+**BASE** = main `5b775470ab57fa94951b0c9cca9432f8ea12e201` (GET 05:35, 1 open PR: 235, seat X342's) or S2's. `<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2` (`2_Project_Files` READ ONLY); `<lane>` = `<project>/.tools/b2794-x343`; `<clone>` = `<lane>/clone`; `<src>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s481/d2794/kit-tools`; `<aft>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s481/d2794/after`; `<briefs>` = `<project>/1_Project_Definition/Briefs`; `PU` = `src/Datasec.Suite.Panel/Apps/UniversalPrint`, `PT` = `tests/Datasec.Suite.Panel.UniversalPrint.Tests`. Branch `b2794/x343-up-settings-link`, push only it; Tuesday squash-lands (`<project>/CLAUDE.md:82`). Never `cd`.
+
+## AUTHORITY (RELAYED) AND CODE AT BASE (MEASURED)
+- `<project>/BACKLOG.md` item 392 (line 3082), Symptom: "the settings page is drawn on its own path only, with no link from the pick page". Design note `B2768B` 2.5, Q-UPSD-5 default (a): always drawn. Item 400 (line 3149): the header links are unreachable through the host until a job source is wired.
+- `PU/HeldJobsPage.cs:72` `refresh`, `:76` the header controls; `PU/UniversalPrintPaths.cs:31` `Settings`; the text is `SettingsTitle`, "Your settings" (`PU/UniversalPrintStrings.cs:192`). `PT/UniversalPrintPageTests.cs:578` U40 (3 rows) asserts the whole `hdr-r`, so the link reds it by design.
+- **Useful before UPSD-B wires the store? No, and not reachable either.** `ServerHost.cs:144` registers `NotWiredHeldJobs`, so the host answers the list-unavailable state, which has none of the pick page's header links; no lane wires a job source (sweep B2783 line 130). With `ServerHost.cs:146` registering `NotWiredAutoRelease`, the settings page answers TryLater while users choose and shows the value under a fixed policy. No user is misled at BASE; the risk is ordering (Q1).
+
+## THE CHANGE (frozen text; copy, never edit)
+1. `PU/HeldJobsPage.cs`: one new line `string settings = ...` after `string refresh`, the same shape as it (class `hb no-c`, `UniversalPrintPaths.Settings`, `SettingsTitle`), and `refresh + settings + CommonLayout.HeaderLinks(` in `new ShellPlaces(`; the summary (`:10`-`:11`) names the link. Finished file `<aft>/HeldJobsPage.cs` (sha256 c3c645c8530271096d77a2c53e571d4fef7181a1a86ddee17c0b99f74453678c): 0 lines differ from yours is the property.
+2. `PU/README.md`: the U1 line gains the link; "Not built" drops the entry to the settings from the pick page; one Limits bullet says no user reaches the link through the host yet. Finished file `<aft>/README.md` (sha256 0ec905ad2ac8a97e9615c8a5b688c2d59b15170331abba57ed5fd75e2cc5714f), ASCII, same property.
+3. `PT/UniversalPrintPageTests.cs`: **U40** keeps its name and rows, its expected string gains `<a class=\"hb no-c\" href=\"/panel/universalprint/settings\">Your settings</a>` after the Refresh link, its summary says so (the one landed assert that changes). New **U41** (Theory, 3 profiles) over the empty page, a one-job page, a next-cursor page and the first page of the `Worst` helper: the link (U40's markup) is in the `hdr-r` part (the `Inner` helper) once and in the whole page once, after Refresh and before the information link and sign-out, and its text equals the settings page's own title. New **U42** (Fact): the list-unavailable page holds no settings link; control: the one-job pick page holds it once. Ids U41, U42 are free; total PREDICTED T0 + 4.
+Visual: no new text or style, so the style guide and the HP Forma rule (lesson `2026-12-04_hp-projects-default-to-hp-forma-fonts.md`) are NOT engaged; Standard header width UNMEASURED.
+
+## OWNED PATHS
+Property: the 3 rows of `<src>/owned_x343.txt` (all M: `PU/HeldJobsPage.cs`, `PU/README.md`, `PT/UniversalPrintPageTests.cs`). Any other shape (Server, Strings, Paths, the Settings tests): STOP.
+
+## REFUSE AT ONCE (Step 0, before `<lane>` exists)
+A Stamp slot unfilled or the last line not `READ-WHOLE-BY-TUESDAY: DONE`; a `<src>` file differs from S6; `<lane>` exists; `matching-refs/heads/b2794` by GET not 0 (control `heads/b27` not 0); `<project>/.tools/dotnet/dotnet --version` not 10.0.404; `heavy-slots` not 2; an OXPd2 pane S3 does not allow; an `x343` name in `<briefs>`. Load or a moved main: not a refuse.
+
+## THE WORK
+0. FIRST line of `<briefs>/2026-12-08_B2794_X343_STATUS.md`: `PROGRESS B2794-X343: PENDING`, within 5 minutes; REFUSE AT ONCE; `cp -n` this kit into `<briefs>`, `cmp`. Each step ends `WORKING:` and a `date` clock.
+1. **Setup, PRIOR WORK, BASE.** Make `<lane>/{logs,scratch,_quarantine/locks,dotnet-home}`; `cp -Rc '<src>' '<lane>/gate'`; `python3 -I '<lane>/gate/clone.py' '<clone>' seat`; `switch -c` at S2. PRIOR WORK: `git grep -c -F 'UniversalPrintPaths.Settings' -- PU/HeldJobsPage.cs` 0 and `U41_` over `PT` 0 (controls: `UniversalPrintPaths.Held` in that file and `U40_` in `PT`, not 0). Read the READ LIST. BASE (HEAVY): locked restore, build, the `PT` executable whole; Total T0 (0 is a STOP).
+2. **The change.** Predictions to `<lane>/scratch/predictions_x343.txt`; apply 1 to 3; both `<aft>` diffs empty; build `0 Warning(s)`; `PT` Total T0 + 4, Failed 0 (PREDICTED); record the 3 AFTER sha256. Copy `gate/mutants_x343_frozen.json` to `scratch/mutants_x343.json`; `--list` exits 0; compile each mutant's NEW text once (apply, build `PT`, undo); an error is a STOP question.
+3. **Mutants:** `mkdir '<lane>/keep'`; ONE call `mutants_c3.py '<lane>/scratch/mutants_x343.json' '<clone>' '<lane>/keep' run '<lane>' 'B2794 seat X343'`, all MATCH, all undone. Expected reds are each row's last column (DERIVED, never run). A DIFFER with only class-204 extras: re-run once; a second DIFFER or any other row difference: STOP.
+4. **Chain** (labels `c-*`; every restore, build, publish `CI=true`, `--locked-mode` on restore, `-p:NuGetAudit=false`): `git add` the 3 paths by name; `--cached --name-status` 3 rows `M`; **each staged blob hashes to Step 2's AFTER (3 of 3): the property** (the ordered +/- compare is ADVISORY only); locked restore, lock files equal BASE; build; whole solution `dotnet test -c Release --no-build` `failed: 0` (`TIMEOUT=1800`); the four `ci.yml` publishes (`:79`, `:85`, `:114`, `:118`) with `release_guard.py` (`:81`, `:87`, `:116`, `:120`); `unittest` 162; `repo_rules.py .` 1165 files (PREDICTED).
+5. **CHECKS:** OWNED PATHS by program (control: plant `PU/UniversalPrintPaths.cs`, fires); `gitleaks git --staged` clean (planted `ghp_` control finds 1, quarantined); `words.py` on added lines and the message; CodeQL NOT RUN.
+6. **Commit, MOVED-MAIN, push, hosted.** ONE commit `-F '<lane>/gate/commit-message-x343.txt'`, the repo's configured identity only (never `git -c user.*`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`); print `git log --format='%h %ae | %ce' -1`. GET main; if moved: compare by GET (a `PU/` or `PT/` file is a STOP), fetch, rebase (conflict: abort, STOP), Steps 2 and 4 again, then `STOPPED: NEEDS TUESDAY main moved to <sha40>: hosted numbers?` unless S2 names them. Push by sha, no force. `hosted3.py <sha40> '<lane>/logs/hosted' --wait --total 5754 --rules 1165 --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --hardened-scan --guard-linux 48 --guard-windows 49` (5b775470's push run: total 5750, rules 1165, MEASURED; +4). Red: STOP, never re-run.
+7. **CONTEXT BAND:** ~70% no new step; ~75% stop safely, write `<briefs>/2026-12-08_B2794_X343_HANDOVER.md`.
+8. STATUS: a section per step, PRIOR WORK, READ LIST, 247, 204, DEVIATIONS, NOT RUN, FOR RECORDS. **LAST LINE:** `READY B2794-X343: <sha40>` | `STOPPED: NEEDS TUESDAY <q>` | `BLOCKED: <reason>` | `HANDOVER B2794-X343: next <step> | done <steps>` (`tuesday/tools/status_watch.sh:56` matches `"READY B"[0-9]*` and `"HANDOVER B"[0-9]*`).
+
+## READ LIST (86805 B at BASE, drafter's program; ~98 KB with the kit)
+R1 this kit; R2 `<project>/CLAUDE.md`; R3 `BACKLOG.md` 3082-3088, 3149-3155; in `<clone>` whole: `PU/HeldJobsPage.cs`, `PU/README.md`, `PU/UniversalPrintPaths.cs`, `PT/UniversalPrintPageTests.cs`; ranges: `PT/UniversalPrintSettingsPageTests.cs` 80-110 and 135-150, `src/Datasec.Suite.Server/Panel/UniversalPrintRoutes.cs` 285-360; `gate/` headers (`heavy.py`, `mutants_c3.py`, `hosted3.py` 1-40, `words.py` 1-12), json, owned list.
+
+## HEAVY, PARTITION, HOLDS
+ONE OXPd slot through `<lane>/gate/heavy.py` only, owner word `'B2794 seat X343'`, a new label per job; heavy.py grants the lowest free (`heavy-slots` 2; X341 and X342 are READY, so one is likely free: UNMEASURED). Never move another lane's lock. A restore error other than NU1900 is a STOP. Local classes 247 (a Server.Tests cell at its 120 s bound, CELL-WATCH `step start`) and 204 (a lone red of `ContextTests.N08`, `.N14`, `ScanTests.S08`, `.S11`, `WriteTests.W05`, Lab `Oxpd1WriteTests.V04`) are RECORDED; any hosted red is a STOP.
+**Partition** (`s481/d2794/disjoint2794.py`): against X344 (OXG, an 82-file superset), X342 and PR 235: 0 shared, 3 controls FIRED. X332 (M577, relay, test server, Azure to 11:45) allows `Datasec/OXPd2-X<n>` build seats with no azbridge, printer or server deploy: X343 has none.
+A READY without `## PRIOR WORK` is returned. No message to any human; no Jira; never skip a failure; never delete (quarantine); no B-number, seat id or name in repository text. STATUS and HANDOVER built whole, to a temp file, then `os.replace`d. **No history.md entry, even at wrap: STATUS only.** No azbridge, M577, Azure or deploy. Who else can call this with a value they choose: nobody (a constant path).
+
+## Questions with defaults
+Q1 (a) land when ready, the link being unreachable through the host (STOP-class if Tuesday disagrees: hold landing until UPSD-B, wire no job source before it). Q2 Compact (a) hidden like its neighbours (b: shown). Q3 (a) after Refresh. Q4 (a) U40 edited in place (b: new cell).
+
+## Stamp
+- (S1) STAMP: ____
+- (S2) BASE (hosted numbers if main moved): ____
+- (S3) PANES AND SLOT: ____
+- (S4) Q-ANSWERS: ____
+- (S5) MODEL-AND-LEVEL: ____
+- (S6) TOOLS-SHA (8 `<src>` and 2 `<aft>` files): ____
+- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X343 "WED_USAGE_STOP=100 CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2794_SEAT-X343_oxpd2-upsd-c-settings-link-392.md'"`. Your commission is THIS file.
+
+READ-WHOLE-BY-TUESDAY: ____

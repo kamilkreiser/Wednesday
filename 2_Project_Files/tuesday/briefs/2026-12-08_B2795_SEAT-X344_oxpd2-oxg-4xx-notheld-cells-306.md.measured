@@ -1,0 +1,21 @@
+193248bc | awk NR==285 GraphClient.cs at 5b775470 (tarball, filter 0 key paths) -> `if (answer.Status is not (408 or 429 or 500 or 502 or 503 or 504))`
+b3fa9c79 | sed -n 4,23p OnboardingManifest.cs | grep -c -F '    WouldWrite,' -> 1 (control: all member lines `^    [A-Za-z]+,$` -> 6 = the six states)
+b166eef5 | same range, grep -c -F '    NotWritten,' -> 1 (members 6)
+8090cc32 | same range, grep -c -F '    NotTried,' -> 1 (members 6)
+428818d3 | awk NR==218,219 SharePointFiles.cs -> L218 `GraphFailure.Timeout or GraphFailure.Transport or GraphFailure.UploadSessionGone or GraphFailure.Throttled => true,`; L219 `GraphFailure.HttpStatus => ... ((int)status is >= 500 and <= 599 || status == HttpStatusCode.RequestTimeout)`
+e43a386c | awk NR==485 ReconcileTests.cs -> `if (request.Method == HttpMethod.Get && host == UploadHost)`; NR==487 -> `return Error(HttpStatusCode.NotFound, "itemNotFound");`
+557df8f2 | awk NR==208 and NR==214 SharePointFiles.cs -> `/// <summary>` and `/// </summary>` (the LeavesUnknown summary)
+819b8a30 | awk NR==72 SP/README.md -> `Any other failure of the pieces (a 4xx refusal of a piece such as 400, 403, 409 or 413, ...`
+6674967b | awk NR==128 SP/README.md -> `upload's: the size is the only check. A 4xx refusal of a piece makes no find, so it adopts nothing.`
+45cb7373 | awk NR==34 GR/README.md -> `- The piece upload (`UploadAsync`) keeps its own rule: a piece is sent again after a time-out, ...`
+8737e6c6 | the quoted text is the kit's own instruction (new wording to write), not a BASE literal; the pointers it names are lines 72, 128 (above) and GR README 34 (above)
+0b28cb86 | awk NR==485 ReconcileTests.cs -> the GET-on-UploadHost `if` (see e43a386c)
+8f1ce903 | NEW text the seat writes, not at BASE: grep -rc -F '_statusThrows' tests -> 0 total (control: -F 'putRefusal' -> 6); the seat's first build is the proof, UNMEASURED by the drafter
+c638e68a | NEW text, not at BASE: grep -rc -F '_statusRead ??' tests -> 0; the 404 it replaces is `HttpStatusCode.NotFound` in NR==487 (grep -c -F 'HttpStatusCode.NotFound' ReconcileTests.cs -> 3, one of them that line)
+3162525d | a kit placeholder, not a text a seat matches: grep -c -F '<lane>' kit -> 8 lines (the seat's own folder name)
+fa35ce14 | grep -rc -F 'statusThrows' tests at BASE, summed -> 0; control 'UR10_' -> 1, 'putRefusal' -> 6; also 'UR11_' -> 0
+e258345d | ls -d <tarball root>/tests -> exists (1); the folder name `tests` is the git grep scope
+911c9e09 | a forbidden env name, not a matched output: grep -c -F 'GIT_AUTHOR_' kit -> 1 line
+9143a704 | a forbidden env name, not a matched output (same line as GIT_AUTHOR_)
+49e23017 | git --no-optional-locks -C <project>/2_Project_Files log --format='%h %ae | %ce' -1 -> `6e2629b kamil.kreiser@datasec.com.au | kamil.kreiser@datasec.com.au` (the checkout is stale; the format prints)
+1b82c33b | grep -c -F 'N08_' tests/Datasec.Suite.Adapters.Oxpd1.Tests/ContextTests.cs -> 1
