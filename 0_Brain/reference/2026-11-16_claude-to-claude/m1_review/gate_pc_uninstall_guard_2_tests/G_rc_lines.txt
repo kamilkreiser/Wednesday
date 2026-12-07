@@ -1,0 +1,24 @@
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o400)).unwrap();
+    // LR2-1: if anything below panics (`coagentd()` unwraps), `sub` still gets its mode back.
+    struct Restore<'a>(&'a Path);
+    impl Drop for Restore<'_> {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(self.0, std::fs::Permissions::from_mode(0o700));
+        }
+    }
+    let _restore = Restore(&sub);
+    if std::fs::symlink_metadata(&link).is_ok() {
+        std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o700)).unwrap();
+        remove_scratch(&w.root);
+        println!("SKIPPED D-1: running as root");
+        return;
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o700)).unwrap();
+    assert_eq!(snapshot(&w.root), before, "the check changed the tree");
+    assert_eq!(
+        s.code,
+        Some(3),
+        "D-1: exit 3 (kept): {:?} {:?}",
+        s.out,
+        s.err
+    );
+    says_error(&s, "unreadable");
