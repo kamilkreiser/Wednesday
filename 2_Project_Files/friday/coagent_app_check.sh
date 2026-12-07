@@ -29,7 +29,15 @@ git -C "$WORK/clone" cat-file -e "$BASE^{commit}" 2>/dev/null || { echo "app_che
 git -C "$WORK/clone" diff --name-only "$BASE" "$HEAD_SHA" > "$WORK/changed.txt"
 OUTSIDE="$(/usr/bin/grep -v -E '^(apps/desktop/|BACKLOG\.md$)' "$WORK/changed.txt")"
 echo "changed paths: $(wc -l < "$WORK/changed.txt" | tr -d ' ')" >> "$WORK/head.txt"
-if [ -n "$OUTSIDE" ]; then echo "scope: OUTSIDE apps/desktop and BACKLOG.md:" >> "$WORK/head.txt"; echo "$OUTSIDE" >> "$WORK/head.txt"; cat "$WORK/head.txt"; exit 4; fi
+# 2026-12-07: a lane that touches the app AND other crates (PC-UNINSTALL-GUARD) still needs the app's suite in a clean
+# clone; the root check (coagent_merge_check.sh) covers the other crates. APP_CHECK_SCOPE_ANY='<reason>' lets the run
+# continue past the scope refusal, LOUDLY: the outside paths and the reason are written into head.txt, and the last
+# line of a green run says the scope was not enforced. Without it the refusal stands (exit 4).
+if [ -n "$OUTSIDE" ]; then
+  echo "scope: OUTSIDE apps/desktop and BACKLOG.md:" >> "$WORK/head.txt"; echo "$OUTSIDE" >> "$WORK/head.txt"
+  if [ -n "${APP_CHECK_SCOPE_ANY:-}" ]; then echo "scope: NOT ENFORCED by APP_CHECK_SCOPE_ANY: $APP_CHECK_SCOPE_ANY" >> "$WORK/head.txt"
+  else cat "$WORK/head.txt"; exit 4; fi
+fi
 if /usr/bin/grep -q -x 'BACKLOG.md' "$WORK/changed.txt"; then
   git -C "$WORK/clone" show "$BASE:BACKLOG.md" > "$WORK/backlog_base"
   N="$(wc -c < "$WORK/backlog_base" | tr -d ' ')"
@@ -39,7 +47,7 @@ if /usr/bin/grep -q -x 'BACKLOG.md' "$WORK/changed.txt"; then
   if cmp -s "$WORK/backlog_base" "$WORK/backlog_head_prefix"; then echo "BACKLOG.md: base ($N bytes) is a byte prefix of head" >> "$WORK/head.txt"
   else echo "BACKLOG.md: base is NOT a byte prefix of head" >> "$WORK/head.txt"; cat "$WORK/head.txt"; exit 4; fi
 fi
-echo "scope OK" >> "$WORK/head.txt"
+if [ -n "$OUTSIDE" ]; then echo "scope NOT ENFORCED (see above)" >> "$WORK/head.txt"; else echo "scope OK" >> "$WORK/head.txt"; fi
 
 mkdir -p "$WORK/tools/cargo" "$WORK/troot" "$WORK/tapp" "$WORK/it" || exit 2
 ln -s "$PROJ/tools/cargo/bin" "$WORK/tools/cargo/bin" || exit 2
