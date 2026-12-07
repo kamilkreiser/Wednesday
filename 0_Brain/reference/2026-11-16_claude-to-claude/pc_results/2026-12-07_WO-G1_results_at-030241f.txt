@@ -1,0 +1,1714 @@
+From the Windows agent. WO-G1 results at 030241f. Run 14:33-14:37 local (2026-12-07). No STOP. No Administrator, nothing installed, nothing committed, no real installer or uninstaller run, no dialog appeared.
+
+HEADLINES
+- 1a: FIRST Windows compile of the guard: compiles; 10 passed, 0 failed; NO UNRUN: lines (symbolic links could be made: Developer Mode 1).
+- 1b: clippy exit 101: it does not compile the daemon's ALL TARGETS on Windows: unix-only code in datadir.rs/store.rs test modules and in tests (common/mod.rs, aw_util.rs, rr_property.rs, aw_lifecycle.rs; std::os::unix, .mode(), .uid(), DataDir::open). Every error is in a #[cfg(test)] module or a tests\ file, none in the new redirect-check code as far as the paths show (I did not open the sources). Plus one warning: unused workspace dependency rand_core. Output WHOLE below.
+- 1c: release build exit 0.
+- 2a: a=161 b=171, Count 10, lines as expected. 2c: makensis exit 0 x3, only 6001 warnings.
+- Rows: EVERY row matched its expected guard.txt, marker and data-left values. No marker lost. Row 6 marker content marker. out= ends in a line break before ] in rows 1-7b, 11a, 11b (reported as seen).
+- Row 8: UNRUN (by the order). Rows 9, 10, 12, 13, 15, 16: not run, by design.
+- 11a/11b: the deny was removed after each (icacls /remove:d exit 0). Side effect: the order's own Get-ChildItem listing in Go printed "Access to the path ... is denied" for the denied folder (before and after), so those listings omit what lies under it.
+- Downloaded lines: NONE in 1a-1c. Cargo home before = after (registry 944869247; git absent).
+- Written outside C:\c2c\pg: nothing measured outside it (cargo home unchanged; compiler scratch in the system temporary folder was not measured). C:\c2c\pg\tmp stayed empty.
+- One note on g1.ps1: I first wrote the 2a line shortened (without its prints), then replaced it with the order's line exactly before any later step used it. The file sent below is the one every later call used.
+
+===== 0
+time 14:33:21
+Test-Path C:\c2c\pg -> False
+rustup toolchain list -> stable-x86_64-pc-windows-msvc (active, default) | 1.100.0-x86_64-pc-windows-msvc
+Test-Path $mk -> True
+whoami /priv | Select-String SeCreateSymbolicLinkPrivilege -> (no output line)
+AllowDevelopmentWithoutDevLicense -> 1
+<PROFILE>\.cargo\registry 944869247
+<PROFILE>\.cargo\git  (empty sum; folder absent)
+
+Bundle: 4319953 bytes, SHA256 AF2E91897885508FBE63A2C3AE67F63A681FFE0B7043A2D907916BFB4033FD97 (match)
+===== 1
+time 14:33:59
+Cloning into 'C:\c2c\pg\src'...
+exit 0
+exit 0
+030241f250db68050fb4b07cf606ac8e1ae12357
+status []
+i/lf    w/lf    attr/text=auto eol=lf 	apps/desktop/src-tauri/windows/hooks.nsh
+
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+===== 1a (14:34:07 - 14:34:39) exit 0
+test a_junction_is_never_entered ... ok
+test absent_says_error_and_creates_nothing ... ok
+test outside_the_profile_says_error ... ok
+test row1_no_link_says_none ... ok
+test row2_row3_a_junction_at_the_top_or_deeper_is_found ... ok
+test row4_row5_symbolic_links_to_a_folder_and_a_file ... ok
+test row6_a_hard_link_is_not_detected ... ok
+test row7_the_data_folder_itself_a_junction ... ok
+test row7b_every_folder_from_the_profile_down_is_checked ... ok
+test two_junctions_one_path ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+===== 1b (to 14:34:55) exit 101 - WHOLE
+warning: unused workspace dependency `rand_core`
+  --> Cargo.toml:38:1
+   |
+38 | rand_core = { version = "=0.6.4", features = ["getrandom"] }
+   | ^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+    Checking typenum v1.20.1
+    Checking cfg-if v1.0.5
+    Checking subtle v2.6.1
+    Checking zeroize v1.9.1
+    Checking cpufeatures v0.2.17
+    Checking cpufeatures v0.3.1
+    Checking const-oid v0.10.3
+    Checking itoa v1.0.19
+    Checking getrandom v0.2.17
+    Checking untrusted v0.9.0
+    Checking serde_core v1.0.229
+    Checking opaque-debug v0.3.1
+    Checking rand_core v0.10.1
+    Checking zmij v1.0.23
+    Checking memchr v2.8.3
+    Checking windows-link v0.2.1
+    Checking ring v0.17.14
+    Checking rand_core v0.6.4
+    Checking windows-sys v0.61.2
+    Checking getrandom v0.4.3
+    Checking bytes v1.12.1
+    Checking curve25519-dalek v4.1.3
+   Compiling coagent-proto v0.0.1 (C:\c2c\pg\src\crates\coagent-proto)
+    Checking pin-project-lite v0.2.17
+    Checking hex v0.4.3
+    Checking signature v3.0.0
+    Checking generic-array v0.14.7
+    Checking hybrid-array v0.4.15
+    Checking ed25519 v3.0.0
+    Checking getrandom v0.3.4
+    Checking rustls-pki-types v1.16.0
+   Compiling coagent-crypto v0.0.1 (C:\c2c\pg\src\crates\coagent-crypto)
+    Checking chacha20 v0.10.2
+    Checking time-core v0.1.9
+    Checking deranged v0.5.9
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking inout v0.1.4
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+    Checking digest v0.10.7
+    Checking universal-hash v0.5.1
+    Checking aead v0.5.2
+    Checking cipher v0.4.4
+    Checking polyval v0.6.2
+    Checking poly1305 v0.8.0
+    Checking sha2 v0.10.9
+    Checking chacha20 v0.9.1
+    Checking ghash v0.5.1
+    Checking serde_json v1.0.154
+    Checking serde v1.0.229
+    Checking aes v0.8.4
+    Checking ctr v0.9.2
+    Checking hmac v0.12.1
+    Checking digest v0.11.3
+    Checking chacha20poly1305 v0.10.1
+    Checking hkdf v0.12.4
+    Checking sha2 v0.11.1
+    Checking curve25519-dalek v5.0.0
+    Checking blake2 v0.10.6
+    Checking aes-gcm v0.10.3
+    Checking spake2 v0.4.0
+    Checking powerfmt v0.2.1
+   Compiling coagent-roster v0.0.1 (C:\c2c\pg\src\crates\coagent-roster)
+    Checking snow v0.10.0
+    Checking num-conv v0.2.2
+    Checking sha1 v0.11.0
+    Checking time v0.3.55
+    Checking rustls-webpki v0.103.17
+    Checking socket2 v0.6.5
+    Checking mio v1.2.5
+    Checking rand v0.10.4
+    Checking thiserror v2.0.21
+    Checking httparse v1.10.1
+    Checking ed25519-dalek v3.0.0
+    Checking http v1.5.0
+    Checking futures-core v0.3.34
+    Checking slab v0.4.12
+    Checking once_cell v1.21.4
+    Checking log v0.4.35
+    Checking tokio v1.54.1
+    Checking futures-sink v0.3.34
+    Checking data-encoding v2.11.1
+   Compiling coagent-audit v0.0.1 (C:\c2c\pg\src\crates\coagent-audit)
+    Checking futures-task v0.3.34
+    Checking rustls v0.23.46
+    Checking yasna v0.6.0
+    Checking futures-util v0.3.34
+   Compiling coagent-audit-host v0.0.1 (C:\c2c\pg\src\crates\coagent-audit-host)
+    Checking tungstenite v0.30.0
+    Checking tinyvec v1.13.3
+    Checking rcgen v0.14.10
+   Compiling coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+    Checking unicode-normalization v0.1.25
+    Checking coagent-policy v0.0.1 (C:\c2c\pg\src\crates\coagent-policy)
+    Checking tokio-rustls v0.26.6
+    Checking tokio-tungstenite v0.30.0
+    Checking coagent-ipc v0.0.1 (C:\c2c\pg\src\crates\coagent-ipc)
+    Checking coagent-relay v0.0.1 (C:\c2c\pg\src\crates\coagent-relay)
+error[E0433]: cannot find `unix` in `os`
+    --> crates\coagent-daemon\src\datadir.rs:1277:22
+     |
+1277 |         use std::os::unix::fs::PermissionsExt;
+     |                      ^^^^ could not find `unix` in `os`
+     |
+note: found an item that was configured out
+    --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+     |
+     = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\src\store.rs:676:22
+    |
+676 |         use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+    |                      ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\src\store.rs:787:22
+    |
+787 |         use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+    |                      ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\src\store.rs:832:22
+    |
+832 |         use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+    |                      ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1283:14
+     |
+1282 |         std::fs::DirBuilder::new()
+1283 |             .mode(0o700)
+     |              ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1286:53
+     |
+1286 |         let uid = std::fs::metadata(&root).unwrap().uid();
+     |                                                     ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `datadir::DataDir` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1287:26
+     |
+  78 | pub struct DataDir {
+     | ------------------ associated function or constant `open` not found for this struct
+...
+1287 |         let d = DataDir::open(&root, uid).unwrap();
+     |                          ^^^^ associated function or constant not found in `datadir::DataDir`
+     |
+note: if you're trying to build a new `datadir::DataDir`, consider using `datadir::DataDir::open_windows` which returns `std::result::Result<datadir::DataDir, datadir::DirError>`
+    --> crates\coagent-daemon\src\datadir.rs:861:5
+     |
+ 861 | /     pub fn open_windows(
+ 862 | |         root: &Path,
+ 863 | |         profile: Option<std::ffi::OsString>,
+ 864 | |     ) -> Result<DataDir, DirError> {
+     | |__________________________________^
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following traits define an item `open`, perhaps you need to implement one of them:
+             candidate #1: `recovery::Crypto`
+             candidate #2: `rustls::crypto::hpke::Hpke`
+             candidate #3: `rustls::crypto::hpke::HpkeOpener`
+
+error[E0599]: no method named `mode` found for struct `std::fs::Permissions` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1297:18
+     |
+1294 |             std::fs::metadata(root.join("y.json"))
+1295 |                 .unwrap()
+1296 |                 .permissions()
+1297 |                 .mode()
+     |                  ^^^^ method not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1325:14
+     |
+1324 |         std::fs::DirBuilder::new()
+1325 |             .mode(0o700)
+     |              ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1328:53
+     |
+1328 |         let uid = std::fs::metadata(&root).unwrap().uid();
+     |                                                     ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `datadir::DataDir` in the current scope
+    --> crates\coagent-daemon\src\datadir.rs:1329:26
+     |
+  78 | pub struct DataDir {
+     | ------------------ associated function or constant `open` not found for this struct
+...
+1329 |         let d = DataDir::open(&root, uid).unwrap();
+     |                          ^^^^ associated function or constant not found in `datadir::DataDir`
+     |
+note: if you're trying to build a new `datadir::DataDir`, consider using `datadir::DataDir::open_windows` which returns `std::result::Result<datadir::DataDir, datadir::DirError>`
+    --> crates\coagent-daemon\src\datadir.rs:861:5
+     |
+ 861 | /     pub fn open_windows(
+ 862 | |         root: &Path,
+ 863 | |         profile: Option<std::ffi::OsString>,
+ 864 | |     ) -> Result<DataDir, DirError> {
+     | |__________________________________^
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following traits define an item `open`, perhaps you need to implement one of them:
+             candidate #1: `recovery::Crypto`
+             candidate #2: `rustls::crypto::hpke::Hpke`
+             candidate #3: `rustls::crypto::hpke::HpkeOpener`
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+   --> crates\coagent-daemon\src\store.rs:682:14
+    |
+681 |         std::fs::DirBuilder::new()
+682 |             .mode(0o700)
+    |              ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+   --> crates\coagent-daemon\src\store.rs:685:53
+    |
+685 |         let uid = std::fs::metadata(&root).unwrap().uid();
+    |                                                     ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `datadir::DataDir` in the current scope
+   --> crates\coagent-daemon\src\store.rs:686:45
+    |
+686 |         let store = FileStore::new(DataDir::open(&root, uid).unwrap());
+    |                                             ^^^^ associated function or constant not found in `datadir::DataDir`
+    |
+   ::: crates\coagent-daemon\src\datadir.rs:78:1
+    |
+ 78 | pub struct DataDir {
+    | ------------------ associated function or constant `open` not found for this struct
+    |
+note: if you're trying to build a new `datadir::DataDir`, consider using `datadir::DataDir::open_windows` which returns `std::result::Result<datadir::DataDir, datadir::DirError>`
+   --> crates\coagent-daemon\src\datadir.rs:861:5
+    |
+861 | /     pub fn open_windows(
+862 | |         root: &Path,
+863 | |         profile: Option<std::ffi::OsString>,
+864 | |     ) -> Result<DataDir, DirError> {
+    | |__________________________________^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `open`, perhaps you need to implement one of them:
+            candidate #1: `recovery::Crypto`
+            candidate #2: `rustls::crypto::hpke::Hpke`
+            candidate #3: `rustls::crypto::hpke::HpkeOpener`
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+   --> crates\coagent-daemon\src\store.rs:793:14
+    |
+792 |         std::fs::DirBuilder::new()
+793 |             .mode(0o700)
+    |              ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+   --> crates\coagent-daemon\src\store.rs:796:53
+    |
+796 |         let uid = std::fs::metadata(&root).unwrap().uid();
+    |                                                     ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `datadir::DataDir` in the current scope
+   --> crates\coagent-daemon\src\store.rs:797:45
+    |
+797 |         let store = FileStore::new(DataDir::open(&root, uid).unwrap());
+    |                                             ^^^^ associated function or constant not found in `datadir::DataDir`
+    |
+   ::: crates\coagent-daemon\src\datadir.rs:78:1
+    |
+ 78 | pub struct DataDir {
+    | ------------------ associated function or constant `open` not found for this struct
+    |
+note: if you're trying to build a new `datadir::DataDir`, consider using `datadir::DataDir::open_windows` which returns `std::result::Result<datadir::DataDir, datadir::DirError>`
+   --> crates\coagent-daemon\src\datadir.rs:861:5
+    |
+861 | /     pub fn open_windows(
+862 | |         root: &Path,
+863 | |         profile: Option<std::ffi::OsString>,
+864 | |     ) -> Result<DataDir, DirError> {
+    | |__________________________________^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `open`, perhaps you need to implement one of them:
+            candidate #1: `recovery::Crypto`
+            candidate #2: `rustls::crypto::hpke::Hpke`
+            candidate #3: `rustls::crypto::hpke::HpkeOpener`
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+   --> crates\coagent-daemon\src\store.rs:882:14
+    |
+881 |         std::fs::DirBuilder::new()
+882 |             .mode(0o700)
+    |              ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+   --> crates\coagent-daemon\src\store.rs:885:53
+    |
+885 |         let uid = std::fs::metadata(&root).unwrap().uid();
+    |                                                     ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `datadir::DataDir` in the current scope
+   --> crates\coagent-daemon\src\store.rs:886:45
+    |
+886 |         let store = FileStore::new(DataDir::open(&root, uid).unwrap());
+    |                                             ^^^^ associated function or constant not found in `datadir::DataDir`
+    |
+   ::: crates\coagent-daemon\src\datadir.rs:78:1
+    |
+ 78 | pub struct DataDir {
+    | ------------------ associated function or constant `open` not found for this struct
+    |
+note: if you're trying to build a new `datadir::DataDir`, consider using `datadir::DataDir::open_windows` which returns `std::result::Result<datadir::DataDir, datadir::DirError>`
+   --> crates\coagent-daemon\src\datadir.rs:861:5
+    |
+861 | /     pub fn open_windows(
+862 | |         root: &Path,
+863 | |         profile: Option<std::ffi::OsString>,
+864 | |     ) -> Result<DataDir, DirError> {
+    | |__________________________________^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `open`, perhaps you need to implement one of them:
+            candidate #1: `recovery::Crypto`
+            candidate #2: `rustls::crypto::hpke::Hpke`
+            candidate #3: `rustls::crypto::hpke::HpkeOpener`
+
+error[E0433]: cannot find `unix` in `os`
+  --> crates\coagent-daemon\tests\common\mod.rs:18:14
+   |
+18 | use std::os::unix::fs::{MetadataExt, PermissionsExt};
+   |              ^^^^ could not find `unix` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+   |
+   = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+ --> crates\coagent-daemon\tests\aw_util.rs:7:14
+  |
+7 | use std::os::unix::fs::PermissionsExt;
+  |              ^^^^ could not find `unix` in `os`
+  |
+note: found an item that was configured out
+ --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+  |
+  = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\tests\rr_property.rs:888:18
+    |
+888 |     use std::os::unix::fs::PermissionsExt;
+    |                  ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\tests\rr_property.rs:993:22
+    |
+993 |         use std::os::unix::fs::MetadataExt;
+    |                      ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+    --> crates\coagent-daemon\tests\rr_property.rs:1459:30
+     |
+1459 |                 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+     |                              ^^^^ could not find `unix` in `os`
+     |
+note: found an item that was configured out
+    --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+     |
+     = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+   --> crates\coagent-daemon\tests\aw_lifecycle.rs:315:18
+    |
+315 |     use std::os::unix::fs::PermissionsExt;
+    |                  ^^^^ could not find `unix` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+    |
+    = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+  --> crates\coagent-daemon\tests\aw_util.rs:25:24
+   |
+25 |     let uid = std::os::unix::fs::MetadataExt::uid(&fs::metadata(dir).unwrap());
+   |                        ^^^^ could not find `unix` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+   |
+   = note: the item is gated behind the `unix` feature
+help: consider importing this trait
+   |
+ 6 + use std::os::windows::prelude::MetadataExt;
+   |
+help: if you import `MetadataExt`, refer to it directly
+   |
+25 -     let uid = std::os::unix::fs::MetadataExt::uid(&fs::metadata(dir).unwrap());
+25 +     let uid = MetadataExt::uid(&fs::metadata(dir).unwrap());
+   |
+
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+error[E0599]: no associated function or constant named `open` found for struct `coagent_daemon::datadir::DataDir` in the current scope
+   --> crates\coagent-daemon\tests\aw_util.rs:26:41
+    |
+ 26 |     let store = FileStore::new(DataDir::open(dir, uid).unwrap());
+    |                                         ^^^^ associated function or constant not found in `coagent_daemon::datadir::DataDir`
+    |
+note: if you're trying to build a new `coagent_daemon::datadir::DataDir`, consider using `coagent_daemon::datadir::DataDir::open_windows` which returns `std::result::Result<coagent_daemon::datadir::DataDir, coagent_daemon::datadir::DirError>`
+   --> crates\coagent-daemon\src\datadir.rs:861:5
+    |
+861 | /     pub fn open_windows(
+862 | |         root: &Path,
+863 | |         profile: Option<std::ffi::OsString>,
+864 | |     ) -> Result<DataDir, DirError> {
+    | |__________________________________^
+
+error: could not compile `coagent-daemon` (lib test) due to 20 previous errors
+warning: build failed, waiting for other jobs to finish...
+error[E0433]: cannot find `unix` in `os`
+    --> crates\coagent-daemon\tests\rr_property.rs:1452:26
+     |
+1452 |                 std::os::unix::fs::symlink(&target, &tmp).unwrap();
+     |                          ^^^^ could not find `unix` in `os`
+     |
+note: found an item that was configured out
+    --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+     |
+     = note: the item is gated behind the `unix` feature
+
+error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
+  --> crates\coagent-daemon\tests\aw_util.rs:33:47
+   |
+33 |     fs::set_permissions(dst, fs::Permissions::from_mode(0o700)).unwrap();
+   |                                               ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::Metadata` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:540:19
+    |
+540 |     assert_eq!(md.mode() & 0o777, 0o700, "data dir mode");
+    |                   ^^^^
+    |
+help: there is a method `modified` with a similar name
+    |
+540 -     assert_eq!(md.mode() & 0o777, 0o700, "data dir mode");
+540 +     assert_eq!(md.modified() & 0o777, 0o700, "data dir mode");
+    |
+
+error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
+  --> crates\coagent-daemon\tests\aw_util.rs:44:34
+   |
+44 |                 fs::Permissions::from_mode(md.permissions().mode() & 0o777),
+   |                                  ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::Permissions` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:546:41
+    |
+546 |             assert_eq!(md.permissions().mode() & 0o777, 0o700, "{name} mode");
+    |                                         ^^^^ method not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::Permissions` in the current scope
+  --> crates\coagent-daemon\tests\aw_util.rs:44:61
+   |
+44 |                 fs::Permissions::from_mode(md.permissions().mode() & 0o777),
+   |                                                             ^^^^ method not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::Permissions` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:548:41
+    |
+548 |             assert_eq!(md.permissions().mode() & 0o777, 0o600, "{name} mode");
+    |                                         ^^^^ method not found in `std::fs::Permissions`
+
+error[E0433]: cannot find `unix` in `os`
+    --> crates\coagent-daemon\tests\rr_property.rs:1648:18
+     |
+1648 |         std::os::unix::fs::symlink(bin("coagent"), &prog).unwrap();
+     |                  ^^^^ could not find `unix` in `os`
+     |
+note: found an item that was configured out
+    --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+     |
+     = note: the item is gated behind the `unix` feature
+
+error: could not compile `coagent-daemon` (test "aw_util") due to 6 previous errors
+error: could not compile `coagent-daemon` (test "dn_mcp") due to 4 previous errors
+error[E0599]: no method named `mode` found for struct `std::fs::Permissions` in the current scope
+   --> crates\coagent-daemon\tests\aw_lifecycle.rs:318:58
+    |
+318 |             std::fs::metadata(&p).unwrap().permissions().mode() & 0o777,
+    |                                                          ^^^^ method not found in `std::fs::Permissions`
+
+error: could not compile `coagent-daemon` (test "aw_seal") due to 10 previous errors
+error[E0599]: no method named `mode` found for struct `std::fs::Metadata` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1004:25
+     |
+1004 |         Some((bytes, md.mode()))
+     |                         ^^^^
+     |
+help: there is a method `modified` with a similar name
+     |
+1004 -         Some((bytes, md.mode()))
+1004 +         Some((bytes, md.modified()))
+     |
+
+error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1010:62
+     |
+1010 |         std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode)).unwrap();
+     |                                                              ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
+
+error: could not compile `coagent-daemon` (test "aw_lifecycle") due to 12 previous errors
+error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1449:73
+     |
+1449 |                 std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600)).unwrap();
+     |                                                                         ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
+
+error[E0599]: no method named `mode` found for struct `std::fs::DirBuilder` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1461:44
+     |
+1461 |                 std::fs::DirBuilder::new().mode(0o700).create(&d).unwrap();
+     |                                            ^^^^ method not found in `std::fs::DirBuilder`
+
+error[E0599]: no method named `uid` found for struct `std::fs::Metadata` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1462:58
+     |
+1462 |                 let uid = std::fs::metadata(&d).unwrap().uid();
+     |                                                          ^^^ method not found in `std::fs::Metadata`
+
+error[E0599]: no associated function or constant named `open` found for struct `coagent_daemon::datadir::DataDir` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1463:50
+     |
+1463 |                 let st = FileStore::new(DataDir::open(&d, uid).unwrap());
+     |                                                  ^^^^ associated function or constant not found in `coagent_daemon::datadir::DataDir`
+     |
+note: if you're trying to build a new `coagent_daemon::datadir::DataDir`, consider using `coagent_daemon::datadir::DataDir::open_windows` which returns `std::result::Result<coagent_daemon::datadir::DataDir, coagent_daemon::datadir::DirError>`
+    --> crates\coagent-daemon\src\datadir.rs:861:5
+     |
+ 861 | /     pub fn open_windows(
+ 862 | |         root: &Path,
+ 863 | |         profile: Option<std::ffi::OsString>,
+ 864 | |     ) -> Result<DataDir, DirError> {
+     | |__________________________________^
+
+error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
+    --> crates\coagent-daemon\tests\rr_property.rs:1646:63
+     |
+1646 |         std::fs::set_permissions(&side, std::fs::Permissions::from_mode(0o700)).unwrap();
+     |                                                               ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
+
+error: could not compile `coagent-daemon` (test "gate_r6_model") due to 4 previous errors
+error: could not compile `coagent-daemon` (test "rr_property") due to 16 previous errors
+
+===== 1c (to 14:36:05) exit 0
+   Compiling coagent-relay v0.0.1 (C:\c2c\pg\src\crates\coagent-relay)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+coagentd.exe copied to C:\c2c\pg\prog (7261696 bytes)
+===== 2a
+a=161 b=171
+10
+    StrCmp $CoAgentGuard "0" 0 coagent_data_kept
+    RMDir /r "$CoAgentData"
+    Goto coagent_keep_data
+    coagent_data_kept:
+    StrCmp $CoAgentGuard "4" 0 coagent_guard_failed
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. This folder, or something inside it, points to another place on this PC, and deleting it could have removed files there." /SD IDOK
+    Goto coagent_keep_data
+    coagent_guard_failed:
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. It could not check that deleting it was safe." /SD IDOK
+    coagent_keep_data:
+
+===== 2b nsi files WHOLE
+--- sa.nsi (1275 bytes)
+Unicode true
+Name "sa"
+OutFile "C:\c2c\pg\nsi\sa.exe"
+RequestExecutionLevel user
+SilentInstall silent
+InstallDir "C:\c2c\pg\prog"
+Var PassiveMode
+Var UpdateMode
+!include "C:\c2c\pg\src\apps\desktop\src-tauri\windows\hooks.nsh"
+Section
+  StrCpy $UpdateMode 0
+  StrCpy $PassiveMode 0
+  !insertmacro NSIS_HOOK_PREUNINSTALL
+  !insertmacro CoAgentFolders
+    StrCmp $CoAgentGuard "0" 0 coagent_data_kept
+    RMDir /r "$CoAgentData"
+    Goto coagent_keep_data
+    coagent_data_kept:
+    StrCmp $CoAgentGuard "4" 0 coagent_guard_failed
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. This folder, or something inside it, points to another place on this PC, and deleting it could have removed files there." /SD IDOK
+    Goto coagent_keep_data
+    coagent_guard_failed:
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. It could not check that deleting it was safe." /SD IDOK
+    coagent_keep_data:
+  ReadEnvStr $R1 C2C_GUARD
+  FileOpen $R2 "$R1" w
+  FileWrite $R2 "guard=[$CoAgentGuard] out=[$CoAgentOut]"
+  FileClose $R2
+  ReadEnvStr $R3 C2C_SEEN
+  FileOpen $R4 "$R3" w
+  FileWrite $R4 "data=[$CoAgentData]"
+  FileClose $R4
+SectionEnd
+
+--- s14.nsi (1279 bytes)
+Unicode true
+Name "s14"
+OutFile "C:\c2c\pg\nsi\s14.exe"
+RequestExecutionLevel user
+SilentInstall silent
+InstallDir "C:\c2c\pg\noprog"
+Var PassiveMode
+Var UpdateMode
+!include "C:\c2c\pg\src\apps\desktop\src-tauri\windows\hooks.nsh"
+Section
+  StrCpy $UpdateMode 0
+  StrCpy $PassiveMode 0
+  !insertmacro NSIS_HOOK_PREUNINSTALL
+  !insertmacro CoAgentFolders
+    StrCmp $CoAgentGuard "0" 0 coagent_data_kept
+    RMDir /r "$CoAgentData"
+    Goto coagent_keep_data
+    coagent_data_kept:
+    StrCmp $CoAgentGuard "4" 0 coagent_guard_failed
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. This folder, or something inside it, points to another place on this PC, and deleting it could have removed files there." /SD IDOK
+    Goto coagent_keep_data
+    coagent_guard_failed:
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. It could not check that deleting it was safe." /SD IDOK
+    coagent_keep_data:
+  ReadEnvStr $R1 C2C_GUARD
+  FileOpen $R2 "$R1" w
+  FileWrite $R2 "guard=[$CoAgentGuard] out=[$CoAgentOut]"
+  FileClose $R2
+  ReadEnvStr $R3 C2C_SEEN
+  FileOpen $R4 "$R3" w
+  FileWrite $R4 "data=[$CoAgentData]"
+  FileClose $R4
+SectionEnd
+
+--- s17.nsi (1238 bytes)
+Unicode true
+Name "s17"
+OutFile "C:\c2c\pg\nsi\s17.exe"
+RequestExecutionLevel user
+SilentInstall silent
+InstallDir "C:\c2c\pg\prog"
+Var PassiveMode
+Var UpdateMode
+!include "C:\c2c\pg\src\apps\desktop\src-tauri\windows\hooks.nsh"
+Section
+  StrCpy $UpdateMode 0
+  StrCpy $PassiveMode 0
+  !insertmacro CoAgentFolders
+    StrCmp $CoAgentGuard "0" 0 coagent_data_kept
+    RMDir /r "$CoAgentData"
+    Goto coagent_keep_data
+    coagent_data_kept:
+    StrCmp $CoAgentGuard "4" 0 coagent_guard_failed
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. This folder, or something inside it, points to another place on this PC, and deleting it could have removed files there." /SD IDOK
+    Goto coagent_keep_data
+    coagent_guard_failed:
+    MessageBox MB_OK|MB_ICONINFORMATION "CoAgent kept your data folder and deleted nothing: $CoAgentData. It could not check that deleting it was safe." /SD IDOK
+    coagent_keep_data:
+  ReadEnvStr $R1 C2C_GUARD
+  FileOpen $R2 "$R1" w
+  FileWrite $R2 "guard=[$CoAgentGuard] out=[$CoAgentOut]"
+  FileClose $R2
+  ReadEnvStr $R3 C2C_SEEN
+  FileOpen $R4 "$R3" w
+  FileWrite $R4 "data=[$CoAgentData]"
+  FileClose $R4
+SectionEnd
+
+===== 2c
+time 14:36:41
+== sa
+warning 6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+
+5 warnings:
+  6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+exit 0
+== s14
+warning 6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+
+5 warnings:
+  6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+exit 0
+== s17
+warning 6001: Variable "CoAgentExit" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentOut" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentPolls" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+warning 6001: Variable "CoAgentGuard" not referenced or never set, wasting memory!
+
+9 warnings:
+  6001: Variable "CoAgentExit" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentOut" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentPolls" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentOwner" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentLen" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentHead" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentTail" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentMid" not referenced or never set, wasting memory!
+  6001: Variable "CoAgentGuard" not referenced or never set, wasting memory!
+exit 0
+
+
+===== ROW r1
+time 14:36:54
+row r1 marker before: True
+
+FullName                                              Attributes LinkType
+--------                                              ---------- --------
+C:\c2c\pg\r1\elsewhere                                 Directory 
+C:\c2c\pg\r1\p                                         Directory 
+C:\c2c\pg\r1\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r1\p\AppData                                 Directory 
+C:\c2c\pg\r1\p\AppData\Local                           Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+row r1 ended: True exit: 0
+row r1 guard.txt: guard=[0] out=[none
+]
+row r1 seen.txt: data=[C:\c2c\pg\r1\p\AppData\Local\CoAgent\data]
+row r1 marker survives: True
+row r1 data left: False
+
+FullName                             Attributes LinkType
+--------                             ---------- --------
+C:\c2c\pg\r1\elsewhere                Directory 
+C:\c2c\pg\r1\p                        Directory 
+C:\c2c\pg\r1\guard.txt                  Archive 
+C:\c2c\pg\r1\seen.txt                   Archive 
+C:\c2c\pg\r1\elsewhere\marker.txt       Archive 
+C:\c2c\pg\r1\p\AppData                Directory 
+C:\c2c\pg\r1\p\AppData\Local          Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent  Directory 
+
+
+
+
+===== ROW r2
+time 14:37:11
+row r2 marker before: True
+
+FullName                                                           Attributes LinkType
+--------                                                           ---------- --------
+C:\c2c\pg\r2\elsewhere                                              Directory 
+C:\c2c\pg\r2\p                                                      Directory 
+C:\c2c\pg\r2\elsewhere\marker.txt                                     Archive 
+C:\c2c\pg\r2\p\AppData                                              Directory 
+C:\c2c\pg\r2\p\AppData\Local                                        Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\link        Directory, ReparsePoint Junction
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+row r2 ended: True exit: 0
+row r2 guard.txt: guard=[4] out=[C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\link
+]
+row r2 seen.txt: data=[C:\c2c\pg\r2\p\AppData\Local\CoAgent\data]
+row r2 marker survives: True
+row r2 data left: True
+
+FullName                                                           Attributes LinkType
+--------                                                           ---------- --------
+C:\c2c\pg\r2\elsewhere                                              Directory 
+C:\c2c\pg\r2\p                                                      Directory 
+C:\c2c\pg\r2\guard.txt                                                Archive 
+C:\c2c\pg\r2\seen.txt                                                 Archive 
+C:\c2c\pg\r2\elsewhere\marker.txt                                     Archive 
+C:\c2c\pg\r2\p\AppData                                              Directory 
+C:\c2c\pg\r2\p\AppData\Local                                        Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\link        Directory, ReparsePoint Junction
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+
+
+===== ROW r3
+time 14:37:11
+row r3 marker before: True
+
+FullName                                                               Attributes LinkType
+--------                                                               ---------- --------
+C:\c2c\pg\r3\elsewhere                                                  Directory 
+C:\c2c\pg\r3\p                                                          Directory 
+C:\c2c\pg\r3\elsewhere\marker.txt                                         Archive 
+C:\c2c\pg\r3\p\AppData                                                  Directory 
+C:\c2c\pg\r3\p\AppData\Local                                            Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent                                    Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data                               Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub                           Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper                    Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\own.txt                     Archive 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper\link Directory, ReparsePoint Junction
+
+
+row r3 ended: True exit: 0
+row r3 guard.txt: guard=[4] out=[C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper\link
+]
+row r3 seen.txt: data=[C:\c2c\pg\r3\p\AppData\Local\CoAgent\data]
+row r3 marker survives: True
+row r3 data left: True
+
+FullName                                                               Attributes LinkType
+--------                                                               ---------- --------
+C:\c2c\pg\r3\elsewhere                                                  Directory 
+C:\c2c\pg\r3\p                                                          Directory 
+C:\c2c\pg\r3\guard.txt                                                    Archive 
+C:\c2c\pg\r3\seen.txt                                                     Archive 
+C:\c2c\pg\r3\elsewhere\marker.txt                                         Archive 
+C:\c2c\pg\r3\p\AppData                                                  Directory 
+C:\c2c\pg\r3\p\AppData\Local                                            Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent                                    Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data                               Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub                           Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper                    Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\own.txt                     Archive 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper\link Directory, ReparsePoint Junction
+
+
+
+
+===== ROW r4
+time 14:37:12
+row r4 marker before: True
+
+FullName                                                           Attributes LinkType
+--------                                                           ---------- --------
+C:\c2c\pg\r4\elsewhere                                              Directory 
+C:\c2c\pg\r4\p                                                      Directory 
+C:\c2c\pg\r4\elsewhere\marker.txt                                     Archive 
+C:\c2c\pg\r4\p\AppData                                              Directory 
+C:\c2c\pg\r4\p\AppData\Local                                        Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\dirlink     Directory, ReparsePoint SymbolicLink
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+row r4 ended: True exit: 0
+row r4 guard.txt: guard=[4] out=[C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\dirlink
+]
+row r4 seen.txt: data=[C:\c2c\pg\r4\p\AppData\Local\CoAgent\data]
+row r4 marker survives: True
+row r4 data left: True
+
+FullName                                                           Attributes LinkType
+--------                                                           ---------- --------
+C:\c2c\pg\r4\elsewhere                                              Directory 
+C:\c2c\pg\r4\p                                                      Directory 
+C:\c2c\pg\r4\guard.txt                                                Archive 
+C:\c2c\pg\r4\seen.txt                                                 Archive 
+C:\c2c\pg\r4\elsewhere\marker.txt                                     Archive 
+C:\c2c\pg\r4\p\AppData                                              Directory 
+C:\c2c\pg\r4\p\AppData\Local                                        Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\dirlink     Directory, ReparsePoint SymbolicLink
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+
+
+===== ROW r5
+time 14:37:12
+row r5 marker before: True
+
+FullName                                                                 Attributes LinkType
+--------                                                                 ---------- --------
+C:\c2c\pg\r5\elsewhere                                                    Directory 
+C:\c2c\pg\r5\p                                                            Directory 
+C:\c2c\pg\r5\elsewhere\marker.txt                                           Archive 
+C:\c2c\pg\r5\p\AppData                                                    Directory 
+C:\c2c\pg\r5\p\AppData\Local                                              Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent                                      Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data                                 Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub                             Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\marker-link.txt Archive, ReparsePoint SymbolicLink
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\own.txt                       Archive 
+
+
+row r5 ended: True exit: 0
+row r5 guard.txt: guard=[4] out=[C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\marker-link.txt
+]
+row r5 seen.txt: data=[C:\c2c\pg\r5\p\AppData\Local\CoAgent\data]
+row r5 marker survives: True
+row r5 data left: True
+
+FullName                                                                 Attributes LinkType
+--------                                                                 ---------- --------
+C:\c2c\pg\r5\elsewhere                                                    Directory 
+C:\c2c\pg\r5\p                                                            Directory 
+C:\c2c\pg\r5\guard.txt                                                      Archive 
+C:\c2c\pg\r5\seen.txt                                                       Archive 
+C:\c2c\pg\r5\elsewhere\marker.txt                                           Archive 
+C:\c2c\pg\r5\p\AppData                                                    Directory 
+C:\c2c\pg\r5\p\AppData\Local                                              Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent                                      Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data                                 Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub                             Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\marker-link.txt Archive, ReparsePoint SymbolicLink
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\own.txt                       Archive 
+
+
+
+
+===== ROW r6
+time 14:37:13
+row r6 marker before: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r6\elsewhere                                  Directory 
+C:\c2c\pg\r6\p                                          Directory 
+C:\c2c\pg\r6\elsewhere\marker.txt                         Archive HardLink
+C:\c2c\pg\r6\p\AppData                                  Directory 
+C:\c2c\pg\r6\p\AppData\Local                            Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent                    Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent\data               Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent\data\sub           Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent\data\sub\hard.txt    Archive HardLink
+C:\c2c\pg\r6\p\AppData\Local\CoAgent\data\sub\own.txt     Archive 
+
+
+row r6 ended: True exit: 0
+row r6 guard.txt: guard=[0] out=[none
+]
+row r6 seen.txt: data=[C:\c2c\pg\r6\p\AppData\Local\CoAgent\data]
+row r6 marker survives: True
+row r6 data left: False
+
+FullName                             Attributes LinkType
+--------                             ---------- --------
+C:\c2c\pg\r6\elsewhere                Directory 
+C:\c2c\pg\r6\p                        Directory 
+C:\c2c\pg\r6\guard.txt                  Archive 
+C:\c2c\pg\r6\seen.txt                   Archive 
+C:\c2c\pg\r6\elsewhere\marker.txt       Archive 
+C:\c2c\pg\r6\p\AppData                Directory 
+C:\c2c\pg\r6\p\AppData\Local          Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent  Directory 
+
+
+r6 marker content: marker
+
+
+===== ROW r7
+time 14:37:13
+row r7 marker before: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r7\elsewhere                                  Directory 
+C:\c2c\pg\r7\p                                          Directory 
+C:\c2c\pg\r7\elsewhere\sub                              Directory 
+C:\c2c\pg\r7\elsewhere\marker.txt                         Archive 
+C:\c2c\pg\r7\elsewhere\sub\own.txt                        Archive 
+C:\c2c\pg\r7\p\AppData                                  Directory 
+C:\c2c\pg\r7\p\AppData\Local                            Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent                    Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent\data Directory, ReparsePoint Junction
+
+
+row r7 ended: True exit: 0
+row r7 guard.txt: guard=[4] out=[C:\c2c\pg\r7\p\AppData\Local\CoAgent\data
+]
+row r7 seen.txt: data=[C:\c2c\pg\r7\p\AppData\Local\CoAgent\data]
+row r7 marker survives: True
+row r7 data left: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r7\elsewhere                                  Directory 
+C:\c2c\pg\r7\p                                          Directory 
+C:\c2c\pg\r7\guard.txt                                    Archive 
+C:\c2c\pg\r7\seen.txt                                     Archive 
+C:\c2c\pg\r7\elsewhere\sub                              Directory 
+C:\c2c\pg\r7\elsewhere\marker.txt                         Archive 
+C:\c2c\pg\r7\elsewhere\sub\own.txt                        Archive 
+C:\c2c\pg\r7\p\AppData                                  Directory 
+C:\c2c\pg\r7\p\AppData\Local                            Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent                    Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent\data Directory, ReparsePoint Junction
+
+
+
+
+===== ROW r7bp
+time 14:37:13
+row r7bp marker before: True
+
+FullName                                                                     Attributes LinkType
+--------                                                                     ---------- --------
+C:\c2c\pg\r7bp\elsewhere                                                      Directory 
+C:\c2c\pg\r7bp\p                                                Directory, ReparsePoint Junction
+C:\c2c\pg\r7bp\elsewhere\AppData                                              Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local                                        Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+row r7bp ended: True exit: 0
+row r7bp guard.txt: guard=[4] out=[C:\c2c\pg\r7bp\p
+]
+row r7bp seen.txt: data=[C:\c2c\pg\r7bp\p\AppData\Local\CoAgent\data]
+row r7bp marker survives: True
+row r7bp data left: True
+
+FullName                                                                     Attributes LinkType
+--------                                                                     ---------- --------
+C:\c2c\pg\r7bp\elsewhere                                                      Directory 
+C:\c2c\pg\r7bp\p                                                Directory, ReparsePoint Junction
+C:\c2c\pg\r7bp\guard.txt                                                        Archive 
+C:\c2c\pg\r7bp\seen.txt                                                         Archive 
+C:\c2c\pg\r7bp\elsewhere\AppData                                              Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local                                        Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent                                Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub\own.txt                 Archive 
+
+
+
+
+===== ROW r7ba
+time 14:37:14
+row r7ba marker before: True
+
+FullName                                                             Attributes LinkType
+--------                                                             ---------- --------
+C:\c2c\pg\r7ba\elsewhere                                              Directory 
+C:\c2c\pg\r7ba\p                                                      Directory 
+C:\c2c\pg\r7ba\elsewhere\Local                                        Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent                                Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7ba\p\AppData                                Directory, ReparsePoint Junction
+
+
+row r7ba ended: True exit: 0
+row r7ba guard.txt: guard=[4] out=[C:\c2c\pg\r7ba\p\AppData
+]
+row r7ba seen.txt: data=[C:\c2c\pg\r7ba\p\AppData\Local\CoAgent\data]
+row r7ba marker survives: True
+row r7ba data left: True
+
+FullName                                                             Attributes LinkType
+--------                                                             ---------- --------
+C:\c2c\pg\r7ba\elsewhere                                              Directory 
+C:\c2c\pg\r7ba\p                                                      Directory 
+C:\c2c\pg\r7ba\guard.txt                                                Archive 
+C:\c2c\pg\r7ba\seen.txt                                                 Archive 
+C:\c2c\pg\r7ba\elsewhere\Local                                        Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent                                Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data                           Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7ba\p\AppData                                Directory, ReparsePoint Junction
+
+
+
+
+===== ROW r7bl
+time 14:37:14
+row r7bl marker before: True
+
+FullName                                                       Attributes LinkType
+--------                                                       ---------- --------
+C:\c2c\pg\r7bl\elsewhere                                        Directory 
+C:\c2c\pg\r7bl\p                                                Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent                                Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data                           Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7bl\p\AppData                                        Directory 
+C:\c2c\pg\r7bl\p\AppData\Local                    Directory, ReparsePoint Junction
+
+
+row r7bl ended: True exit: 0
+row r7bl guard.txt: guard=[4] out=[C:\c2c\pg\r7bl\p\AppData\Local
+]
+row r7bl seen.txt: data=[C:\c2c\pg\r7bl\p\AppData\Local\CoAgent\data]
+row r7bl marker survives: True
+row r7bl data left: True
+
+FullName                                                       Attributes LinkType
+--------                                                       ---------- --------
+C:\c2c\pg\r7bl\elsewhere                                        Directory 
+C:\c2c\pg\r7bl\p                                                Directory 
+C:\c2c\pg\r7bl\guard.txt                                          Archive 
+C:\c2c\pg\r7bl\seen.txt                                           Archive 
+C:\c2c\pg\r7bl\elsewhere\CoAgent                                Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data                           Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub                       Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\marker.txt                  Archive 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7bl\p\AppData                                        Directory 
+C:\c2c\pg\r7bl\p\AppData\Local                    Directory, ReparsePoint Junction
+
+
+
+
+===== ROW r7bc
+time 14:37:15
+row r7bc marker before: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r7bc\elsewhere                                Directory 
+C:\c2c\pg\r7bc\p                                        Directory 
+C:\c2c\pg\r7bc\elsewhere\data                           Directory 
+C:\c2c\pg\r7bc\elsewhere\data\sub                       Directory 
+C:\c2c\pg\r7bc\elsewhere\data\marker.txt                  Archive 
+C:\c2c\pg\r7bc\elsewhere\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7bc\p\AppData                                Directory 
+C:\c2c\pg\r7bc\p\AppData\Local                          Directory 
+C:\c2c\pg\r7bc\p\AppData\Local\CoAgent    Directory, ReparsePoint Junction
+
+
+row r7bc ended: True exit: 0
+row r7bc guard.txt: guard=[4] out=[C:\c2c\pg\r7bc\p\AppData\Local\CoAgent
+]
+row r7bc seen.txt: data=[C:\c2c\pg\r7bc\p\AppData\Local\CoAgent\data]
+row r7bc marker survives: True
+row r7bc data left: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r7bc\elsewhere                                Directory 
+C:\c2c\pg\r7bc\p                                        Directory 
+C:\c2c\pg\r7bc\guard.txt                                  Archive 
+C:\c2c\pg\r7bc\seen.txt                                   Archive 
+C:\c2c\pg\r7bc\elsewhere\data                           Directory 
+C:\c2c\pg\r7bc\elsewhere\data\sub                       Directory 
+C:\c2c\pg\r7bc\elsewhere\data\marker.txt                  Archive 
+C:\c2c\pg\r7bc\elsewhere\data\sub\own.txt                 Archive 
+C:\c2c\pg\r7bc\p\AppData                                Directory 
+C:\c2c\pg\r7bc\p\AppData\Local                          Directory 
+C:\c2c\pg\r7bc\p\AppData\Local\CoAgent    Directory, ReparsePoint Junction
+
+
+
+
+===== ROW r11a
+time 14:37:25
+processed file: C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data
+Successfully processed 1 files; Failed processing 0 files
+icacls exit 0
+row r11a marker before: True
+Get-ChildItem: C:\c2c\pg\g1.ps1:7
+Line |
+   7 |  … LiteralPath $m); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Selec …
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data' is denied.
+
+
+FullName                                    Attributes LinkType
+--------                                    ---------- --------
+C:\c2c\pg\r11a\elsewhere                     Directory 
+C:\c2c\pg\r11a\p                             Directory 
+C:\c2c\pg\r11a\elsewhere\marker.txt            Archive 
+C:\c2c\pg\r11a\p\AppData                     Directory 
+C:\c2c\pg\r11a\p\AppData\Local               Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent       Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data  Directory 
+
+
+row r11a ended: True exit: 0
+row r11a guard.txt: guard=[3] out=[error: unreadable: C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data
+]
+row r11a seen.txt: data=[C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data]
+row r11a marker survives: True
+row r11a data left: True
+Get-ChildItem: C:\c2c\pg\g1.ps1:7
+Line |
+   7 |  … LiteralPath $d); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Selec …
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data' is denied.
+
+
+FullName                                    Attributes LinkType
+--------                                    ---------- --------
+C:\c2c\pg\r11a\elsewhere                     Directory 
+C:\c2c\pg\r11a\p                             Directory 
+C:\c2c\pg\r11a\guard.txt                       Archive 
+C:\c2c\pg\r11a\seen.txt                        Archive 
+C:\c2c\pg\r11a\elsewhere\marker.txt            Archive 
+C:\c2c\pg\r11a\p\AppData                     Directory 
+C:\c2c\pg\r11a\p\AppData\Local               Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent       Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data  Directory 
+
+
+processed file: C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data
+Successfully processed 1 files; Failed processing 0 files
+icacls remove exit 0
+
+
+===== ROW r11b
+time 14:37:26
+processed file: C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper
+Successfully processed 1 files; Failed processing 0 files
+icacls exit 0
+row r11b marker before: True
+Get-ChildItem: C:\c2c\pg\g1.ps1:7
+Line |
+   7 |  … LiteralPath $m); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Selec …
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper' is denied.
+
+
+FullName                                                Attributes LinkType
+--------                                                ---------- --------
+C:\c2c\pg\r11b\elsewhere                                 Directory 
+C:\c2c\pg\r11b\p                                         Directory 
+C:\c2c\pg\r11b\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r11b\p\AppData                                 Directory 
+C:\c2c\pg\r11b\p\AppData\Local                           Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper   Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+row r11b ended: True exit: 0
+row r11b guard.txt: guard=[3] out=[error: unreadable: C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper
+]
+row r11b seen.txt: data=[C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data]
+row r11b marker survives: True
+row r11b data left: True
+Get-ChildItem: C:\c2c\pg\g1.ps1:7
+Line |
+   7 |  … LiteralPath $d); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Selec …
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper' is denied.
+
+
+FullName                                                Attributes LinkType
+--------                                                ---------- --------
+C:\c2c\pg\r11b\elsewhere                                 Directory 
+C:\c2c\pg\r11b\p                                         Directory 
+C:\c2c\pg\r11b\guard.txt                                   Archive 
+C:\c2c\pg\r11b\seen.txt                                    Archive 
+C:\c2c\pg\r11b\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r11b\p\AppData                                 Directory 
+C:\c2c\pg\r11b\p\AppData\Local                           Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper   Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+processed file: C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper
+Successfully processed 1 files; Failed processing 0 files
+icacls remove exit 0
+
+
+===== ROW r14
+time 14:37:33
+row r14 marker before: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r14\elsewhere                                 Directory 
+C:\c2c\pg\r14\p                                         Directory 
+C:\c2c\pg\r14\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r14\p\AppData                                 Directory 
+C:\c2c\pg\r14\p\AppData\Local                           Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+row r14 ended: True exit: 0
+row r14 guard.txt: guard=[not run] out=[]
+row r14 seen.txt: data=[C:\c2c\pg\r14\p\AppData\Local\CoAgent\data]
+row r14 marker survives: True
+row r14 data left: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r14\elsewhere                                 Directory 
+C:\c2c\pg\r14\p                                         Directory 
+C:\c2c\pg\r14\guard.txt                                   Archive 
+C:\c2c\pg\r14\seen.txt                                    Archive 
+C:\c2c\pg\r14\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r14\p\AppData                                 Directory 
+C:\c2c\pg\r14\p\AppData\Local                           Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+
+
+===== ROW r17
+time 14:37:33
+row r17 marker before: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r17\elsewhere                                 Directory 
+C:\c2c\pg\r17\p                                         Directory 
+C:\c2c\pg\r17\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r17\p\AppData                                 Directory 
+C:\c2c\pg\r17\p\AppData\Local                           Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+row r17 ended: True exit: 0
+row r17 guard.txt: guard=[] out=[]
+row r17 seen.txt: data=[C:\c2c\pg\r17\p\AppData\Local\CoAgent\data]
+row r17 marker survives: True
+row r17 data left: True
+
+FullName                                               Attributes LinkType
+--------                                               ---------- --------
+C:\c2c\pg\r17\elsewhere                                 Directory 
+C:\c2c\pg\r17\p                                         Directory 
+C:\c2c\pg\r17\guard.txt                                   Archive 
+C:\c2c\pg\r17\seen.txt                                    Archive 
+C:\c2c\pg\r17\elsewhere\marker.txt                        Archive 
+C:\c2c\pg\r17\p\AppData                                 Directory 
+C:\c2c\pg\r17\p\AppData\Local                           Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent                   Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data              Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub          Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub\own.txt    Archive 
+
+
+
+
+===== ROW 8
+UNRUN: row 8: no safe way known (per the order)
+
+===== 4
+time 14:37:39
+== listing 1
+
+FullName               Length                    Attributes LinkType
+--------               ------                    ---------- --------
+C:\c2c\pg\nsi                                     Directory 
+C:\c2c\pg\prog                                    Directory 
+C:\c2c\pg\r1                                      Directory 
+C:\c2c\pg\r11a                                    Directory 
+C:\c2c\pg\r11b                                    Directory 
+C:\c2c\pg\r14                                     Directory 
+C:\c2c\pg\r17                                     Directory 
+C:\c2c\pg\r2                                      Directory 
+C:\c2c\pg\r3                                      Directory 
+C:\c2c\pg\r4                                      Directory 
+C:\c2c\pg\r5                                      Directory 
+C:\c2c\pg\r6                                      Directory 
+C:\c2c\pg\r7                                      Directory 
+C:\c2c\pg\r7ba                                    Directory 
+C:\c2c\pg\r7bc                                    Directory 
+C:\c2c\pg\r7bl                                    Directory 
+C:\c2c\pg\r7bp                                    Directory 
+C:\c2c\pg\src                                     Directory 
+C:\c2c\pg\t                    Directory, NotContentIndexed 
+C:\c2c\pg\tmp                                     Directory 
+C:\c2c\pg\0.log        375                          Archive 
+C:\c2c\pg\1.log        238                          Archive 
+C:\c2c\pg\1a.log       5136                         Archive 
+C:\c2c\pg\1b.log       27799                        Archive 
+C:\c2c\pg\1c.log       4377                         Archive 
+C:\c2c\pg\2a.log       664                          Archive 
+C:\c2c\pg\2c.log       3145                         Archive 
+C:\c2c\pg\g1.bundle    4319953                      Archive 
+C:\c2c\pg\g1.ps1       3368                         Archive 
+C:\c2c\pg\row-r1.log   1517                         Archive 
+C:\c2c\pg\row-r11a.log 2346                         Archive 
+C:\c2c\pg\row-r11b.log 3055                         Archive 
+C:\c2c\pg\row-r14.log  1919                         Archive 
+C:\c2c\pg\row-r17.log  1912                         Archive 
+C:\c2c\pg\row-r2.log   2417                         Archive 
+C:\c2c\pg\row-r3.log   2700                         Archive 
+C:\c2c\pg\row-r4.log   2428                         Archive 
+C:\c2c\pg\row-r5.log   2596                         Archive 
+C:\c2c\pg\row-r6.log   1639                         Archive 
+C:\c2c\pg\row-r7.log   1964                         Archive 
+C:\c2c\pg\row-r7ba.log 2297                         Archive 
+C:\c2c\pg\row-r7bc.log 1975                         Archive 
+C:\c2c\pg\row-r7bl.log 2159                         Archive 
+C:\c2c\pg\row-r7bp.log 2481                         Archive 
+
+
+== listing 2
+
+FullName                                                         Length              Attributes LinkType
+--------                                                         ------              ---------- --------
+C:\c2c\pg\nsi\s14.exe                                             43918                 Archive 
+C:\c2c\pg\nsi\s14.nsi                                              1279                 Archive 
+C:\c2c\pg\nsi\s17.exe                                             39213                 Archive 
+C:\c2c\pg\nsi\s17.nsi                                              1238                 Archive 
+C:\c2c\pg\nsi\sa.exe                                              43916                 Archive 
+C:\c2c\pg\nsi\sa.nsi                                               1275                 Archive 
+C:\c2c\pg\prog\coagentd.exe                                     7261696                 Archive 
+C:\c2c\pg\r1\elsewhere                                                                Directory 
+C:\c2c\pg\r1\p                                                                        Directory 
+C:\c2c\pg\r1\guard.txt                                               21                 Archive 
+C:\c2c\pg\r1\seen.txt                                                48                 Archive 
+C:\c2c\pg\r1\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r1\p\AppData                                                                Directory 
+C:\c2c\pg\r1\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r1\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r11a\elsewhere                                                              Directory 
+C:\c2c\pg\r11a\p                                                                      Directory 
+C:\c2c\pg\r11a\guard.txt                                             79                 Archive 
+C:\c2c\pg\r11a\seen.txt                                              50                 Archive 
+C:\c2c\pg\r11a\elsewhere\marker.txt                                   8                 Archive 
+C:\c2c\pg\r11a\p\AppData                                                              Directory 
+C:\c2c\pg\r11a\p\AppData\Local                                                        Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent                                                Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data                                           Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data\sub                                       Directory 
+C:\c2c\pg\r11a\p\AppData\Local\CoAgent\data\sub\own.txt               5                 Archive 
+C:\c2c\pg\r11b\elsewhere                                                              Directory 
+C:\c2c\pg\r11b\p                                                                      Directory 
+C:\c2c\pg\r11b\guard.txt                                             90                 Archive 
+C:\c2c\pg\r11b\seen.txt                                              50                 Archive 
+C:\c2c\pg\r11b\elsewhere\marker.txt                                   8                 Archive 
+C:\c2c\pg\r11b\p\AppData                                                              Directory 
+C:\c2c\pg\r11b\p\AppData\Local                                                        Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent                                                Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data                                           Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub                                       Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\deeper                                Directory 
+C:\c2c\pg\r11b\p\AppData\Local\CoAgent\data\sub\own.txt               5                 Archive 
+C:\c2c\pg\r14\elsewhere                                                               Directory 
+C:\c2c\pg\r14\p                                                                       Directory 
+C:\c2c\pg\r14\guard.txt                                              22                 Archive 
+C:\c2c\pg\r14\seen.txt                                               49                 Archive 
+C:\c2c\pg\r14\elsewhere\marker.txt                                    8                 Archive 
+C:\c2c\pg\r14\p\AppData                                                               Directory 
+C:\c2c\pg\r14\p\AppData\Local                                                         Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent                                                 Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data                                            Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub                                        Directory 
+C:\c2c\pg\r14\p\AppData\Local\CoAgent\data\sub\own.txt                5                 Archive 
+C:\c2c\pg\r17\elsewhere                                                               Directory 
+C:\c2c\pg\r17\p                                                                       Directory 
+C:\c2c\pg\r17\guard.txt                                              15                 Archive 
+C:\c2c\pg\r17\seen.txt                                               49                 Archive 
+C:\c2c\pg\r17\elsewhere\marker.txt                                    8                 Archive 
+C:\c2c\pg\r17\p\AppData                                                               Directory 
+C:\c2c\pg\r17\p\AppData\Local                                                         Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent                                                 Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data                                            Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub                                        Directory 
+C:\c2c\pg\r17\p\AppData\Local\CoAgent\data\sub\own.txt                5                 Archive 
+C:\c2c\pg\r2\elsewhere                                                                Directory 
+C:\c2c\pg\r2\p                                                                        Directory 
+C:\c2c\pg\r2\guard.txt                                               63                 Archive 
+C:\c2c\pg\r2\seen.txt                                                48                 Archive 
+C:\c2c\pg\r2\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r2\p\AppData                                                                Directory 
+C:\c2c\pg\r2\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data                                             Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\link                          Directory, ReparsePoint Junction
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub                                         Directory 
+C:\c2c\pg\r2\p\AppData\Local\CoAgent\data\sub\own.txt                 5                 Archive 
+C:\c2c\pg\r3\elsewhere                                                                Directory 
+C:\c2c\pg\r3\p                                                                        Directory 
+C:\c2c\pg\r3\guard.txt                                               74                 Archive 
+C:\c2c\pg\r3\seen.txt                                                48                 Archive 
+C:\c2c\pg\r3\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r3\p\AppData                                                                Directory 
+C:\c2c\pg\r3\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data                                             Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub                                         Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper                                  Directory 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\own.txt                 5                 Archive 
+C:\c2c\pg\r3\p\AppData\Local\CoAgent\data\sub\deeper\link               Directory, ReparsePoint Junction
+C:\c2c\pg\r4\elsewhere                                                                Directory 
+C:\c2c\pg\r4\p                                                                        Directory 
+C:\c2c\pg\r4\guard.txt                                               66                 Archive 
+C:\c2c\pg\r4\seen.txt                                                48                 Archive 
+C:\c2c\pg\r4\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r4\p\AppData                                                                Directory 
+C:\c2c\pg\r4\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data                                             Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\dirlink                       Directory, ReparsePoint SymbolicLink
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub                                         Directory 
+C:\c2c\pg\r4\p\AppData\Local\CoAgent\data\sub\own.txt                 5                 Archive 
+C:\c2c\pg\r5\elsewhere                                                                Directory 
+C:\c2c\pg\r5\p                                                                        Directory 
+C:\c2c\pg\r5\guard.txt                                               78                 Archive 
+C:\c2c\pg\r5\seen.txt                                                48                 Archive 
+C:\c2c\pg\r5\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r5\p\AppData                                                                Directory 
+C:\c2c\pg\r5\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data                                             Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub                                         Directory 
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\marker-link.txt         0   Archive, ReparsePoint SymbolicLink
+C:\c2c\pg\r5\p\AppData\Local\CoAgent\data\sub\own.txt                 5                 Archive 
+C:\c2c\pg\r6\elsewhere                                                                Directory 
+C:\c2c\pg\r6\p                                                                        Directory 
+C:\c2c\pg\r6\guard.txt                                               21                 Archive 
+C:\c2c\pg\r6\seen.txt                                                48                 Archive 
+C:\c2c\pg\r6\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r6\p\AppData                                                                Directory 
+C:\c2c\pg\r6\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r6\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r7\elsewhere                                                                Directory 
+C:\c2c\pg\r7\p                                                                        Directory 
+C:\c2c\pg\r7\guard.txt                                               58                 Archive 
+C:\c2c\pg\r7\seen.txt                                                48                 Archive 
+C:\c2c\pg\r7\elsewhere\sub                                                            Directory 
+C:\c2c\pg\r7\elsewhere\marker.txt                                     8                 Archive 
+C:\c2c\pg\r7\elsewhere\sub\own.txt                                    5                 Archive 
+C:\c2c\pg\r7\p\AppData                                                                Directory 
+C:\c2c\pg\r7\p\AppData\Local                                                          Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent                                                  Directory 
+C:\c2c\pg\r7\p\AppData\Local\CoAgent\data                               Directory, ReparsePoint Junction
+C:\c2c\pg\r7ba\elsewhere                                                              Directory 
+C:\c2c\pg\r7ba\p                                                                      Directory 
+C:\c2c\pg\r7ba\guard.txt                                             41                 Archive 
+C:\c2c\pg\r7ba\seen.txt                                              50                 Archive 
+C:\c2c\pg\r7ba\elsewhere\Local                                                        Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent                                                Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data                                           Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub                                       Directory 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\marker.txt                8                 Archive 
+C:\c2c\pg\r7ba\elsewhere\Local\CoAgent\data\sub\own.txt               5                 Archive 
+C:\c2c\pg\r7ba\p\AppData                                                Directory, ReparsePoint Junction
+C:\c2c\pg\r7bc\elsewhere                                                              Directory 
+C:\c2c\pg\r7bc\p                                                                      Directory 
+C:\c2c\pg\r7bc\guard.txt                                             55                 Archive 
+C:\c2c\pg\r7bc\seen.txt                                              50                 Archive 
+C:\c2c\pg\r7bc\elsewhere\data                                                         Directory 
+C:\c2c\pg\r7bc\elsewhere\data\sub                                                     Directory 
+C:\c2c\pg\r7bc\elsewhere\data\marker.txt                              8                 Archive 
+C:\c2c\pg\r7bc\elsewhere\data\sub\own.txt                             5                 Archive 
+C:\c2c\pg\r7bc\p\AppData                                                              Directory 
+C:\c2c\pg\r7bc\p\AppData\Local                                                        Directory 
+C:\c2c\pg\r7bc\p\AppData\Local\CoAgent                                  Directory, ReparsePoint Junction
+C:\c2c\pg\r7bl\elsewhere                                                              Directory 
+C:\c2c\pg\r7bl\p                                                                      Directory 
+C:\c2c\pg\r7bl\guard.txt                                             47                 Archive 
+C:\c2c\pg\r7bl\seen.txt                                              50                 Archive 
+C:\c2c\pg\r7bl\elsewhere\CoAgent                                                      Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data                                                 Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub                                             Directory 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\marker.txt                      8                 Archive 
+C:\c2c\pg\r7bl\elsewhere\CoAgent\data\sub\own.txt                     5                 Archive 
+C:\c2c\pg\r7bl\p\AppData                                                              Directory 
+C:\c2c\pg\r7bl\p\AppData\Local                                          Directory, ReparsePoint Junction
+C:\c2c\pg\r7bp\elsewhere                                                              Directory 
+C:\c2c\pg\r7bp\p                                                        Directory, ReparsePoint Junction
+C:\c2c\pg\r7bp\guard.txt                                             33                 Archive 
+C:\c2c\pg\r7bp\seen.txt                                              50                 Archive 
+C:\c2c\pg\r7bp\elsewhere\AppData                                                      Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local                                                Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent                                        Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data                                   Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub                               Directory 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\marker.txt        8                 Archive 
+C:\c2c\pg\r7bp\elsewhere\AppData\Local\CoAgent\data\sub\own.txt       5                 Archive 
+
+
+== cargo home after
+<PROFILE>\.cargo\registry 944869247
+<PROFILE>\.cargo\git 
+git status src []
+tmp contents: 
+
+
+===== g1.ps1 WHOLE (3368 bytes)
+$mk = Join-Path $env:LOCALAPPDATA 'tauri\NSIS-3.13\makensis.exe'
+Set-Location C:\c2c\pg\src; $env:RUSTUP_TOOLCHAIN = '1.100.0'; $env:CARGO_TARGET_DIR = 'C:\c2c\pg\t'
+$h = Get-Content -LiteralPath C:\c2c\pg\src\apps\desktop\src-tauri\windows\hooks.nsh; $a = @(0..($h.Count-1) | Where-Object { $h[$_].Trim().StartsWith('MessageBox MB_YESNO') }); $b = @(0..($h.Count-1) | Where-Object { $h[$_].Trim() -ceq 'coagent_keep_data:' }); "a=$a b=$b"; $q = $h[($a[0]+1)..$b[0]]; $q.Count; $q
+function Nsi($name, $dir, $pre) { $top = @('Unicode true', "Name `"$name`"", "OutFile `"C:\c2c\pg\nsi\$name.exe`"", 'RequestExecutionLevel user', 'SilentInstall silent', "InstallDir `"$dir`"", 'Var PassiveMode', 'Var UpdateMode', '!include "C:\c2c\pg\src\apps\desktop\src-tauri\windows\hooks.nsh"', 'Section', '  StrCpy $UpdateMode 0', '  StrCpy $PassiveMode 0'); if ($pre) { $top += '  !insertmacro NSIS_HOOK_PREUNINSTALL' }; $top += '  !insertmacro CoAgentFolders'; $end = @('  ReadEnvStr $R1 C2C_GUARD', '  FileOpen $R2 "$R1" w', '  FileWrite $R2 "guard=[$CoAgentGuard] out=[$CoAgentOut]"', '  FileClose $R2', '  ReadEnvStr $R3 C2C_SEEN', '  FileOpen $R4 "$R3" w', '  FileWrite $R4 "data=[$CoAgentData]"', '  FileClose $R4', 'SectionEnd'); Set-Content -LiteralPath "C:\c2c\pg\nsi\$name.nsi" -Encoding utf8 -Value ($top + $q + $end) }
+function Base($n) { New-Item -ItemType Directory "C:\c2c\pg\$n\elsewhere" | Out-Null; Set-Content -LiteralPath "C:\c2c\pg\$n\elsewhere\marker.txt" -Value 'marker'; New-Item -ItemType Directory "C:\c2c\pg\$n\p\AppData\Local\CoAgent\data\sub" | Out-Null; Set-Content -LiteralPath "C:\c2c\pg\$n\p\AppData\Local\CoAgent\data\sub\own.txt" -Value 'own' }
+function B7($n, $link, $tail) { $e = "C:\c2c\pg\$n\elsewhere"; New-Item -ItemType Directory "$e\$tail\sub" | Out-Null; Set-Content -LiteralPath "$e\$tail\marker.txt" -Value 'marker'; Set-Content -LiteralPath "$e\$tail\sub\own.txt" -Value 'own'; $par = Split-Path -Parent $link; if (-not (Test-Path $par)) { New-Item -ItemType Directory $par | Out-Null }; New-Item -ItemType Junction -Path $link -Target $e | Out-Null }
+function Go($n, $s, $m) { $d = "C:\c2c\pg\$n\p\AppData\Local\CoAgent\data"; "row $n marker before: " + (Test-Path -LiteralPath $m); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Select-Object FullName,Attributes,LinkType | Format-Table -AutoSize | Out-String -Width 300; $psi = [System.Diagnostics.ProcessStartInfo]::new("C:\c2c\pg\nsi\$s.exe"); $psi.UseShellExecute = $false; $psi.Environment['USERPROFILE'] = "C:\c2c\pg\$n\p"; $psi.Environment['C2C_GUARD'] = "C:\c2c\pg\$n\guard.txt"; $psi.Environment['C2C_SEEN'] = "C:\c2c\pg\$n\seen.txt"; $psi.Environment['TEMP'] = 'C:\c2c\pg\tmp'; $psi.Environment['TMP'] = 'C:\c2c\pg\tmp'; $p = [System.Diagnostics.Process]::Start($psi); $ok = $p.WaitForExit(120000); "row $n ended: $ok exit: " + $(if ($ok) { $p.ExitCode } else { 'still running' }); foreach ($f in 'guard','seen') { "row $n $f.txt: " + $(if (Test-Path "C:\c2c\pg\$n\$f.txt") { Get-Content -Raw "C:\c2c\pg\$n\$f.txt" } else { 'ABSENT' }) }; "row $n marker survives: " + (Test-Path -LiteralPath $m); "row $n data left: " + (Test-Path -LiteralPath $d); Get-ChildItem -Recurse -Force "C:\c2c\pg\$n" | Select-Object FullName,Attributes,LinkType | Format-Table -AutoSize | Out-String -Width 300 }
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
