@@ -1,0 +1,19 @@
+# COMMISSION B2758 (Tuesday s467, written after `date` printed 19:21:23 AEDT Mon 2026-12-07): ONE read-only DRAFTER, TWO short standalone kits, made by updating the B2748 pair. The kits are STAGED; Tuesday stamps and launches them. Drafter only: no az call, no printer call, no GitHub write, no write anywhere except your two kits, their `.measured` sidecars, your report and your scratch folder `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s467/d2758/`.
+
+## The form to copy (read each whole first)
+- The commission `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2748_OXPD-TEST-SERVER-F25ABC4C-AND-SECOND-BUTTON_COMMISSION.md` (its rules on authority, grants, cost and STOPs bind you too).
+- Its kits: `2026-12-07_B2748A_SEAT-X325_oxpd2-test-server-f25abc4c.md` (the deploy) and `2026-12-07_B2748B_SEAT-X326_oxpd2-m577-second-button.md` (the M577 run), in the same folder. Also read their seats' STATUS files under `'/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/'` (`2026-12-07_B2748A_X325_STATUS.md`, `2026-12-07_B2748B_X326_STATUS.md` and X326's ANSWER-1): what worked, what each READY line says, and the X326 dry-run finding (no QR image, because the host was missing).
+
+## What changed since then (re-read each at source)
+- OXPd main is `afe5ebfa6e716837b324f40d85d1602e7dea7b38`: PR 224, a squash, one parent f25abc4c, which adds `login.microsoft.com` to `QrHosts` (`src/Datasec.Suite.Panel/Hub/PhoneSignInPage.cs:65`). Merged by Tuesday after gate B2756 returned GO WITH FINDINGS (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2756_verify/VERDICT-X328.md`).
+- The M577's second button 'Datasec phone' already exists (fa3050bc, position 2, ON: X326's READY). The existing Datasec button 864b6ab7 is UNCHANGED, and it stays so.
+- The product owner's answer, live board 18:35:11 (card `datasec-oxpd-phone-test-hour-typed-1207` = b): "Wait for the QR, test tomorrow". Read it with `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/kam_rulings_today.sh`.
+
+## Kit A: seat X331, `2026-12-07_B2758A_SEAT-X331_oxpd2-test-server-afe5ebfa.md`
+Redeploy the TEST server to main afe5ebfa, exactly as B2748A did for f25abc4c (same resource group, same image build path, same verify matrix). Add one verify row: with a device-code answer naming `https://login.microsoft.com/device`, the phone page draws the QR image. Name how that row is driven without the printer, or mark it NEVER RUN and leave it to kit B. Nothing else changes. Any added recurring cost is a STOP.
+
+## Kit B: seat X332, `2026-12-08_B2758B_SEAT-X332_oxpd2-m577-phone-signin-window.md`
+Tomorrow's window with the product owner at the M577. Use B2748B's form minus the button registration (the button exists). The seat checks the button is still there and ON, read-only. It then walks the product owner through the phone sign-in on the 'Datasec phone' button: the QR image shows, he scans it, signs in on the phone, and the panel signs in. Each step's evidence is recorded, and there are 0 device writes unless a step proves one is needed (then a STOP). Leave a slot for the HOUR, which Tuesday fills from the product owner's answer. The kit also carries ONE ready-to-post board message to him, as an ask in his format: what we need ("I need you at the M577 for about N minutes"), the five steps, and the default ("if no hour by 10:00, we propose 11:00"). Kit B launches only after kit A's READY.
+
+## Your output
+The two kits (6 to 10 KB each, standalone; the seat reads nothing else to act), each with a `.measured` sidecar (every MEASURED line with its instrument), and `2026-12-07_B2758_DRAFTER-REPORT.md` in the same folder (what you could not measure, and the questions with defaults). Stamp slots use four underscores, one slot per line, each at the END of its line (Tuesday's stamp tool requires that). The last line of each kit is `READ-WHOLE-BY-TUESDAY: ____`.
