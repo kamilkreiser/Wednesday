@@ -81,6 +81,9 @@ Boot, ordinal and record folder; read the kit and both gate verdicts; PART A ste
 ## OUT OF SCOPE
 Any code, test, hook, PR, CI or deploy; any GitHub write; any message to a person; the Done move for KS-2017 (assess only); anything on PR 2312; archive or un-archive; any label, assignee or priority change on an existing ticket; any ticket not named above; any box, demo or production contact.
 
+RULED BY KAM, NOT YET IN AN ARTEFACT
+- None of the owner's ruled cards lands in this brief: no card of his rules on KS-2017, on the gate findings or on the tooling items. The coordinator carries every other undelivered card herself.
+
 NOT READ BY THE DRAFTER: the board state of every KS ticket named here (KS-2017, KS-1890 and any owner ticket), KS-2017's own scope text, any GitHub state of the two PRs beyond what the two verdicts and K 107th's mail say, the files in U 35th's and C 63rd's record folders (the probe files, the 1042-byte comment draft, push.out), and any code line outside the two verdicts.
 
 PROVENANCE:
