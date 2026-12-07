@@ -1,0 +1,20 @@
+#!/usr/bin/python3 -I
+
+import os, sys, json, time, subprocess
+SA='/private/tmp/ql2-68cd610/sa'
+d={'argv':[os.fsencode(a).hex() for a in sys.argv[1:]],'env':[[k.hex(),v.hex()] for k,v in os.environb.items()],'t':time.time()}
+with open(SA+'/open.jsonl','a') as f: f.write(json.dumps(d)+'\n')
+a=sys.argv[1:]
+if len(a)!=3 or a[0]!='-b' or a[1]!='com.apple.Terminal':
+    sys.stderr.write('fake-open: refused arguments\n'); sys.exit(3)
+path=a[2]
+homes=json.load(open(SA+'/homes.json'))
+row=None
+for h,r in homes.items():
+    if os.fsencode(path).startswith(bytes.fromhex(h)+b'/'): row=r
+if row is None: sys.stderr.write('fake-open: no row for this file\n'); sys.exit(4)
+pre=row+'/pre_exec.py'
+if os.path.exists(pre): subprocess.run(['/usr/bin/python3','-I',pre],check=True)
+penv=json.load(open(row+'/penv.json'))
+env={bytes.fromhex(k):bytes.fromhex(v) for k,v in penv}
+os.execve(path,[path],env)

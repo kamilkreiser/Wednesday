@@ -1,0 +1,16 @@
+#!/usr/bin/python3 -I
+
+import os, sys, json, time
+REC='/private/tmp/ql2-68cd610/sa/rec.jsonl'
+def rec(kind, extra=None):
+    d={'kind':kind,'prog':os.fsencode(sys.argv[0]).hex(),'argv':[os.fsencode(a).hex() for a in sys.argv[1:]],
+       'cwd':os.getcwdb().hex(),'pwd':os.environb.get(b'PWD',b'').hex(),
+       'env':[[k.hex(),v.hex()] for k,v in os.environb.items()],'pid':os.getpid(),'t':time.time()}
+    if extra: d.update(extra)
+    with open(REC,'a') as f: f.write(json.dumps(d)+'\n')
+if sys.argv[1:]==['--version']:
+    rec('version')
+    sys.stdout.write('2.1.294 (Claude Code)\n'); sys.stdout.flush()
+    sys.exit(0)
+rec('run')
+sys.exit(0)

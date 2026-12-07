@@ -1,0 +1,2321 @@
+diff --git a/apps/desktop/src-tauri/src/commands.rs b/apps/desktop/src-tauri/src/commands.rs
+index f0f0910..afac73d 100644
+--- a/apps/desktop/src-tauri/src/commands.rs
++++ b/apps/desktop/src-tauri/src/commands.rs
+@@ -176,3 +176,29 @@ fn login_item(_label: &str, set: Option<bool>) -> Result<bool, String> {
+     };
+     login::pc_reg(&root, &action).map_err(|e| e.to_string())
+ }
++
++/// The "Start Claude with CoAgent" check (lane LAUNCH): five parts and whether all allow a start.
++/// Nothing is taken from the page. The program part asks through the app's one check, off the
++/// async task; any refusal of it is shown in its own words.
++#[tauri::command]
++pub async fn cmd_claude_check(
++    service: State<'_, Service>,
++) -> Result<crate::launch::ClaudeCheck, String> {
++    let s = service.inner().clone();
++    let asked = off_thread(move || s.page_ask(&Request::Status).map(|r| r.map(|_| ())))
++        .await
++        .and_then(|r| r);
++    Ok(crate::launch::check(crate::launch::program_state_from(asked)).await)
++}
++
++/// Start Claude Code with CoAgent's add-on (lane LAUNCH): the program is asked again, fresh, and
++/// the whole check runs again first; the window opens only when it is ready. Nothing is taken
++/// from the page.
++#[tauri::command]
++pub async fn cmd_start_claude(service: State<'_, Service>) -> Result<String, String> {
++    let s = service.inner().clone();
++    let asked = off_thread(move || s.page_ask(&Request::Status).map(|r| r.map(|_| ())))
++        .await
++        .and_then(|r| r);
++    crate::launch::start(crate::launch::program_state_from(asked)).await
++}
+diff --git a/apps/desktop/src-tauri/src/launch/addon.rs b/apps/desktop/src-tauri/src/launch/addon.rs
+new file mode 100644
+index 0000000..0d465ca
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/addon.rs
+@@ -0,0 +1,171 @@
++//! Whether the add-on folder is current (RULING 5): READ, never written. PLUGIN-RENDER's own
++//! comparison is private and its `render_into` writes when the folder is absent (an install act
++//! a launch button must not do), so this module compares the folder with
++//! `plugin::render_bytes` itself, by the same rule (file set, folder set, bytes; on the Mac modes
++//! 0700 / 0600; no link followed). A test ties it to `render_into_with`: `Current` exactly when a
++//! render says `AlreadyCurrent`, `Differs` exactly when a render refuses with `Exists`.
++
++use std::ffi::OsString;
++use std::fs;
++use std::io::Read;
++use std::path::Path;
++
++use crate::plugin::{self, checks, Os, Refusal};
++
++/// The add-on folder's state.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum AddonState {
++    /// Exactly what this app would write.
++    Current,
++    /// Not there.
++    Absent,
++    /// There, and different (the first difference).
++    Differs(String),
++    /// A check of PLUGIN-RENDER refused (its own sentence).
++    Refused(Refusal),
++}
++
++/// The state for this environment and programs' folder (nothing is written).
++pub fn addon_state(
++    bin_dir: Result<&Path, Refusal>,
++    env: &dyn Fn(&str) -> Option<OsString>,
++) -> AddonState {
++    let paths = match plugin::paths_with(env) {
++        Ok(p) => p,
++        Err(r) => return AddonState::Refused(r),
++    };
++    let bin = match bin_dir {
++        Ok(b) => b,
++        Err(r) => return AddonState::Refused(r),
++    };
++    let found = match plugin::check(bin, &paths, env) {
++        Ok(f) => f,
++        Err(r) => return AddonState::Refused(r),
++    };
++    if !found.plugin_exists {
++        return AddonState::Absent;
++    }
++    let (b, d) = match (
++        checks::utf8("programs folder", bin),
++        checks::utf8("data folder", &paths.data_dir),
++    ) {
++        (Ok(b), Ok(d)) => (b, d),
++        (Err(r), _) | (_, Err(r)) => return AddonState::Refused(r),
++    };
++    let files = plugin::render_bytes(Os::HOST, b, d);
++    match compare(&paths.plugin_dir, &files) {
++        Ok(()) => AddonState::Current,
++        Err(why) => AddonState::Differs(why),
++    }
++}
++
++fn folders_of(files: &[(&'static str, Vec<u8>)]) -> Vec<String> {
++    let mut out: Vec<String> = vec![];
++    for (rel, _) in files {
++        let parts: Vec<&str> = rel.split('/').collect();
++        for k in 1..parts.len() {
++            let d = parts[..k].join("/");
++            if !out.contains(&d) {
++                out.push(d);
++            }
++        }
++    }
++    out
++}
++
++#[cfg(unix)]
++fn mode_ok(m: &fs::Metadata, folder: bool) -> bool {
++    use std::os::unix::fs::PermissionsExt;
++    m.permissions().mode() & 0o777 == if folder { 0o700 } else { 0o600 }
++}
++
++#[cfg(not(unix))]
++fn mode_ok(_m: &fs::Metadata, _folder: bool) -> bool {
++    true
++}
++
++/// Whether `dir` holds exactly `files`; `Err` names the first difference.
++pub fn compare(dir: &Path, files: &[(&'static str, Vec<u8>)]) -> Result<(), String> {
++    let m = fs::symlink_metadata(dir).map_err(|e| format!("the folder cannot be read ({e})"))?;
++    if m.file_type().is_symlink() || !m.is_dir() {
++        return Err("the add-on folder is not a plain folder".into());
++    }
++    if !mode_ok(&m, true) {
++        return Err("the add-on folder's permissions differ".into());
++    }
++    let folders = folders_of(files);
++    let mut seen: Vec<String> = vec![];
++    scan(dir, "", &folders, files, &mut seen)?;
++    for want in folders
++        .iter()
++        .cloned()
++        .chain(files.iter().map(|(r, _)| (*r).to_string()))
++    {
++        if !seen.contains(&want) {
++            return Err(format!("{want} is missing"));
++        }
++    }
++    Ok(())
++}
++
++fn scan(
++    dir: &Path,
++    prefix: &str,
++    folders: &[String],
++    files: &[(&'static str, Vec<u8>)],
++    seen: &mut Vec<String>,
++) -> Result<(), String> {
++    let rd = fs::read_dir(dir).map_err(|e| format!("a folder cannot be read ({e})"))?;
++    let mut names: Vec<_> = rd
++        .map(|e| e.map(|e| e.file_name()))
++        .collect::<Result<_, _>>()
++        .map_err(|e| format!("a folder cannot be read ({e})"))?;
++    names.sort();
++    for name in names {
++        let name = name
++            .to_str()
++            .ok_or("a name in the add-on folder is not Unicode")?
++            .to_string();
++        let rel = if prefix.is_empty() {
++            name.clone()
++        } else {
++            format!("{prefix}/{name}")
++        };
++        let p = dir.join(&name);
++        let m = fs::symlink_metadata(&p).map_err(|e| format!("{rel} cannot be read ({e})"))?;
++        if m.file_type().is_symlink() {
++            return Err(format!("{rel} is a link"));
++        }
++        if m.is_dir() {
++            if !folders.contains(&rel) {
++                return Err(format!("{rel} is an extra folder"));
++            }
++            if !mode_ok(&m, true) {
++                return Err(format!("{rel}'s permissions differ"));
++            }
++            seen.push(rel.clone());
++            scan(&p, &rel, folders, files, seen)?;
++        } else if m.is_file() {
++            let Some((_, want)) = files.iter().find(|(r, _)| *r == rel) else {
++                return Err(format!("{rel} is an extra file"));
++            };
++            if !mode_ok(&m, false) {
++                return Err(format!("{rel}'s permissions differ"));
++            }
++            if m.len() != want.len() as u64 {
++                return Err(format!("{rel}'s contents differ"));
++            }
++            let mut got = Vec::with_capacity(want.len());
++            fs::File::open(&p)
++                .and_then(|f| f.take(want.len() as u64 + 1).read_to_end(&mut got))
++                .map_err(|e| format!("{rel} cannot be read ({e})"))?;
++            if &got != want {
++                return Err(format!("{rel}'s contents differ"));
++            }
++            seen.push(rel);
++        } else {
++            return Err(format!("{rel} is neither a file nor a folder"));
++        }
++    }
++    Ok(())
++}
+diff --git a/apps/desktop/src-tauri/src/launch/find_mac.rs b/apps/desktop/src-tauri/src/launch/find_mac.rs
+new file mode 100644
+index 0000000..0c6b15f
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/find_mac.rs
+@@ -0,0 +1,145 @@
++//! Where `claude` is looked for on the Mac (RULING 1, with the coordinator's point 2): four fixed
++//! places, in order. No shell is run and the app's own `PATH` is not read: an app started from
++//! Finder, the Dock or at login has launchd's `PATH`, which holds none of these places, and a
++//! login shell does not read `~/.zshrc`, where Claude Code's own installer adds its folder.
++//!
++//! Per place: absent (by `symlink_metadata`) → the next place. Present → `canonicalize` (links
++//! followed) → the target must be a regular file with the owner-execute bit and not writable by
++//! the group or by others; otherwise the place is listed with its reason and the search goes on.
++//! The program used is the CANONICAL path, so the version checked is the program started.
++//!
++//! The whole table (the coordinator's point 2):
++//!
++//! | what the places hold | chosen | shown |
++//! |---|---|---|
++//! | nothing at any place | none | "Claude Code was not found" + the four places + Check again |
++//! | something, nothing usable (a folder, not executable, writable by others, a link to nothing) | none | the same + each place with its reason |
++//! | one usable program | it | "CoAgent will start: <as found> → <canonical>" |
++//! | several usable programs | the first in the order below | as above + "Also found (not used): …" for each other (no version run for them) |
++//! | two places, one target | it, once | the other under "Also found (same program)" |
++//! | a link whose target leaves the home folder | it (read and run, never written) | as above + "(outside your home folder)" |
++//! | a `#!` script (npm's `cli.js`) | it | as above; its version run gets the place's own folder first on `PATH` |
++//!
++//! Place 4 sits inside the Claude Code sign-in folder: it is only read and run, never written
++//! (the owner's ruling is about writing there).
++
++use std::path::{Path, PathBuf};
++
++use super::{Finding, Program};
++
++/// The four places, in order; `~/` is the given `HOME`. The other two are the system places.
++pub const MAC_PLACES: [&str; 4] = [
++    "~/.local/bin/claude",
++    "/opt/homebrew/bin/claude",
++    "/usr/local/bin/claude",
++    "~/.claude/local/claude",
++];
++
++/// The two system places of [`MAC_PLACES`], in order.
++pub const MAC_SYSTEM_PLACES: [&str; 2] = [MAC_PLACES[1], MAC_PLACES[2]];
++
++/// The four places for this `HOME` and these two system places (tests give scratch ones).
++pub fn places(home: &Path, system_places: &[PathBuf; 2]) -> Vec<PathBuf> {
++    let mut sys = system_places.iter();
++    MAC_PLACES
++        .iter()
++        .map(|p| match p.strip_prefix("~/") {
++            Some(rest) => home.join(rest),
++            None => sys.next().cloned().unwrap_or_default(),
++        })
++        .collect()
++}
++
++#[cfg(unix)]
++fn mode(m: &std::fs::Metadata) -> u32 {
++    use std::os::unix::fs::PermissionsExt;
++    m.permissions().mode()
++}
++
++#[cfg(not(unix))]
++fn mode(_m: &std::fs::Metadata) -> u32 {
++    0o700
++}
++
++/// One place: `None` when nothing is there; else the canonical program or why it is not usable.
++pub fn probe(place: &Path) -> Option<Result<(PathBuf, bool), String>> {
++    match std::fs::symlink_metadata(place) {
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
++        Err(e) => return Some(Err(format!("could not be read ({e})"))),
++        Ok(_) => {}
++    }
++    let canon = match std::fs::canonicalize(place) {
++        Ok(c) => c,
++        Err(_) => return Some(Err("a link to something that does not exist".into())),
++    };
++    let m = match std::fs::metadata(&canon) {
++        Ok(m) => m,
++        Err(e) => return Some(Err(format!("could not be read ({e})"))),
++    };
++    if !m.is_file() {
++        return Some(Err("not a regular file".into()));
++    }
++    let md = mode(&m);
++    if md & 0o100 == 0 {
++        return Some(Err("not executable by you".into()));
++    }
++    if md & 0o022 != 0 {
++        return Some(Err("writable by other users".into()));
++    }
++    let mut head = [0u8; 2];
++    let script = {
++        use std::io::Read;
++        std::fs::File::open(&canon)
++            .and_then(|mut f| f.read_exact(&mut head))
++            .is_ok()
++            && &head == b"#!"
++    };
++    Some(Ok((canon, script)))
++}
++
++/// RULING 1 over the four places for `home` and the two system places.
++pub fn find_mac_in(home: &Path, system_places: &[PathBuf; 2]) -> Finding {
++    let mut f = Finding::default();
++    for place in places(home, system_places) {
++        f.searched.push(place.display().to_string());
++        match probe(&place) {
++            None => {}
++            Some(Err(why)) => f.refused.push(format!("{}: {why}", place.display())),
++            Some(Ok((canon, script))) => match &f.chosen {
++                None => {
++                    let outside = !canon.starts_with(home);
++                    f.chosen = Some(Program {
++                        run: canon,
++                        found_at: place,
++                        script,
++                        outside_home: outside,
++                    });
++                }
++                Some(c) if c.run == canon => f
++                    .also
++                    .push(format!("Also found (same program): {}", place.display())),
++                Some(_) => f.also.push(format!(
++                    "Also found (not used): {} → {}",
++                    place.display(),
++                    canon.display()
++                )),
++            },
++        }
++    }
++    f
++}
++
++/// RULING 1 with the given environment's `HOME` and the two system places.
++pub fn find_mac(env: &dyn Fn(&str) -> Option<std::ffi::OsString>) -> Finding {
++    let Some(home) = env("HOME").filter(|h| !h.is_empty()).map(PathBuf::from) else {
++        let mut f = Finding::default();
++        f.refused
++            .push("no home folder is set, so the places in it cannot be read".into());
++        return f;
++    };
++    let sys = [
++        PathBuf::from(MAC_SYSTEM_PLACES[0]),
++        PathBuf::from(MAC_SYSTEM_PLACES[1]),
++    ];
++    find_mac_in(&home, &sys)
++}
+diff --git a/apps/desktop/src-tauri/src/launch/find_pc.rs b/apps/desktop/src-tauri/src/launch/find_pc.rs
+new file mode 100644
+index 0000000..8ef5bdd
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/find_pc.rs
+@@ -0,0 +1,230 @@
++//! Where `claude` is looked for on the PC (RULING 2). A batch file is never run: an npm
++//! `claude.cmd` is READ ([`super::shim`]) and the native program it names is started directly.
++//!
++//! Search 1, the app's own `Path`: split on `;`, one pair of surrounding `"` stripped; empty
++//! entries, entries holding `%` (not expanded) and entries that are not `X:\…` are skipped. In
++//! each folder, in `Path` order, `claude.exe` then `claude.cmd` (the console's own order for these
++//! two); `claude.com`, `claude.bat`, `claude.ps1` and the extensionless `claude` are never matched.
++//! Search 2, only when search 1 found nothing usable: `<USERPROFILE>\.local\bin\claude.exe`, then
++//! `<USERPROFILE>\AppData\Roaming\npm\claude.cmd`.
++//!
++//! An `.exe` is usable when it is a regular file and not a reparse point (an App Execution Alias
++//! is one). A `.cmd` is usable when its text is npm's one-program shape and the program it names
++//! is a usable `.exe`.
++//!
++//! The whole table:
++//!
++//! | what the searches meet | chosen | shown |
++//! |---|---|---|
++//! | nothing | none | "Claude Code was not found" + the folders searched + the two places + Check again |
++//! | only refused hits (a launcher CoAgent cannot read, a missing program, a reparse point, not a file) | none | the same + each hit with its reason |
++//! | one usable hit | its `.exe` | "CoAgent will start: <.exe> (found through <hit>)" |
++//! | several usable hits: npm's `claude.cmd` (→ its `bin\claude.exe`) and, later on `Path`, the Claude desktop app's older `claude.exe` | the FIRST in `Path` order, which is the one the owner's console runs | as above + "Also found (not used): <the desktop app's copy>" (no version run for it) |
++//! | a `.cmd` and an `.exe` in one folder | the `.exe` | the `.cmd` as also found |
++//!
++//! Paths are handled as TEXT (`\`-separated) so the rule is the same on every system; a probe
++//! closure answers what is at a path, so these rows run on the Mac too.
++
++use std::path::PathBuf;
++
++use super::shim;
++use super::{Finding, Program};
++
++/// What is at a path.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum Probe {
++    /// Nothing.
++    Missing,
++    /// A folder.
++    Folder,
++    /// A file; `text` holds at most 4097 bytes of it when its name ends `.cmd`.
++    File {
++        /// It carries the reparse-point attribute.
++        reparse: bool,
++        /// The start of a `.cmd`'s text.
++        text: Option<Vec<u8>>,
++    },
++    /// Something else, or unreadable (the reason).
++    Other(String),
++}
++
++fn is_abs(e: &str) -> bool {
++    let b = e.as_bytes();
++    b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\'
++}
++
++fn join(dir: &str, name: &str) -> String {
++    if dir.ends_with('\\') {
++        format!("{dir}{name}")
++    } else {
++        format!("{dir}\\{name}")
++    }
++}
++
++/// The folders search 1 looks in, in order.
++pub fn path_folders(path: &str) -> Vec<String> {
++    path.split(';')
++        .map(|e| {
++            e.strip_prefix('"')
++                .and_then(|x| x.strip_suffix('"'))
++                .unwrap_or(e)
++        })
++        .filter(|e| !e.is_empty() && !e.contains('%') && is_abs(e))
++        .map(str::to_string)
++        .collect()
++}
++
++/// An `.exe` hit: usable (the program) or why not.
++fn exe_ok(exe: &str, probe: &dyn Fn(&str) -> Probe) -> Option<Result<(), String>> {
++    match probe(exe) {
++        Probe::Missing => None,
++        Probe::Folder => Some(Err("a folder, not a program".into())),
++        Probe::File { reparse: true, .. } => Some(Err(
++            "a link (reparse point), which CoAgent does not follow".into(),
++        )),
++        Probe::File { reparse: false, .. } => Some(Ok(())),
++        Probe::Other(why) => Some(Err(why)),
++    }
++}
++
++/// A `.cmd` hit: the program it names, or why not.
++fn cmd_ok(launcher: &str, probe: &dyn Fn(&str) -> Probe) -> Option<Result<String, String>> {
++    let text = match probe(launcher) {
++        Probe::Missing => return None,
++        Probe::Folder => return Some(Err("a folder, not a launcher".into())),
++        Probe::File { reparse: true, .. } => {
++            return Some(Err(
++                "a link (reparse point), which CoAgent does not follow".into()
++            ))
++        }
++        Probe::File { text: None, .. } => {
++            return Some(Err("the launcher could not be read".into()))
++        }
++        Probe::File {
++            text: Some(t),
++            reparse: false,
++        } => t,
++        Probe::Other(why) => return Some(Err(why)),
++    };
++    let rel = match shim::read_shim(&text) {
++        Ok(r) => r,
++        Err(why) => return Some(Err(format!("a launcher CoAgent cannot read: {why}"))),
++    };
++    let folder = match launcher.rfind('\\') {
++        Some(i) => &launcher[..i],
++        None => return Some(Err("the launcher's folder is unknown".into())),
++    };
++    let exe = join(folder, &rel);
++    match exe_ok(&exe, probe) {
++        None => Some(Err(format!("the program it names does not exist: {exe}"))),
++        Some(Err(why)) => Some(Err(format!("the program it names ({exe}): {why}"))),
++        Some(Ok(())) => Some(Ok(exe)),
++    }
++}
++
++fn take(f: &mut Finding, exe: String, hit: String) {
++    let lower = exe.to_lowercase();
++    match &f.chosen {
++        None => {
++            f.chosen = Some(Program {
++                run: PathBuf::from(&exe),
++                found_at: PathBuf::from(&hit),
++                script: false,
++                outside_home: false,
++            })
++        }
++        Some(c) if c.run.to_string_lossy().to_lowercase() == lower => {
++            f.also.push(format!("Also found (same program): {hit}"))
++        }
++        Some(_) if exe == hit => f.also.push(format!("Also found (not used): {hit}")),
++        Some(_) => f.also.push(format!("Also found (not used): {hit} → {exe}")),
++    }
++}
++
++fn look(f: &mut Finding, candidate: &str, probe: &dyn Fn(&str) -> Probe) {
++    let lower = candidate.to_ascii_lowercase();
++    if lower.ends_with(".exe") {
++        match exe_ok(candidate, probe) {
++            None => {}
++            Some(Err(why)) => f.refused.push(format!("{candidate}: {why}")),
++            Some(Ok(())) => take(f, candidate.to_string(), candidate.to_string()),
++        }
++    } else {
++        match cmd_ok(candidate, probe) {
++            None => {}
++            Some(Err(why)) => f.refused.push(format!("{candidate}: {why}")),
++            Some(Ok(exe)) => take(f, exe, candidate.to_string()),
++        }
++    }
++}
++
++/// RULING 2 over a `Path` text, a `USERPROFILE` text and a probe.
++pub fn find_pc_in(
++    path: Option<&str>,
++    userprofile: Option<&str>,
++    probe: &dyn Fn(&str) -> Probe,
++) -> Finding {
++    let mut f = Finding::default();
++    for dir in path_folders(path.unwrap_or("")) {
++        f.searched.push(dir.clone());
++        for name in ["claude.exe", "claude.cmd"] {
++            look(&mut f, &join(&dir, name), probe);
++        }
++    }
++    if f.chosen.is_none() {
++        match userprofile.filter(|u| !u.is_empty() && is_abs(u)) {
++            Some(u) => {
++                for c in [
++                    join(u, ".local\\bin\\claude.exe"),
++                    join(u, "AppData\\Roaming\\npm\\claude.cmd"),
++                ] {
++                    f.searched.push(c.clone());
++                    look(&mut f, &c, probe);
++                }
++            }
++            None => f
++                .refused
++                .push("no profile folder is set, so its two places cannot be read".into()),
++        }
++    }
++    f
++}
++
++/// The real probe (Windows): metadata read without following, the reparse attribute, and the
++/// start of a `.cmd`'s text.
++#[cfg(windows)]
++pub fn disk_probe(p: &str) -> Probe {
++    use std::io::Read;
++    use std::os::windows::fs::MetadataExt;
++    match std::fs::symlink_metadata(p) {
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Probe::Missing,
++        Err(e) => Probe::Other(format!("could not be read ({e})")),
++        Ok(m) => {
++            let reparse = m.file_attributes() & crate::plugin::checks::REPARSE_POINT != 0;
++            if m.is_dir() && !reparse {
++                return Probe::Folder;
++            }
++            if !m.is_file() && !reparse {
++                return Probe::Other("not a regular file".into());
++            }
++            let text = if p.to_ascii_lowercase().ends_with(".cmd") && !reparse {
++                let mut b = Vec::new();
++                std::fs::File::open(p)
++                    .and_then(|f| f.take(shim::MAX_SHIM_BYTES as u64 + 1).read_to_end(&mut b))
++                    .ok()
++                    .map(|_| b)
++            } else {
++                None
++            };
++            Probe::File { reparse, text }
++        }
++    }
++}
++
++/// RULING 2 with the given environment's `PATH` and `USERPROFILE` (Windows).
++#[cfg(windows)]
++pub fn find_pc(env: &dyn Fn(&str) -> Option<std::ffi::OsString>) -> Finding {
++    let path = env("PATH").and_then(|p| p.into_string().ok());
++    let up = env("USERPROFILE").and_then(|p| p.into_string().ok());
++    find_pc_in(path.as_deref(), up.as_deref(), &disk_probe)
++}
+diff --git a/apps/desktop/src-tauri/src/launch/mod.rs b/apps/desktop/src-tauri/src/launch/mod.rs
+new file mode 100644
+index 0000000..6548a7f
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/mod.rs
+@@ -0,0 +1,774 @@
++//! "Start Claude with CoAgent" (lane LAUNCH): find the owner's own `claude`, read its version,
++//! show the verdict, and open ONE window per press running exactly
++//! `claude --plugin-dir <the app's add-on folder>` in the owner's work folder.
++//!
++//! * **The check** ([`check`], [`gather`]) has five parts, all computed every time (no short
++//!   circuit, nothing cached between presses): Claude ([`find_mac`] / [`find_pc`], [`version`]),
++//!   the work folder ([`crate::settings`]), the add-on ([`addon`], read only), CoAgent's program
++//!   (asked through the app's one check, `Service::page_ask`, by the caller), and the plan
++//!   ([`plan`]). `ready` only when all five are OK.
++//! * **The start** ([`start`], [`start_with`]) takes nothing from the page: it runs the whole
++//!   check again from scratch and starts only when it is ready.
++//! * **No interpreter reads a path.** No shell, cmd, PowerShell or Terminal scripting is given a
++//!   path as text to parse: on the Mac a launch file whose every path is one single-quoted word is
++//!   handed to Terminal by `open -b`; on the PC the `.exe` is started directly.
++//! * **Written:** only `<CoAgent>/launch/start-claude.command` (and `.new` before its rename), on
++//!   the Mac. Nothing on the PC; nothing in a Claude Code settings or sign-in folder; nothing is
++//!   removed. Two presses in quick succession can let the second rename land before Terminal reads
++//!   the first file: both windows then run the second file, which differs from the first only if
++//!   the settings changed in between.
++//! * **Unprotected until lane SERVICES protects it:** the launch file runs in the owner's own
++//!   (unchecked) shell before Claude starts, and no `--gate-dir` covers `<CoAgent>/launch` yet. So
++//!   it is never trusted: at every start it is compared byte for byte with what this start would
++//!   write and rewritten on any difference; a link or non-file in its place refuses the start.
++//! * **The program's gate state is not read:** the status reply's field for it is a word the
++//!   app's pinned source test forbids; a Mac program started without its check answers the hook
++//!   with an error, which the hook treats as blocked, so that failure is closed.
++//! * **PC:** the `cfg(windows)` code (the disk probe, the creation flags, the start) is neither
++//!   type-checked nor run in this lane.
++
++pub mod addon;
++pub mod find_mac;
++pub mod find_pc;
++pub mod plan;
++pub mod shim;
++pub mod version;
++pub mod words;
++
++use std::ffi::OsString;
++use std::path::{Path, PathBuf};
++use std::time::{Duration, Instant};
++
++use serde::Serialize;
++
++use crate::client::ClientError;
++use crate::plugin::{self, checks, Os, Refusal};
++
++pub use addon::AddonState;
++pub use plan::{Env, LaunchPlan, PlanKind, MAC_OPENER};
++pub use version::{Effect, VersionRun, VERSION_BOUND};
++
++/// A program a finder chose.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct Program {
++    /// What is started (Mac: the canonical path; PC: the `.exe`).
++    pub run: PathBuf,
++    /// Where it was found (a link, a launcher, or the program itself).
++    pub found_at: PathBuf,
++    /// Mac: the program is a `#!` script.
++    pub script: bool,
++    /// Mac: its canonical path is outside the home folder.
++    pub outside_home: bool,
++}
++
++/// What a finder found.
++#[derive(Debug, Clone, Default, PartialEq, Eq)]
++pub struct Finding {
++    /// The program used.
++    pub chosen: Option<Program>,
++    /// Other usable programs, as shown lines.
++    pub also: Vec<String>,
++    /// Places holding something not usable: "<place>: <reason>".
++    pub refused: Vec<String>,
++    /// Every place or folder looked in.
++    pub searched: Vec<String>,
++}
++
++/// One part of the check as the page shows it.
++#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
++pub struct Part {
++    /// This part allows the start.
++    pub ok: bool,
++    /// Its lines, in order.
++    pub lines: Vec<String>,
++}
++
++impl Part {
++    fn ok(lines: Vec<String>) -> Part {
++        Part { ok: true, lines }
++    }
++    fn blocked(lines: Vec<String>) -> Part {
++        Part { ok: false, lines }
++    }
++}
++
++/// The whole check (RULING 7).
++#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
++pub struct ClaudeCheck {
++    /// All five parts are OK.
++    pub ready: bool,
++    /// Claude Code: found, started, its version allows the start.
++    pub claude: Part,
++    /// The work folder.
++    pub work_folder: Part,
++    /// The add-on folder is current.
++    pub addon: Part,
++    /// CoAgent's program answers.
++    pub program: Part,
++    /// The start can be made.
++    pub plan: Part,
++}
++
++/// `ready` iff all five parts are OK.
++pub fn combine(
++    claude: Part,
++    work_folder: Part,
++    addon: Part,
++    program: Part,
++    plan: Part,
++) -> ClaudeCheck {
++    let ready = claude.ok && work_folder.ok && addon.ok && program.ok && plan.ok;
++    ClaudeCheck {
++        ready,
++        claude,
++        work_folder,
++        addon,
++        program,
++        plan,
++    }
++}
++
++/// The program part's input: whether CoAgent's program answered.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum ProgramState {
++    /// It answered.
++    Answers,
++    /// It did not (the line shown).
++    Blocked(String),
++}
++
++/// The program part from the app's one check (ADDENDUM-3 R5, R6): the outer `Err` is a refusal
++/// already in its own words (another program answers, no folders, or the service step did not
++/// finish) and is shown as it comes; the inner result is the status request's outcome.
++pub fn program_state_from(r: Result<Result<(), ClientError>, String>) -> ProgramState {
++    match r {
++        Err(line) => ProgramState::Blocked(line),
++        Ok(inner) => program_state_of(inner),
++    }
++}
++
++/// The program part from a request's outcome.
++pub fn program_state_of(r: Result<(), ClientError>) -> ProgramState {
++    match r {
++        Ok(()) => ProgramState::Answers,
++        Err(ClientError::NotRunning) => {
++            ProgramState::Blocked(words::PROGRAM_NOT_RUNNING_TEXT.to_string())
++        }
++        Err(e @ (ClientError::NoAnswer | ClientError::Unreadable | ClientError::Refused(_))) => {
++            ProgramState::Blocked(format!(
++                "CoAgent's program did not answer as expected: {e}."
++            ))
++        }
++        Err(e @ (ClientError::NoDataDir | ClientError::NoName)) => {
++            ProgramState::Blocked(format!("{e}."))
++        }
++    }
++}
++
++/// The program part.
++pub fn program_part(s: &ProgramState) -> Part {
++    match s {
++        ProgramState::Answers => Part::ok(vec!["CoAgent's program is running.".into()]),
++        ProgramState::Blocked(l) => Part::blocked(vec![l.clone()]),
++    }
++}
++
++/// Everything the check reads besides the program's answer.
++pub struct Ctx {
++    /// The app's environment.
++    pub env: Env,
++    /// The bundled programs' folder.
++    pub bin_dir: Result<PathBuf, Refusal>,
++    /// The Mac opener ([`MAC_OPENER`] in production).
++    pub opener: PathBuf,
++    /// The Mac finder's two system places.
++    pub mac_system_places: [PathBuf; 2],
++    /// The bound on a version run.
++    pub version_bound: Duration,
++}
++
++impl Ctx {
++    /// The app's own: its environment, its programs' folder, `/usr/bin/open`, the fixed places.
++    pub fn production() -> Ctx {
++        Ctx {
++            env: Env::process(),
++            bin_dir: plugin::default_bin_dir(),
++            opener: PathBuf::from(MAC_OPENER),
++            mac_system_places: [
++                PathBuf::from(find_mac::MAC_SYSTEM_PLACES[0]),
++                PathBuf::from(find_mac::MAC_SYSTEM_PLACES[1]),
++            ],
++            version_bound: VERSION_BOUND,
++        }
++    }
++
++    fn getter(&self) -> impl Fn(&str) -> Option<OsString> + '_ {
++        move |k: &str| self.env.get(k)
++    }
++}
++
++#[cfg(not(windows))]
++fn find(ctx: &Ctx) -> Finding {
++    match ctx.env.get("HOME").filter(|h| !h.is_empty()) {
++        Some(h) => find_mac::find_mac_in(Path::new(&h), &ctx.mac_system_places),
++        None => find_mac::find_mac(&ctx.getter()),
++    }
++}
++
++#[cfg(windows)]
++fn find(ctx: &Ctx) -> Finding {
++    find_pc::find_pc(&ctx.getter())
++}
++
++fn version_env(ctx: &Ctx, p: &Program) -> Vec<(OsString, OsString)> {
++    match Os::HOST {
++        Os::Mac => plan::mac_version_env(&ctx.env, &p.found_at),
++        Os::Windows => plan::pc_version_env(&ctx.env),
++    }
++}
++
++/// The Claude part's lines and state from a finding and (when one was chosen) its run.
++pub fn claude_part_of(os: Os, f: &Finding, run: Option<&VersionRun>) -> Part {
++    let mut lines: Vec<String> = vec![];
++    let ok = match (&f.chosen, run) {
++        (None, _) | (Some(_), None) => {
++            lines.push(words::NOT_FOUND_TEXT.into());
++            lines.push(words::LOOKED_IN_TEXT.into());
++            lines.extend(f.searched.iter().map(|s| format!("  {s}")));
++            false
++        }
++        (Some(p), Some(r)) => {
++            lines.push(match os {
++                Os::Mac => format!(
++                    "CoAgent will start: {} → {}{}",
++                    p.found_at.display(),
++                    p.run.display(),
++                    if p.outside_home {
++                        " (outside your home folder)"
++                    } else {
++                        ""
++                    }
++                ),
++                Os::Windows if p.found_at == p.run => {
++                    format!("CoAgent will start: {}", p.run.display())
++                }
++                Os::Windows => format!(
++                    "CoAgent will start: {} (found through {})",
++                    p.run.display(),
++                    p.found_at.display()
++                ),
++            });
++            let eff = match r {
++                VersionRun::CannotStart(e) => {
++                    lines.push(format!(
++                        "Claude Code was found but could not be started: {e}."
++                    ));
++                    None
++                }
++                VersionRun::Text(t) => {
++                    lines.push(format!("Version: {}", version::shown(t)));
++                    Some(version::effect_of_text(os, t).1)
++                }
++                VersionRun::Unreadable(why) => {
++                    lines.push(format!("Version: unreadable ({why})"));
++                    Some(version::effect(
++                        os,
++                        crate::plugin::launch::VersionVerdict::Unreadable,
++                    ))
++                }
++            };
++            match eff {
++                None => false,
++                Some(Effect::Start(None)) => true,
++                Some(Effect::Start(Some(t))) => {
++                    lines.push(t.into());
++                    true
++                }
++                Some(Effect::Blocked(t)) => {
++                    lines.push(t.into());
++                    false
++                }
++            }
++        }
++    };
++    lines.extend(f.also.iter().cloned());
++    lines.extend(f.refused.iter().map(|r| format!("Not usable: {r}")));
++    Part { ok, lines }
++}
++
++fn claude_part(ctx: &Ctx) -> (Part, Option<Program>) {
++    let f = find(ctx);
++    let run = f
++        .chosen
++        .as_ref()
++        .map(|p| version::run_version(&p.run, &version_env(ctx, p), ctx.version_bound));
++    let part = claude_part_of(Os::HOST, &f, run.as_ref());
++    let chosen = if part.ok { f.chosen } else { None };
++    (part, chosen)
++}
++
++/// The work-folder part from what the app's one settings reader gave (RULING 7, part 2, as
++/// ADDENDUM-3 R2-R4 rule it): no file → the screen-3 line; a refused file → its fixed line; a
++/// work folder that is not absolute, holds a control character, is missing, or is a link (the
++/// same test as the program's start) → refused.
++pub fn work_folder_part_of(
++    read: Result<Option<crate::settings::Settings>, String>,
++) -> (Part, Option<PathBuf>) {
++    let s = match read {
++        Ok(Some(s)) => s,
++        Ok(None) => return (Part::blocked(vec![words::NO_WORK_FOLDER_TEXT.into()]), None),
++        Err(why) => {
++            return (
++                Part::blocked(vec![format!(
++                    "CoAgent's settings could not be read: {why}."
++                )]),
++                None,
++            )
++        }
++    };
++    let w = s.workspace.as_path();
++    // A link is refused, not followed: the gate matches the literal path (ADDENDUM-3 R4).
++    let is_folder = std::fs::symlink_metadata(w)
++        .map(|m| m.file_type().is_dir())
++        .unwrap_or(false);
++    if !w.is_absolute() || plan::has_control(w.as_os_str()) || !is_folder {
++        return (
++            Part::blocked(vec![format!(
++                "The work folder {} is not a folder that exists.",
++                w.display()
++            )]),
++            None,
++        );
++    }
++    (
++        Part::ok(vec![format!("Work folder: {}", w.display())]),
++        Some(w.to_path_buf()),
++    )
++}
++
++fn work_folder_part(ctx: &Ctx) -> (Part, Option<PathBuf>) {
++    let read = plugin::paths_with(&ctx.getter())
++        .map_err(|r| r.to_string())
++        .and_then(|p| {
++            // `<CoAgent>` is the data folder's parent, as the app's services take it.
++            p.data_dir
++                .parent()
++                .map(Path::to_path_buf)
++                .ok_or_else(|| crate::settings::SettingsError::Io.to_string())
++        })
++        .and_then(|coagent| crate::settings::read(&coagent).map_err(|e| e.to_string()));
++    work_folder_part_of(read)
++}
++
++/// The add-on part from its state (RULING 7, part 3).
++pub fn addon_part_of(s: &AddonState) -> Part {
++    match s {
++        AddonState::Current => Part::ok(vec!["The CoAgent add-on is installed.".into()]),
++        AddonState::Absent => Part::blocked(vec![words::ADDON_ABSENT_TEXT.into()]),
++        AddonState::Differs(why) => Part::blocked(vec![format!(
++            "The add-on folder differs from what this CoAgent installs ({why}): run the Install step again."
++        )]),
++        AddonState::Refused(r) => Part::blocked(vec![format!("{r}.")]),
++    }
++}
++
++fn addon_part(ctx: &Ctx) -> Part {
++    let bin = ctx.bin_dir.as_deref().map_err(Clone::clone);
++    addon_part_of(&addon::addon_state(bin, &ctx.getter()))
++}
++
++/// RULING 4's checks on the launch folder (read only): not in a Claude Code folder, no link or
++/// non-folder from the home folder down, the `CoAgent` folder present, and nothing but a regular
++/// file at the launch file's name.
++pub fn launch_dir_checks(
++    launch_dir: &Path,
++    env: &dyn Fn(&str) -> Option<OsString>,
++) -> Result<(), String> {
++    checks::forbidden(launch_dir, env).map_err(|r| r.to_string())?;
++    let found = checks::walk(Os::Mac, launch_dir, env).map_err(|r| r.to_string())?;
++    if !found.parent_exists {
++        return Err(
++            "the CoAgent folder does not exist yet: finish the Install step (screen 4)".into(),
++        );
++    }
++    for name in [plan::LAUNCH_FILE_NAME, plan::LAUNCH_FILE_NEW] {
++        let p = launch_dir.join(name);
++        if let Ok(m) = std::fs::symlink_metadata(&p) {
++            if m.file_type().is_symlink() || !m.is_file() {
++                return Err(format!(
++                    "{} is a link or not a file; CoAgent does not use it and removes nothing there",
++                    p.display()
++                ));
++            }
++        }
++    }
++    Ok(())
++}
++
++fn plan_part(
++    ctx: &Ctx,
++    program: Option<&Program>,
++    work: Option<&Path>,
++) -> (Part, Option<LaunchPlan>) {
++    let env = ctx.getter();
++    let paths = match plugin::paths_with(&env) {
++        Ok(p) => p,
++        Err(r) => return (Part::blocked(vec![format!("{r}.")]), None),
++    };
++    let coagent = paths
++        .plugin_dir
++        .parent()
++        .map(Path::to_path_buf)
++        .unwrap_or_default();
++    if Os::HOST == Os::Mac {
++        if let Err(why) = launch_dir_checks(&coagent.join(plan::LAUNCH_DIR_NAME), &env) {
++            return (
++                Part::blocked(vec![format!("The start file cannot be written: {why}.")]),
++                None,
++            );
++        }
++    }
++    let (Some(p), Some(w)) = (program, work) else {
++        return (Part::blocked(vec![words::PLAN_WAITS_TEXT.into()]), None);
++    };
++    let built = match Os::HOST {
++        Os::Mac => plan::mac_plan(
++            &p.run,
++            &paths.plugin_dir,
++            w,
++            &coagent,
++            &ctx.opener,
++            &ctx.env,
++        ),
++        Os::Windows => plan::pc_plan(&p.run, &paths.plugin_dir, w, &ctx.env),
++    };
++    match built {
++        Ok(plan) => (Part::ok(vec!["Ready to start.".into()]), Some(plan)),
++        Err(why) => (
++            Part::blocked(vec![format!("The start cannot be made: {why}.")]),
++            None,
++        ),
++    }
++}
++
++/// The whole check over `ctx` and the program's answer; the plan when it is ready.
++pub fn gather(ctx: &Ctx, program: &ProgramState) -> (ClaudeCheck, Option<LaunchPlan>) {
++    let (claude, chosen) = claude_part(ctx);
++    let (work, work_dir) = work_folder_part(ctx);
++    let addon = addon_part(ctx);
++    let prog = program_part(program);
++    let (plan_p, plan) = plan_part(ctx, chosen.as_ref(), work_dir.as_deref());
++    let c = combine(claude, work, addon, prog, plan_p);
++    let plan = if c.ready { plan } else { None };
++    (c, plan)
++}
++
++/// The blocked lines of a check, joined (the refusal of a start).
++pub fn blocked_lines(c: &ClaudeCheck) -> String {
++    let mut out: Vec<String> = vec![];
++    for p in [&c.claude, &c.work_folder, &c.addon, &c.program, &c.plan] {
++        if !p.ok {
++            out.extend(p.lines.iter().cloned());
++        }
++    }
++    format!("Not started. {}", out.join(" "))
++}
++
++/// The start: the whole check again from scratch; the window only when it is ready.
++pub fn start_with(ctx: &Ctx, program: &ProgramState) -> Result<String, String> {
++    let (c, plan) = gather(ctx, program);
++    if !c.ready {
++        return Err(blocked_lines(&c));
++    }
++    let plan = plan.ok_or_else(|| blocked_lines(&c))?;
++    spawn(&plan, &ctx.getter())
++}
++
++/// The check as the page gets it, with the program part the caller asked for.
++pub async fn check(program: ProgramState) -> ClaudeCheck {
++    let p = program;
++    match tauri::async_runtime::spawn_blocking(move || gather(&Ctx::production(), &p).0).await {
++        Ok(c) => c,
++        Err(e) => {
++            let b = |s: &str| Part::blocked(vec![s.to_string()]);
++            let why = format!("The check could not run: {e}.");
++            combine(b(&why), b(&why), b(&why), b(&why), b(&why))
++        }
++    }
++}
++
++/// The start as the page asks for it (no argument from the page; the caller asked the program
++/// again, fresh, for this start).
++pub async fn start(program: ProgramState) -> Result<String, String> {
++    let p = program;
++    tauri::async_runtime::spawn_blocking(move || start_with(&Ctx::production(), &p))
++        .await
++        .map_err(|e| format!("The start could not run: {e}."))?
++}
++
++/// The bound on the Mac opener.
++pub const OPENER_BOUND: Duration = Duration::from_secs(10);
++
++#[cfg(target_os = "macos")]
++const O_NOFOLLOW: i32 = 0x0100;
++#[cfg(all(unix, not(target_os = "macos")))]
++const O_NOFOLLOW: i32 = 0o400000;
++
++/// The launch file's current bytes and mode, read without following a link.
++#[cfg(unix)]
++fn read_nofollow(p: &Path) -> std::io::Result<(Vec<u8>, u32)> {
++    use std::io::Read;
++    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
++    let mut f = std::fs::OpenOptions::new()
++        .read(true)
++        .custom_flags(O_NOFOLLOW)
++        .open(p)?;
++    let mode = f.metadata()?.permissions().mode() & 0o777;
++    let mut b = vec![];
++    (&mut f).take(1 << 20).read_to_end(&mut b)?;
++    Ok((b, mode))
++}
++
++/// RULING 4 and the coordinator's point 4: the launch folder made (one level, 0700) if absent;
++/// the launch file kept only if it is a regular file with exactly these bytes and mode 0700, else
++/// written to `.new` (created exclusively, no link followed; a stale regular `.new` removed
++/// first, ADDENDUM-1 A1/B3) and renamed over it; read back and compared.
++#[cfg(unix)]
++pub fn write_launch_file(
++    launch_dir: &Path,
++    bytes: &[u8],
++    env: &dyn Fn(&str) -> Option<OsString>,
++) -> Result<PathBuf, String> {
++    use std::io::Write;
++    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
++    launch_dir_checks(launch_dir, env)?;
++    match std::fs::symlink_metadata(launch_dir) {
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
++            std::fs::create_dir(launch_dir)
++                .map_err(|e| format!("the launch folder could not be made ({e})"))?;
++        }
++        Err(e) => return Err(format!("the launch folder cannot be read ({e})")),
++        Ok(_) => {}
++    }
++    let m = std::fs::symlink_metadata(launch_dir)
++        .map_err(|e| format!("the launch folder cannot be read ({e})"))?;
++    if m.file_type().is_symlink() || !m.is_dir() {
++        return Err("the launch folder is a link or not a folder".into());
++    }
++    if m.permissions().mode() & 0o777 != 0o700 {
++        std::fs::set_permissions(launch_dir, std::fs::Permissions::from_mode(0o700))
++            .map_err(|e| format!("the launch folder's permissions could not be set ({e})"))?;
++    }
++    let file = launch_dir.join(plan::LAUNCH_FILE_NAME);
++    let new = launch_dir.join(plan::LAUNCH_FILE_NEW);
++    // Checked again just before use (a link or a non-file at either name refuses).
++    launch_dir_checks(launch_dir, env)?;
++    let current = match std::fs::symlink_metadata(&file) {
++        Ok(_) => {
++            Some(read_nofollow(&file).map_err(|e| format!("the start file cannot be read ({e})"))?)
++        }
++        Err(_) => None,
++    };
++    if current.as_ref() != Some(&(bytes.to_vec(), 0o700)) {
++        // ADDENDUM-1 B3: a `.new` left by a crash is removed only if it is a regular file (read
++        // without following links); a link or a folder there is refused, nothing removed.
++        match std::fs::symlink_metadata(&new) {
++            Ok(m) if m.file_type().is_file() => {
++                std::fs::remove_file(&new).map_err(|e| {
++                    format!("a left-over {} could not be cleared ({e})", new.display())
++                })?;
++            }
++            Ok(_) => {
++                return Err(format!(
++                    "{} is a link or a folder; CoAgent removes nothing there. Move it away, then press Check again",
++                    new.display()
++                ))
++            }
++            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
++            Err(e) => return Err(format!("{} cannot be read ({e})", new.display())),
++        }
++        // ADDENDUM-1 A1: exclusive creation; an existing name (link or file) is never followed
++        // or reused.
++        let mut f = std::fs::OpenOptions::new()
++            .write(true)
++            .create_new(true)
++            .mode(0o700)
++            .custom_flags(O_NOFOLLOW)
++            .open(&new)
++            .map_err(|e| format!("the start file could not be written ({e})"))?;
++        f.set_permissions(std::fs::Permissions::from_mode(0o700))
++            .and_then(|_| f.write_all(bytes))
++            .and_then(|_| f.sync_all())
++            .map_err(|e| format!("the start file could not be written ({e})"))?;
++        drop(f);
++        std::fs::rename(&new, &file)
++            .map_err(|e| format!("the start file could not be put in place ({e})"))?;
++    }
++    let back = read_nofollow(&file).map_err(|e| format!("the start file cannot be read ({e})"))?;
++    if back != (bytes.to_vec(), 0o700) {
++        return Err("the start file on disk differs from what CoAgent wrote".into());
++    }
++    Ok(file)
++}
++
++/// One printable-ASCII line of at most 120 characters from an opener's error output.
++pub fn first_line(err: &[u8]) -> String {
++    let s = String::from_utf8_lossy(err);
++    let l = s
++        .lines()
++        .find(|l| !l.trim().is_empty())
++        .unwrap_or("")
++        .trim();
++    l.chars()
++        .filter(|c| (' '..='~').contains(c))
++        .take(120)
++        .collect()
++}
++
++#[cfg(unix)]
++fn run_opener(
++    opener: &Path,
++    args: &[OsString],
++    env: &[(OsString, OsString)],
++    bound: Duration,
++) -> Result<(), String> {
++    use std::io::Read;
++    let mut child = std::process::Command::new(opener)
++        .args(args)
++        .env_clear()
++        .envs(env.iter().map(|(k, v)| (k, v)))
++        .stdin(std::process::Stdio::null())
++        .stdout(std::process::Stdio::null())
++        .stderr(std::process::Stdio::piped())
++        .spawn()
++        .map_err(|e| format!("Terminal could not be opened (open: {e})"))?;
++    let (tx, rx) = std::sync::mpsc::channel();
++    if let Some(mut err) = child.stderr.take() {
++        std::thread::spawn(move || {
++            let mut b = vec![];
++            let _ = (&mut err).take(4096).read_to_end(&mut b);
++            let _ = tx.send(b);
++        });
++    }
++    let t0 = Instant::now();
++    let status = loop {
++        match child.try_wait() {
++            Ok(Some(s)) => break s,
++            Ok(None) if t0.elapsed() >= bound => {
++                let _ = child.kill();
++                let _ = child.wait();
++                return Err(format!(
++                    "Terminal could not be opened (open: no answer within {} s)",
++                    bound.as_secs()
++                ));
++            }
++            Ok(None) => std::thread::sleep(Duration::from_millis(20)),
++            Err(e) => return Err(format!("Terminal could not be opened (open: {e})")),
++        }
++    };
++    if status.success() {
++        return Ok(());
++    }
++    let err = rx
++        .recv_timeout(Duration::from_millis(500))
++        .unwrap_or_default();
++    Err(format!(
++        "Terminal could not be opened (open: {})",
++        first_line(&err)
++    ))
++}
++
++/// Carry out a plan: Mac, write the launch file and hand it to Terminal; PC, start the `.exe` in a
++/// new console and let it run on its own.
++pub fn spawn(plan: &LaunchPlan, env: &dyn Fn(&str) -> Option<OsString>) -> Result<String, String> {
++    match &plan.kind {
++        PlanKind::Mac {
++            launch_dir,
++            file_bytes,
++            opener,
++            opener_args,
++            opener_env,
++            ..
++        } => spawn_mac(
++            plan,
++            launch_dir,
++            file_bytes,
++            opener,
++            opener_args,
++            opener_env,
++            env,
++        ),
++        PlanKind::Pc {
++            creation_flags,
++            env: child_env,
++        } => spawn_pc(plan, *creation_flags, child_env),
++    }
++}
++
++#[cfg(unix)]
++fn spawn_mac(
++    plan: &LaunchPlan,
++    launch_dir: &Path,
++    bytes: &[u8],
++    opener: &Path,
++    opener_args: &[OsString],
++    opener_env: &[(OsString, OsString)],
++    env: &dyn Fn(&str) -> Option<OsString>,
++) -> Result<String, String> {
++    let file = write_launch_file(launch_dir, bytes, env)?;
++    if opener_args.last().map(Path::new) != Some(file.as_path()) {
++        return Err("the opener's arguments do not name the start file".into());
++    }
++    run_opener(opener, opener_args, opener_env, OPENER_BOUND)?;
++    Ok(format!(
++        "A Terminal window was opened for {}. {}",
++        plan.work_dir.display(),
++        words::TRUST_TEXT
++    ))
++}
++
++#[cfg(not(unix))]
++fn spawn_mac(
++    _plan: &LaunchPlan,
++    _launch_dir: &Path,
++    _bytes: &[u8],
++    _opener: &Path,
++    _opener_args: &[OsString],
++    _opener_env: &[(OsString, OsString)],
++    _env: &dyn Fn(&str) -> Option<OsString>,
++) -> Result<String, String> {
++    Err("a Mac start cannot be made on this system".into())
++}
++
++#[cfg(windows)]
++fn spawn_pc(
++    plan: &LaunchPlan,
++    flags: u32,
++    child_env: &[(OsString, OsString)],
++) -> Result<String, String> {
++    use std::os::windows::process::CommandExt;
++    std::process::Command::new(&plan.program)
++        .args(&plan.args)
++        .current_dir(&plan.work_dir)
++        .env_clear()
++        .envs(child_env.iter().map(|(k, v)| (k, v)))
++        .creation_flags(flags)
++        .spawn()
++        .map(|_child| {
++            format!(
++                "A console window was opened for {}. {}",
++                plan.work_dir.display(),
++                words::TRUST_TEXT
++            )
++        })
++        .map_err(|e| format!("Claude Code could not be started: {e}"))
++}
++
++#[cfg(not(windows))]
++fn spawn_pc(
++    _plan: &LaunchPlan,
++    _flags: u32,
++    _child_env: &[(OsString, OsString)],
++) -> Result<String, String> {
++    Err("a PC start cannot be made on this system".into())
++}
+diff --git a/apps/desktop/src-tauri/src/launch/plan.rs b/apps/desktop/src-tauri/src/launch/plan.rs
+new file mode 100644
+index 0000000..d4b131e
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/plan.rs
+@@ -0,0 +1,384 @@
++//! What a press starts, as DATA (RULING 3), and the environment it gets (ADDENDUM-1 B1: on the
++//! PC built from nothing plus an explicit list; on the Mac the login shell's, less the names below).
++//!
++//! * **Mac.** The launch file `<CoAgent>/launch/start-claude.command` ([`mac_script`]) is opened
++//!   in Terminal with `/usr/bin/open -b com.apple.Terminal <file>`; no shell, AppleScript or typed
++//!   text carries a path. In the file every path is one POSIX single-quoted word (each `'` written
++//!   `'\''`), so no character of a path is special to `sh`. The file changes to the work folder and
++//!   then `exec`s `/usr/bin/env` removing the names below ([`MAC_REMOVE`]), followed by the
++//!   canonical `claude` and exactly PLUGIN-RENDER's argument list. The window runs in the owner's
++//!   own login shell, so the owner's other shell variables DO reach Claude Code there (ADDENDUM-1
++//!   B1); [`MAC_PASS`] is used only for the app's own version run and for the opener.
++//! * **PC.** No file. The found `.exe` itself is started with `CREATE_NEW_CONSOLE` (the only
++//!   flag), the work folder as its working folder, `env_clear` then ONLY the names of [`PC_PASS`]
++//!   found in the app's environment. No batch file, no cmd, no PowerShell, no Windows Terminal
++//!   command line reads any part of a path.
++//! * Not passed on either system (the PC by the list, the Mac by [`MAC_REMOVE`] at run time): `CLAUDE_CONFIG_DIR` (another sign-in
++//!   folder), `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT` (set by Claude Code in programs it starts)
++//!   and every `ANTHROPIC_*` name. So the launched Claude uses the owner's default Claude Code
++//!   sign-in. No argument or variable sets a permission mode.
++
++use std::ffi::{OsStr, OsString};
++use std::path::{Path, PathBuf};
++
++use crate::plugin::launch::{launch_args, LaunchOptions};
++use crate::plugin::Os;
++
++/// The program that hands the launch file to Terminal.
++pub const MAC_OPENER: &str = "/usr/bin/open";
++/// Terminal's bundle identifier.
++pub const TERMINAL_ID: &str = "com.apple.Terminal";
++/// The launch folder's name under `<CoAgent>`.
++pub const LAUNCH_DIR_NAME: &str = "launch";
++/// The launch file's name.
++pub const LAUNCH_FILE_NAME: &str = "start-claude.command";
++/// The name the launch file is written under before the rename.
++pub const LAUNCH_FILE_NEW: &str = "start-claude.command.new";
++/// `CREATE_NEW_CONSOLE`: the PC's window.
++pub const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
++/// The Mac version run's `PATH` after the place's own folder.
++pub const MAC_VERSION_PATH_TAIL: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
++
++/// The names the app passes, from its own environment, to the Mac version run and to the opener
++/// (each only if set). NOT the window's list: the window has the login shell's (ADDENDUM-1 B1).
++pub const MAC_PASS: [&str; 23] = [
++    "HOME",
++    "USER",
++    "LOGNAME",
++    "SHELL",
++    "PATH",
++    "TMPDIR",
++    "LANG",
++    "LC_ALL",
++    "LC_CTYPE",
++    "TERM",
++    "COLORTERM",
++    "TERM_PROGRAM",
++    "TERM_PROGRAM_VERSION",
++    "SSH_AUTH_SOCK",
++    "HTTP_PROXY",
++    "HTTPS_PROXY",
++    "NO_PROXY",
++    "http_proxy",
++    "https_proxy",
++    "no_proxy",
++    "NODE_EXTRA_CA_CERTS",
++    "EDITOR",
++    "VISUAL",
++];
++
++/// The names the PC window's Claude gets from the app's environment (each only if set; compared
++/// without letter case, as Windows does).
++pub const PC_PASS: [&str; 32] = [
++    "SystemRoot",
++    "SystemDrive",
++    "windir",
++    "ComSpec",
++    "PATH",
++    "PATHEXT",
++    "USERPROFILE",
++    "HOMEDRIVE",
++    "HOMEPATH",
++    "APPDATA",
++    "LOCALAPPDATA",
++    "ProgramData",
++    "ProgramFiles",
++    "ProgramFiles(x86)",
++    "ProgramW6432",
++    "CommonProgramFiles",
++    "CommonProgramFiles(x86)",
++    "CommonProgramW6432",
++    "ALLUSERSPROFILE",
++    "PUBLIC",
++    "TEMP",
++    "TMP",
++    "USERNAME",
++    "USERDOMAIN",
++    "COMPUTERNAME",
++    "OS",
++    "PROCESSOR_ARCHITECTURE",
++    "NUMBER_OF_PROCESSORS",
++    "HTTP_PROXY",
++    "HTTPS_PROXY",
++    "NO_PROXY",
++    "NODE_EXTRA_CA_CERTS",
++];
++
++/// Names never passed, whatever a list says (compared without letter case; `ANTHROPIC_` as a
++/// prefix).
++pub const NEVER_PASS: [&str; 3] = ["CLAUDE_CONFIG_DIR", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"];
++/// The prefix of names never passed.
++pub const NEVER_PASS_PREFIX: &str = "ANTHROPIC_";
++
++/// Whether a name may never reach a launched Claude.
++pub fn never_passed(name: &str) -> bool {
++    let u = name.to_ascii_uppercase();
++    NEVER_PASS.iter().any(|n| *n == u) || u.starts_with(NEVER_PASS_PREFIX)
++}
++
++/// An environment as name/value pairs.
++#[derive(Debug, Clone, Default, PartialEq, Eq)]
++pub struct Env(pub Vec<(OsString, OsString)>);
++
++impl Env {
++    /// The app process's own environment.
++    pub fn process() -> Env {
++        Env(std::env::vars_os().collect())
++    }
++
++    /// The value of `name` (the last one set; without letter case on Windows, as Windows does).
++    pub fn get(&self, name: &str) -> Option<OsString> {
++        self.0
++            .iter()
++            .rev()
++            .find(|(k, _)| {
++                if cfg!(windows) {
++                    k.to_string_lossy().eq_ignore_ascii_case(name)
++                } else {
++                    k == name
++                }
++            })
++            .map(|(_, v)| v.clone())
++    }
++}
++
++/// The pairs of `env` whose names are in `pass` (exact on the Mac list, without letter case on
++/// the PC list), never one of [`never_passed`], each name once.
++pub fn pass_list(env: &Env, pass: &[&str], ignore_case: bool) -> Vec<(OsString, OsString)> {
++    let mut out: Vec<(OsString, OsString)> = vec![];
++    for want in pass {
++        if never_passed(want) {
++            continue;
++        }
++        let hit = env.0.iter().rev().find(|(k, _)| {
++            let k = k.to_string_lossy();
++            if ignore_case {
++                k.eq_ignore_ascii_case(want)
++            } else {
++                k == *want
++            }
++        });
++        if let Some((k, v)) = hit {
++            if !never_passed(&k.to_string_lossy())
++                && !out
++                    .iter()
++                    .any(|(o, _)| o.to_string_lossy().eq_ignore_ascii_case(want))
++            {
++                out.push((k.clone(), v.clone()));
++            }
++        }
++    }
++    out
++}
++
++/// The PC window's environment: [`PC_PASS`] from the app's environment.
++pub fn pc_env(app: &Env) -> Vec<(OsString, OsString)> {
++    pass_list(app, &PC_PASS, true)
++}
++
++/// The Mac version run's environment: [`MAC_PASS`] from the app's environment, with `PATH`
++/// replaced by `<folder of the place as found>:/usr/bin:/bin:/usr/sbin:/sbin` (so a `#!` script's
++/// interpreter beside the link is found).
++pub fn mac_version_env(app: &Env, found_at: &Path) -> Vec<(OsString, OsString)> {
++    let mut v: Vec<(OsString, OsString)> = pass_list(app, &MAC_PASS, false)
++        .into_iter()
++        .filter(|(k, _)| k != "PATH")
++        .collect();
++    let mut path = OsString::new();
++    if let Some(d) = found_at.parent() {
++        path.push(d.as_os_str());
++        path.push(":");
++    }
++    path.push(MAC_VERSION_PATH_TAIL);
++    v.push((OsString::from("PATH"), path));
++    v
++}
++
++/// The PC version run's environment: the same list as the window.
++pub fn pc_version_env(app: &Env) -> Vec<(OsString, OsString)> {
++    pc_env(app)
++}
++
++/// The launch file's fixed middle (ADDENDUM-1 B1): Claude Code gets the login shell's variables
++/// except the three of [`NEVER_PASS`] and every variable whose name begins `ANTHROPIC_`, found at
++/// run time. The names are read from `env -0` with each record's newlines turned into byte 1 and
++/// its NUL into a newline, so a value can never start a line of its own; only the text before the
++/// first `=` of a record that begins `ANTHROPIC_` is kept, split on newlines only (globbing off),
++/// and each becomes ONE `-u` argument of `env`. Nothing is evaluated and no value is split. It
++/// ends with `exec /usr/bin/env -u … "$@" ` and the program's own quoted word follows.
++pub const MAC_REMOVE: &str = "# Claude Code gets this shell's variables except CLAUDE_CONFIG_DIR, CLAUDECODE,\n# CLAUDE_CODE_ENTRYPOINT and every ANTHROPIC_* variable. No name or value is run.\nset -f\nIFS='\n'\nset --\nfor n in $(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p'); do\n  set -- \"$@\" -u \"$n\"\ndone\nexec /usr/bin/env -u CLAUDE_CONFIG_DIR -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \"$@\" ";
++
++/// One POSIX single-quoted word: `'…'` with every `'` written `'\''`.
++pub fn sh_quote(s: &OsStr) -> Vec<u8> {
++    // On the Mac these are the path's own bytes.
++    let mut out = vec![b'\''];
++    for &b in s.as_encoded_bytes() {
++        if b == b'\'' {
++            out.extend_from_slice(b"'\\''");
++        } else {
++            out.push(b);
++        }
++    }
++    out.push(b'\'');
++    out
++}
++
++/// Whether a path holds a control character (below 0x20) or DEL.
++pub fn has_control(p: &OsStr) -> bool {
++    p.as_encoded_bytes().iter().any(|&b| b < 0x20 || b == 0x7f)
++}
++
++/// The launch file's bytes (RULING 3, Mac). Refused: a control character in any of the three
++/// paths, a program path that is not absolute or holds `=` (`env` would read it as a variable).
++pub fn mac_script(claude: &Path, plugin_dir: &Path, work_dir: &Path) -> Result<Vec<u8>, String> {
++    for (what, p) in [
++        ("Claude Code's path", claude),
++        ("the add-on folder", plugin_dir),
++        ("the work folder", work_dir),
++    ] {
++        if has_control(p.as_os_str()) {
++            return Err(format!("{what} holds a control character"));
++        }
++        if !p.is_absolute() {
++            return Err(format!("{what} is not a full path"));
++        }
++    }
++    if claude.as_os_str().as_encoded_bytes().contains(&b'=') {
++        return Err("Claude Code's path holds '=', which CoAgent cannot pass to env".into());
++    }
++    let mut s: Vec<u8> = vec![];
++    s.extend_from_slice(b"#!/bin/sh\n");
++    s.extend_from_slice(
++        b"# Written by CoAgent for \"Start Claude with CoAgent\"; rewritten at every start.\n",
++    );
++    s.extend_from_slice(b"cd -- ");
++    s.extend_from_slice(&sh_quote(work_dir.as_os_str()));
++    s.extend_from_slice(b" || exit 1\n");
++    s.extend_from_slice(MAC_REMOVE.as_bytes());
++    s.extend_from_slice(&sh_quote(claude.as_os_str()));
++    for a in launch_args(Os::Mac, plugin_dir, &LaunchOptions::default()) {
++        s.push(b' ');
++        s.extend_from_slice(&sh_quote(&a));
++    }
++    s.push(b'\n');
++    Ok(s)
++}
++
++/// What one press starts.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct LaunchPlan {
++    /// The program Claude Code is (Mac: canonical; PC: the `.exe`).
++    pub program: PathBuf,
++    /// Its arguments: exactly PLUGIN-RENDER's list with the default options.
++    pub args: Vec<OsString>,
++    /// The work folder.
++    pub work_dir: PathBuf,
++    /// The system's part.
++    pub kind: PlanKind,
++}
++
++/// The system's part of a plan.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum PlanKind {
++    /// Mac: the launch file and how it is opened.
++    Mac {
++        /// `<CoAgent>/launch`.
++        launch_dir: PathBuf,
++        /// `<CoAgent>/launch/start-claude.command`.
++        launch_file: PathBuf,
++        /// Its bytes.
++        file_bytes: Vec<u8>,
++        /// The opener (production: [`MAC_OPENER`]).
++        opener: PathBuf,
++        /// Exactly `-b com.apple.Terminal <launch file>`.
++        opener_args: Vec<OsString>,
++        /// The opener's own environment ([`MAC_PASS`] from the app's).
++        opener_env: Vec<(OsString, OsString)>,
++    },
++    /// PC: the `.exe` is started directly.
++    Pc {
++        /// Exactly [`CREATE_NEW_CONSOLE`].
++        creation_flags: u32,
++        /// The child's whole environment.
++        env: Vec<(OsString, OsString)>,
++    },
++}
++
++/// The Mac plan.
++pub fn mac_plan(
++    claude: &Path,
++    plugin_dir: &Path,
++    work_dir: &Path,
++    coagent_dir: &Path,
++    opener: &Path,
++    app: &Env,
++) -> Result<LaunchPlan, String> {
++    let bytes = mac_script(claude, plugin_dir, work_dir)?;
++    let launch_dir = coagent_dir.join(LAUNCH_DIR_NAME);
++    let launch_file = launch_dir.join(LAUNCH_FILE_NAME);
++    Ok(LaunchPlan {
++        program: claude.to_path_buf(),
++        args: launch_args(Os::Mac, plugin_dir, &LaunchOptions::default()),
++        work_dir: work_dir.to_path_buf(),
++        kind: PlanKind::Mac {
++            opener_args: vec![
++                OsString::from("-b"),
++                OsString::from(TERMINAL_ID),
++                launch_file.clone().into_os_string(),
++            ],
++            launch_dir,
++            launch_file,
++            file_bytes: bytes,
++            opener: opener.to_path_buf(),
++            opener_env: pass_list(app, &MAC_PASS, false),
++        },
++    })
++}
++
++/// The PC plan. Refused: a program that is not an `.exe`.
++pub fn pc_plan(
++    exe: &Path,
++    plugin_dir: &Path,
++    work_dir: &Path,
++    app: &Env,
++) -> Result<LaunchPlan, String> {
++    let name = exe
++        .to_string_lossy()
++        .rsplit(['\\', '/'])
++        .next()
++        .unwrap_or("")
++        .to_ascii_lowercase();
++    if !name.ends_with(".exe") {
++        return Err("the program to start is not an .exe".into());
++    }
++    Ok(LaunchPlan {
++        program: exe.to_path_buf(),
++        args: launch_args(Os::Windows, plugin_dir, &LaunchOptions::default()),
++        work_dir: work_dir.to_path_buf(),
++        kind: PlanKind::Pc {
++            creation_flags: CREATE_NEW_CONSOLE,
++            env: pc_env(app),
++        },
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn q(s: &str) -> String {
++        String::from_utf8(sh_quote(OsStr::new(s))).unwrap()
++    }
++
++    #[test]
++    fn single_quote_function() {
++        assert_eq!(q("a b"), "'a b'");
++        assert_eq!(q("it's"), "'it'\\''s'");
++        assert_eq!(q("''"), "''\\'''\\'''");
++        for s in [
++            "\"", "$HOME", "`x`", "\\", "!", "*", ";", "|", "&", "-x", "é", "😀",
++        ] {
++            assert_eq!(q(s), format!("'{s}'"), "{s}");
++        }
++    }
++}
+diff --git a/apps/desktop/src-tauri/src/launch/shim.rs b/apps/desktop/src-tauri/src/launch/shim.rs
+new file mode 100644
+index 0000000..6ab02ed
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/shim.rs
+@@ -0,0 +1,128 @@
++//! The reader of npm's `claude.cmd` launcher (RULING 2). The launcher is never run: it is read as
++//! text, and only npm's one-program shape is accepted, which names the native program it starts.
++//! That program is then started directly, so no batch interpreter ever reads an argument.
++//!
++//! Accepted: at most 4096 bytes; after splitting on LF, dropping one trailing CR per line and
++//! dropping empty lines, exactly the eight lines of [`HEADER`] (ASCII case ignored) followed by ONE
++//! line `"%dp0%\<rel>"`, one or more spaces, `%*`, optional spaces. `<rel>` holds none of
++//! `" % : * ? < > | /` and no control character, has no empty, `.` or `..` name, does not start
++//! with `\`, and ends in `.exe`. Anything else is refused (the launcher shapes with an interpreter
++//! and a script argument, or with one more line, among them).
++
++/// The largest launcher read.
++pub const MAX_SHIM_BYTES: usize = 4096;
++
++/// The eight lines before the program line, as npm writes them (the PC's launcher, read whole by
++/// the PC helper's work order WO-16).
++pub const HEADER: [&str; 8] = [
++    "@ECHO off",
++    "GOTO start",
++    ":find_dp0",
++    "SET dp0=%~dp0",
++    "EXIT /b",
++    ":start",
++    "SETLOCAL",
++    "CALL :find_dp0",
++];
++
++const PREFIX: &str = "\"%dp0%\\";
++
++/// The program `<rel>` the launcher names (relative to the launcher's folder, `\`-separated), or
++/// why it is refused.
++pub fn read_shim(bytes: &[u8]) -> Result<String, &'static str> {
++    if bytes.len() > MAX_SHIM_BYTES {
++        return Err("the launcher is larger than 4096 bytes");
++    }
++    let text = std::str::from_utf8(bytes).map_err(|_| "the launcher is not text")?;
++    let lines: Vec<&str> = text
++        .split('\n')
++        .map(|l| l.strip_suffix('\r').unwrap_or(l))
++        .filter(|l| !l.is_empty())
++        .collect();
++    if lines.len() != HEADER.len() + 1 {
++        return Err("the launcher is not of npm's one-program shape (line count)");
++    }
++    for (l, h) in lines.iter().zip(HEADER.iter()) {
++        if !l.eq_ignore_ascii_case(h) {
++            return Err("the launcher is not of npm's one-program shape (a line differs)");
++        }
++    }
++    let last = lines[HEADER.len()];
++    let head = last.get(..PREFIX.len()).unwrap_or("");
++    if !head.eq_ignore_ascii_case(PREFIX) {
++        return Err("the launcher's program line does not start with \"%dp0%\\");
++    }
++    let rest = &last[PREFIX.len()..];
++    let close = rest
++        .find('"')
++        .ok_or("the launcher's program line has no closing quote")?;
++    let rel = &rest[..close];
++    let tail = &rest[close + 1..];
++    let after_spaces = tail.trim_start_matches(' ');
++    if after_spaces.len() == tail.len() {
++        return Err("the launcher's program line has no space before %*");
++    }
++    let Some(end) = after_spaces.strip_prefix("%*") else {
++        return Err("the launcher's program line does not pass %* alone");
++    };
++    if !end.chars().all(|c| c == ' ') {
++        return Err("the launcher's program line has more after %*");
++    }
++    check_rel(rel)?;
++    Ok(rel.to_string())
++}
++
++/// The rule for `<rel>`.
++pub fn check_rel(rel: &str) -> Result<(), &'static str> {
++    if rel.is_empty() || rel.starts_with('\\') {
++        return Err("the launcher's program is not a relative path");
++    }
++    if rel
++        .chars()
++        .any(|c| "\"%:*?<>|/".contains(c) || (c as u32) < 0x20 || c == '\u{7f}')
++    {
++        return Err("the launcher's program holds a character CoAgent does not accept");
++    }
++    if rel
++        .split('\\')
++        .any(|n| n.is_empty() || n == "." || n == "..")
++    {
++        return Err("the launcher's program has an empty, '.' or '..' name");
++    }
++    let lower = rel.to_ascii_lowercase();
++    if !lower.ends_with(".exe") {
++        return Err("the launcher's program is not an .exe");
++    }
++    Ok(())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    /// The PC's launcher, byte for byte as WO-16 quoted it (CRLF, as npm writes it on Windows).
++    const WO16: &str = "@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe\"   %*\r\n";
++
++    #[test]
++    fn wo16_launcher_is_read() {
++        assert_eq!(
++            read_shim(WO16.as_bytes()),
++            Ok("node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe".to_string())
++        );
++        assert_eq!(
++            read_shim(WO16.replace("\r\n", "\n").as_bytes()),
++            Ok("node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe".to_string())
++        );
++        // Red controls: one more line, and an interpreter with a script argument.
++        let more = WO16.replace(
++            "CALL :find_dp0\r\n",
++            "CALL :find_dp0\r\nIF EXIST \"%dp0%\\node.exe\" ( \"%dp0%\\node.exe\" )\r\n",
++        );
++        assert!(read_shim(more.as_bytes()).is_err());
++        let node = WO16.replace(
++            "\"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe\"   %*",
++            "\"%dp0%\\node.exe\" \"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\cli.js\" %*",
++        );
++        assert!(read_shim(node.as_bytes()).is_err());
++    }
++}
+diff --git a/apps/desktop/src-tauri/src/launch/version.rs b/apps/desktop/src-tauri/src/launch/version.rs
+new file mode 100644
+index 0000000..1da56f6
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/version.rs
+@@ -0,0 +1,165 @@
++//! `claude --version` and what its answer does to the start (RULINGS 3 and 6).
++//!
++//! The run: the found program with the one argument `--version`, stdin empty, stdout read (at most
++//! [`MAX_VERSION_BYTES`]; more is unreadable), stderr discarded, bounded by [`VERSION_BOUND`]
++//! (polled; on expiry the program is killed and reaped), with the environment the plan gives
++//! (an explicit list, nothing added). On the PC it is started with `CREATE_NO_WINDOW`. A non-zero
++//! exit, the bound passed or output that is not UTF-8 is unreadable text, its reason kept; a
++//! program that cannot be started at all is its own state.
++
++use std::ffi::OsString;
++use std::io::Read;
++use std::path::Path;
++use std::time::{Duration, Instant};
++
++use crate::plugin::launch::{
++    classify_version, version_verdict, VersionClass, VersionVerdict, NEWER_TEXT, OLDER_TEXT,
++    TOO_OLD_TEXT,
++};
++use crate::plugin::Os;
++
++use super::words;
++
++/// The bound on one `--version` run.
++pub const VERSION_BOUND: Duration = Duration::from_secs(10);
++/// The most output read from `--version`.
++pub const MAX_VERSION_BYTES: usize = 4096;
++/// `CREATE_NO_WINDOW`: the PC's version run shows no console.
++pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
++
++/// What one run gave.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum VersionRun {
++    /// The program printed this and exited 0.
++    Text(String),
++    /// What came back cannot be read as a version answer (the reason).
++    Unreadable(String),
++    /// The program could not be started (the error).
++    CannotStart(String),
++}
++
++/// Run `program --version` with exactly `env`, bounded by `bound`.
++pub fn run_version(program: &Path, env: &[(OsString, OsString)], bound: Duration) -> VersionRun {
++    let mut c = std::process::Command::new(program);
++    c.arg("--version")
++        .stdin(std::process::Stdio::null())
++        .stdout(std::process::Stdio::piped())
++        .stderr(std::process::Stdio::null())
++        .env_clear()
++        .envs(env.iter().map(|(k, v)| (k, v)));
++    #[cfg(windows)]
++    {
++        use std::os::windows::process::CommandExt;
++        c.creation_flags(CREATE_NO_WINDOW);
++    }
++    let mut child = match c.spawn() {
++        Ok(ch) => ch,
++        Err(e) => return VersionRun::CannotStart(e.to_string()),
++    };
++    let (tx, rx) = std::sync::mpsc::channel();
++    if let Some(mut out) = child.stdout.take() {
++        // The reader stops after one byte past the bound; dropping the pipe ends a long writer.
++        std::thread::spawn(move || {
++            let mut buf = Vec::new();
++            let _ = (&mut out)
++                .take(MAX_VERSION_BYTES as u64 + 1)
++                .read_to_end(&mut buf);
++            drop(out);
++            let _ = tx.send(buf);
++        });
++    }
++    let t0 = Instant::now();
++    let status = loop {
++        match child.try_wait() {
++            Ok(Some(s)) => break s,
++            Ok(None) if t0.elapsed() >= bound => {
++                let _ = child.kill();
++                let _ = child.wait();
++                return VersionRun::Unreadable(format!(
++                    "it did not answer within {} s",
++                    bound.as_secs()
++                ));
++            }
++            Ok(None) => std::thread::sleep(Duration::from_millis(20)),
++            Err(e) => {
++                let _ = child.kill();
++                let _ = child.wait();
++                return VersionRun::Unreadable(format!("it could not be watched ({e})"));
++            }
++        }
++    };
++    let left = bound.saturating_sub(t0.elapsed()) + Duration::from_millis(200);
++    let Ok(buf) = rx.recv_timeout(left) else {
++        return VersionRun::Unreadable(format!(
++            "its output did not end within {} s",
++            bound.as_secs()
++        ));
++    };
++    if buf.len() > MAX_VERSION_BYTES {
++        return VersionRun::Unreadable(format!("it printed more than {MAX_VERSION_BYTES} bytes"));
++    }
++    if !status.success() {
++        return VersionRun::Unreadable(match status.code() {
++            Some(n) => format!("it ended with exit code {n}"),
++            None => "it was ended by a signal".into(),
++        });
++    }
++    match String::from_utf8(buf) {
++        Ok(t) => VersionRun::Text(t),
++        Err(_) => VersionRun::Unreadable("its output is not UTF-8 text".into()),
++    }
++}
++
++/// The version text as shown: printable ASCII and at most 80 characters, else "(not shown)".
++pub fn shown(text: &str) -> String {
++    let t = text.trim();
++    if t.is_empty() || t.len() > 80 || !t.bytes().all(|b| (0x20..0x7f).contains(&b)) {
++        words::NOT_SHOWN.to_string()
++    } else {
++        t.to_string()
++    }
++}
++
++/// What a verdict does to the start on this system (RULING 6).
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum Effect {
++    /// Start allowed; the line (if any) is shown beside the button.
++    Start(Option<&'static str>),
++    /// Start refused; this line is shown with "Check again".
++    Blocked(&'static str),
++}
++
++/// RULING 6, the whole table. No catch-all arm: a new verdict upstream breaks the build here.
++pub fn effect(os: Os, verdict: VersionVerdict) -> Effect {
++    match (os, verdict) {
++        (_, VersionVerdict::Ok) => Effect::Start(None),
++        (_, VersionVerdict::Warn(t)) => Effect::Start(Some(t)),
++        (_, VersionVerdict::Refuse(t)) => Effect::Blocked(t),
++        (Os::Mac, VersionVerdict::Unreadable) => Effect::Blocked(words::UNREADABLE_MAC_TEXT),
++        (Os::Windows, VersionVerdict::Unreadable) => Effect::Start(Some(words::UNREADABLE_PC_TEXT)),
++    }
++}
++
++/// The effect of a run's text on `os` (classify, verdict, effect), and the class.
++pub fn effect_of_text(os: Os, text: &str) -> (VersionClass, Effect) {
++    let class = classify_version(text);
++    (class, effect(os, version_verdict(os, class)))
++}
++
++/// PLUGIN-RENDER's three texts, so a test can tie them by address.
++pub const PLUGIN_RENDER_TEXTS: [&str; 3] = [TOO_OLD_TEXT, OLDER_TEXT, NEWER_TEXT];
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn shown_filter() {
++        assert_eq!(shown("2.1.333 (Claude Code)\n"), "2.1.333 (Claude Code)");
++        assert_eq!(shown(&"9".repeat(80)), "9".repeat(80));
++        assert_eq!(shown(&"9".repeat(81)), words::NOT_SHOWN);
++        assert_eq!(shown("2.1.333\u{1b}[31m"), words::NOT_SHOWN);
++        assert_eq!(shown("é"), words::NOT_SHOWN);
++        assert_eq!(shown(""), words::NOT_SHOWN);
++    }
++}
+diff --git a/apps/desktop/src-tauri/src/launch/words.rs b/apps/desktop/src-tauri/src/launch/words.rs
+new file mode 100644
+index 0000000..f9c0452
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/launch/words.rs
+@@ -0,0 +1,26 @@
++//! The texts this lane shows, in one place so lane WIZARD can reword them. Each says only what the
++//! code does: no text claims a check runs on the PC, or that a window is safe beyond what CoAgent's
++//! check does on the Mac.
++
++/// The version could not be read, on the Mac (the start is refused).
++pub const UNREADABLE_MAC_TEXT: &str = "CoAgent could not read this Claude Code's version, so it cannot tell whether CoAgent's check would hold on it. Check that `claude --version` works in Terminal, then press Check again.";
++/// The version could not be read, on the PC (the start is allowed).
++pub const UNREADABLE_PC_TEXT: &str =
++    "CoAgent could not read this Claude Code's version. It was not tested with CoAgent.";
++/// No usable Claude Code was found.
++pub const NOT_FOUND_TEXT: &str = "Claude Code was not found. Install it, then press Check again.";
++/// The heading of the list of places looked at.
++pub const LOOKED_IN_TEXT: &str = "CoAgent looked in:";
++/// No work folder chosen yet.
++pub const NO_WORK_FOLDER_TEXT: &str = "Choose your work folder first (screen 3).";
++/// The add-on folder is absent.
++pub const ADDON_ABSENT_TEXT: &str =
++    "The CoAgent add-on is not installed yet: finish the Install step (screen 4).";
++/// The program does not answer: nothing accepts the connection.
++pub const PROGRAM_NOT_RUNNING_TEXT: &str = "CoAgent's program is not running.";
++/// The plan cannot be made because an earlier part is missing.
++pub const PLAN_WAITS_TEXT: &str = "Nothing can be started until the parts above are ready.";
++/// The first time Claude Code opens a folder.
++pub const TRUST_TEXT: &str = "The first time, Claude Code asks whether you trust this folder.";
++/// The version text is not shown (not printable ASCII, or too long).
++pub const NOT_SHOWN: &str = "(not shown)";
+diff --git a/apps/desktop/src-tauri/src/lib.rs b/apps/desktop/src-tauri/src/lib.rs
+index ceeb502..6663a43 100644
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -8,6 +8,7 @@
+ 
+ pub mod client;
+ mod commands;
++pub mod launch;
+ pub mod plugin;
+ pub mod service;
+ pub mod settings;
+@@ -34,6 +35,8 @@ pub fn run() {
+             commands::cmd_verify_confirm,
+             commands::cmd_session_start,
+             commands::cmd_login_item,
++            commands::cmd_claude_check,
++            commands::cmd_start_claude,
+         ])
+         .setup(|app| {
+             tray::build(app.handle())?;
+diff --git a/apps/desktop/src-tauri/src/tray.rs b/apps/desktop/src-tauri/src/tray.rs
+index f25c044..aba8cc8 100644
+--- a/apps/desktop/src-tauri/src/tray.rs
++++ b/apps/desktop/src-tauri/src/tray.rs
+@@ -1,6 +1,8 @@
+ //! The menu-bar / tray icon and its menu (lane APP-SHELL, RULING 9; lane SERVICES): first a
+ //! disabled state line (one of `service::state::Line`'s fixed texts), "Open CoAgent", "Start
+-//! session" (Mac only: the meeting point and CoAgent's program, through `service`), "Activity",
++//! Claude with CoAgent" (lane LAUNCH: shows the window's Start Claude panel; it starts nothing
++//! itself), "Start session" (Mac only: the meeting point and CoAgent's program, through
++//! `service`), "Activity",
+ //! "End session" (the main window asks for a confirm), "File away the log" (Mac only; enabled only
+ //! while a session is live), "Quit CoAgent" (refused while a session is live, and then the
+ //! end-session confirm is shown, or while a link is being made; it never ends anything; otherwise it stops the meeting point and the
+@@ -23,7 +25,8 @@ pub const ACTIVITY_WINDOW: &str = "activity-window";
+ pub struct SealItem(pub Option<MenuItem<tauri::Wry>>);
+ 
+ /// Show the wizard window and, if `fragment` is given, move its page to that fragment (`end-session`:
+-/// the end-session confirm; `filed` / `not-filed`: the seal's outcome). Only these fixed words
++/// the end-session confirm; `filed` / `not-filed`: the seal's outcome; `start-claude`: lane
++/// LAUNCH's Start Claude panel). Only these fixed words
+ /// reach the page this way.
+ pub fn show_main(app: &AppHandle, fragment: Option<&str>) {
+     if let Some(w) = app.get_webview_window(MAIN) {
+@@ -91,6 +94,14 @@ fn refresh_seal(app: &AppHandle) {
+ /// Build the icon and its menu.
+ pub fn build(app: &AppHandle) -> tauri::Result<()> {
+     let open = MenuItem::with_id(app, "open_main", "Open CoAgent", true, None::<&str>)?;
++    // Lane LAUNCH (RULING 14): shows the Start Claude panel; the tray starts no window itself.
++    let start_claude = MenuItem::with_id(
++        app,
++        "start_claude",
++        "Start Claude with CoAgent",
++        true,
++        None::<&str>,
++    )?;
+     let activity = MenuItem::with_id(app, "open_activity", "Activity", true, None::<&str>)?;
+     let end = MenuItem::with_id(app, "end_session", "End session", true, None::<&str>)?;
+     let quit = MenuItem::with_id(app, "quit_app", "Quit CoAgent", true, None::<&str>)?;
+@@ -124,10 +135,23 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
+         None
+     };
+     let menu = match (&seal, &start) {
+-        (Some(s), Some(g)) => {
+-            Menu::with_items(app, &[&state_line, &open, g, &activity, &end, s, &quit])?
+-        }
+-        _ => Menu::with_items(app, &[&state_line, &open, &activity, &end, &quit])?,
++        (Some(s), Some(g)) => Menu::with_items(
++            app,
++            &[
++                &state_line,
++                &open,
++                &start_claude,
++                g,
++                &activity,
++                &end,
++                s,
++                &quit,
++            ],
++        )?,
++        _ => Menu::with_items(
++            app,
++            &[&state_line, &open, &start_claude, &activity, &end, &quit],
++        )?,
+     };
+     app.manage(SealItem(seal));
+     // The state line follows the service; the text is set on the main thread, posted (never
+@@ -151,6 +175,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
+     }
+     icon.on_menu_event(|app, e| match e.id().as_ref() {
+         "open_main" => show_main(app, None),
++        "start_claude" => show_main(app, Some("start-claude")),
+         "open_activity" => show_activity(app),
+         "end_session" => show_main(app, Some("end-session")),
+         "file_log" => {
+diff --git a/apps/desktop/ui/claude.js b/apps/desktop/ui/claude.js
+new file mode 100644
+index 0000000..73fd112
+--- /dev/null
++++ b/apps/desktop/ui/claude.js
+@@ -0,0 +1,66 @@
++// "Start Claude with CoAgent" (lane LAUNCH). Uses app.js's invoke, $, say and failed. The check
++// runs only when one of its buttons is pressed or the tray's panel is shown, never on page load.
++// The start button is shown only when the app's check says ready; the app runs the whole check
++// again before it starts anything, so nothing this page does can start what the app refuses.
++"use strict";
++
++const claudeParts = [
++  ["claude", "Claude Code"],
++  ["work_folder", "Work folder"],
++  ["addon", "Add-on"],
++  ["program", "CoAgent's program"],
++  ["plan", "Start"],
++];
++
++// One check; its lines into `box` (screen 2 shows only the Claude Code part), the start button
++// `startId` (if any) shown only when ready.
++async function claudeCheck(box, startId, onlyClaude) {
++  if (startId) $(startId).hidden = true;
++  say(box, "Checking (placeholder)");
++  let c;
++  try {
++    c = await invoke("cmd_claude_check");
++  } catch (e) {
++    say(box, failed(e));
++    return;
++  }
++  const out = $(box);
++  out.replaceChildren();
++  for (const [key, label] of claudeParts) {
++    if (onlyClaude && key !== "claude") continue;
++    const part = c[key];
++    part.lines.forEach((t, i) => {
++      const p = document.createElement("p");
++      p.textContent = i === 0 ? (part.ok ? "Ready - " : "Not ready - ") + label + ": " + t : t;
++      out.appendChild(p);
++    });
++  }
++  if (startId) $(startId).hidden = !c.ready;
++}
++
++async function claudeStart(startId, box, resultId) {
++  $(startId).hidden = true;
++  say(resultId, "Starting (placeholder)");
++  try {
++    say(resultId, await invoke("cmd_start_claude"));
++  } catch (e) {
++    say(resultId, failed(e));
++  }
++  await claudeCheck(box, startId, false);
++}
++
++function claudePanel() {
++  const shown = location.hash === "#start-claude";
++  $("claude-panel").hidden = !shown;
++  if (shown) claudeCheck("claude-result-p", "start-claude-p", false);
++}
++
++document.addEventListener("DOMContentLoaded", () => {
++  $("claude-check-2").addEventListener("click", () => claudeCheck("claude-result-2", null, true));
++  $("claude-check-7").addEventListener("click", () => claudeCheck("claude-result-7", "start-claude", false));
++  $("claude-check-p").addEventListener("click", () => claudeCheck("claude-result-p", "start-claude-p", false));
++  $("start-claude").addEventListener("click", () => claudeStart("start-claude", "claude-result-7", "start-result-7"));
++  $("start-claude-p").addEventListener("click", () => claudeStart("start-claude-p", "claude-result-p", "start-result-p"));
++  window.addEventListener("hashchange", claudePanel);
++  claudePanel();
++});
+diff --git a/apps/desktop/ui/index.html b/apps/desktop/ui/index.html
+index ebf6c01..fde5cb7 100644
+--- a/apps/desktop/ui/index.html
++++ b/apps/desktop/ui/index.html
+@@ -6,6 +6,7 @@
+ <title>CoAgent</title>
+ <link rel="stylesheet" href="app.css">
+ <script src="app.js" defer></script>
++<script src="claude.js" defer></script>
+ </head>
+ <body>
+ <p id="program" class="program" role="status"></p>
+@@ -17,7 +18,8 @@
+   </section>
+   <section class="screen" data-screen="2" hidden>
+     <h1>2. Claude Code check</h1>
+-    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++    <button type="button" id="claude-check-2">Check Claude Code</button>
++    <div id="claude-result-2" class="result" role="status"></div>
+   </section>
+   <section class="screen" data-screen="3" hidden>
+     <h1>3. Your work folder</h1>
+@@ -72,7 +74,10 @@
+   <section class="screen" data-screen="7" hidden>
+     <h1>7. Done</h1>
+     <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
+-    <button type="button" disabled>Start Claude with CoAgent (later)</button>
++    <button type="button" id="start-claude" hidden>Start Claude with CoAgent</button>
++    <button type="button" id="claude-check-7">Check again</button>
++    <div id="claude-result-7" class="result" role="status"></div>
++    <p id="start-result-7" class="result" role="status"></p>
+   </section>
+   <nav class="steps">
+     <button type="button" id="back">Back</button>
+@@ -98,5 +103,13 @@
+   <div id="activity-top" class="top"></div>
+   <ol id="activity-rows" class="rows"></ol>
+ </section>
++
++<section id="claude-panel" class="panel" hidden>
++  <h1>Start Claude with CoAgent</h1>
++  <button type="button" id="start-claude-p" hidden>Start Claude with CoAgent</button>
++  <button type="button" id="claude-check-p">Check again</button>
++  <div id="claude-result-p" class="result" role="status"></div>
++  <p id="start-result-p" class="result" role="status"></p>
++</section>
+ </body>
+ </html>

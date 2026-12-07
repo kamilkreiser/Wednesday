@@ -1,0 +1,2740 @@
+diff --git a/apps/desktop/src-tauri/tests/as_client_has_six_commands.rs b/apps/desktop/src-tauri/tests/as_client_has_six_commands.rs
+index 937055d..9ade000 100644
+--- a/apps/desktop/src-tauri/tests/as_client_has_six_commands.rs
++++ b/apps/desktop/src-tauri/tests/as_client_has_six_commands.rs
+@@ -4,7 +4,7 @@
+ //! sources or page, in any quote style or letter case, and the page never names the stop request;
+ //! the stop request is written only in `client.rs` and under `src-tauri/src/service/`; the page
+ //! invokes only the app commands; no free command string; the app starts no program and makes no
+-//! folder (lane PLUGIN-RENDER: but for the add-on renderer under `src-tauri/src/plugin/`, which makes and removes its own folders; red controls 4 to 8 below. Lane SERVICES: and for `src-tauri/src/service/`, which starts and stops CoAgent's programs, makes its own folders and removes only its own files; red controls 9 to 15).
++//! folder (lane PLUGIN-RENDER: but for the add-on renderer under `src-tauri/src/plugin/`, which makes and removes its own folders; red controls 4 to 8 below. Lane SERVICES: and for `src-tauri/src/service/`, which starts and stops CoAgent's programs, makes its own folders and removes only its own files; red controls 9 to 15). Lane LAUNCH: and for `src-tauri/src/launch/`, which starts the version check, the opener and the PC window and makes its one launch folder, and removes one thing only: a left-over regular file `start-claude.command.new`, by the one call `std::fs::remove_file(&new)` in `launch/mod.rs` (ADDENDUM-1 B3); red controls 17 to 24 below.
+ //! Red controls inside: a seventh-kind arm `"send"` in the mapping, and a page that slips
+ //! `cmd:"send"` into an invoke, must each fail.
+ mod as_scan;
+@@ -22,7 +22,7 @@ const WIRE: [&str; 9] = [
+     "shutdown",
+ ];
+ const REFUSED: [&str; 5] = ["send", "inbox_read", "inbox_ack", "wait", "gate"];
+-const APP_COMMANDS: [&str; 10] = [
++const APP_COMMANDS: [&str; 12] = [
+     "cmd_status",
+     "cmd_invite",
+     "cmd_join",
+@@ -33,9 +33,13 @@ const APP_COMMANDS: [&str; 10] = [
+     "cmd_verify_confirm",
+     "cmd_session_start",
+     "cmd_login_item",
++    "cmd_claude_check",
++    "cmd_start_claude",
+ ];
+ const CLIENT: &str = "src-tauri/src/client.rs";
+ 
++/// The one removal lane LAUNCH may make (ADDENDUM-1 B3), allowed once, in `launch/mod.rs` only.
++const LAUNCH_STALE_REMOVE: &str = "std::fs::remove_file(&new)";
+ fn check(t: &Tree) -> Result<(), String> {
+     let client = t.get(CLIENT).ok_or("no client.rs")?;
+     let mapping = between(client, "fn wire(&self)", "fn timeout(&self)").ok_or("no mapping")?;
+@@ -140,6 +144,7 @@ fn check(t: &Tree) -> Result<(), String> {
+     //    `tauri_plugin_shell` stay banned there.
+     for (p, s) in under(t, &["src-tauri/src/"]) {
+         let renderer = p.starts_with("src-tauri/src/plugin/");
++        let launcher = p.starts_with("src-tauri/src/launch/");
+         let service = p.starts_with("src-tauri/src/service/");
+         if service && s.matches("remove_").count() != s.matches("remove_file").count() {
+             return Err(format!("{p}: a removal other than remove_file"));
+@@ -164,6 +169,15 @@ fn check(t: &Tree) -> Result<(), String> {
+             {
+                 continue;
+             }
++            if launcher && (bad == "std::process" || bad == "Command::new" || bad == "create_dir") {
++                continue;
++            }
++            // ADDENDUM-1 B3: in `launch/mod.rs` only, exactly one removal, of the stale `.new`.
++            let s = if launcher && bad == "remove_" && p == "src-tauri/src/launch/mod.rs" {
++                s.replacen(LAUNCH_STALE_REMOVE, "", 1)
++            } else {
++                s.to_string()
++            };
+             if s.contains(bad) {
+                 return Err(format!("{p}: {bad:?}"));
+             }
+@@ -311,4 +325,64 @@ fn as_client_has_six_commands() {
+     });
+     let e = check(&m).expect_err("RED CONTROL 16 (quoted refused name in service/) did not fire");
+     println!("red control 16 fired: {e}");
++
++    // Red controls 17 to 22 (lane LAUNCH, its RULING 11): a program start outside the launcher
++    // still fails; inside it a whole-tree removal, any removal (`remove_file`; `env_remove` does not hold the text `remove_` and is banned in `launch/` by `ln_no_skip_option` instead) and the shell
++    // plugin still fail; and the exemption is the folder WITH its trailing slash.
++    let m = mutate(&t, CLIENT, |s| {
++        format!("{s}\nfn planted() {{ let _ = Command::new(\"x\"); }}\n")
++    });
++    let e = check(&m).expect_err("RED CONTROL 17 (Command::new in client.rs) did not fire");
++    println!("red control 17 fired: {e}");
++    for (n, line) in [
++        (
++            18,
++            "fn planted() { let _ = std::fs::remove_dir_all(\"x\"); }",
++        ),
++        (19, "fn planted() { let _ = std::fs::remove_file(\"x\"); }"),
++        (20, "fn planted() { let _ = tauri_plugin_shell::init(); }"),
++    ] {
++        let m = mutate(&t, "src-tauri/src/launch/mod.rs", |s| {
++            format!("{s}\n{line}\n")
++        });
++        let e = check(&m).expect_err("RED CONTROL 18/19/20 (inside launch/) did not fire");
++        println!("red control {n} fired: {e}");
++    }
++    // Red controls 23 and 24 (ADDENDUM-1 B3): the allowed removal planted in a neighbouring
++    // folder name, and a second copy of it in `launch/mod.rs`.
++    let mut m = t.clone();
++    assert!(m
++        .insert(
++            "src-tauri/src/launcher/x.rs".into(),
++            format!("fn planted() {{ let _ = {LAUNCH_STALE_REMOVE}; }}\n")
++        )
++        .is_none());
++    let e = check(&m).expect_err("RED CONTROL 23 (the removal next door) did not fire");
++    println!("red control 23 fired: {e}");
++    let m = mutate(&t, "src-tauri/src/launch/mod.rs", |s| {
++        format!("{s}\nfn planted(new: &str) {{ let _ = {LAUNCH_STALE_REMOVE}; }}\n")
++    });
++    let e = check(&m).expect_err("RED CONTROL 24 (a second removal) did not fire");
++    println!("red control 24 fired: {e}");
++    // The allowed removal is really there (else this rule tests nothing).
++    assert_eq!(
++        t["src-tauri/src/launch/mod.rs"]
++            .matches(LAUNCH_STALE_REMOVE)
++            .count(),
++        1
++    );
++    for (n, path) in [
++        (21, "src-tauri/src/launcher/x.rs"),
++        (22, "src-tauri/src/launch_x.rs"),
++    ] {
++        let mut m = t.clone();
++        assert!(m
++            .insert(
++                path.into(),
++                "fn planted() { let _ = Command::new(\"x\"); }\n".into()
++            )
++            .is_none());
++        let e = check(&m).expect_err("RED CONTROL 21/22 (a look-alike path) did not fire");
++        println!("red control {n} fired: {e}");
++    }
+ }
+diff --git a/apps/desktop/src-tauri/tests/as_handler_list_is_closed.rs b/apps/desktop/src-tauri/tests/as_handler_list_is_closed.rs
+index 79d33b7..433b783 100644
+--- a/apps/desktop/src-tauri/tests/as_handler_list_is_closed.rs
++++ b/apps/desktop/src-tauri/tests/as_handler_list_is_closed.rs
+@@ -1,12 +1,13 @@
+-//! The page can reach the app only through the ten app commands (one per client request but the
+-//! stop request, plus lane SERVICES's `cmd_session_start` and `cmd_login_item`): the
++//! The page can reach the app only through the twelve app commands (one per client request but the
++//! stop request, plus lane SERVICES's `cmd_session_start` and `cmd_login_item`, and lane LAUNCH's
++//! `cmd_claude_check` and `cmd_start_claude`): the
+ //! one `tauri::generate_handler![…]` list holds exactly them, `commands.rs` defines exactly them,
+ //! and nothing else registers a handler. Red controls inside: a ninth entry `cmd_raw` in the list,
+ //! and a ninth `#[tauri::command]` in `commands.rs`, must each fail.
+ mod as_scan;
+ use as_scan::*;
+ 
+-const APP_COMMANDS: [&str; 10] = [
++const APP_COMMANDS: [&str; 12] = [
+     "cmd_status",
+     "cmd_invite",
+     "cmd_join",
+@@ -17,6 +18,8 @@ const APP_COMMANDS: [&str; 10] = [
+     "cmd_verify_confirm",
+     "cmd_session_start",
+     "cmd_login_item",
++    "cmd_claude_check",
++    "cmd_start_claude",
+ ];
+ const LIB: &str = "src-tauri/src/lib.rs";
+ const COMMANDS: &str = "src-tauri/src/commands.rs";
+diff --git a/apps/desktop/src-tauri/tests/as_web_view_rules.rs b/apps/desktop/src-tauri/tests/as_web_view_rules.rs
+index 614d12e..8f92c64 100644
+--- a/apps/desktop/src-tauri/tests/as_web_view_rules.rs
++++ b/apps/desktop/src-tauri/tests/as_web_view_rules.rs
+@@ -4,12 +4,21 @@
+ //! excepted), no capability with `remote` and none granting a permission, and none of the HTML
+ //! sinks in the page. Red controls inside: a config with `devUrl`, a page with `innerHTML`, and a
+ //! page with a remote script, must each fail.
++//!
++//! The page's scripts are a CLOSED LIST of bundled names ([`SCRIPTS`], the coordinator's ruling on
++//! lane LAUNCH: each later screen lane appends its one name): every `<script` in an `.html` file is
++//! exactly one of them, each at most once. Red control 11: a third bundled script fails.
+ mod as_scan;
+ use as_scan::*;
+ use serde_json::Value;
+ 
+ const CONF: &str = "src-tauri/tauri.conf.json";
+ const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; connect-src ipc: http://ipc.localhost";
++/// The only script tags a page may hold, each at most once.
++const SCRIPTS: [&str; 2] = [
++    "<script src=\"app.js\" defer></script>",
++    "<script src=\"claude.js\" defer></script>",
++];
+ const SINKS: [&str; 12] = [
+     "innerhtml",
+     "outerhtml",
+@@ -113,8 +122,14 @@ fn check(t: &Tree) -> Result<(), String> {
+             }
+         }
+         if p.ends_with(".html") {
+-            if l.matches("<script").count() != l.matches("<script src=\"app.js\"").count() {
+-                return Err(format!("{p}: a script other than app.js"));
++            let listed: usize = SCRIPTS.iter().map(|x| l.matches(x).count()).sum();
++            if l.matches("<script").count() != listed {
++                return Err(format!(
++                    "{p}: a script other than the closed list {SCRIPTS:?}"
++                ));
++            }
++            if let Some(x) = SCRIPTS.iter().find(|x| l.matches(*x).count() > 1) {
++                return Err(format!("{p}: {x} more than once"));
+             }
+             if l.contains("<style")
+                 || l.contains(" style=")
+@@ -416,4 +431,14 @@ fn as_web_view_rules() {
+     });
+     let e = check(&m).expect_err("RED CONTROL 10 (externalBin in tauri.conf.json) did not fire");
+     println!("red control 10 fired: {e}");
++
++    // Red control 11 (lane LAUNCH): a third bundled script, not on the closed list.
++    let m = mutate(&t, "ui/index.html", |s| {
++        s.replace(
++            "<script src=\"claude.js\" defer></script>",
++            "<script src=\"claude.js\" defer></script>\n<script src=\"x.js\" defer></script>",
++        )
++    });
++    let e = check(&m).expect_err("RED CONTROL 11 (a third bundled script) did not fire");
++    println!("red control 11 fired: {e}");
+ }
+diff --git a/apps/desktop/src-tauri/tests/ln_addon_state.rs b/apps/desktop/src-tauri/tests/ln_addon_state.rs
+new file mode 100644
+index 0000000..431bdfc
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_addon_state.rs
+@@ -0,0 +1,157 @@
++//! RULING 5, the tie: this lane's read-only `AddonState` against PLUGIN-RENDER's own
++//! `render_into_with` on the same scratch trees: `Current` ⇔ `AlreadyCurrent`, every `Differs` ⇔
++//! `Refusal::Exists`; a symlinked `CoAgent` folder → `Refused`. No `AddonState` call changes the
++//! tree. Red control inside: a comparison that skips the mode calls the mode row current, which the
++//! render refuses.
++#![cfg(unix)]
++mod ln_support;
++
++use std::ffi::OsString;
++use std::fs;
++use std::os::unix::fs::{symlink, PermissionsExt};
++use std::path::{Path, PathBuf};
++
++use coagent_app::launch::addon::{addon_state, AddonState};
++use coagent_app::plugin::{self, Refusal, Rendered};
++use ln_support::{same, snapshot, write_mode};
++
++struct Case {
++    root: PathBuf,
++    home: PathBuf,
++    bin: PathBuf,
++}
++
++impl Case {
++    fn new() -> Case {
++        let root = ln_support::fresh("a");
++        let home = root.join("h");
++        fs::create_dir(&home).unwrap();
++        let bin = root.join("bin");
++        for n in ["coagent-hook", "coagent-mcp"] {
++            write_mode(&bin.join(n), b"", 0o755);
++        }
++        Case { root, home, bin }
++    }
++    fn env(&self) -> impl Fn(&str) -> Option<OsString> + '_ {
++        move |k: &str| match k {
++            "HOME" => Some(self.home.clone().into_os_string()),
++            "COAGENT_APP_DATA_DIR" => Some(self.home.join("C/data").into_os_string()),
++            _ => None,
++        }
++    }
++    fn plugin(&self) -> PathBuf {
++        self.home.join("C/plugin")
++    }
++    fn state(&self, bin: &Path) -> AddonState {
++        let before = snapshot(&self.root);
++        let s = addon_state(Ok(bin), &self.env());
++        same(&before, &snapshot(&self.root)).expect("AddonState changed the tree");
++        s
++    }
++    fn render(&self, bin: &Path) -> Result<Rendered, Refusal> {
++        let p = plugin::paths_with(&self.env()).unwrap();
++        plugin::render_into_with(bin, &p, &self.env())
++    }
++}
++
++fn differs_and_exists(c: &Case, bin: &Path, what: &str) {
++    let s = c.state(bin);
++    assert!(matches!(s, AddonState::Differs(_)), "{what}: {s:?}");
++    let r = c.render(bin);
++    assert!(matches!(r, Err(Refusal::Exists { .. })), "{what}: {r:?}");
++    println!("{what}: {s:?}");
++}
++
++#[test]
++fn ln_addon_state() {
++    // Absent, then rendered: Current ⇔ AlreadyCurrent.
++    let c = Case::new();
++    assert_eq!(c.state(&c.bin), AddonState::Absent);
++    assert_eq!(c.render(&c.bin), Ok(Rendered::Written));
++    assert_eq!(c.state(&c.bin), AddonState::Current);
++    assert_eq!(c.render(&c.bin), Ok(Rendered::AlreadyCurrent));
++
++    let fresh_case = || {
++        let c = Case::new();
++        assert_eq!(c.render(&c.bin), Ok(Rendered::Written));
++        c
++    };
++
++    // One byte changed.
++    let c = fresh_case();
++    let f = c.plugin().join(".mcp.json");
++    let mut b = fs::read(&f).unwrap();
++    b[0] ^= 1;
++    fs::write(&f, b).unwrap();
++    differs_and_exists(&c, &c.bin, "one byte changed");
++
++    // An extra file.
++    let c = fresh_case();
++    write_mode(&c.plugin().join("extra.txt"), b"x", 0o600);
++    differs_and_exists(&c, &c.bin, "an extra file");
++
++    // A file missing.
++    let c = fresh_case();
++    fs::rename(c.plugin().join("README.md"), c.root.join("README.md")).unwrap();
++    differs_and_exists(&c, &c.bin, "a file missing");
++
++    // A mode changed.
++    let c = fresh_case();
++    let mode_row = c.plugin().join("hooks/hooks.json");
++    fs::set_permissions(&mode_row, fs::Permissions::from_mode(0o644)).unwrap();
++    differs_and_exists(&c, &c.bin, "a mode changed");
++    let mode_case = c;
++
++    // hooks/hooks.json replaced by a link to an equal file.
++    let c = fresh_case();
++    let h = c.plugin().join("hooks/hooks.json");
++    let copy = c.root.join("hooks.json");
++    fs::rename(&h, &copy).unwrap();
++    symlink(&copy, &h).unwrap();
++    differs_and_exists(&c, &c.bin, "a link to an equal file");
++
++    // Another programs' folder (the app moved after install).
++    let c = fresh_case();
++    let bin2 = c.root.join("bin2");
++    for n in ["coagent-hook", "coagent-mcp"] {
++        write_mode(&bin2.join(n), b"", 0o755);
++    }
++    differs_and_exists(&c, &bin2, "another programs' folder");
++
++    // A symlinked CoAgent folder: refused (a link on the way).
++    let c = Case::new();
++    let real = c.root.join("realC");
++    fs::create_dir(&real).unwrap();
++    symlink(&real, c.home.join("C")).unwrap();
++    let s = c.state(&c.bin);
++    assert!(
++        matches!(s, AddonState::Refused(Refusal::Link { .. })),
++        "{s:?}"
++    );
++    assert!(matches!(c.render(&c.bin), Err(Refusal::Link { .. })));
++
++    // A missing programs' folder: refused with PLUGIN-RENDER's own refusal.
++    let c = Case::new();
++    let s = c.state(&c.root.join("nobin"));
++    assert!(
++        matches!(s, AddonState::Refused(Refusal::ProgramMissing { .. })),
++        "{s:?}"
++    );
++
++    // Red control: a comparison that skips modes calls the mode row current.
++    let p = plugin::paths_with(&mode_case.env()).unwrap();
++    let files = plugin::render_bytes(
++        plugin::Os::HOST,
++        mode_case.bin.to_str().unwrap(),
++        p.data_dir.to_str().unwrap(),
++    );
++    let no_mode = files
++        .iter()
++        .all(|(rel, bytes)| fs::read(mode_case.plugin().join(rel)).ok().as_ref() == Some(bytes));
++    assert!(no_mode, "RED CONTROL did not fire");
++    assert!(matches!(
++        mode_case.render(&mode_case.bin),
++        Err(Refusal::Exists { .. })
++    ));
++    println!("red control fired: a mode-blind comparison calls the mode row current; render_into_with refuses it (Exists)");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_check_states.rs b/apps/desktop/src-tauri/tests/ln_check_states.rs
+new file mode 100644
+index 0000000..17784a1
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_check_states.rs
+@@ -0,0 +1,257 @@
++//! RULING 7: the whole check over injected parts — each part's every state with the others OK,
++//! plus all blocked: `ready` only when all five are OK, each blocked line present, no panic. Then
++//! the start path itself (`start_with`, which `cmd_start_claude` calls): a not-ready check starts
++//! nothing (the stand-in opener never runs, no launch folder appears). Red control inside: a
++//! combiner that ignores the Program part calls the program-blocked row ready.
++#![cfg(unix)]
++mod ln_support;
++
++use std::path::{Path, PathBuf};
++
++use coagent_app::client::ClientError;
++use coagent_app::launch::words::*;
++use coagent_app::launch::{
++    addon_part_of, claude_part_of, combine, program_part, program_state_of, start_with,
++    work_folder_part_of, AddonState, ClaudeCheck, Finding, Part, Program, ProgramState, VersionRun,
++};
++use coagent_app::plugin::launch::{NEWER_TEXT, OLDER_TEXT, TOO_OLD_TEXT};
++use coagent_app::plugin::{Os, Refusal};
++use coagent_app::settings::Settings;
++use ln_support::{same, snapshot, Setup};
++
++fn ok() -> Part {
++    Part {
++        ok: true,
++        lines: vec!["fine".into()],
++    }
++}
++
++fn found() -> Finding {
++    Finding {
++        chosen: Some(Program {
++            run: PathBuf::from("/opt/c/claude"),
++            found_at: PathBuf::from("/h/.local/bin/claude"),
++            script: false,
++            outside_home: true,
++        }),
++        ..Finding::default()
++    }
++}
++
++/// Every state of every part: (part index, part, the line that must show when blocked).
++fn states() -> Vec<(usize, Part, Option<&'static str>)> {
++    let mut v = vec![];
++    let txt = |s: &str| VersionRun::Text(s.to_string());
++    let none = Finding {
++        searched: vec!["/h/.local/bin/claude".into()],
++        ..Finding::default()
++    };
++    for os in [Os::Mac, Os::Windows] {
++        v.push((0, claude_part_of(os, &none, None), Some(NOT_FOUND_TEXT)));
++        v.push((
++            0,
++            claude_part_of(
++                os,
++                &found(),
++                Some(&VersionRun::CannotStart("denied".into())),
++            ),
++            Some("could not be started"),
++        ));
++        v.push((
++            0,
++            claude_part_of(os, &found(), Some(&txt("2.1.333 (Claude Code)"))),
++            None,
++        ));
++        v.push((0, claude_part_of(os, &found(), Some(&txt("2.1.300"))), None));
++        v.push((0, claude_part_of(os, &found(), Some(&txt("2.1.337"))), None));
++    }
++    v.push((
++        0,
++        claude_part_of(Os::Mac, &found(), Some(&txt("2.1.294"))),
++        Some(TOO_OLD_TEXT),
++    ));
++    v.push((
++        0,
++        claude_part_of(Os::Windows, &found(), Some(&txt("2.1.294"))),
++        None,
++    ));
++    v.push((
++        0,
++        claude_part_of(Os::Mac, &found(), Some(&VersionRun::Unreadable("x".into()))),
++        Some(UNREADABLE_MAC_TEXT),
++    ));
++    v.push((
++        0,
++        claude_part_of(
++            Os::Windows,
++            &found(),
++            Some(&VersionRun::Unreadable("x".into())),
++        ),
++        None,
++    ));
++    let d = ln_support::fresh("c");
++    let wf = |r: Result<Option<Settings>, String>| work_folder_part_of(r).0;
++    let ws = |p: PathBuf| {
++        Ok(Some(Settings {
++            workspace: p,
++            exclude: None,
++        }))
++    };
++    v.push((1, wf(Err("bad".into())), Some("could not be read")));
++    v.push((1, wf(Ok(None)), Some(NO_WORK_FOLDER_TEXT)));
++    v.push((1, wf(ws("rel".into())), Some("is not a folder that exists")));
++    v.push((
++        1,
++        wf(ws(d.join("x\ny"))),
++        Some("is not a folder that exists"),
++    ));
++    v.push((
++        1,
++        wf(ws(d.join("missing"))),
++        Some("is not a folder that exists"),
++    ));
++    // ADDENDUM-3 R4: a work folder that is a link to an existing folder is refused, not followed.
++    std::os::unix::fs::symlink(&d, d.join("link")).unwrap();
++    v.push((
++        1,
++        wf(ws(d.join("link"))),
++        Some("is not a folder that exists"),
++    ));
++    v.push((1, wf(ws(d.clone())), None));
++    v.push((2, addon_part_of(&AddonState::Current), None));
++    v.push((
++        2,
++        addon_part_of(&AddonState::Absent),
++        Some(ADDON_ABSENT_TEXT),
++    ));
++    v.push((
++        2,
++        addon_part_of(&AddonState::Differs("x".into())),
++        Some("differs"),
++    ));
++    v.push((
++        2,
++        addon_part_of(&AddonState::Refused(Refusal::NoHome)),
++        Some("no home folder is set"),
++    ));
++    for (r, line) in [
++        (Ok(()), None),
++        (Err(ClientError::NotRunning), Some(PROGRAM_NOT_RUNNING_TEXT)),
++        (
++            Err(ClientError::NoAnswer),
++            Some("did not answer as expected"),
++        ),
++        (
++            Err(ClientError::Unreadable),
++            Some("did not answer as expected"),
++        ),
++        (
++            Err(ClientError::Refused("x".into())),
++            Some("did not answer as expected"),
++        ),
++        (Err(ClientError::NoDataDir), Some("data folder")),
++        (Err(ClientError::NoName), Some("cannot name the connection")),
++    ] {
++        v.push((3, program_part(&program_state_of(r)), line));
++    }
++    v.push((4, ok(), None));
++    v.push((
++        4,
++        Part {
++            ok: false,
++            lines: vec![PLAN_WAITS_TEXT.into()],
++        },
++        Some(PLAN_WAITS_TEXT),
++    ));
++    v
++}
++
++fn run_table(comb: &dyn Fn([Part; 5]) -> ClaudeCheck) -> Result<(), String> {
++    for (i, part, line) in states() {
++        if part.ok != line.is_none() {
++            return Err(format!(
++                "part {i}: ok={} but line {line:?}: {:?}",
++                part.ok, part.lines
++            ));
++        }
++        if let Some(l) = line {
++            if !part.lines.iter().any(|x| x.contains(l)) {
++                return Err(format!("part {i}: no line {l:?} in {:?}", part.lines));
++            }
++        }
++        let mut parts = [ok(), ok(), ok(), ok(), ok()];
++        parts[i] = part.clone();
++        let c = comb(parts);
++        if c.ready != part.ok {
++            return Err(format!("part {i} ok={} gave ready={}", part.ok, c.ready));
++        }
++    }
++    let blocked = || Part {
++        ok: false,
++        lines: vec!["no".into()],
++    };
++    if comb([blocked(), blocked(), blocked(), blocked(), blocked()]).ready
++        || !comb([ok(), ok(), ok(), ok(), ok()]).ready
++    {
++        return Err("all-blocked or all-OK row wrong".into());
++    }
++    Ok(())
++}
++
++fn real([a, b, c, d, e]: [Part; 5]) -> ClaudeCheck {
++    combine(a, b, c, d, e)
++}
++
++#[test]
++fn ln_check_states() {
++    run_table(&real).unwrap();
++    // A WARN shows its line with the button allowed.
++    let p = claude_part_of(Os::Mac, &found(), Some(&VersionRun::Text("2.1.337".into())));
++    assert!(p.ok && p.lines.iter().any(|l| l == NEWER_TEXT));
++    let p = claude_part_of(
++        Os::Windows,
++        &found(),
++        Some(&VersionRun::Text("2.1.330".into())),
++    );
++    assert!(p.ok && p.lines.iter().any(|l| l == OLDER_TEXT));
++
++    // The start path: not ready → nothing started, nothing written.
++    let s = Setup::new("2.1.333 (Claude Code)");
++    let hb = snapshot(&s.home);
++    let e = start_with(
++        &s.ctx(),
++        &ProgramState::Blocked(PROGRAM_NOT_RUNNING_TEXT.into()),
++    )
++    .unwrap_err();
++    assert!(
++        e.starts_with("Not started.") && e.contains(PROGRAM_NOT_RUNNING_TEXT),
++        "{e}"
++    );
++    same(&hb, &snapshot(&s.home)).unwrap();
++    assert!(!s.rec.join("opened").exists());
++    // No work folder chosen (the settings file absent).
++    std::fs::rename(s.coagent.join("settings.json"), s.out.join("settings.json")).unwrap();
++    let hb = snapshot(&s.home);
++    let e = start_with(&s.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains(NO_WORK_FOLDER_TEXT), "{e}");
++    same(&hb, &snapshot(&s.home)).unwrap();
++    // The Mac refuses a Claude Code below the floor.
++    let s = Setup::new("2.1.294 (Claude Code)");
++    let e = start_with(&s.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains(TOO_OLD_TEXT), "{e}");
++    assert!(!s.coagent.join("launch").exists() && !s.rec.join("opened").exists());
++    // And an unreadable version.
++    let s = Setup::new("2.1.x");
++    let e = start_with(&s.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains(UNREADABLE_MAC_TEXT), "{e}");
++    assert!(!Path::new(&s.rec.join("opened")).exists());
++    // The same setup, ready: started.
++    let s = Setup::new("2.1.333 (Claude Code)");
++    assert!(start_with(&s.ctx(), &ProgramState::Answers).is_ok());
++    assert!(s.rec.join("opened").exists());
++
++    // Red control: a combiner that ignores the Program part.
++    let bad = |[a, b, c, _d, e]: [Part; 5]| combine(a, b, c, ok(), e);
++    let e = run_table(&bad).expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_find_mac.rs b/apps/desktop/src-tauri/tests/ln_find_mac.rs
+new file mode 100644
+index 0000000..db8357f
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_find_mac.rs
+@@ -0,0 +1,159 @@
++//! RULING 1 (and the coordinator's point 2): the Mac finder's four places, in order, over a
++//! scratch `HOME` and two scratch system places. Red control inside: the list with places 1 and 2
++//! swapped is reported by the pin.
++#![cfg(unix)]
++mod ln_support;
++
++use std::fs;
++use std::os::unix::fs::symlink;
++use std::path::{Path, PathBuf};
++
++use coagent_app::launch::find_mac::{find_mac_in, places, MAC_PLACES, MAC_SYSTEM_PLACES};
++use ln_support::write_mode;
++
++const PIN: [&str; 4] = [
++    "~/.local/bin/claude",
++    "/opt/homebrew/bin/claude",
++    "/usr/local/bin/claude",
++    "~/.claude/local/claude",
++];
++
++fn pin(list: &[&str; 4]) -> Result<(), String> {
++    if list != &PIN {
++        return Err(format!("the place list is {list:?}, want {PIN:?}"));
++    }
++    Ok(())
++}
++
++struct World {
++    home: PathBuf,
++    sys: [PathBuf; 2],
++    store: PathBuf,
++}
++
++fn world() -> World {
++    let d = ln_support::fresh("m");
++    let home = d.join("home");
++    fs::create_dir(&home).unwrap();
++    let store = d.join("store");
++    fs::create_dir(&store).unwrap();
++    World {
++        sys: [d.join("sys1/claude"), d.join("sys2/claude")],
++        home,
++        store,
++    }
++}
++
++fn prog(p: &Path, mode: u32) {
++    write_mode(p, b"#!/bin/sh\necho 2.1.333\n", mode);
++}
++
++fn link(target: &Path, at: &Path) {
++    fs::create_dir_all(at.parent().unwrap()).unwrap();
++    symlink(target, at).unwrap();
++}
++
++#[test]
++fn ln_find_mac() {
++    pin(&MAC_PLACES).unwrap();
++    assert_eq!(MAC_SYSTEM_PLACES, [PIN[1], PIN[2]]);
++    let e = pin(&[PIN[1], PIN[0], PIN[2], PIN[3]]).expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++
++    // The four places for a home, in order.
++    let w = world();
++    assert_eq!(
++        places(&w.home, &w.sys),
++        vec![
++            w.home.join(".local/bin/claude"),
++            w.sys[0].clone(),
++            w.sys[1].clone(),
++            w.home.join(".claude/local/claude"),
++        ]
++    );
++
++    // Row: nothing anywhere.
++    let f = find_mac_in(&w.home, &w.sys);
++    assert!(f.chosen.is_none() && f.refused.is_empty() && f.also.is_empty());
++    assert_eq!(f.searched.len(), 4);
++
++    // Row: nothing usable — a folder, a non-executable file, a group-writable file, a dangling link.
++    let w = world();
++    fs::create_dir_all(w.home.join(".local/bin/claude")).unwrap();
++    prog(&w.sys[0], 0o600);
++    prog(&w.sys[1], 0o770);
++    link(&w.store.join("gone"), &w.home.join(".claude/local/claude"));
++    let f = find_mac_in(&w.home, &w.sys);
++    assert!(f.chosen.is_none());
++    let r = f.refused.join("\n");
++    assert_eq!(f.refused.len(), 4, "{r}");
++    assert!(f.refused[0].ends_with("not a regular file"), "{r}");
++    assert!(f.refused[1].ends_with("not executable by you"), "{r}");
++    assert!(f.refused[2].ends_with("writable by other users"), "{r}");
++    assert!(
++        f.refused[3].ends_with("a link to something that does not exist"),
++        "{r}"
++    );
++
++    // Row: exactly one (a link, as Claude Code's own installer makes): the canonical target.
++    let w = world();
++    prog(&w.home.join(".local/share/claude/versions/2.1.337"), 0o755);
++    link(
++        &w.home.join(".local/share/claude/versions/2.1.337"),
++        &w.home.join(".local/bin/claude"),
++    );
++    let f = find_mac_in(&w.home, &w.sys);
++    let c = f.chosen.unwrap();
++    assert_eq!(c.found_at, w.home.join(".local/bin/claude"));
++    assert_eq!(
++        c.run,
++        fs::canonicalize(w.home.join(".local/share/claude/versions/2.1.337")).unwrap()
++    );
++    assert!(c.script && !c.outside_home);
++    assert!(f.also.is_empty());
++
++    // Row: two usable places → the first; the other listed, not used.
++    let w = world();
++    prog(&w.sys[0], 0o755);
++    prog(&w.home.join(".claude/local/claude"), 0o700);
++    let f = find_mac_in(&w.home, &w.sys);
++    assert_eq!(f.chosen.as_ref().unwrap().found_at, w.sys[0]);
++    assert!(f.chosen.as_ref().unwrap().outside_home);
++    assert_eq!(f.also.len(), 1);
++    assert!(
++        f.also[0].starts_with("Also found (not used): "),
++        "{:?}",
++        f.also
++    );
++    assert!(f.also[0].contains(".claude/local/claude"));
++
++    // Row: two places, one target → once, the other as the same program.
++    let w = world();
++    prog(&w.store.join("claude-bin"), 0o755);
++    link(
++        &w.store.join("claude-bin"),
++        &w.home.join(".local/bin/claude"),
++    );
++    link(&w.store.join("claude-bin"), &w.sys[1]);
++    let f = find_mac_in(&w.home, &w.sys);
++    assert_eq!(
++        f.chosen.as_ref().unwrap().found_at,
++        w.home.join(".local/bin/claude")
++    );
++    assert_eq!(f.also.len(), 1);
++    assert!(
++        f.also[0].starts_with("Also found (same program): "),
++        "{:?}",
++        f.also
++    );
++
++    // Row: a link that leaves the home folder: taken, and marked.
++    let c = f.chosen.unwrap();
++    assert!(c.outside_home, "the store is outside the scratch home");
++
++    // Row: a `#!` script (npm's cli.js shape) is accepted; a plain program is not a script.
++    let w = world();
++    write_mode(&w.sys[1], b"\xcf\xfa\xed\xfe binary", 0o755);
++    let f = find_mac_in(&w.home, &w.sys);
++    assert!(!f.chosen.unwrap().script);
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_find_pc.rs b/apps/desktop/src-tauri/tests/ln_find_pc.rs
+new file mode 100644
+index 0000000..c85f7d8
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_find_pc.rs
+@@ -0,0 +1,231 @@
++//! RULING 2: the PC finder over a `Path` text and a probe (a map), so it runs on the Mac. Rows:
++//! the PC of WO-15 (npm's launcher first, the Claude desktop app's older copy later), one folder
++//! holding both, WO-16's launcher exactly (CRLF and LF), WO-17's two red shapes, bad `<rel>`s, bad
++//! targets, skipped `Path` entries, search 2. Red control inside: a reader loosened to accept one
++//! extra line takes the WO-17 "one more line" launcher, which the real reader refuses.
++mod ln_support;
++
++use std::collections::BTreeMap;
++
++use coagent_app::launch::find_pc::{find_pc_in, path_folders, Probe};
++use coagent_app::launch::shim::{read_shim, HEADER};
++
++const NPM: &str = "C:\\Users\\Ab\\AppData\\Roaming\\npm";
++const DESKTOP: &str = "C:\\Users\\Ab\\AppData\\Roaming\\Claude\\claude-code\\2.1.76";
++const BIN_EXE: &str =
++    "C:\\Users\\Ab\\AppData\\Roaming\\npm\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe";
++const PROGRAM_LINE: &str =
++    "\"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe\"   %*";
++
++fn shim_text(program_line: &str, crlf: bool) -> Vec<u8> {
++    let nl = if crlf { "\r\n" } else { "\n" };
++    let mut s = String::new();
++    for l in HEADER {
++        s.push_str(l);
++        s.push_str(nl);
++    }
++    s.push_str(program_line);
++    s.push_str(nl);
++    s.into_bytes()
++}
++
++fn exe() -> Probe {
++    Probe::File {
++        reparse: false,
++        text: None,
++    }
++}
++
++fn cmd(t: Vec<u8>) -> Probe {
++    Probe::File {
++        reparse: false,
++        text: Some(t),
++    }
++}
++
++/// A probe over a map; anything not in it is missing. Paths compared without letter case.
++fn probe_of(m: BTreeMap<String, Probe>) -> impl Fn(&str) -> Probe {
++    move |p: &str| {
++        m.iter()
++            .find(|(k, _)| k.eq_ignore_ascii_case(p))
++            .map(|(_, v)| v.clone())
++            .unwrap_or(Probe::Missing)
++    }
++}
++
++fn wo15() -> BTreeMap<String, Probe> {
++    let mut m = BTreeMap::new();
++    m.insert(
++        format!("{NPM}\\claude.cmd"),
++        cmd(shim_text(PROGRAM_LINE, true)),
++    );
++    // `claude` (extensionless) and `claude.ps1` are there too; the finder never asks for them.
++    m.insert(format!("{NPM}\\claude"), exe());
++    m.insert(format!("{NPM}\\claude.ps1"), exe());
++    m.insert(BIN_EXE.to_string(), exe());
++    m.insert(format!("{DESKTOP}\\claude.exe"), exe());
++    m
++}
++
++const WO15_PATH: &str = "C:\\Windows\\system32;C:\\Users\\Ab\\AppData\\Roaming\\npm;C:\\Users\\Ab\\AppData\\Roaming\\Claude\\claude-code\\2.1.76";
++
++#[test]
++fn ln_find_pc() {
++    // WO-15's PC: npm's launcher resolved to its bin\claude.exe; the desktop app's copy listed.
++    let f = find_pc_in(Some(WO15_PATH), Some("C:\\Users\\Ab"), &probe_of(wo15()));
++    let c = f.chosen.as_ref().unwrap();
++    assert_eq!(c.run.to_str().unwrap(), BIN_EXE);
++    assert_eq!(c.found_at.to_str().unwrap(), format!("{NPM}\\claude.cmd"));
++    assert_eq!(
++        f.also,
++        vec![format!("Also found (not used): {DESKTOP}\\claude.exe")]
++    );
++    assert!(f.refused.is_empty(), "{:?}", f.refused);
++    assert_eq!(f.searched.len(), 3, "search 2 not used: {:?}", f.searched);
++
++    // The same with LF line ends.
++    let mut m = wo15();
++    m.insert(
++        format!("{NPM}\\claude.cmd"),
++        cmd(shim_text(PROGRAM_LINE, false)),
++    );
++    let f = find_pc_in(Some(WO15_PATH), None, &probe_of(m));
++    assert_eq!(f.chosen.unwrap().run.to_str().unwrap(), BIN_EXE);
++
++    // `.exe` and `.cmd` in one folder: the `.exe`; the `.cmd` also found.
++    let mut m = wo15();
++    m.insert(format!("{NPM}\\claude.exe"), exe());
++    let f = find_pc_in(Some(WO15_PATH), None, &probe_of(m));
++    assert_eq!(
++        f.chosen.unwrap().run.to_str().unwrap(),
++        format!("{NPM}\\claude.exe")
++    );
++    assert!(f.also[0].contains("claude.cmd"), "{:?}", f.also);
++
++    // WO-17's red shapes and the bad `<rel>`s: refused, the search goes on (to the desktop copy).
++    let one_more = {
++        let mut t = shim_text(PROGRAM_LINE, true);
++        let extra = b"IF EXIST \"%dp0%\\node.exe\" ( \"%dp0%\\node.exe\" )\r\n";
++        let at = t.len() - PROGRAM_LINE.len() - 2;
++        t.splice(at..at, extra.iter().copied());
++        t
++    };
++    let shapes: Vec<(&str, Vec<u8>)> = vec![
++        (
++            "node.exe with cli.js",
++            shim_text(
++                "\"%dp0%\\node.exe\" \"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\cli.js\" %*",
++                true,
++            ),
++        ),
++        ("one more line", one_more.clone()),
++        ("..", shim_text("\"%dp0%\\..\\x\\claude.exe\" %*", true)),
++        ("%", shim_text("\"%dp0%\\%X%\\claude.exe\" %*", true)),
++        ("absolute", shim_text("\"%dp0%\\C:\\x\\claude.exe\" %*", true)),
++        ("not .exe", shim_text("\"%dp0%\\bin\\claude.bat\" %*", true)),
++        ("leading backslash", shim_text("\"%dp0%\\\\bin\\claude.exe\" %*", true)),
++        ("no %*", shim_text("\"%dp0%\\bin\\claude.exe\"", true)),
++        ("too large", {
++            let mut t = shim_text(PROGRAM_LINE, true);
++            t.splice(0..0, std::iter::repeat_n(b'\n', 4096));
++            t
++        }),
++    ];
++    for (what, text) in shapes {
++        let mut m = wo15();
++        m.insert(format!("{NPM}\\claude.cmd"), cmd(text));
++        let f = find_pc_in(Some(WO15_PATH), None, &probe_of(m));
++        assert_eq!(
++            f.chosen.as_ref().unwrap().run.to_str().unwrap(),
++            format!("{DESKTOP}\\claude.exe"),
++            "{what}"
++        );
++        assert_eq!(f.refused.len(), 1, "{what}: {:?}", f.refused);
++        assert!(
++            f.refused[0].contains("a launcher CoAgent cannot read"),
++            "{what}: {:?}",
++            f.refused
++        );
++    }
++
++    // The target missing, a reparse point, a folder: refused.
++    for (what, target) in [
++        ("missing", None),
++        (
++            "reparse point",
++            Some(Probe::File {
++                reparse: true,
++                text: None,
++            }),
++        ),
++        ("folder", Some(Probe::Folder)),
++    ] {
++        let mut m = wo15();
++        m.remove(BIN_EXE);
++        if let Some(t) = target {
++            m.insert(BIN_EXE.to_string(), t);
++        }
++        let f = find_pc_in(Some(WO15_PATH), None, &probe_of(m));
++        assert_eq!(
++            f.chosen.unwrap().run.to_str().unwrap(),
++            format!("{DESKTOP}\\claude.exe"),
++            "{what}"
++        );
++        assert!(
++            f.refused[0].contains("the program it names"),
++            "{what}: {:?}",
++            f.refused
++        );
++    }
++
++    // Path entries: empty, quoted, relative, holding %VAR% → skipped / unquoted.
++    assert_eq!(
++        path_folders(";\"C:\\Q d\";rel\\dir;%APPDATA%\\npm;C:\\ok\\;;\\\\srv\\x"),
++        vec!["C:\\Q d".to_string(), "C:\\ok\\".to_string()]
++    );
++    let mut m = BTreeMap::new();
++    m.insert("C:\\Q d\\claude.exe".to_string(), exe());
++    let f = find_pc_in(Some("\"C:\\Q d\""), None, &probe_of(m));
++    assert_eq!(
++        f.chosen.unwrap().run.to_str().unwrap(),
++        "C:\\Q d\\claude.exe"
++    );
++
++    // Nothing on Path → search 2 in its order: .local\bin\claude.exe before npm\claude.cmd.
++    let mut m = wo15();
++    m.insert("C:\\Users\\Ab\\.local\\bin\\claude.exe".into(), exe());
++    let f = find_pc_in(Some("C:\\Windows"), Some("C:\\Users\\Ab"), &probe_of(m));
++    assert_eq!(
++        f.chosen.as_ref().unwrap().run.to_str().unwrap(),
++        "C:\\Users\\Ab\\.local\\bin\\claude.exe"
++    );
++    assert!(f.also[0].contains("npm\\claude.cmd"), "{:?}", f.also);
++    let f = find_pc_in(None, Some("C:\\Users\\Ab"), &probe_of(wo15()));
++    assert_eq!(f.chosen.unwrap().run.to_str().unwrap(), BIN_EXE);
++
++    // Nothing anywhere: not found, the places listed.
++    let f = find_pc_in(
++        Some("C:\\Windows"),
++        Some("C:\\Users\\Ab"),
++        &probe_of(BTreeMap::new()),
++    );
++    assert!(f.chosen.is_none());
++    assert_eq!(
++        f.searched,
++        vec![
++            "C:\\Windows".to_string(),
++            "C:\\Users\\Ab\\.local\\bin\\claude.exe".into(),
++            "C:\\Users\\Ab\\AppData\\Roaming\\npm\\claude.cmd".into()
++        ]
++    );
++
++    // Red control: a reader loosened to accept one extra line.
++    let loose = |b: &[u8]| -> bool {
++        let t = String::from_utf8_lossy(b);
++        let lines: Vec<&str> = t.lines().filter(|l| !l.is_empty()).collect();
++        lines.len() <= HEADER.len() + 2 && lines.last().is_some_and(|l| l.contains("%*"))
++    };
++    assert!(read_shim(&one_more).is_err());
++    assert!(loose(&one_more), "RED CONTROL did not fire");
++    println!("red control fired: a reader accepting one extra line took WO-17's 'one more line' launcher; read_shim refuses it");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_mac_script.rs b/apps/desktop/src-tauri/tests/ln_mac_script.rs
+new file mode 100644
+index 0000000..38d4f74
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_mac_script.rs
+@@ -0,0 +1,250 @@
++//! RULING 3 (Mac): the launch file's exact bytes for a closed set of work folders, then each file
++//! RUN with `/bin/sh <file>` against a stand-in `claude` that records its working folder and its
++//! arguments: the folder byte for byte, the arguments exactly PLUGIN-RENDER's list. ADDENDUM-1 B1:
++//! run in a parent environment holding `CLAUDE_CONFIG_DIR`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`
++//! and three made-up `ANTHROPIC_` names (one value with spaces and a quote, one with a newline
++//! that spells another `ANTHROPIC_` record, one with `$(...)` and backquotes), plus other
++//! variables whose values try to become commands: the stand-in's own printed environment (`env
++//! -0`) holds none of the removed names, every other variable arrives with its value unchanged,
++//! and no planted command ran. Red controls inside: a file made with a quoting that does not
++//! rewrite `'` fails the `'` row; a file whose `exec` line drops the run-time `-u` list lets the
++//! made-up `ANTHROPIC_` names through.
++#![cfg(unix)]
++mod ln_support;
++
++use std::ffi::{OsStr, OsString};
++use std::fs;
++use std::os::unix::ffi::{OsStrExt, OsStringExt};
++use std::path::{Path, PathBuf};
++use std::process::Command;
++
++use coagent_app::launch::plan::{mac_script, MAC_REMOVE};
++use coagent_app::plugin::launch::{launch_args, LaunchOptions};
++use coagent_app::plugin::Os;
++
++/// The test's own copy of the expected file (not the lane's function).
++fn expected(claude: &Path, plugin: &Path, work: &Path) -> Vec<u8> {
++    let q = |b: &[u8]| {
++        let mut o = vec![b'\''];
++        for &c in b {
++            if c == b'\'' {
++                o.extend_from_slice(b"'\\''");
++            } else {
++                o.push(c);
++            }
++        }
++        o.push(b'\'');
++        o
++    };
++    let mut s = b"#!/bin/sh\n# Written by CoAgent for \"Start Claude with CoAgent\"; rewritten at every start.\ncd -- ".to_vec();
++    s.extend(q(work.as_os_str().as_bytes()));
++    s.extend_from_slice(b" || exit 1\n");
++    s.extend_from_slice(REMOVE.as_bytes());
++    s.extend(q(claude.as_os_str().as_bytes()));
++    s.extend_from_slice(b" '--plugin-dir' ");
++    s.extend(q(plugin.as_os_str().as_bytes()));
++    s.push(b'\n');
++    s
++}
++
++/// The test's own copy of the removal part (ADDENDUM-1 B1), checked equal to the lane's constant.
++const REMOVE: &str = "# Claude Code gets this shell's variables except CLAUDE_CONFIG_DIR, CLAUDECODE,
++# CLAUDE_CODE_ENTRYPOINT and every ANTHROPIC_* variable. No name or value is run.
++set -f
++IFS='
++'
++set --
++for n in $(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p'); do
++  set -- \"$@\" -u \"$n\"
++done
++exec /usr/bin/env -u CLAUDE_CONFIG_DIR -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \"$@\" ";
++
++const REMOVED: [&str; 6] = [
++    "CLAUDE_CONFIG_DIR",
++    "CLAUDECODE",
++    "CLAUDE_CODE_ENTRYPOINT",
++    "ANTHROPIC_MADE_UP_ONE",
++    "ANTHROPIC_made_up_two",
++    "ANTHROPIC_3",
++];
++
++/// Variables that must arrive unchanged (the owner's shell reaches the window, ADDENDUM-1 B1).
++fn kept(planted: &Path) -> Vec<(String, String)> {
++    let p = planted.display();
++    vec![
++        ("SOMETHING_ELSE".into(), "x".into()),
++        ("TRY_SUBST".into(), format!("$(touch '{p}')")),
++        ("TRY_BACKQ".into(), format!("`touch '{p}'`")),
++        (
++            "TRY_LINE".into(),
++            format!("a\nANTHROPIC_SMUGGLED=1\n$(touch '{p}')"),
++        ),
++        ("TRY_SEMI".into(), format!("x; touch '{p}' #")),
++        ("NOT_ANTHROPIC_X".into(), "kept".into()),
++    ]
++}
++
++fn names() -> Vec<OsString> {
++    let mut v: Vec<OsString> = [
++        "plain",
++        "a b",
++        "it's",
++        "q\"q",
++        "$HOME",
++        "b`t`",
++        "back\\slash",
++        "bang!",
++        "star*",
++        "semi;colon",
++        "pi|pe",
++        "amp&",
++        "-lead",
++        "caf\u{e9}",
++        "cafe\u{301}",
++        "\u{1f600}",
++    ]
++    .iter()
++    .map(OsString::from)
++    .collect();
++    v.push(OsString::from("n".repeat(200)));
++    v
++}
++
++fn run(file: &Path, rec: &Path, planted: &Path) -> std::process::Output {
++    let _ = fs::remove_file(rec.join("args"));
++    let p = planted.display();
++    let mut c = Command::new("/bin/sh");
++    c.arg(file)
++        .env_clear()
++        .env("PATH", "/usr/bin:/bin")
++        .env("HOME", "/nonexistent-home")
++        .env("CLAUDE_CONFIG_DIR", "/elsewhere/cfg")
++        .env("CLAUDECODE", "1")
++        .env("CLAUDE_CODE_ENTRYPOINT", "cli")
++        .env("ANTHROPIC_MADE_UP_ONE", "two words and a \" quote ' too")
++        .env(
++            "ANTHROPIC_made_up_two",
++            format!("v\nANTHROPIC_FAKE=$(touch '{p}')\n-u PATH"),
++        )
++        .env("ANTHROPIC_3", format!("$(touch '{p}') `touch '{p}'` *"));
++    for (k, v) in kept(planted) {
++        c.env(k, v);
++    }
++    c.output().unwrap()
++}
++
++/// The B1 check on one run: no removed name, every kept one unchanged, nothing planted.
++fn env_ok(rec: &Path, planted: &Path) -> Result<(), String> {
++    let seen = ln_support::recorded_env(rec);
++    for bad in REMOVED {
++        if seen.iter().any(|(k, _)| k == bad) {
++            return Err(format!("{bad} reached the window"));
++        }
++    }
++    if seen.iter().any(|(k, _)| k.starts_with("ANTHROPIC_")) {
++        return Err(format!("an ANTHROPIC_ name reached the window: {seen:?}"));
++    }
++    for (k, v) in kept(planted) {
++        if !seen.contains(&(k.clone(), v.clone())) {
++            return Err(format!("{k} did not arrive unchanged"));
++        }
++    }
++    for k in ["PATH", "HOME"] {
++        if !seen.iter().any(|(n, _)| n == k) {
++            return Err(format!("{k} did not arrive"));
++        }
++    }
++    if planted.exists() {
++        return Err("a value was run as a command".into());
++    }
++    Ok(())
++}
++
++#[test]
++fn ln_mac_script() {
++    let d = ln_support::fresh("q");
++    let rec = d.join("rec");
++    fs::create_dir(&rec).unwrap();
++    let claude = d.join("bin dir/claude 'x'");
++    ln_support::standin_claude(&claude, "2.1.333 (Claude Code)", &rec);
++    let plugin = PathBuf::from("/x/Library/Application Support/CoAgent/plugin");
++    let want_args: Vec<Vec<u8>> = launch_args(Os::Mac, &plugin, &LaunchOptions::default())
++        .into_iter()
++        .map(OsStringExt::into_vec)
++        .collect();
++    assert_eq!(
++        want_args,
++        vec![
++            b"--plugin-dir".to_vec(),
++            plugin.as_os_str().as_bytes().to_vec()
++        ]
++    );
++    assert_eq!(MAC_REMOVE, REMOVE);
++    let planted = d.join("planted");
++    let mut quote_row: Option<(PathBuf, Vec<u8>)> = None;
++    // Each row in its own parent: APFS treats the NFC and NFD spellings of one name as the same name.
++    for (i, n) in names().into_iter().enumerate() {
++        let work = d.join(format!("w{i}")).join(&n);
++        fs::create_dir_all(&work).unwrap();
++        let bytes = mac_script(&claude, &plugin, &work).unwrap();
++        assert_eq!(
++            bytes,
++            expected(&claude, &plugin, &work),
++            "{}",
++            work.display()
++        );
++        let file = d.join("start.command");
++        fs::write(&file, &bytes).unwrap();
++        let o = run(&file, &rec, &planted);
++        assert!(
++            o.status.success(),
++            "{}: {}",
++            work.display(),
++            String::from_utf8_lossy(&o.stderr)
++        );
++        let (pwd, args) = ln_support::recorded(&rec);
++        assert_eq!(pwd, work.as_os_str().as_bytes(), "{}", work.display());
++        assert_eq!(args, want_args, "{}", work.display());
++        env_ok(&rec, &planted).unwrap();
++        if n == OsStr::new("it's") {
++            quote_row = Some((work.clone(), bytes.clone()));
++        }
++    }
++    // A control character in the work folder is refused before anything is written.
++    for bad in ["l\nf", "t\tb", "d\u{7f}l"] {
++        let e = mac_script(&claude, &plugin, &d.join(bad)).unwrap_err();
++        assert!(e.contains("control character"), "{e}");
++    }
++    // A program path holding '=' is refused (env would read it as a variable).
++    assert!(mac_script(&d.join("a=b/claude"), &plugin, &d).is_err());
++
++    // Red control: a quoting that does not rewrite ' (what such a function writes for "it's").
++    let (work, bytes) = quote_row.unwrap();
++    let text = String::from_utf8(bytes).unwrap();
++    let good = format!("'{}'", work.to_str().unwrap().replace('\'', "'\\''"));
++    let naive = format!("'{}'", work.to_str().unwrap());
++    let broken = text.replace(&good, &naive);
++    assert_ne!(broken, text);
++    let file = d.join("broken.command");
++    fs::write(&file, broken).unwrap();
++    let o = run(&file, &rec, &planted);
++    let landed =
++        rec.join("args").exists() && ln_support::recorded(&rec).0 == work.as_os_str().as_bytes();
++    assert!(!(o.status.success() && landed), "RED CONTROL did not fire");
++    println!(
++        "red control fired: the unescaped ' row did not reach its folder (exit {:?}, stderr {:?})",
++        o.status.code(),
++        String::from_utf8_lossy(&o.stderr).lines().next()
++    );
++
++    // Red control 2: the exec line without the run-time `-u` list (`"$@"` dropped).
++    let work = d.join("w0").join("plain");
++    let text = String::from_utf8(mac_script(&claude, &plugin, &work).unwrap()).unwrap();
++    let dropped = text.replace("CLAUDE_CODE_ENTRYPOINT \"$@\" ", "CLAUDE_CODE_ENTRYPOINT ");
++    assert_ne!(dropped, text);
++    let file = d.join("dropped.command");
++    fs::write(&file, dropped).unwrap();
++    assert!(run(&file, &rec, &planted).status.success());
++    let e = env_ok(&rec, &planted).expect_err("RED CONTROL 2 did not fire");
++    println!("red control 2 fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs b/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs
+new file mode 100644
+index 0000000..8128ac5
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs
+@@ -0,0 +1,235 @@
++//! The Mac start end to end, with the opener replaced by a scratch stand-in `fake-open` (which
++//! checks it got exactly `-b com.apple.Terminal <file>` and runs `/bin/sh <file>`, as Terminal's
++//! window does) and `claude` a stand-in that records. Checked: the launch folder and file (modes,
++//! bytes, no `.new` left), the ONLY new paths under the scratch `HOME`, every byte of the seeded
++//! `~/.claude/`, `~/.claude.json` and `CLAUDE_CONFIG_DIR` unchanged (the owner's 12:02:50 ruling as
++//! a test), a file on disk that differs is rewritten and a link in its place refused, a symlinked
++//! launch folder and a `CLAUDE_CONFIG_DIR` equal to the CoAgent folder refused with the tree
++//! unchanged, and the production path names `MAC_OPENER`. ADDENDUM-1 A1/B3: a link at `.new` is
++//! refused and kept, a stale regular `.new` is removed and the start runs, a folder at `.new` is
++//! refused with nothing removed. Red controls inside: the confinement checker fed a tree with a
++//! file planted under `.claude` reports it; a create-plus-truncate open (the old way) writes
++//! through the `.new` link to the outside.
++#![cfg(unix)]
++mod ln_support;
++
++use std::fs;
++use std::os::unix::fs::{symlink, PermissionsExt};
++use std::path::Path;
++
++use coagent_app::launch::plan::{mac_script, MAC_OPENER};
++use coagent_app::launch::{start_with, ProgramState};
++use coagent_app::plugin::launch::{launch_args, LaunchOptions};
++use coagent_app::plugin::Os;
++use ln_support::{new_paths, same, snapshot, Setup};
++
++fn mode(p: &Path) -> u32 {
++    fs::symlink_metadata(p).unwrap().permissions().mode() & 0o777
++}
++
++#[test]
++fn ln_mac_start_standin() {
++    let s = Setup::new("2.1.333 (Claude Code)");
++    let launch = s.coagent.join("launch");
++    let file = launch.join("start-claude.command");
++    let home_before = snapshot(&s.home);
++    let cfg_before = snapshot(&s.config_dir);
++
++    let r = start_with(&s.ctx(), &ProgramState::Answers);
++    let msg = r.unwrap();
++    assert!(
++        msg.starts_with("A Terminal window was opened for "),
++        "{msg}"
++    );
++
++    // The opener ran with the file; the window's claude ran in the work folder with the list.
++    assert_eq!(
++        fs::read(s.rec.join("opened")).unwrap(),
++        file.as_os_str().as_encoded_bytes()
++    );
++    let (pwd, args) = ln_support::recorded(&s.rec);
++    assert_eq!(pwd, s.work.as_os_str().as_encoded_bytes());
++    let plugin = s.coagent.join("plugin");
++    let want: Vec<Vec<u8>> = launch_args(Os::Mac, &plugin, &LaunchOptions::default())
++        .iter()
++        .map(|a| a.as_encoded_bytes().to_vec())
++        .collect();
++    assert_eq!(args, want);
++    let seen = ln_support::recorded_env_names(&s.rec);
++    assert!(!seen.iter().any(|n| n == "CLAUDE_CONFIG_DIR"), "{seen:?}");
++    assert!(
++        !seen.iter().any(|n| n.starts_with("ANTHROPIC_")),
++        "{seen:?}"
++    );
++
++    // The launch folder and file.
++    assert_eq!(mode(&launch), 0o700);
++    assert_eq!(mode(&file), 0o700);
++    let canon = fs::canonicalize(s.home.join(".local/bin/claude")).unwrap();
++    assert_eq!(
++        fs::read(&file).unwrap(),
++        mac_script(&canon, &plugin, &s.work).unwrap()
++    );
++    assert!(!launch.join("start-claude.command.new").exists());
++
++    // Only the launch folder and its file are new under HOME; the Claude Code folders unchanged.
++    let home_after = snapshot(&s.home);
++    let rel = |p: &Path| {
++        p.strip_prefix(&s.home)
++            .unwrap()
++            .to_string_lossy()
++            .into_owned()
++    };
++    assert_eq!(
++        new_paths(&home_before, &home_after),
++        vec![rel(&launch), rel(&file)]
++    );
++    let claude_only = |snap: &ln_support::Snapshot| {
++        snap.iter()
++            .filter(|(k, _)| k.starts_with(".claude"))
++            .map(|(k, v)| (k.clone(), v.clone()))
++            .collect::<ln_support::Snapshot>()
++    };
++    same(&claude_only(&home_before), &claude_only(&home_after)).unwrap();
++    same(&cfg_before, &snapshot(&s.config_dir)).unwrap();
++
++    // A second start with the file as written: kept (same bytes, same mode).
++    let ino = |p: &Path| std::os::unix::fs::MetadataExt::ino(&fs::metadata(p).unwrap());
++    let i1 = ino(&file);
++    start_with(&s.ctx(), &ProgramState::Answers).unwrap();
++    assert_eq!(ino(&file), i1, "an identical file is left as it is");
++    // A file that differs (as a checked agent might leave it) is rewritten before Terminal runs it.
++    fs::write(&file, b"#!/bin/sh\necho planted\n").unwrap();
++    start_with(&s.ctx(), &ProgramState::Answers).unwrap();
++    assert_eq!(
++        fs::read(&file).unwrap(),
++        mac_script(&canon, &plugin, &s.work).unwrap()
++    );
++    // Mode drift alone is rewritten too.
++    fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
++    start_with(&s.ctx(), &ProgramState::Answers).unwrap();
++    assert_eq!(mode(&file), 0o700);
++
++    // A link in the file's place: refused, nothing changed.
++    let s2 = Setup::new("2.1.333 (Claude Code)");
++    let l2 = s2.coagent.join("launch");
++    fs::create_dir(&l2).unwrap();
++    fs::write(s2.out.join("elsewhere"), b"x").unwrap();
++    symlink(s2.out.join("elsewhere"), l2.join("start-claude.command")).unwrap();
++    let before = snapshot(&s2.out);
++    let hb = snapshot(&s2.home);
++    let e = start_with(&s2.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains("link"), "{e}");
++    same(&hb, &snapshot(&s2.home)).unwrap();
++    same(&before, &snapshot(&s2.out)).unwrap();
++    assert!(!s2.rec.join("opened").exists());
++
++    // A link at `.new`: refused.
++    let s3 = Setup::new("2.1.333 (Claude Code)");
++    let l3 = s3.coagent.join("launch");
++    fs::create_dir(&l3).unwrap();
++    symlink(s3.out.join("target"), l3.join("start-claude.command.new")).unwrap();
++    let hb = snapshot(&s3.home);
++    let e = start_with(&s3.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains("link") && e.contains("removes nothing"), "{e}");
++    same(&hb, &snapshot(&s3.home)).unwrap();
++    assert!(!s3.out.join("target").exists());
++    assert!(fs::symlink_metadata(l3.join("start-claude.command.new"))
++        .unwrap()
++        .file_type()
++        .is_symlink());
++    // Red control (ADDENDUM-1 A1): the old create-plus-truncate open follows that same link and
++    // the write lands outside the launch folder; the lane's exclusive creation (above) does not.
++    {
++        use std::io::Write;
++        let mut f = fs::OpenOptions::new()
++            .write(true)
++            .create(true)
++            .truncate(true)
++            .open(l3.join("start-claude.command.new"))
++            .unwrap();
++        f.write_all(b"x").unwrap();
++    }
++    assert!(
++        s3.out.join("target").exists(),
++        "RED CONTROL (A1) did not fire"
++    );
++    println!("red control (A1) fired: create+truncate wrote through the .new link to the outside");
++
++    // ADDENDUM-1 B3: a stale REGULAR `.new` (a crash's left-over) is removed, then the start runs.
++    let s6 = Setup::new("2.1.333 (Claude Code)");
++    let l6 = s6.coagent.join("launch");
++    fs::create_dir(&l6).unwrap();
++    fs::set_permissions(&l6, fs::Permissions::from_mode(0o700)).unwrap();
++    fs::write(l6.join("start-claude.command.new"), b"half a file").unwrap();
++    start_with(&s6.ctx(), &ProgramState::Answers).unwrap();
++    assert!(!l6.join("start-claude.command.new").exists());
++    assert!(s6.rec.join("opened").exists());
++
++    // ADDENDUM-1 B3: a FOLDER at `.new`: refused with a plain message, nothing removed.
++    let s7 = Setup::new("2.1.333 (Claude Code)");
++    let l7 = s7.coagent.join("launch");
++    fs::create_dir_all(l7.join("start-claude.command.new")).unwrap();
++    fs::write(l7.join("start-claude.command.new/keep"), b"k").unwrap();
++    let hb = snapshot(&s7.home);
++    let e = start_with(&s7.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains("removes nothing"), "{e}");
++    same(&hb, &snapshot(&s7.home)).unwrap();
++    assert!(!s7.rec.join("opened").exists());
++
++    // A symlinked launch folder: refused, the tree unchanged.
++    let s4 = Setup::new("2.1.333 (Claude Code)");
++    let real = s4.out.join("real-launch");
++    fs::create_dir(&real).unwrap();
++    symlink(&real, s4.coagent.join("launch")).unwrap();
++    let hb = snapshot(&s4.home);
++    let ob = snapshot(&s4.out);
++    let e = start_with(&s4.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains("link"), "{e}");
++    same(&hb, &snapshot(&s4.home)).unwrap();
++    same(&ob, &snapshot(&s4.out)).unwrap();
++
++    // CLAUDE_CONFIG_DIR equal to the CoAgent folder: refused, the tree unchanged.
++    let mut s5 = Setup::new("2.1.333 (Claude Code)");
++    s5.config_dir = s5.coagent.clone();
++    let hb = snapshot(&s5.home);
++    let e = start_with(&s5.ctx(), &ProgramState::Answers).unwrap_err();
++    assert!(e.contains("Claude Code settings or sign-in folder"), "{e}");
++    same(&hb, &snapshot(&s5.home)).unwrap();
++
++    // The production path names MAC_OPENER; `fake-open` lives only under tests/.
++    assert_eq!(MAC_OPENER, "/usr/bin/open");
++    let src = ln_support::crate_src();
++    let commands = fs::read_to_string(src.join("commands.rs")).unwrap();
++    let cmd = commands
++        .split("pub async fn cmd_start_claude(")
++        .nth(1)
++        .unwrap();
++    assert!(cmd
++        .split("\n}\n")
++        .next()
++        .unwrap()
++        .contains("crate::launch::start("));
++    let m = fs::read_to_string(src.join("launch/mod.rs")).unwrap();
++    let start_fn = m.split("pub async fn start(").nth(1).unwrap();
++    assert!(start_fn
++        .split("\n}\n")
++        .next()
++        .unwrap()
++        .contains("Ctx::production()"));
++    let prod = m.split("pub fn production()").nth(1).unwrap();
++    assert!(prod
++        .split("\n    }\n")
++        .next()
++        .unwrap()
++        .contains("PathBuf::from(MAC_OPENER)"));
++    for (p, t) in ln_support::sources() {
++        assert!(!t.contains("fake-open"), "{p} names fake-open");
++    }
++
++    // Red control: a file planted under .claude is reported by the same checker.
++    fs::write(s.home.join(".claude/planted"), b"x").unwrap();
++    let e = same(&claude_only(&home_before), &claude_only(&snapshot(&s.home)))
++        .expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_no_skip_option.rs b/apps/desktop/src-tauri/tests/ln_no_skip_option.rs
+new file mode 100644
+index 0000000..2f924e8
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_no_skip_option.rs
+@@ -0,0 +1,80 @@
++//! RULING 9 (and RULING 3's interpreters): none of these words in any file under
++//! `src-tauri/src/launch/`, in `commands.rs` or under `ui/`; every `LaunchOptions` there is
++//! `LaunchOptions::default()`. `env_remove` is banned here too: the app's step-7 scan looks for
++//! the text `remove_`, which `env_remove` does not hold. Red control inside: a planted line in a
++//! copy of the tree is caught.
++mod ln_support;
++
++use std::collections::BTreeMap;
++
++const WORDS: [&str; 9] = [
++    "pc_skip_permissions",
++    "--dangerously-skip-permissions",
++    "--permission-mode",
++    "osascript",
++    "do script",
++    "cmd.exe",
++    "powershell",
++    "wt.exe",
++    "env_remove",
++];
++
++fn scoped(p: &str) -> bool {
++    p.starts_with("src-tauri/src/launch/")
++        || p == "src-tauri/src/commands.rs"
++        || p.starts_with("ui/")
++}
++
++fn check(t: &BTreeMap<String, String>) -> Result<usize, String> {
++    let mut n = 0;
++    for (p, s) in t.iter().filter(|(p, _)| scoped(p)) {
++        n += 1;
++        for w in WORDS {
++            if s.contains(w) {
++                return Err(format!("{p}: {w:?}"));
++            }
++        }
++        for (i, _) in s.match_indices("LaunchOptions") {
++            let rest = &s[i..];
++            let ok = rest.starts_with("LaunchOptions::default()")
++                || rest.starts_with("LaunchOptions}")
++                || rest.starts_with("LaunchOptions,")
++                || rest.starts_with("LaunchOptions};");
++            if !ok {
++                let end = rest.find('\n').unwrap_or(rest.len());
++                return Err(format!("{p}: {}", &rest[..end]));
++            }
++        }
++    }
++    Ok(n)
++}
++
++#[test]
++fn ln_no_skip_option() {
++    let t = ln_support::sources();
++    let n = check(&t).unwrap();
++    assert!(n >= 12, "only {n} files scanned");
++    println!("{n} files scanned");
++    for (path, line) in [
++        (
++            "src-tauri/src/launch/plan.rs",
++            "const X: &str = \"--dangerously-skip-permissions\";",
++        ),
++        (
++            "src-tauri/src/launch/mod.rs",
++            "fn x() { let _ = LaunchOptions { pc_skip_permissions: true }; }",
++        ),
++        ("ui/claude.js", "const x = \"osascript\";"),
++        ("src-tauri/src/commands.rs", "// cmd.exe"),
++        (
++            "src-tauri/src/launch/plan.rs",
++            "fn x(c: &mut Command) { c.env_remove(\"A\"); }",
++        ),
++    ] {
++        let mut m = t.clone();
++        let s = m.get_mut(path).unwrap();
++        s.push_str(line);
++        let e = check(&m).expect_err("RED CONTROL did not fire");
++        println!("red control fired: {e}");
++    }
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_pc_plan.rs b/apps/desktop/src-tauri/tests/ln_pc_plan.rs
+new file mode 100644
+index 0000000..bb6b755
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_pc_plan.rs
+@@ -0,0 +1,180 @@
++//! RULING 3 (PC) as data, on the Mac: for WO-15's shape the plan's program is the resolved `.exe`
++//! (never a `.cmd`, `.bat`, `.ps1`, `cmd.exe`, `powershell`, `pwsh` or `wt` name, letter case
++//! ignored), its arguments exactly PLUGIN-RENDER's list with the default options (no skip flag),
++//! its working folder the work folder, its creation flags exactly `0x10`, its environment only the
++//! pass list's names found in the given one (values unchanged), none of the names never passed in
++//! any letter case, nothing added; the version run's flag is `0x0800_0000`. Red control inside:
++//! the plan validator fed a `.cmd` program reports it.
++mod ln_support;
++
++use std::collections::BTreeMap;
++use std::ffi::OsString;
++use std::path::{Path, PathBuf};
++
++use coagent_app::launch::find_pc::{find_pc_in, Probe};
++use coagent_app::launch::plan::{pc_plan, Env, PlanKind, CREATE_NEW_CONSOLE, PC_PASS};
++use coagent_app::launch::shim::HEADER;
++use coagent_app::launch::LaunchPlan;
++use coagent_app::plugin::launch::{launch_args, LaunchOptions};
++use coagent_app::plugin::Os;
++
++const BAD_NAMES: [&str; 8] = [
++    ".cmd",
++    ".bat",
++    ".ps1",
++    "cmd.exe",
++    "powershell",
++    "pwsh",
++    "wt.exe",
++    "wt",
++];
++
++/// The plan rules of this test, as one validator (so its red control can feed it a bad plan).
++fn validate(p: &LaunchPlan, plugin: &Path, work: &Path, given: &Env) -> Result<(), String> {
++    let name = p
++        .program
++        .to_string_lossy()
++        .rsplit(['\\', '/'])
++        .next()
++        .unwrap_or("")
++        .to_ascii_lowercase();
++    if !name.ends_with(".exe") {
++        return Err(format!("program {name} is not an .exe"));
++    }
++    for b in BAD_NAMES {
++        if name.ends_with(b) || name.starts_with(b) {
++            return Err(format!("program {name} is a {b}"));
++        }
++    }
++    if p.args != launch_args(Os::Windows, plugin, &LaunchOptions::default()) {
++        return Err(format!("args {:?}", p.args));
++    }
++    if p.args.iter().any(|a| a.to_string_lossy().contains("skip")) {
++        return Err("a skip flag".into());
++    }
++    if p.work_dir != work {
++        return Err("working folder".into());
++    }
++    let PlanKind::Pc {
++        creation_flags,
++        env,
++    } = &p.kind
++    else {
++        return Err("not a PC plan".into());
++    };
++    if *creation_flags != 0x10 {
++        return Err(format!("flags {creation_flags:#x}"));
++    }
++    for (k, v) in env {
++        let ks = k.to_string_lossy();
++        if !PC_PASS.iter().any(|n| n.eq_ignore_ascii_case(&ks)) {
++            return Err(format!("{ks} is not on the pass list"));
++        }
++        let u = ks.to_ascii_uppercase();
++        if ["CLAUDE_CONFIG_DIR", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"].contains(&u.as_str())
++            || u.starts_with("ANTHROPIC_")
++        {
++            return Err(format!("{ks} reached the window"));
++        }
++        if !given.0.iter().any(|(gk, gv)| gk == k && gv == v) {
++            return Err(format!("{ks} was added or changed"));
++        }
++    }
++    for (gk, _) in &given.0 {
++        let gs = gk.to_string_lossy();
++        let listed = PC_PASS.iter().any(|n| n.eq_ignore_ascii_case(&gs));
++        if listed && !env.iter().any(|(k, _)| k == gk) {
++            return Err(format!("{gs} is on the list but was not passed"));
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn ln_pc_plan() {
++    assert_eq!(CREATE_NEW_CONSOLE, 0x10);
++    // WO-15's shape, through the finder.
++    let npm = "C:\\Users\\Ab\\AppData\\Roaming\\npm";
++    let bin = format!("{npm}\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe");
++    let mut shim = HEADER.join("\r\n");
++    shim.push_str(
++        "\r\n\"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe\"   %*\r\n",
++    );
++    let mut m: BTreeMap<String, Probe> = BTreeMap::new();
++    m.insert(
++        format!("{npm}\\claude.cmd"),
++        Probe::File {
++            reparse: false,
++            text: Some(shim.into_bytes()),
++        },
++    );
++    let file = Probe::File {
++        reparse: false,
++        text: None,
++    };
++    m.insert(bin.clone(), file.clone());
++    m.insert(
++        "C:\\Users\\Ab\\AppData\\Roaming\\Claude\\claude-code\\2.1.76\\claude.exe".into(),
++        file,
++    );
++    let probe = |p: &str| m.get(p).cloned().unwrap_or(Probe::Missing);
++    let f = find_pc_in(
++        Some(&format!(
++            "{npm};C:\\Users\\Ab\\AppData\\Roaming\\Claude\\claude-code\\2.1.76"
++        )),
++        Some("C:\\Users\\Ab"),
++        &probe,
++    );
++    let exe = f.chosen.unwrap().run;
++    assert_eq!(exe.to_str().unwrap(), bin);
++
++    let o = |s: &str| OsString::from(s);
++    let given = Env(vec![
++        (o("Path"), o("C:\\Windows;C:\\npm")),
++        (o("SystemRoot"), o("C:\\Windows")),
++        (o("USERPROFILE"), o("C:\\Users\\Ab")),
++        (o("Claude_Config_Dir"), o("C:\\other")),
++        (o("CLAUDECODE"), o("1")),
++        (o("claude_code_entrypoint"), o("cli")),
++        (o("ANTHROPIC_API_KEY"), o("not-a-key")),
++        (o("anthropic_base_url"), o("x")),
++        (o("UNLISTED"), o("x")),
++    ]);
++    let plugin = PathBuf::from("C:\\Users\\Ab\\AppData\\Local\\CoAgent\\plugin");
++    let work = PathBuf::from("C:\\Users\\Ab\\work folder");
++    let p = pc_plan(&exe, &plugin, &work, &given).unwrap();
++    validate(&p, &plugin, &work, &given).unwrap();
++    let PlanKind::Pc { env, .. } = &p.kind else {
++        unreachable!()
++    };
++    let names: Vec<String> = env
++        .iter()
++        .map(|(k, _)| k.to_string_lossy().into_owned())
++        .collect();
++    assert_eq!(names, vec!["SystemRoot", "Path", "USERPROFILE"]);
++
++    // The version run's flag (CREATE_NO_WINDOW), and where it is used.
++    assert_eq!(coagent_app::launch::version::CREATE_NO_WINDOW, 0x0800_0000);
++    let v = std::fs::read_to_string(ln_support::crate_src().join("launch/version.rs")).unwrap();
++    assert!(v.contains("c.creation_flags(CREATE_NO_WINDOW);"));
++    // The PC start uses the plan's flags and environment, and the .exe itself.
++    let m = std::fs::read_to_string(ln_support::crate_src().join("launch/mod.rs")).unwrap();
++    let pc = m.split("#[cfg(windows)]\nfn spawn_pc(").nth(1).unwrap();
++    for needle in [
++        "std::process::Command::new(&plan.program)",
++        ".env_clear()",
++        ".creation_flags(flags)",
++        ".current_dir(&plan.work_dir)",
++    ] {
++        assert!(pc.contains(needle), "{needle}");
++    }
++
++    // pc_plan refuses a program that is not an .exe.
++    assert!(pc_plan(Path::new("C:\\npm\\claude.cmd"), &plugin, &work, &given).is_err());
++
++    // Red control: the validator fed a plan whose program is the .cmd.
++    let mut bad = p.clone();
++    bad.program = PathBuf::from(format!("{npm}\\claude.cmd"));
++    let e = validate(&bad, &plugin, &work, &given).expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_program_state.rs b/apps/desktop/src-tauri/tests/ln_program_state.rs
+new file mode 100644
+index 0000000..ade182d
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_program_state.rs
+@@ -0,0 +1,173 @@
++//! RULING 7, part 4, as ADDENDUM-3 R5-R7 rule it: the Program part comes from the app's one
++//! check, `Service::page_ask(&Request::Status)`, through `program_state_from`. Rows (each a
++//! Mac-rules `Service` over a throwaway run under `<scratch>/sv/`, never the process's own HOME):
++//! n, no daemon → BLOCKED "not running" (always runs); s, a daemon this app did not start →
++//! BLOCKED with the "not ours" line exactly, that line set, the refusal logged once; o, the
++//! service's own daemon → OK, and after Quit → BLOCKED. Rows s and o need `COAGENT_TEST_BIN_DIR`
++//! (else they say why and do not run). Then the source rule (R7): the two LAUNCH commands ask
++//! through `page_ask` alone and nothing under `src/launch/` calls the client.
++//! Red controls inside: the client asked directly calls row s's stranger running; each command
++//! body with the client called instead, and a call planted in `launch/mod.rs`, break the rule.
++#![cfg(unix)]
++mod as_daemon;
++mod ln_support;
++mod sv_support;
++
++use std::fs;
++use std::path::{Path, PathBuf};
++use std::time::Duration;
++
++use coagent_app::client::{ClientError, Request};
++use coagent_app::launch::words::PROGRAM_NOT_RUNNING_TEXT;
++use coagent_app::launch::{program_part, program_state_from, program_state_of, ProgramState};
++use coagent_app::service::state::Line;
++use coagent_app::service::{Between, QuitOutcome, Service};
++use sv_support::{alive, free_port, kill, until, Run};
++
++const PAGE_REFUSED: &str = "a request of the page was refused";
++
++/// What `cmd_claude_check` / `cmd_start_claude` hand to `crate::launch` (without `off_thread`).
++fn asked(s: &Service) -> Result<Result<(), ClientError>, String> {
++    s.page_ask(&Request::Status).map(|r| r.map(|_| ()))
++}
++
++fn service(r: &Run) -> Service {
++    r.mac_probe(Between::Running, free_port(), Duration::from_secs(600))
++}
++
++/// The body of the first `start` .. `\n}\n` in `text`.
++fn body<'a>(text: &'a str, start: &str) -> Option<&'a str> {
++    let i = text.find(start)?;
++    let j = text[i..].find("\n}\n")?;
++    Some(&text[i..i + j + 3])
++}
++
++/// R7: each LAUNCH command asks through `page_ask(&Request::Status)` once and never the client;
++/// no file under `src/launch/`, comments aside, calls the client or makes one.
++fn source_rule(commands: &str, launch: &[(String, String)]) -> Result<(), String> {
++    for n in ["cmd_claude_check", "cmd_start_claude"] {
++        let b = body(commands, &format!("pub async fn {n}(")).ok_or(format!("no {n}"))?;
++        if b.matches("page_ask(&Request::Status)").count() != 1
++            || b.contains(".call(")
++            || b.contains(".ask(")
++        {
++            return Err(format!("{n}: does not ask through page_ask alone"));
++        }
++    }
++    for (f, text) in launch {
++        for l in text.lines() {
++            let code = l.split("//").next().unwrap_or("");
++            if code.contains(".call(") || code.contains(".ask(") || code.contains("Client::new") {
++                return Err(format!("{f}: calls the client itself"));
++            }
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn ln_program_state() {
++    // n: no daemon (the bin folder is never used: nothing is started).
++    let bin = std::env::var_os("COAGENT_TEST_BIN_DIR").map(PathBuf::from);
++    let r = Run::new(bin.as_deref().unwrap_or(Path::new("/nonexistent")), "ln");
++    let s = service(&r);
++    let p = program_state_from(asked(&s));
++    assert_eq!(
++        p,
++        ProgramState::Blocked(PROGRAM_NOT_RUNNING_TEXT.into()),
++        "n"
++    );
++    assert!(!program_part(&p).ok, "n");
++    println!("n: no daemon -> {p:?}");
++
++    the_source_rule();
++
++    let Some(bin) = sv_support::bin_or_say("ln_program_state (rows s, o)") else {
++        return;
++    };
++
++    // s: a daemon this app did not start, answering on the service's own data folder.
++    let r = Run::new(&bin, "ls");
++    r.settings();
++    sv_support::dir(&r.coagent.join("service"), 0o700);
++    let s = service(&r);
++    let mut dm = as_daemon::Daemon::start(&bin, &r.coagent, "data", 60, &[]);
++    let p = program_state_from(asked(&s));
++    assert_eq!(
++        p,
++        ProgramState::Blocked(Line::RunningOutsideUnchecked.text().into()),
++        "s"
++    );
++    assert!(!program_part(&p).ok, "s");
++    assert_eq!(s.line(), Line::RunningOutsideUnchecked, "s: the line");
++    assert_eq!(r.app_log().matches(PAGE_REFUSED).count(), 1, "s: app.log");
++    println!("s: a daemon this app did not start -> {p:?}; the line set; refused once in app.log");
++    // Red control: the client asked directly calls the stranger running.
++    let direct = program_state_of(as_daemon::call(&dm.client, &Request::Status).map(|_| ()));
++    assert_eq!(direct, ProgramState::Answers, "RED CONTROL did not fire");
++    println!(
++        "red control fired: the client asked directly called a program this app did not start running"
++    );
++    dm.stop();
++
++    // o: the service's own daemon.
++    let r = Run::new(&bin, "lo");
++    r.settings();
++    let s = service(&r);
++    assert_eq!(s.start(), Line::Running, "o: start");
++    let d = s.daemon_pid().expect("o: the daemon's pid");
++    let p = program_state_from(asked(&s));
++    assert_eq!(p, ProgramState::Answers, "o");
++    assert!(program_part(&p).ok, "o");
++    println!("o: the service's own daemon -> {p:?}");
++    match s.quit() {
++        QuitOutcome::Exit => println!("o: Quit exited"),
++        QuitOutcome::Refused(w) => {
++            println!("o: Quit refused ({w}); the app's daemon stopped by SIGTERM");
++            kill(d, "TERM");
++        }
++    }
++    until(
++        "o: the app's own daemon gone",
++        Duration::from_secs(20),
++        || !alive(d),
++    );
++    let p = program_state_from(asked(&s));
++    assert!(matches!(p, ProgramState::Blocked(_)), "o after Quit: {p:?}");
++    println!("o: after Quit -> {p:?}");
++}
++
++/// R7 on the sources, then its three red controls on in-memory copies.
++fn the_source_rule() {
++    let src = ln_support::crate_src();
++    let commands = fs::read_to_string(src.join("commands.rs")).unwrap();
++    let mut launch: Vec<(String, String)> = fs::read_dir(src.join("launch"))
++        .unwrap()
++        .map(|e| e.unwrap().path())
++        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
++        .map(|p| {
++            let n = p.file_name().unwrap().to_string_lossy().into_owned();
++            (n, fs::read_to_string(&p).unwrap())
++        })
++        .collect();
++    launch.sort();
++    assert!(launch.iter().any(|(n, _)| n == "mod.rs"));
++    source_rule(&commands, &launch).unwrap();
++    println!(
++        "source rule: the two commands ask through page_ask alone; {} files under src/launch/ call no client",
++        launch.len()
++    );
++
++    for n in ["cmd_claude_check", "cmd_start_claude"] {
++        let b = body(&commands, &format!("pub async fn {n}(")).unwrap();
++        let bad = commands.replace(b, &b.replace("page_ask(", "client.call("));
++        assert_ne!(bad, commands);
++        let e = source_rule(&bad, &launch).expect_err("RED CONTROL did not fire");
++        println!("red control fired: {e}");
++    }
++    let mut planted = launch.clone();
++    let m = planted.iter_mut().find(|(n, _)| n == "mod.rs").unwrap();
++    m.1.push_str("\nfn planted() { let _ = client.call(&Request::Status); }\n");
++    let e = source_rule(&commands, &planted).expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_settings_view.rs b/apps/desktop/src-tauri/tests/ln_settings_view.rs
+new file mode 100644
+index 0000000..3a48ea2
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_settings_view.rs
+@@ -0,0 +1,157 @@
++//! LAUNCH's use of the app's ONE settings reader (`coagent_app::settings::read`, lane SERVICES),
++//! ADDENDUM-3 R2, R3, R4: each row is a fresh `Setup` and the work-folder part comes from
++//! `gather` itself, so the read is the production read. The file as the app's one writer makes
++//! it → OK; no file → the screen-3 line; every file the reader refuses → "CoAgent's settings could
++//! not be read: <its fixed line>." (an unknown key, `workspace` null, mode 0644, 4097 bytes, a
++//! link at the file); a work folder that is a link, or holds a line feed (which the reader
++//! accepts) → "The work folder <p> is not a folder that exists.". Red control inside: a reader
++//! that follows the link and applies the same rules accepts the link row that `read` refuses.
++#![cfg(unix)]
++mod ln_support;
++
++use std::fs;
++use std::path::Path;
++
++use coagent_app::launch::words::NO_WORK_FOLDER_TEXT;
++use coagent_app::launch::{gather, Part, ProgramState};
++use coagent_app::settings::SettingsError;
++use ln_support::{write_mode, Setup};
++
++fn part(s: &Setup) -> Part {
++    gather(&s.ctx(), &ProgramState::Answers).0.work_folder
++}
++
++fn refused(e: SettingsError) -> String {
++    format!("CoAgent's settings could not be read: {e}.")
++}
++
++fn not_a_folder(p: &Path) -> String {
++    format!(
++        "The work folder {} is not a folder that exists.",
++        p.display()
++    )
++}
++
++/// The one form's bytes for `workspace` (and an optional extra key), built here, not by the writer.
++fn form(workspace: serde_json::Value, extra: bool) -> Vec<u8> {
++    let mut v = serde_json::json!({"v": 1, "workspace": workspace, "exclude": ""});
++    if extra {
++        v["other"] = serde_json::json!(1);
++    }
++    serde_json::to_vec(&v).unwrap()
++}
++
++fn row(name: &str, s: &Setup, ok: bool, line: &str) {
++    let p = part(s);
++    assert_eq!(
++        (p.ok, p.lines.clone()),
++        (ok, vec![line.to_string()]),
++        "{name}"
++    );
++    println!("{name}: ok={ok}: {line}");
++}
++
++#[test]
++fn ln_settings_view() {
++    let version = "2.1.333 (Claude Code)";
++    // The setup's own file, written by the app's one writer: OK.
++    let s = Setup::new(version);
++    row(
++        "writer's file",
++        &s,
++        true,
++        &format!("Work folder: {}", s.work.display()),
++    );
++    let file = |s: &Setup| s.coagent.join("settings.json");
++
++    // No file (moved out of HOME): the screen-3 line, the only way to it (R3).
++    let s = Setup::new(version);
++    fs::rename(file(&s), s.out.join("moved.json")).unwrap();
++    row("no file", &s, false, NO_WORK_FOLDER_TEXT);
++
++    // An unknown key, mode 0600: not the format.
++    let s = Setup::new(version);
++    let w = serde_json::json!(s.work.to_str().unwrap());
++    write_mode(&file(&s), &form(w.clone(), true), 0o600);
++    row(
++        "unknown key",
++        &s,
++        false,
++        &refused(SettingsError::NotTheFormat),
++    );
++
++    // `"workspace": null` (R3): not the format, not the screen-3 line.
++    let s = Setup::new(version);
++    write_mode(&file(&s), &form(serde_json::Value::Null, false), 0o600);
++    row(
++        "workspace null",
++        &s,
++        false,
++        &refused(SettingsError::NotTheFormat),
++    );
++
++    // The writer's own bytes at mode 0644: readable by others.
++    let s = Setup::new(version);
++    let good = fs::read(file(&s)).unwrap();
++    write_mode(&file(&s), &good, 0o644);
++    row("mode 0644", &s, false, &refused(SettingsError::WrongMode));
++
++    // 4097 bytes (the form padded with spaces), mode 0600: too large.
++    let s = Setup::new(version);
++    let mut big = form(w.clone(), false);
++    big.resize(4097, b' ');
++    write_mode(&file(&s), &big, 0o600);
++    row("4097 bytes", &s, false, &refused(SettingsError::TooBig));
++
++    // A link at settings.json to a good 0600 file: not a plain file.
++    let s = Setup::new(version);
++    let real = s.out.join("real.json");
++    write_mode(&real, &fs::read(file(&s)).unwrap(), 0o600);
++    fs::rename(file(&s), s.out.join("moved.json")).unwrap();
++    std::os::unix::fs::symlink(&real, file(&s)).unwrap();
++    row(
++        "link at the file",
++        &s,
++        false,
++        &refused(SettingsError::NotAFile),
++    );
++    let link_row = file(&s);
++
++    // A work folder that is a link to an existing folder (R4): refused, not followed.
++    let s = Setup::new(version);
++    let wl = s.out.join("work link");
++    std::os::unix::fs::symlink(&s.work, &wl).unwrap();
++    write_mode(
++        &file(&s),
++        &form(serde_json::json!(wl.to_str().unwrap()), false),
++        0o600,
++    );
++    row("work folder a link", &s, false, &not_a_folder(&wl));
++
++    // A work folder holding a line feed: the reader accepts it; LAUNCH's control rule refuses it.
++    let s = Setup::new(version);
++    let lf = s.out.join("a\nb");
++    fs::create_dir(&lf).unwrap();
++    write_mode(
++        &file(&s),
++        &form(serde_json::json!(lf.to_str().unwrap()), false),
++        0o600,
++    );
++    row("work folder with LF", &s, false, &not_a_folder(&lf));
++
++    // Red control: a reader that follows the link, then applies the same rules, accepts the link
++    // row that `settings::read` refused above.
++    let follows = |f: &Path| -> Result<(), ()> {
++        let b = fs::read(f).map_err(|_| ())?;
++        let v: serde_json::Value = serde_json::from_slice(&b).map_err(|_| ())?;
++        let ws = v["workspace"].as_str().ok_or(())?;
++        let ex = v["exclude"].as_str().ok_or(())?;
++        coagent_app::settings::check(ws, ex, true)
++            .map(|_| ())
++            .map_err(|_| ())
++    };
++    assert!(follows(&link_row).is_ok(), "RED CONTROL did not fire");
++    println!(
++        "red control fired: a link-following reader accepted the link that settings::read refuses"
++    );
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_spawn_pc_console.rs b/apps/desktop/src-tauri/tests/ln_spawn_pc_console.rs
+new file mode 100644
+index 0000000..e6d8289
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_spawn_pc_console.rs
+@@ -0,0 +1,37 @@
++//! The PC start for real (Windows only): opens ONE console window running a stand-in program
++//! (never Claude Code). It runs only when `COAGENT_TEST_PC_CONSOLE=1` is set, by the PC work
++//! order's helper who has been told a console window will open; everywhere else it says why and
++//! does not run. Not run in lane LAUNCH.
++#[test]
++fn ln_spawn_pc_console() {
++    if !cfg!(windows)
++        || std::env::var_os("COAGENT_TEST_PC_CONSOLE").as_deref() != Some("1".as_ref())
++    {
++        println!("ln_spawn_pc_console: SKIPPED: Windows with COAGENT_TEST_PC_CONSOLE=1 only (it opens a console window)");
++    } else {
++        #[cfg(windows)]
++        run();
++    }
++}
++
++#[cfg(windows)]
++fn run() {
++    {
++        use coagent_app::launch::plan::{pc_plan, Env};
++        use std::path::PathBuf;
++        let exe = PathBuf::from(
++            std::env::var_os("COAGENT_TEST_PC_STANDIN")
++                .expect("COAGENT_TEST_PC_STANDIN: a stand-in .exe"),
++        );
++        let work = std::env::temp_dir();
++        let p = pc_plan(
++            &exe,
++            &PathBuf::from("C:\\x\\plugin"),
++            &work,
++            &Env::process(),
++        )
++        .unwrap();
++        let r = coagent_app::launch::spawn(&p, &|k| std::env::var_os(k));
++        assert!(r.is_ok(), "{r:?}");
++    }
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_support/mod.rs b/apps/desktop/src-tauri/tests/ln_support/mod.rs
+new file mode 100644
+index 0000000..e4af633
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_support/mod.rs
+@@ -0,0 +1,327 @@
++//! Shared helpers for the `ln_*` tests (lane LAUNCH): scratch folders under
++//! `COAGENT_TEST_SCRATCH/ln/`, stand-in programs (`/bin/sh` scripts written into the scratch), a
++//! whole-tree snapshot, and a complete Mac-shaped setup (home, add-on, settings, stand-in
++//! `claude`, stand-in opener). No test here runs the real `claude`, `/usr/bin/open` or Terminal,
++//! and none sets a process-wide variable: every environment is passed in.
++#![allow(dead_code)]
++
++use std::collections::BTreeMap;
++use std::ffi::OsString;
++use std::fs;
++use std::path::{Path, PathBuf};
++
++use coagent_app::launch::{Ctx, Env};
++
++static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++
++/// `<COAGENT_TEST_SCRATCH or /private/tmp/ln-t>/ln`.
++pub fn base() -> PathBuf {
++    let b = std::env::var_os("COAGENT_TEST_SCRATCH")
++        .map(PathBuf::from)
++        .unwrap_or_else(|| PathBuf::from("/private/tmp/ln-t"))
++        .join("ln");
++    fs::create_dir_all(&b).unwrap();
++    b
++}
++
++/// A new folder `<base>/<tag><n>` (never reused). Short on purpose: a Mac-shaped home must leave
++/// room for the 103-byte socket path.
++pub fn fresh(tag: &str) -> PathBuf {
++    let b = base();
++    let start = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    for n in start..start + 100_000 {
++        let d = b.join(format!("{tag}{n}"));
++        if fs::create_dir(&d).is_ok() {
++            return d;
++        }
++    }
++    panic!("no free scratch folder under {}", b.display());
++}
++
++/// Write `body` to `p` with `mode`.
++#[cfg(unix)]
++pub fn write_mode(p: &Path, body: &[u8], mode: u32) {
++    use std::os::unix::fs::PermissionsExt;
++    if let Some(d) = p.parent() {
++        fs::create_dir_all(d).unwrap();
++    }
++    fs::write(p, body).unwrap();
++    fs::set_permissions(p, fs::Permissions::from_mode(mode)).unwrap();
++}
++
++/// A single-quoted `sh` word for a TEST script (the tests' own copy, not the lane's function).
++pub fn q(p: &Path) -> String {
++    format!("'{}'", p.to_str().unwrap().replace('\'', "'\\''"))
++}
++
++/// A stand-in `claude`: `--version` prints `version`; any other start records its working folder
++/// and arguments (NUL-separated) into `<rec>/args` and its environment into `<rec>/env`.
++#[cfg(unix)]
++pub fn standin_claude(p: &Path, version: &str, rec: &Path) {
++    let body = format!(
++        "#!/bin/sh\nif [ \"$1\" = --version ]; then printf '%s\\n' '{version}'; exit 0; fi\n\
++         {{ printf '%s\\0' \"$(/bin/pwd -P)\"; for a in \"$@\"; do printf '%s\\0' \"$a\"; done; }} > {args}\n\
++         /usr/bin/env -0 > {env}\n",
++        args = q(&rec.join("args")),
++        env = q(&rec.join("env")),
++    );
++    write_mode(p, body.as_bytes(), 0o700);
++}
++
++/// What a stand-in `claude` recorded: (working folder, arguments), raw bytes.
++pub fn recorded(rec: &Path) -> (Vec<u8>, Vec<Vec<u8>>) {
++    let b = fs::read(rec.join("args")).unwrap();
++    let mut parts: Vec<Vec<u8>> = b.split(|&c| c == 0).map(<[u8]>::to_vec).collect();
++    assert_eq!(parts.pop(), Some(vec![]), "args file ends with NUL");
++    let pwd = parts.remove(0);
++    (pwd, parts)
++}
++
++/// The (name, value) pairs a stand-in saw in its environment (recorded with `env -0`, so a value
++/// holding a newline stays one record).
++pub fn recorded_env(rec: &Path) -> Vec<(String, String)> {
++    let b = fs::read(rec.join("env")).unwrap();
++    b.split(|&c| c == 0)
++        .filter(|r| !r.is_empty())
++        .filter_map(|r| {
++            let r = String::from_utf8_lossy(r);
++            r.split_once('=')
++                .map(|(k, v)| (k.to_string(), v.to_string()))
++        })
++        .collect()
++}
++
++/// The names a stand-in saw in its environment.
++pub fn recorded_env_names(rec: &Path) -> Vec<String> {
++    recorded_env(rec).into_iter().map(|(k, _)| k).collect()
++}
++
++/// The stand-in opener: checks it got exactly `-b com.apple.Terminal <file>`, records that it
++/// ran (`<rec>/opened`), then runs `/bin/sh <file>` (what Terminal's new window does).
++#[cfg(unix)]
++pub fn fake_open(p: &Path, rec: &Path) {
++    let body = format!(
++        "#!/bin/sh\n[ \"$#\" -eq 3 ] && [ \"$1\" = -b ] && [ \"$2\" = com.apple.Terminal ] || {{ echo 'fake-open: bad arguments' >&2; exit 3; }}\n\
++         printf '%s' \"$3\" > {opened}\n/bin/sh \"$3\"\n",
++        opened = q(&rec.join("opened")),
++    );
++    write_mode(p, body.as_bytes(), 0o700);
++}
++
++/// Environment pairs from `(name, value)`.
++pub fn env(pairs: &[(&str, &OsString)]) -> Env {
++    Env(pairs
++        .iter()
++        .map(|(k, v)| (OsString::from(k), (*v).clone()))
++        .collect())
++}
++
++/// One entry of a snapshot: kind, bytes (files), link target, mode.
++pub type Snapshot = BTreeMap<String, (String, Option<Vec<u8>>, Option<PathBuf>, u32)>;
++
++/// Every path under `dir` (links not followed).
++#[cfg(unix)]
++pub fn snapshot(dir: &Path) -> Snapshot {
++    use std::os::unix::fs::PermissionsExt;
++    let mut out = Snapshot::new();
++    fn walk(base: &Path, d: &Path, out: &mut Snapshot) {
++        let mut v: Vec<PathBuf> = fs::read_dir(d)
++            .unwrap()
++            .map(|e| e.unwrap().path())
++            .collect();
++        v.sort();
++        for p in v {
++            let m = fs::symlink_metadata(&p).unwrap();
++            let rel = p.strip_prefix(base).unwrap().to_string_lossy().into_owned();
++            let ft = m.file_type();
++            let mode = m.permissions().mode();
++            if ft.is_symlink() {
++                out.insert(rel, ("link".into(), None, fs::read_link(&p).ok(), mode));
++            } else if ft.is_dir() {
++                out.insert(rel, ("dir".into(), None, None, mode));
++                walk(base, &p, out);
++            } else {
++                out.insert(rel, ("file".into(), fs::read(&p).ok(), None, mode));
++            }
++        }
++    }
++    walk(dir, dir, &mut out);
++    out
++}
++
++/// `Ok` when equal, else the first path that differs.
++pub fn same(before: &Snapshot, after: &Snapshot) -> Result<(), String> {
++    for (k, b) in before {
++        match after.get(k) {
++            None => return Err(format!("{k} vanished")),
++            Some(a) if a != b => return Err(format!("{k} changed")),
++            _ => {}
++        }
++    }
++    for k in after.keys() {
++        if !before.contains_key(k) {
++            return Err(format!("{k} appeared"));
++        }
++    }
++    Ok(())
++}
++
++/// The paths of `after` not in `before`.
++pub fn new_paths(before: &Snapshot, after: &Snapshot) -> Vec<String> {
++    after
++        .keys()
++        .filter(|k| !before.contains_key(*k))
++        .cloned()
++        .collect()
++}
++
++/// A complete Mac-shaped setup in its own scratch folder.
++pub struct Setup {
++    /// `<base>/h<n>`, the scratch `HOME`.
++    pub home: PathBuf,
++    /// `<home>/Library/Application Support/CoAgent`.
++    pub coagent: PathBuf,
++    /// `<base>/o<n>`: the stand-ins and their records, outside `HOME`.
++    pub out: PathBuf,
++    /// The work folder (outside `HOME`).
++    pub work: PathBuf,
++    /// The programs' folder with stub `coagent-hook` / `coagent-mcp`.
++    pub bin: PathBuf,
++    /// Where the stand-in `claude` records.
++    pub rec: PathBuf,
++    /// The stand-in opener.
++    pub opener: PathBuf,
++    /// A scratch `CLAUDE_CONFIG_DIR` (seeded).
++    pub config_dir: PathBuf,
++    /// Extra environment pairs.
++    pub extra: Vec<(String, OsString)>,
++}
++
++#[cfg(unix)]
++impl Setup {
++    /// Home, add-on rendered, settings naming `work`, `claude` at `~/.local/bin/claude` (a link to
++    /// `~/.local/share/claude/versions/v`, printing `version`), seeded Claude Code folders.
++    pub fn new(version: &str) -> Setup {
++        let home = fresh("h");
++        let out = fresh("o");
++        let coagent = home.join("Library/Application Support/CoAgent");
++        fs::create_dir_all(home.join("Library/Application Support")).unwrap();
++        let bin = out.join("bin");
++        fs::create_dir_all(&bin).unwrap();
++        for n in ["coagent-hook", "coagent-mcp"] {
++            write_mode(&bin.join(n), b"", 0o755);
++        }
++        let work = out.join("work folder");
++        fs::create_dir(&work).unwrap();
++        let rec = out.join("rec");
++        fs::create_dir(&rec).unwrap();
++        let opener = out.join("fake-open");
++        fake_open(&opener, &rec);
++        let config_dir = out.join("cfg");
++        fs::create_dir(&config_dir).unwrap();
++        fs::write(config_dir.join("settings.json"), b"{\"marker\":1}").unwrap();
++        fs::create_dir(home.join(".claude")).unwrap();
++        fs::write(home.join(".claude/settings.json"), b"{\"marker\":2}").unwrap();
++        fs::write(home.join(".claude.json"), b"{\"marker\":3}").unwrap();
++        let versions = home.join(".local/share/claude/versions");
++        fs::create_dir_all(&versions).unwrap();
++        standin_claude(&versions.join("v"), version, &rec);
++        fs::create_dir_all(home.join(".local/bin")).unwrap();
++        std::os::unix::fs::symlink(versions.join("v"), home.join(".local/bin/claude")).unwrap();
++        let s = Setup {
++            home,
++            coagent,
++            out,
++            work,
++            bin,
++            rec,
++            opener,
++            config_dir,
++            extra: vec![],
++        };
++        let e = s.env();
++        let paths = coagent_app::plugin::paths_with(&|k| e.get(k)).unwrap();
++        coagent_app::plugin::render_into_with(&s.bin, &paths, &|k| e.get(k)).unwrap();
++        s.write_settings();
++        s
++    }
++
++    /// Write the settings (this setup's work folder, nothing excluded) through the app's ONE
++    /// writer, `service::settings_file::write` (ADDENDUM-3 PART B step 3). Refusal rows write
++    /// their own bytes with [`write_mode`].
++    pub fn write_settings(&self) {
++        coagent_app::service::settings_file::write(
++            &self.coagent,
++            &coagent_app::settings::Settings {
++                workspace: self.work.clone(),
++                exclude: None,
++            },
++        )
++        .unwrap_or_else(|e| panic!("main's writer refused {}: {e}", self.coagent.display()));
++    }
++
++    /// The app's environment for this setup.
++    pub fn env(&self) -> Env {
++        let mut v: Vec<(OsString, OsString)> = vec![
++            ("HOME".into(), self.home.clone().into_os_string()),
++            ("PATH".into(), "/usr/bin:/bin".into()),
++            (
++                "CLAUDE_CONFIG_DIR".into(),
++                self.config_dir.clone().into_os_string(),
++            ),
++        ];
++        for (k, val) in &self.extra {
++            v.push((k.into(), val.clone()));
++        }
++        Env(v)
++    }
++
++    /// The context the lane's check runs in: this environment, the stub programs' folder, the
++    /// stand-in opener, two empty system places, a 5 s version bound.
++    pub fn ctx(&self) -> Ctx {
++        Ctx {
++            env: self.env(),
++            bin_dir: Ok(self.bin.clone()),
++            opener: self.opener.clone(),
++            mac_system_places: [self.out.join("sys1/claude"), self.out.join("sys2/claude")],
++            version_bound: std::time::Duration::from_secs(5),
++        }
++    }
++}
++
++/// `apps/desktop/src-tauri/src`.
++pub fn crate_src() -> PathBuf {
++    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src")
++}
++
++/// Every file under `src-tauri/src/` and `ui/` (path relative to `apps/desktop/`, text).
++pub fn sources() -> BTreeMap<String, String> {
++    let app = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
++        .parent()
++        .unwrap()
++        .to_path_buf();
++    let mut out = BTreeMap::new();
++    fn walk(base: &Path, d: &Path, out: &mut BTreeMap<String, String>) {
++        let mut v: Vec<PathBuf> = fs::read_dir(d)
++            .unwrap()
++            .map(|e| e.unwrap().path())
++            .collect();
++        v.sort();
++        for p in v {
++            if p.is_dir() {
++                walk(base, &p, out);
++            } else {
++                let rel = p
++                    .strip_prefix(base)
++                    .unwrap()
++                    .to_string_lossy()
++                    .replace('\\', "/");
++                out.insert(rel, fs::read_to_string(&p).unwrap());
++            }
++        }
++    }
++    for d in ["src-tauri/src", "ui"] {
++        walk(&app, &app.join(d), &mut out);
++    }
++    out
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_verdict_table.rs b/apps/desktop/src-tauri/tests/ln_verdict_table.rs
+new file mode 100644
+index 0000000..8d963a9
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_verdict_table.rs
+@@ -0,0 +1,93 @@
++//! RULING 6, every row for both systems, through `plugin::launch::version_verdict` itself; the
++//! three texts are PLUGIN-RENDER's own (equal to its constants, and the very text `version_verdict`
++//! hands out, by address). Red control inside: a mapping
++//! with the Mac `Unreadable` row as START differs from the table.
++use coagent_app::launch::version::{effect, effect_of_text, Effect};
++use coagent_app::launch::words::{UNREADABLE_MAC_TEXT, UNREADABLE_PC_TEXT};
++use coagent_app::plugin::launch::{
++    classify_version, version_verdict, VersionClass, VersionVerdict, NEWER_TEXT, OLDER_TEXT,
++    TOO_OLD_TEXT,
++};
++use coagent_app::plugin::Os;
++
++const INPUTS: [(&str, VersionClass); 5] = [
++    ("2.1.294 (Claude Code)", VersionClass::TooOld),
++    ("2.1.300 (Claude Code)", VersionClass::NotMeasuredOlder),
++    ("2.1.333 (Claude Code)", VersionClass::Measured),
++    ("2.1.337 (Claude Code)", VersionClass::NotMeasuredNewer),
++    ("garbage", VersionClass::Unreadable),
++];
++
++/// The table as RULING 6 writes it.
++fn want(os: Os, c: VersionClass) -> Effect {
++    match (os, c) {
++        (Os::Mac, VersionClass::TooOld) => Effect::Blocked(TOO_OLD_TEXT),
++        (Os::Windows, VersionClass::TooOld) => Effect::Start(Some(OLDER_TEXT)),
++        (_, VersionClass::NotMeasuredOlder) => Effect::Start(Some(OLDER_TEXT)),
++        (_, VersionClass::Measured) => Effect::Start(None),
++        (_, VersionClass::NotMeasuredNewer) => Effect::Start(Some(NEWER_TEXT)),
++        (Os::Mac, VersionClass::Unreadable) => Effect::Blocked(UNREADABLE_MAC_TEXT),
++        (Os::Windows, VersionClass::Unreadable) => Effect::Start(Some(UNREADABLE_PC_TEXT)),
++    }
++}
++
++fn text_of(e: Effect) -> Option<&'static str> {
++    match e {
++        Effect::Start(t) => t,
++        Effect::Blocked(t) => Some(t),
++    }
++}
++
++fn table(map: &dyn Fn(Os, VersionClass) -> Effect) -> Result<(), String> {
++    for os in [Os::Mac, Os::Windows] {
++        for (_, c) in INPUTS {
++            let (g, w) = (map(os, c), want(os, c));
++            if g != w {
++                return Err(format!("{os:?} {c:?}: got {g:?}, want {w:?}"));
++            }
++            // A `const` has no single address across crates, so the tie is to the text
++            // `version_verdict` itself hands out (same address: passed through, not copied).
++            let from_verdict = match version_verdict(os, c) {
++                VersionVerdict::Warn(t) | VersionVerdict::Refuse(t) => Some(t),
++                VersionVerdict::Ok | VersionVerdict::Unreadable => None,
++            };
++            if let (Some(a), Some(b)) = (text_of(g), from_verdict) {
++                if a.as_ptr() != b.as_ptr() {
++                    return Err(format!("{os:?} {c:?}: not the text version_verdict gave"));
++                }
++            }
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn ln_verdict_table() {
++    for (t, c) in INPUTS {
++        assert_eq!(classify_version(t), c, "{t}");
++        for os in [Os::Mac, Os::Windows] {
++            assert_eq!(effect_of_text(os, t), (c, want(os, c)));
++        }
++    }
++    table(&|os, c| effect(os, version_verdict(os, c))).unwrap();
++    // The texts equal PLUGIN-RENDER's constants.
++    assert_eq!(
++        effect(Os::Mac, version_verdict(Os::Mac, VersionClass::TooOld)),
++        Effect::Blocked(TOO_OLD_TEXT)
++    );
++    assert_eq!(
++        version_verdict(Os::Windows, VersionClass::NotMeasuredNewer),
++        VersionVerdict::Warn(NEWER_TEXT)
++    );
++    // The new texts name no protection that is absent: the PC's says nothing of a check.
++    assert!(!UNREADABLE_PC_TEXT.to_lowercase().contains("check"));
++    assert!(UNREADABLE_MAC_TEXT.contains("Check again"));
++
++    // Red control: the Mac Unreadable row as START.
++    let bad = |os: Os, c: VersionClass| match (os, c) {
++        (Os::Mac, VersionClass::Unreadable) => Effect::Start(Some(UNREADABLE_MAC_TEXT)),
++        _ => effect(os, version_verdict(os, c)),
++    };
++    let e = table(&bad).expect_err("RED CONTROL did not fire");
++    println!("red control fired: {e}");
++}
+diff --git a/apps/desktop/src-tauri/tests/ln_version_run.rs b/apps/desktop/src-tauri/tests/ln_version_run.rs
+new file mode 100644
+index 0000000..4f8fb9f
+--- /dev/null
++++ b/apps/desktop/src-tauri/tests/ln_version_run.rs
+@@ -0,0 +1,107 @@
++//! RULING 3's version run against stand-in programs in the scratch (never the real `claude`):
++//! a measured version, garbage, a failing exit, a sleeper past a 1 s test bound, 1 MiB of output,
++//! a file that cannot be started. The production bound (10 s) is pinned. Red control inside: a
++//! copy of the runner without the bound, fed the sleeper, is still waiting at a 4 s guard.
++#![cfg(unix)]
++mod ln_support;
++
++use std::ffi::OsString;
++use std::time::{Duration, Instant};
++
++use coagent_app::launch::version::{
++    effect_of_text, run_version, VersionRun, CREATE_NO_WINDOW, MAX_VERSION_BYTES, VERSION_BOUND,
++};
++use coagent_app::plugin::launch::VersionClass;
++use coagent_app::plugin::Os;
++use ln_support::write_mode;
++
++#[test]
++fn ln_version_run() {
++    assert_eq!(VERSION_BOUND, Duration::from_secs(10));
++    assert_eq!(MAX_VERSION_BYTES, 4096);
++    assert_eq!(CREATE_NO_WINDOW, 0x0800_0000);
++    let d = ln_support::fresh("v");
++    let env: Vec<(OsString, OsString)> = vec![("PATH".into(), "/usr/bin:/bin".into())];
++    let bound = Duration::from_secs(1);
++    let sh = |name: &str, body: &str| {
++        let p = d.join(name);
++        write_mode(&p, format!("#!/bin/sh\n{body}\n").as_bytes(), 0o700);
++        p
++    };
++
++    let ok = sh("ok", "echo '2.1.333 (Claude Code)'");
++    let r = run_version(&ok, &env, bound);
++    assert_eq!(r, VersionRun::Text("2.1.333 (Claude Code)\n".into()));
++    if let VersionRun::Text(t) = &r {
++        assert_eq!(effect_of_text(Os::Mac, t).0, VersionClass::Measured);
++    }
++
++    let garbage = sh("garbage", "echo garbage");
++    let r = run_version(&garbage, &env, bound);
++    let VersionRun::Text(t) = r else {
++        panic!("{r:?}")
++    };
++    assert_eq!(effect_of_text(Os::Mac, &t).0, VersionClass::Unreadable);
++
++    let fails = sh("fails", "echo '2.1.333 (Claude Code)'; exit 1");
++    assert_eq!(
++        run_version(&fails, &env, bound),
++        VersionRun::Unreadable("it ended with exit code 1".into())
++    );
++
++    let sleeper = sh("sleeper", "exec /bin/sleep 6");
++    let t0 = Instant::now();
++    let r = run_version(&sleeper, &env, bound);
++    let took = t0.elapsed();
++    assert_eq!(
++        r,
++        VersionRun::Unreadable("it did not answer within 1 s".into())
++    );
++    assert!(took < Duration::from_secs(3), "took {took:?}");
++
++    // The sleeper again through a shell that keeps the pipe open in a grandchild.
++    let holder = sh("holder", "/bin/sleep 6; echo late");
++    let t0 = Instant::now();
++    assert!(matches!(
++        run_version(&holder, &env, bound),
++        VersionRun::Unreadable(_)
++    ));
++    assert!(t0.elapsed() < Duration::from_secs(3));
++
++    let big = sh("big", "/usr/bin/yes 2.1.333 | /usr/bin/head -c 1048576");
++    assert!(
++        matches!(run_version(&big, &env, bound), VersionRun::Unreadable(ref w) if w.contains("more than 4096")),
++        "{:?}",
++        run_version(&big, &env, bound)
++    );
++
++    let not_exec = d.join("not-exec");
++    write_mode(&not_exec, b"#!/bin/sh\necho 2.1.333\n", 0o600);
++    assert!(matches!(
++        run_version(&not_exec, &env, bound),
++        VersionRun::CannotStart(_)
++    ));
++
++    // The environment is exactly the one given (nothing added).
++    let envp = sh("envp", "/usr/bin/env");
++    let VersionRun::Text(t) = run_version(&envp, &env, bound) else {
++        panic!()
++    };
++    // `sh` itself adds PWD, SHLVL and _ for the programs it starts; nothing else reached it.
++    let got: Vec<&str> = t
++        .lines()
++        .filter(|l| !["PWD=", "SHLVL=", "_="].iter().any(|p| l.starts_with(p)))
++        .collect();
++    assert_eq!(got, vec!["PATH=/usr/bin:/bin"], "{t}");
++
++    // Red control: a runner without the bound is still waiting at a 4 s guard.
++    let (tx, rx) = std::sync::mpsc::channel();
++    let s2 = sleeper.clone();
++    std::thread::spawn(move || {
++        let o = std::process::Command::new(&s2).arg("--version").output();
++        let _ = tx.send(o.is_ok());
++    });
++    let fired = rx.recv_timeout(Duration::from_secs(4)).is_err();
++    assert!(fired, "RED CONTROL did not fire");
++    println!("red control fired: an unbounded runner had no answer from the sleeper after 4 s");
++}
