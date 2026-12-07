@@ -1,0 +1,8 @@
+8a62ab31 | ls -d '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/2_Project_Files' (13:2x) -> the folder exists; READ ONLY is a rule, not a printed value
+b6449c9f | git -C <clone> show HEAD:src/Datasec.Suite.Server/Oxpd1/SignInRoutes.cs | grep -n -i -> 32:internal static class Oxpd1SignInRoutes; 44:internal const int StartsPerCaller = 6; 47:StartWindow = TimeSpan.FromSeconds(60)
+cc6d74cb | same grep -> 44:internal const int StartsPerCaller = 6 (HEAD efc737db); test project sees Server internals: git grep -c InternalsVisibleTo src/Datasec.Suite.Server -> csproj:1
+f54857b2 | git show HEAD:tests/.../PanelPhoneSignInCellTests.cs grep Clock.Advance -> 219:rig.Clock.Advance(TimeSpan.FromMinutes(16)); git grep 'void Advance(' -> SignInFakes.cs:233 internal void Advance(TimeSpan by); 517:internal int Starts (rig.Entra.Starts)
+7f0f518b | git show HEAD:src/.../PanelPhoneSignIn.cs grep -> 161:public void Dispose()
+9b701312 | same file grep -> 207:grant = await signIn.WaitAsync(prompt, entry.Cancel.Token) (the wait reads Token; End() cancels, line 305)
+8d107887 | as b6449c9f -> StartsPerCaller 6 in Oxpd1SignInRoutes; refusal form read at PanelSignIn.cs:232-235 ErrorAsync(context, StatusCodes.Status429TooManyRequests, PanelError.TryLater)
+e12c7bc0 | as cc6d74cb -> 6; C09 makes MaxHeld (32) + 1 starts from one rig (test file lines 300-317, MaxHeld at PanelPhoneSignIn.cs:28 = 32)
