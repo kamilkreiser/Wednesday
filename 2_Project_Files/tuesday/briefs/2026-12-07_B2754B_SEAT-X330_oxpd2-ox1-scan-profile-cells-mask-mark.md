@@ -51,14 +51,14 @@ No message to any human; never skip a failure; never delete (MOVE to quarantine)
 Q-1 mark as text (default; a password holding its text is refused, as with the placeholder today, and README Limits says so); (b) an element, re-draft. Q-2 270 recorded (default); (b) one joined pass, re-draft. Q-3 start beside X329 when a slot is free.
 
 ## Stamp
-- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole): ____
-- (S2) BASE (40 hex; its push run's total, rules, unit, floor; open pull requests; `matching-refs/heads/b2754b`): ____
-- (S3) PANES (OXPd panes allowed beside you; heavy-slots): ____
-- (S4) Q-ANSWERS (Q-1 to Q-3): ____
-- (S5) MODEL-AND-LEVEL (model id, routing row, level; port block): ____
-- (S6) TOOLS-SHA (sha256 of each file in `<src>`): ____
-- (S7) HARD-STOP (latest start; push by; READY by; hard stop): ____
+- (S1) STAMPED 18:53 AEDT 2026-12-07 by Tuesday s466; read whole: this kit (Read tool). Source lines printed by Tuesday at BASE by GET: `OX/Oxpd1Soap.cs:364` `XElement copy = new(element.Name);` and `:378-:382` the deny-list branch adding the replacement text and returning. **SECURITY SURFACE (stamp rule 15):** THE DESIGN 2 changes what a masked secret's copy holds; who chooses the input is the printer's answer (an element under a deny-listed name), so a device can choose the children: your K17 must also show a child holding a secret-looking text leaves none of it in the copy. G1 reads this.
+- (S2) BASE f25abc4c2a6804722478b870312e1abab119fc0d (origin main by ls-remote at the stamp); its push run 47762954261: total 5406, rules 1145, unit 162, floor 162 (RELAYED from the drafter's GET, not re-read); open PRs 0; matching-refs heads/b2754b 0 (control heads/b27 15).
+- (S3) PANES: ONE OXPd pane allowed beside you: `Datasec/OXPd2-X328` (QR host fix, Hub and READMEs, 0 shared files; holds or will hold one heavy slot). heavy-slots reads 2. X329 (CP1) is NOT launched; it launches after X328 pushes.
+- (S4) Q-1 YES the mark as text (default). Q-2 YES 270 recorded, not reordered (default). Q-3 YES. All three are the kit's defaults, approved by Tuesday (not the product owner).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 -- `<project>/CLAUDE.md:7` and routing row C2 (`model-routing.md:92`) -- level opus -- no port used.
+- (S6) TOOLS-SHA, hashed by Tuesday at the stamp (7 files in `<src>`): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; commit-message-x330.txt 004c919ffdd9c63f57a4672e34390cccd39dc6d7405e26d21124c3e6ea42e0f6; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; mutants_x330.json c266e416d57decfa41ed0b127864bc690da759c56818ee905fb56c39f51ad1ce; words.py 6f932dc5fd9d0f7bb92173f592142e575c196f0a42fe646f7786e1798417cdeb.
+- (S7) HARD-STOP: latest start 20:00 AEDT 2026-12-07; push by 23:00; READY by 23:45; hard stop 00:30 AEDT 2026-12-08.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X330 "WED_USAGE_STOP=100 CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2754B_SEAT-X330_oxpd2-ox1-scan-profile-cells-mask-mark.md'"`. Your commission is THIS file (read-only).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE s466
