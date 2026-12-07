@@ -109059,18 +109059,18 @@
   "id": "secuura-ks2400-docker-for-proof-1207",
   "client_project": "Secuura/Blockchain",
   "title": "KS-2400 (Stuart's fresh stacks cannot start): may Docker run on the Mac mini to prove the fix?",
-  "bluf": "New question, not a repeat: your earlier Docker rulings (3 Sep, 4 Nov, 15 Nov cards) were each about a wedged or overloaded Docker that you restarted at the desk; none says whether Docker may be opened on the Mac mini for this fix. The fix for KS-2400 is being built now by Seat U 30th (Secuura/Blockchain, a pull request into develop, behind its QA gate). My ruling: move the three images to the version 17 database client, but only if a real dump and restore against a version 15 database is measured to work, because the demo reset fails on any restore error (read in the code today). That measurement needs Docker, and Docker is not running on the Mac mini (my docker info at the stamp: cannot connect). Without Docker the seat takes the safe route instead: pin those three images to the older Alpine base that still has the version 16 client. That works today but freezes security patches for those three images until someone moves them.",
-  "default_action": "No Docker is started; Seat U 30th builds the pinned-base route and its pull request says the round trip was not run.",
+  "bluf": "CORRECTION since this card was posted: the route is no longer open. Seat U 30th measured that the version 17 and 18 restore tools fail against a version 15 database (its own measurement, not re-run by me), so the plan I first described is rejected. My ruling now: the demo-service image is pinned to the older Alpine base that still has the version 16 client, and the other two images, which never dump or restore, move to the version 18 client on the normal patched base. That is being built with or without Docker. WHAT DOCKER STILL BUYS: with Docker running on the Mac mini the seat can build the three images here and run the migrations and the demo restore for real before the pull request goes to its gate. Without it, the pull request says those runs were not done, and CI builds two of the three images. Docker is not running on the Mac mini (my docker info, and the seat's at 04:13 UTC). Your earlier Docker rulings (3 Sep, 4 Nov, 15 Nov cards) were about a wedged or overloaded Docker; none says whether Docker may be opened for a build lane.",
+  "default_action": "No Docker is started; Seat U 30th finishes the fix and its pull request says the image builds and the restore were not run here.",
   "options": [
    {
     "key": "a",
     "label": "I will start Docker now",
-    "detail": "You open Docker Desktop on the Mac mini; the seat measures the round trip and takes the better route."
+    "detail": "You open Docker Desktop on the Mac mini; the seat builds the three images and runs the migrations and the demo restore for real."
    },
    {
     "key": "b",
     "label": "No Docker, take the pinned base",
-    "detail": "The safe route, unproven by a real build on this machine; CI builds two of the three images on the pull request."
+    "detail": "The fix ships to its gate without a real build on this machine; the pull request lists what was not run."
    },
    {
     "key": "c",
@@ -109109,7 +109109,26 @@
    "CARD secuura-ks624-prism-random-byte-proof-1102",
    "CARD wed-docker-vm-cpu-spin-1104",
    "CARD secuura-test-stack-docker-memory-1115"
-  ]
+  ],
+  "amendments": [
+   {
+    "ts": "2026-12-07T15:16:55.958681+11:00",
+    "reason": "The build seat's own measurement, 15 minutes after this card was posted, settled the route question the card described; what Docker now buys is proof, not a choice of route.",
+    "changed": [
+     "bluf",
+     "default_action",
+     "option:a",
+     "option:b"
+    ],
+    "before": {
+     "bluf": "New question, not a repeat: your earlier Docker rulings (3 Sep, 4 Nov, 15 Nov cards) were each about a wedged or overloaded Docker that you restarted at the desk; none says whether Docker may be opened on the Mac mini for this fix. The fix for KS-2400 is being built now by Seat U 30th (Secuura/Blockchain, a pull request into develop, behind its QA gate). My ruling: move the three images to the version 17 database client, but only if a real dump and restore against a version 15 database is measured to work, because the demo reset fails on any restore error (read in the code today). That measurement needs Docker, and Docker is not running on the Mac mini (my docker info at the stamp: cannot connect). Without Docker the seat takes the safe route instead: pin those three images to the older Alpine base that still has the version 16 client. That works today but freezes security patches for those three images until someone moves them.",
+     "default_action": "No Docker is started; Seat U 30th builds the pinned-base route and its pull request says the round trip was not run.",
+     "option:a": "You open Docker Desktop on the Mac mini; the seat measures the round trip and takes the better route.",
+     "option:b": "The safe route, unproven by a real build on this machine; CI builds two of the three images on the pull request."
+    }
+   }
+  ],
+  "amended_ts": "2026-12-07T15:16:55.958714+11:00"
  },
  {
   "id": "secuura-kintsugi-deploy-develop-43507b00-1207",
