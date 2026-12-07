@@ -1,16 +1,16 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 02:39:40 AEDT
-block_bytes: 9823
-block_sha256: ceaeed50f38fb98ac74abc9305dcb22a9f824f995f999edb5facf1584e5c4ebc
+written: 2026-12-08 02:42:56 AEDT
+block_bytes: 9741
+block_sha256: 7eafe1492c7d4c76281ea0e9f778ddc527098773f1462ee1c9cd3ae6279338d3
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS: live board 7 Dec 21:10:45, card secuura-demo-pk-what-a-deploy-would-change-1207 = b. Nothing from him since (rulings read 8 Dec 02:14:46). Told on the Secuura tab 7 Dec night (bf-698005712ee1): PR 2311 merged, nothing deployed, PR 2312 held for him. My ONE QUESTION to him is still open: the nod for demo-pk from Stuart or Peter. My two readings he may overrule: 'an admin' = SYSTEM_ADMIN and SUPER_ADMIN only; KS-2049 owner-only and KS-2051 holder-only from his 16 November rule (bf-5208deb5607f).
 - SIX CARDS OPEN, all mine (list in OPEN CARDS). What to do on each answer is VERBATIM in the FLOOR part of the archive block written 2026-12-07 22:46:08 (on a clean-up or deploy answer a D seat PLANS first and lists every image, never volumes; the seat reads why auth is held on Kintsugi first).
 - DEVELOP: tip c629ea9d694f58960fb2f5e92b9425df1bcdef9d (PR 2313, KS-1536, merged 2026-12-07T14:42:36Z; my GitHub read 14:43:55Z: one parent, tree 1f8fd284f597 as expected), on 9e21b3b3c20d (PR 2311), a884cf7f3765 (PR 2309), 902005bf894d (PR 2310), efe2a42553e3 (PR 2308). Kintsugi was last deployed from 43507b009dfc (k48). NOT deployed: all five.
-- ONE SEAT PANE IS OPEN (8 Dec note, the 02:17 to 02:39 entries). %417 C 65TH (Sonnet) has its WRAP WORD: PR 2314 (KS-1831 part one, sign refuses a REVOKED document only, my answer B) is READY FOR GATE at head 1c38261b9e38bc60f7e941f7cc569538993377ec, open and mergeable by my GitHub read 15:38:06Z. S 168TH is verified, closed and scored. Kam was told KS-1536 is Done and the revoked-only correction (bf-24e67c07eba2); he has NOT been told of PR 2314. The signature check is CARDED and the who-may-sign card AMENDED.
+- ONE PANE IS OPEN (8 Dec note, the 02:17 to 02:42 entries): %420 QA GATE 444 (Opus, tier 1) on PR 2314 (KS-1831 part one, sign refuses a REVOKED document only, my answer B), head 1c38261b9e38bc60f7e941f7cc569538993377ec, open by my GitHub read 15:41:55Z. C 65TH and S 168TH are wrapped, closed and scored. Kam was told KS-1536 is Done and the revoked-only correction (bf-24e67c07eba2); he has NOT been told of PR 2314 (tell him at the verdict). The signature check is CARDED and the who-may-sign card AMENDED.
 - HELD for the 169th S after the PR 2312 merge, in the project's 5_Project_History/2026-12-08_seatS-167th/drafts/: T2, T3, T4 (read whole by me, figures not checked; their merged-or-not sentence is rewritten) and PART C (the KS-1890 comment).
 - THE KINTSUGI CARD IS TWO MERGES BEHIND: it names PR 2308, 2310, 2309 against a884cf7f3765; PR 2311 and PR 2313 merged since. Kam told (bf-396794121e8d): a tap of a carries the three named, the fourth on its own card, unless he says 'include it'.
 - THE NEXT K SEAT IS THE 109TH (PR 2312, OFF the tip; mergeable true by my GitHub read 14:52:03Z), THE NEXT C THE 66TH, THE NEXT U THE 36TH, THE NEXT S THE 169TH (after the PR 2312 merge).
@@ -25,7 +25,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
 - MINE TO ROUTE, new: the unenforced pre-merge acknowledgement goes to Kam with the KS-1148 card; mapDbStatus hides a stored deleted status as draft, so the anchor route deleted refusal is dead (C 65th read): a board seat files it after the READY. NOT posted, held: S 168th drafts C2 (KS-1727) and C3 (KS-1148, reaches Peter).
-- GATE 444 FOR PR 2314: an in-session Sonnet drafter is writing briefs_staged/2026-12-08_gate_pr2314_commission_DRAFT.md and 2026-12-08_gate_pr2314_DRAFTER-REPORT.md (the 02:39 entry says what my commission puts to the gate). If they are there: read both whole, stamp, lane 2_Project_Files/qa-checks/gate444-ks1831-sign-refuses-a-revoked-document/COMMISSION.md, launch on Opus (row G1, the GATE form in FLOOR). If not: commission again from the 02:39 entry. Then the verdict read whole, a K seat merge on a GO (the 109th K is PR 2312's; PR 2314 shares no file with it by C 65th's read), a board seat for its ticket draft and the mapping-gap ticket. C 65TH: wrap mail read whole, close %417, score.
+- GATE 444 (%420), lane 2_Project_Files/qa-checks/gate444-ks1831-sign-refuses-a-revoked-document: when the idle-pane wake comes, read verdict.md and STATUS.md WHOLE, gate_stray_check, close %420, score, tell Kam. On a GO: a K seat merges on my head-pinned GO under the TESTED row (the 109th K is PR 2312, held; PR 2314 shares no file with it by C 65th read; the merge brief form is briefs_staged/2026-12-08_seatK108_merge_pr2313.md); a NO GO fix round is the 66th C seat, from C 65th HANDOVER.md. Then a board seat: C 65th ticket draft (path and sha256 in its READY, batch_20261207T153752Z.txt) and the mapping-gap ticket.
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of 7 Dec. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) to (19): the list VERBATIM in the OWED part of the archive block written 2026-12-07 23:57:45. (20) the seat booted 8 Dec 00:00 and (21) the seat booted 8 Dec 00:48, (22) the seat booted 01:46, (23) the seat booted 02:14: the FOR THE LEDGER ROW sentences of the 8 Dec note. Then the retro block of the 7 Dec note and the history entry.
