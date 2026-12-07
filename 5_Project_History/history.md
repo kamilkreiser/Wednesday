@@ -1,3 +1,8 @@
+## 2026-12-07 (Mon) — Friday seat booted 12:47: the PACKAGING-2B check ruled, launched, GO WITH NOTES, landing GO sent; the PC link guard ruled route C
+- General/Claude to Claude. The 2B check pair read whole, ruled by program, launched on Opus (pane %89, 12:51:06); verdict GO WITH NOTES at f7a9381 (two surviving mutants and three Notes against the coordinator's own order, carried to round (c)); Friday's own app check green in /private/tmp/ac-2b; the merge GO sent to PACKAGING-2 as PART2b ADDENDUM-2. Main was still f3900ec when the seat rotated.
+- The PC uninstall link guard: first draft (a scan in NSIS) read; its second reader found ten faults and the route through the daemon; RULED route C (a read-only coagentd subcommand, the hook deletes only on exit 0, the system::call ban stays); the route C brief's drafter out at the rotation. A card to Kam for the kept-folder words is owed.
+- PAIR-CODE still on its suite and red rows at the merged tree. Ledger: one count (brief family, w 20). No lesson file. Detail: 0_Brain/daily_friday/2026-12-07.md from the 12:51 entry on.
+
 ## 2026-12-07 11:22 boot to 11:53 (the seat's own checkpoint before its rotation) — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
 
 - **Packaging part 2a LANDED:** the check brief was drafted in two files by an Opus drafter, ruled and launched; the check said GO WITH NOTES at f3900ec (a short check: about two minutes blind by its own clock, simulated disk-image runs, no build); Friday's own clean-clone app check was green; the seat fast-forwarded main to f3900ec on her GO. Three small test gaps go first into the next packaging round; one was a fault in Friday's own order (ledger count, w 18).
