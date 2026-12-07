@@ -20,14 +20,15 @@ session with zero conversation context can pick it up and *be* Wednesday.
 
 ## Reading order at session start
 
-**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
+**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1, and the Friday seat from 2026-12-07 once its
+`STATE-friday.md` exists, Kam's card wed-friday-boot-half-the-window-1207 = a; only when
 the launcher built the pack at that launch): the launcher's boot prompt is the read list, and
 `wake/WAKE-<seat>.md`, read whole, stands in for items 1, 2, 4 and 5 below; item 3 applies as
 rewritten on 2026-11-29 (Kam's card wed-rules-file-lesson-load-sentence-1129 = a). The pack
 holds items 1 and 2 verbatim, the most reinforced rules, the one-block handover
 `tasks/STATE-<seat>.md`, the grants register whole and its ledger in reduced form;
 `tasks/TASKS.md` and `projects_index/INDEX.md` are then read on demand. Item 6 applies to it unchanged. **A seat
-that is not on a pack, and the Wednesday seat on a launch where the pack failed, follow the
+that is not on a pack, and a pack seat on a launch where the pack failed, follow the
 list below exactly as written.**
 
 1. `identity/persona.md` and `identity/voice-protocol.md`

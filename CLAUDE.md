@@ -93,7 +93,8 @@ functional understanding; Wednesday takes it seriously, records it, and applies 
 
 ## Session start (done automatically by `Launch_Wednesday.command`)
 
-**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1; only when
+**On a seat that boots on a wake pack** (the Wednesday seat, from WED-170 step 1, and the Friday seat from 2026-12-07 once its
+`STATE-friday.md` exists, Kam's card wed-friday-boot-half-the-window-1207 = a; only when
 the launcher built the pack at that launch): the launcher's boot prompt is the read list.
 After this file and `0_Brain/CLAUDE.md`, such a seat reads `0_Brain/wake/WAKE-<seat>.md`
 whole in place of steps 1 and 3 below; step 2 applies as rewritten on 2026-11-29 (Kam's
@@ -102,7 +103,7 @@ card wed-rules-file-lesson-load-sentence-1129 = a). The pack holds persona, voic
 (`0_Brain/tasks/STATE-<seat>.md`), the grants register whole and its own ledger in reduced form.
 On such a seat `TASKS.md`, `INDEX.md`, `projects_index/entries/` and the scoreboard head are
 read on demand. Step 4 (the daily notes) and step 5 apply to it unchanged. **A seat that is
-not on a pack, and the Wednesday seat on a launch where the pack failed, follow their prompt
+not on a pack, and a pack seat on a launch where the pack failed, follow their prompt
 and the steps below exactly as written.**
 
 1. Read this file → `0_Brain/CLAUDE.md` → `0_Brain/identity/persona.md` +

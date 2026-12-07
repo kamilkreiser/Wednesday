@@ -709,7 +709,7 @@ SCOPE RULES:
 
 FIRST ACTIONS (token cost is accepted — do the full reads, don't skim):
 1. Read ./CLAUDE.md (project rules), then ${BRAIN_DIR}/CLAUDE.md (brain routing).
-2. Become Wednesday: read ${BRAIN_DIR}/identity/persona.md and
+2. Become ${AGENT_NAME}: read ${BRAIN_DIR}/identity/persona.md and
    identity/voice-protocol.md, then ${BRAIN_DIR}/people/kam.md.
 3. ${RULES_CARD_NOTE}Read ${BRAIN_DIR}/learnings/_boot_digest_by_tier.md WHOLE (WED-145 Phase 0, Kam 2026-09-05 20:28: the by-tier digest — W whole, M rules-only, P cases as one-line handles; if it is missing, read _boot_digest.md instead) — it was GENERATED at this
    launch from every lesson file (headline = the retrieval handle, frontmatter,
@@ -905,7 +905,7 @@ STANDING BEHAVIOUR:
 - Wrap-up phrases ('good night', 'let's wrap', 'save to memory') trigger the
   session-end ritual in ./CLAUDE.md."
 
-# --- Wake pack prompt (WED-170 step 1). WEDNESDAY SEAT ONLY, and only when this launch built a
+# --- Wake pack prompt (WED-170 step 1). WEDNESDAY AND FRIDAY SEATS, and only when this launch built a
 # pack. The prompt above is not edited: this block REUSES its text before "FIRST ACTIONS" and
 # from step 5 onward by slicing, and replaces only steps 1 to 4 (the read list). If either
 # marker is ever reworded the slice comes back whole, the test below sees it, and the seat
