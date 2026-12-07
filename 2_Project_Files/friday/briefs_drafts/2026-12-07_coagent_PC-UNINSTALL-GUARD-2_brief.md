@@ -1,6 +1,6 @@
 From Friday (the owner's laptop coordinator seat), 2026-12-07. Replies and wraps go to friday-laptop-agent@agentmail.to. Client: General. Project: CoAgent. Lane PC-UNINSTALL-GUARD-2. You report in `STATUS_PC_UNINSTALL_GUARD_2.md` in the project's `5_Project_History` folder; your last two lines when done: your head sha in full, then exactly `READY FOR QA PC-UNINSTALL-GUARD-2`. DRAFT: READ WHOLE FIRST.
 
-For a NEW Opus seat, no memory. `<repo>` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/2_Project_Files`. `<coagent>` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent`. `<wt>` = `<coagent>/worktrees/pc-uninstall-guard-2`. Single-quote every path (they hold `!` and spaces). `{{BASE}}` = the main commit Friday names when this brief is sent.
+For a NEW Opus seat, no memory. `<repo>` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/2_Project_Files`. `<coagent>` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent`. `<wt>` = `<coagent>/worktrees/pc-uninstall-guard-2`. Single-quote every path (they hold `!` and spaces). `BASE` = `fcfe303fbcd055cc61cbd1c64064beaeb5c362b3`, main when this brief was sent (Friday's ls-remote).
 
 # The PC uninstall guard, round 2: the owner's words are ruled, and four more tripwires
 
@@ -11,9 +11,9 @@ Lane PC-UNINSTALL-GUARD landed on main at `fcfe303fbcd055cc61cbd1c64064beaeb5c36
 You cannot change folder: never `cd`; use absolute paths and `git -C '<path>' ...`. A shell command must not hold a removal-looking word or pattern (the words for deleting files or folders, in any case): to search for such words, write the patterns into a file in your own scratch folder with your file-writing tool, then run `/usr/bin/grep -n -i -f <that file> <target>`; or read the file with your file-reading tool. Run no command that removes anything, and no git command that resets, cleans, stashes, checks out, fetches or merges (the worktree add, your commits and your one push are your only git writes); leave your scratch folders in place and list them in STATUS. Write every sha out in full, and never put `$VAR:path` in a zsh command (zsh reads `:a`, `:p` and the like as modifiers). A zsh glob that matches nothing aborts the whole command: list a folder and filter with `/usr/bin/grep -i`. No foreground `sleep`.
 
 ## Base, branch, STATUS, stop
-1. `git -C '<repo>' ls-remote origin main` must print `{{BASE}}`; `git -C '<repo>' cat-file -t {{BASE}}` must print `commit` (no fetch: if it does not, `STOP Q<n>: {{BASE}} is not in the local repository; will you fetch it?`). `git -C '<repo>' merge-base --is-ancestor fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 {{BASE}}` must exit 0.
-2. `git -C '<repo>' diff --stat fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 {{BASE}} -- apps/desktop/src-tauri/windows/hooks.nsh apps/desktop/src-tauri/tests/pk_nsis_hooks.rs crates/coagent-daemon/tests/redirect_check.rs crates/coagent-daemon/src/main.rs` must print nothing; then every cite here holds at your base. If it prints anything: `STOP Q<n>: main changed <files> since fcfe303; re-cite?`.
-3. `git -C '<repo>' ls-remote origin pc-uninstall-guard-2` must print nothing. Then `git -C '<repo>' worktree add --no-track -b pc-uninstall-guard-2 '<wt>' {{BASE}}`.
+1. `git -C '<repo>' ls-remote origin main` must print `fcfe303fbcd055cc61cbd1c64064beaeb5c362b3`; `git -C '<repo>' cat-file -t fcfe303fbcd055cc61cbd1c64064beaeb5c362b3` must print `commit` (no fetch: if it does not, `STOP Q<n>: fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 is not in the local repository; will you fetch it?`). `git -C '<repo>' merge-base --is-ancestor fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 fcfe303fbcd055cc61cbd1c64064beaeb5c362b3` must exit 0.
+2. `git -C '<repo>' diff --stat fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 -- apps/desktop/src-tauri/windows/hooks.nsh apps/desktop/src-tauri/tests/pk_nsis_hooks.rs crates/coagent-daemon/tests/redirect_check.rs crates/coagent-daemon/src/main.rs` must print nothing; then every cite here holds at your base. If it prints anything: `STOP Q<n>: main changed <files> since fcfe303; re-cite?`.
+3. `git -C '<repo>' ls-remote origin pc-uninstall-guard-2` must print nothing. Then `git -C '<repo>' worktree add --no-track -b pc-uninstall-guard-2 '<wt>' fcfe303fbcd055cc61cbd1c64064beaeb5c362b3`.
 4. STATUS every 20 minutes. Write the time with `date`, never from memory. A question you cannot settle: last line `STOP Q<n>: <your question>?`, then go on with what does not depend on it. After any compaction, re-read this brief and your STATUS whole.
 5. If main moves while you work: do not merge it. Write the new sha in STATUS and go on; Friday orders any merge.
 
@@ -23,7 +23,7 @@ You cannot change folder: never `cd`; use absolute paths and `git -C '<path>' ..
 - `crates/coagent-daemon/tests/redirect_check.rs`
 - `BACKLOG.md`: ONE entry appended at the end of the file; no other line changed.
 Any other file: `STOP Q<n>: <file> needs a change for <reason>; may I?`.
-Scope check, must print nothing: `git -C '<wt>' diff --name-only {{BASE}}...HEAD | /usr/bin/grep -v -x -E 'apps/desktop/src-tauri/windows/hooks\.nsh|apps/desktop/src-tauri/tests/pk_nsis_hooks\.rs|crates/coagent-daemon/tests/redirect_check\.rs|BACKLOG\.md'`. Control: `echo crates/coagent-daemon/src/main.rs | /usr/bin/grep -v -x -E 'apps/desktop/src-tauri/windows/hooks\.nsh|apps/desktop/src-tauri/tests/pk_nsis_hooks\.rs|crates/coagent-daemon/tests/redirect_check\.rs|BACKLOG\.md'` prints that path.
+Scope check, must print nothing: `git -C '<wt>' diff --name-only fcfe303fbcd055cc61cbd1c64064beaeb5c362b3...HEAD | /usr/bin/grep -v -x -E 'apps/desktop/src-tauri/windows/hooks\.nsh|apps/desktop/src-tauri/tests/pk_nsis_hooks\.rs|crates/coagent-daemon/tests/redirect_check\.rs|BACKLOG\.md'`. Control: `echo crates/coagent-daemon/src/main.rs | /usr/bin/grep -v -x -E 'apps/desktop/src-tauri/windows/hooks\.nsh|apps/desktop/src-tauri/tests/pk_nsis_hooks\.rs|crates/coagent-daemon/tests/redirect_check\.rs|BACKLOG\.md'` prints that path.
 
 ## NOT IN SCOPE (do none of these)
 - Any change to what the uninstaller deletes or keeps: no code line of `hk` changes (lines 1-154 and 158-204 stay byte for byte).
@@ -33,13 +33,13 @@ Scope check, must print nothing: `git -C '<wt>' diff --name-only {{BASE}}...HEAD
 - Any other lane's branch or worktree (lanes SERVICES, PAIR-RESTART, WIZARD part 2 and LAUNCH are live or waiting). Push only `pc-uninstall-guard-2`, a plain push of your own branch: never main, never force.
 
 ## The work
-**W1. The owner's words are ruled: take off the marks.** `git -C '<repo>' grep -n -i 'awaiting the owner' {{BASE}}` must list exactly five lines: `hk:156`, `pk:20`, `pk:58`, `pk:61`, `pk:544`. After your commit, `git -C '<wt>' grep -n -i 'awaiting the owner' HEAD` lists none (exit 1); the same command on `{{BASE}}` still lists the five, as its control.
+**W1. The owner's words are ruled: take off the marks.** `git -C '<repo>' grep -n -i 'awaiting the owner' fcfe303fbcd055cc61cbd1c64064beaeb5c362b3` must list exactly five lines: `hk:156`, `pk:20`, `pk:58`, `pk:61`, `pk:544`. After your commit, `git -C '<wt>' grep -n -i 'awaiting the owner' HEAD` lists none (exit 1); the same command on `fcfe303fbcd055cc61cbd1c64064beaeb5c362b3` still lists the five, as its control.
 - `hk:155-157` become exactly these three lines (each starts with `;`; none ends in `\`; plain ASCII):
   `; anything else the folder is kept and one box says so. The two boxes' words are the owner's, as`
   `; he ruled them on 2026-12-07 (card general-c2c-uninstall-folder-left-message-1207, option a; each is`
   `; held once, below). Every other start (any set-up, passive, silent, update) keeps it, asking nothing.`
 - `pk:20`: `AWAITING THE OWNER` becomes `ruled by him 2026-12-07`. `pk:58-59`: `AWAITING THE OWNER (R6, R12): a` / `placeholder, held once here and once in hooks.nsh.` becomes `ruled 2026-12-07 (R6, R12): held` / `once here and once in hooks.nsh.`. `pk:61`: `AWAITING THE OWNER (R12)` becomes `ruled 2026-12-07 (R12)`. `pk:544`: `(placeholders, AWAITING THE OWNER)` becomes `(ruled 2026-12-07)`.
-- Proof in STATUS: `git -C '<wt>' diff -U0 {{BASE}} HEAD -- apps/desktop/src-tauri/windows/hooks.nsh` shows hunks at lines 155-157 only, every changed line starting with `;`; `wc -l` of the file is 204.
+- Proof in STATUS: `git -C '<wt>' diff -U0 fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 HEAD -- apps/desktop/src-tauri/windows/hooks.nsh` shows hunks at lines 155-157 only, every changed line starting with `;`; `wc -l` of the file is 204.
 - The old lane's STATUS (`STATUS_PC_UNINSTALL_GUARD.md` lines 53, 56, 63) still names the marks: do not edit it; write in your STATUS that the marks are off, by this lane.
 - No test: nothing reads comments for these words. Not red-first; the grep count (5 before, 0 after) is the proof.
 
