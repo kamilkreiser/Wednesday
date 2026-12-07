@@ -1,0 +1,12 @@
+# COMMISSION B2755 (Tuesday s466, Mon 2026-12-07 evening): ONE records-kit drafter in session, seat R434 (OXPd records). Drafter only.
+
+Commission B2749 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2749_RECORDS-OXPD-R433_COMMISSION.md`, read whole) binds you for form, scanner, sidecar, report and limits, with B2755 in place of B2749, R434 in place of R433, scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s466/d2755/`, kit `2026-12-07_B2755R_SEAT-R434_oxpd2-records-switch-deploy-phone-button.md`, report `2026-12-07_B2755R_DRAFTER-REPORT.md`. Form: the newest OXPd records kit `2026-12-07_B2749R_SEAT-R433_oxpd2-records-phone-signin-landing.md` and its R433 STATUS (`<OXPd_2>/1_Project_Definition/Briefs/2026-12-07_B2749R_R433_STATUS.md`): the next C-number and BACKLOG number are read at source by the seat.
+
+## Owed (each from the source named; quote the product owner only from `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/kam_rulings_today.sh`)
+1. **The public client switch** on the test registration OXPd Test Server: seat X327, STATUS `..._B2750A_X327_STATUS.md` (READY: null -> true at 17:54 under the product owner's stored sign-in). A C-entry with his 17:48:01 card answer verbatim (label "An agent uses my stored sign-in, this switch only"), and his 16:39 card answer "Turn it on, test registration". Card ids stay out of the project's files.
+2. **The test server deploy to main f25abc4c**: seat X325, STATUS `..._B2748A_X325_STATUS.md` (its READY line and the PAGES lines).
+3. **The second M577 button**: seat X326, STATUS `..._B2748B_X326_STATUS.md` (button fa3050bc 'Datasec phone' position 2, Datasec button unchanged, one device write, its UNDO line), and its FOR RECORDS finding: the phone page draws no QR for `https://login.microsoft.com/device` because `QrHosts` (`src/Datasec.Suite.Panel/Hub/PhoneSignInPage.cs:65` at f25abc4c) lacks that host. A NEW BACKLOG item for that, worded from X326's proposed text (the fix lane is commissioned separately; leave the box open).
+4. **The product owner's 18:35:11 card answer**, verbatim "Wait for the QR, test tomorrow": a C-entry (no printer test tonight; the QR fix first).
+5. PRs 217 and 218 have no records yet (sweep B2752, `2026-12-07_B2752_SWEEP.md`): read each by `gh api` GET and record its landing as R433 did for PR 223, unless R433's files already hold it (grep first, say what you found).
+6. One history entry for the above.
+No Jira write. Reply under 80 words.
