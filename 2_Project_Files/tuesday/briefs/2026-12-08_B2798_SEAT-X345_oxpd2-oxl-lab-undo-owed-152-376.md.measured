@@ -1,0 +1,14 @@
+eb66b726 | awk 'NR>=542&&NR<=590' tests/Datasec.Suite.Lab.Tests/Oxpd1/Oxpd1WriteTests.cs (2272b752 tarball) | grep -c -F 'UnixFileMode.None' -> 1; same range grep -c -F 'U06_' -> 1 (line 542 '[Theory]', line 590 '}'); grep -c 'UserRead' in that range without UserExecute as a set mode -> the only restore sets Read|Write|Execute (line 581)
+6ea6fb96 | grep -r -c -F 'removed:children' src/Datasec.Suite.Lab (2272b752) summed -> 0; control same grep over src/Datasec.Suite.Adapters.Oxpd1 -> 2
+90e2ac1b | awk complexType WebResource of contracts/oxpd1/hp/http__www.hp.com_schemas_imaging_OXPd_common_2010_04_14/common.xsd | grep -c -F 'name="networkCredentials"' -> 1; src/Datasec.Suite.Adapters.Oxpd1/Oxpd1Writer.cs:948 reads w.WriteStartElement("networkCredentials", c); (awk NR==948)
+9a39c7ed | awk complexType NetworkCredentials of that common.xsd | grep -o name=... -> name="NetworkCredentials" name="userName" name="password" name="domain"
+04d9009f | same run as 9a39c7ed -> name="password" present (1)
+da077d4a | same run as 9a39c7ed -> name="domain" present (1)
+b0a0e6bc | ls contracts/oxpd1/hp/http__www.hp.com_schemas_imaging_OXPd_common_2010_04_14/common.xsd in the 2272b752 tarball -> exists (the kit abbreviates the folder with ...; one folder matches *_common_2010_04_14)
+912f391e | new cell, absent at BASE: grep -c -E '^\s+\[Theory\]' Oxpd1WriteTests.cs -> 20 (column-1 '^\[Theory\]' -> 0); grep -c 'U09_' over tests/Datasec.Suite.Lab.Tests -> 1 file Oxpd1CaStoreTests.cs only (class Oxpd1CaStoreTests; Oxpd1WriteTests holds U01-U08 and V01-V20, U09 free in its class); labels are Class.Id (mutants_c3.py label())
+842c2e20 | grep -n -F 'lines.Add("nothing is owed");' src/Datasec.Suite.Lab/Commands/Oxpd1/LabFiles.cs (2272b752) -> line 617; the verb prints 'unreadable: ' + place + ' (not shown)' at line 611 (after file: line 633); U06 asserts Contains 'unreadable: r9 (the run folder cannot be opened)' without the suffix (Oxpd1WriteTests.cs:586-587)
+7bd5b426 | ls '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools' | grep -c '^b2798' -> 0 at 06:45 (control ^b279 -> 3: b2791-x342, b2794-x343, b2795-x344)
+fbd9e6a6 | a prohibition, not an output: grep -c -F 'GIT_AUTHOR_' DRAFTER_RULES.md -> 1 (the identity rule this line copies)
+6a9e3553 | a prohibition, not an output: copied from DRAFTER_RULES.md git-identity bullet (same line as fbd9e6a6, grep -c -F 'GIT_COMMITTER_' -> 1)
+b7bac40c | grep -c -F "git log --format='%h %ae | %ce'" DRAFTER_RULES.md -> 1; the seat prints it, its value is the repo's configured email (UNMEASURED by the drafter: clone.py copies user.email in-process, never printed)
+c5e93131 | grep -c -F 'ContextTests.N08' DRAFTER_RULES.md -> 1 (class 204 list, quoted by signature); grep -c -F 'N08_' tests/Datasec.Suite.Adapters.Oxpd1.Tests/ContextTests.cs (2272b752) -> 1; grep -c 'V04_' Oxpd1WriteTests.cs -> 1
