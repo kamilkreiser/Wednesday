@@ -1,3 +1,11 @@
+## 2026-12-07 11:22 boot to 11:53 (the seat's own checkpoint before its rotation) — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
+
+- **Packaging part 2a LANDED:** the check brief was drafted in two files by an Opus drafter, ruled and launched; the check said GO WITH NOTES at f3900ec (a short check: about two minutes blind by its own clock, simulated disk-image runs, no build); Friday's own clean-clone app check was green; the seat fast-forwarded main to f3900ec on her GO. Three small test gaps go first into the next packaging round; one was a fault in Friday's own order (ledger count, w 18).
+- **The PC:** it read the first work order late and started it; it stopped at step 1c because Friday's listener was up before its control ran (her fault: a new ledger row, w 1); the listener was stopped, the helper answered, and it continues from step 2. No listener is to be started during the order.
+- **Pairing:** its fix round's suite was still running at the last look; its check is staged. Services, Wizard and Launch idle by design; none told yet that main moved.
+- **Open for Kam:** the services fourth-check card (recommended a) and the pairing restart card (default a).
+- **Not done:** INDEX.md, the scoreboard, Linear, the bus inbox, the grants register past line 52, the pickup's cut (it is over 500 KB), the part 2 packaging brief, the LINK-UI draft.
+
 ## 2026-12-07 10:55 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
 
 - **Services:** the fourth check said NO GO for one false sentence (the three code faults closed, the suite green); carded to Kam (general-c2c-services-fourth-nogo-words-1207), services unmerged until his tap.
