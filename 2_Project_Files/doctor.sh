@@ -642,6 +642,11 @@ if [ -f "$PROJECT_DIR/4_Credentials/dashboard-cloud/${_DOC_AGENT}-seat.pem" ]; t
          "Kam's LIVE-board posts will not wake this seat — re-run the launcher (arm_live_poll), or: nohup bash 2_Project_Files/fleet/cockpit/live_chat_poll.sh --seat ${_DOC_AGENT} &"
   elif [ "${_LP_HEALTH#FAILING}" != "$_LP_HEALTH" ]; then
     fail "live_chat_poll FETCH FAILING (${_DOC_AGENT})" "$_LP_HEALTH — read 2_Project_Files/fleet/cockpit/logs/live_chat_poll.log"
+  elif _LP_TS="$(printf '%s' "$_LP_HEALTH" | sed -n 's/^OK \([0-9-]* [0-9:]*\) .*/\1/p')"; _LP_EP="$(date -j -f '%Y-%m-%d %H:%M:%S' "$_LP_TS" +%s 2>/dev/null || echo 0)"; [ -n "$_LP_HEALTH" ] && [ $(( $(date +%s) - _LP_EP )) -gt 600 ]; then
+    # WED-179 (2026-12-07): the health file is rewritten on EVERY good tick (30 s), so its age is the heartbeat.
+    # From 2 Dec to 7 Dec the poller was alive, hung inside one fetch, and this check printed ok on a 5-day-old line.
+    fail "live_chat_poll STALE for ${_DOC_AGENT}: running, but its last good tick is over 10 min old" \
+         "$_LP_HEALTH — a tick is hung or the loop is stuck; Kam's LIVE-board posts are NOT waking this seat. Kill it and re-arm: pkill -f 'cockpit/live_chat_poll.sh --seat ${_DOC_AGENT}', then the nohup line above"
   else
     ok "live_chat_poll running for ${_DOC_AGENT} (${_LP_HEALTH:-no health line yet})"
   fi

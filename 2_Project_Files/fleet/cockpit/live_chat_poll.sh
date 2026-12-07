@@ -46,11 +46,17 @@ log() { echo "$(date '+%F %T') $*" >> "$LOG"; [ "$DRY" = 1 ] && echo "$*"; }
 [ -x "$PY" ] || { echo "live_chat_poll: no venv python at $PY (PORTABILITY.md)" >&2; exit 2; }
 [ -f "$ROOT/4_Credentials/dashboard-cloud/$SEAT-seat.pem" ] || { echo "live_chat_poll: no certificate for seat $SEAT on this machine" >&2; exit 2; }
 
+# FETCH BOUND (WED-179, 2026-12-07): on 2 Dec 09:28:34 one fetch hung and never returned (requests has timeout=30, so the
+# hang was before or around it: the sign-in step has none). The loop waited on it for five days: process alive, no log
+# line, health file frozen on its last OK, and Kam's messages of 7 Dec sat four hours unread. Every fetch now runs under a
+# hard wall-clock bound; a bound hit is rc 124 (timeout) or 142 (perl alarm) and takes the ordinary fetch-failed path.
+FETCH_MAX="${LIVE_POLL_FETCH_MAX:-90}"
+bounded() { if command -v timeout >/dev/null 2>&1; then timeout -k 5 "$FETCH_MAX" "$@"; else perl -e 'alarm shift; exec @ARGV' "$FETCH_MAX" "$@"; fi; }
 tick() {
   local wm; wm="$(cat "$STATE" 2>/dev/null || echo "")"
   local out rc
-  if [ -z "$wm" ]; then out="$("$PY" "$GET" --seat "$SEAT" --cert-dir "$CERT_DIR" --json --limit 1000 --since "$(date -u -v-1d +%Y-%m-%dT%H:%M 2>/dev/null || date -u +%Y-%m-%dT00:00)" 2>>"$LOG")"; rc=$?
-  else out="$("$PY" "$GET" --seat "$SEAT" --cert-dir "$CERT_DIR" --json --limit 1000 --since "$wm" 2>>"$LOG")"; rc=$?; fi
+  if [ -z "$wm" ]; then out="$(bounded "$PY" "$GET" --seat "$SEAT" --cert-dir "$CERT_DIR" --json --limit 1000 --since "$(date -u -v-1d +%Y-%m-%dT%H:%M 2>/dev/null || date -u +%Y-%m-%dT00:00)" 2>>"$LOG")"; rc=$?
+  else out="$(bounded "$PY" "$GET" --seat "$SEAT" --cert-dir "$CERT_DIR" --json --limit 1000 --since "$wm" 2>>"$LOG")"; rc=$?; fi
   if [ $rc -ne 0 ]; then
     FAILS=$((FAILS+1)); printf '%s\n' "$FAILS" > "$FAILMARK.count"; log "fetch failed rc=$rc (consecutive $FAILS): $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200) — tick skipped, watermark untouched"
     if [ "$FAILS" -ge 3 ]; then
