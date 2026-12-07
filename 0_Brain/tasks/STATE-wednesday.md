@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-07 23:49:52 AEDT
-block_bytes: 9969
-block_sha256: 0cb4933068107981a55c5236c57875135649c9895e1912af0955c1d98e94416b
+written: 2026-12-07 23:56:27 AEDT
+block_bytes: 9977
+block_sha256: 355fd76d748ce78e2cc3412135fbe391c405ac5436a37b4e0c61e8ceac49e25b
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -18,7 +18,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 
 ## FIRST WORK
 - kam_rulings_today.sh (five open cards; the nod; my two readings he may overrule), newmail.sh, tmux panes.
-- BOTH VERDICTS READ WHOLE BY ME: GO WITH NOTES, NO MAJOR (the 23:44 and 23:45 note entries; lanes under 2_Project_Files/qa-checks/). PR 2311 (KS-2017, head acddf534d975546ca49923e744f9890b12423255 on develop a884cf7f3765): MY GO; SEAT K 107TH (pane %399, launched 23:48) merges it from briefs_staged/2026-12-07_seatK107_merge_pr2311.md: its plan QUESTION gets my ANSWER; its READY gets my head-pinned GO in the form of briefs_staged/2026-12-07_seatK106_GO_pr2309.md after my own re-read of the PR; its MERGED mail is read back on GitHub; then its wrap word and pane close.
+- BOTH VERDICTS READ WHOLE BY ME: GO WITH NOTES, NO MAJOR (the 23:44 and 23:45 note entries; lanes under 2_Project_Files/qa-checks/). PR 2311 (KS-2017, head acddf534d975546ca49923e744f9890b12423255 on develop a884cf7f3765): MY GO; SEAT K 107TH (pane %399, launched 23:48) merges it from briefs_staged/2026-12-07_seatK107_merge_pr2311.md: plan confirmed, MY GO SENT 12:55:56Z (expected tree 0338b6ce21be075c52c84cbdd45f254a2d7bca83, its measurement). NEXT: its MERGED mail; read the squash on GitHub (tree, one parent a884cf7f3765, merged true); wrap word; close the pane; tell Kam.
 - PR 2312 (KS-1890, head b710068941daaaa32804e548ec27337f3e62e4d2) IS HELD BY ME, gated and mergeable: SHAPE B is MY DECISION and Kam was told to say the word before the merge (bf-e973a2cbdb8c, 23:28). Merge it (a K seat, the 108th; re-check it against the develop that PR 2311 moved, disjoint files) after his first board message of 8 Dec if that does not overrule shape B, by midday if silent; tell him; name it on the morning card.
 - AFTER EACH MERGE the 167th S seat drafts for my licence: the ticket comment fresh (KS-2017 with the CI line of G441-2311-2; KS-1890), and the gates' follow-up tickets: G441-2311-1 (one cell), G442-2312-1 (one cell), G442-2312-2 (shared message template gives 500; the body sentence), G442-2312-3 (wildcard wording).
 - FOR THE 167TH S SEAT, tickets: the fresh-clone generate and the ssh drop in the hook (tooling); the originate logger hole (U 35th's READY, batch_20261207T121521Z.txt); gateway platform.ts 1101 sends no headers, index.ts 11 unused imports, TS2835 in two tests (C 63rd's READY, batch_20261207T122333Z.txt).
