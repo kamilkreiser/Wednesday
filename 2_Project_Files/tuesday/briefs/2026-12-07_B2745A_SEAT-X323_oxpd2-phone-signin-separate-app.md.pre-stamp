@@ -1,0 +1,62 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2. **Your STATUS file is the channel and the wrap** (no mail). A question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **Seat X323 (commission B2745, kit B2745A): the phone sign-in becomes a SEPARATE app; the existing app is unchanged.** Pull request 223 (branch `b2737a/x319-phone-signin`, head e55841fa) sends every OXPd 1.x device's `POST /panel/entry` to the phone page. The product owner, 16:39: "test is as a seperate app. Lets not change the existing app at them moment." **You continue X319's lane, clone and branch with ONE more commit.** No history.md entry.
+
+Never write that the phone sign-in works on the M577 or with Entra (fakes on 127.0.0.1 only). No azbridge, M577, `az`, browser, deploy, mail, Jira, records file or button registration. Marks as in every OXPd kit (MEASURED = sidecar `.measured`). Drafted 16:45-17:10 AEDT 2026-12-07 by a read-only drafter (Opus 5.5) for Tuesday s464.
+
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2` (its `2_Project_Files` READ ONLY). `<lane>` = `<project>/.tools/b2737a-x319`; `<clone>` = `<lane>/clone`; `<briefs>` = `<project>/1_Project_Definition/Briefs`. **BASE** = main `b64af75fa9659607a5af1d027868810cb6ae1188`. **HEAD1** = `e55841fad2769d1b97d2edaef437789b83c6b51c`. Never `cd`; absolute single-quoted paths; zsh: no unquoted word starting with `=`, `${H}:refs/...` with braces; never send stderr to /dev/null. model **claude-opus-5-5**. Gate: G1 security, a new round.
+
+## THE DESIGN
+1. `POST /panel/entry` is BASE again, byte for byte: `Panel/PanelRoutes.cs` restored to BASE whole (its only change was the phone branch in `EntryAsync`).
+2. The phone start gets its OWN route `POST /panel/entry/phone`, the target of a second home-screen button (post string `device=$DEVICE_SERIAL_NUM$&panelkey=<key>`; the lab's `--button-target` takes any https address). Same proof as the existing start branch, same per-caller window (X322's `StartTable`, unchanged).
+3. The `UserSignIn` setting is REMOVED: the button the printer has is the choice. `Panel/PanelDevices.cs` and the three landed test files that gained a `UserSignIn` line (ANSWER-1, ANSWER-3) are restored to BASE whole.
+
+## THE RECIPE (read whole, in this order)
+R1 `<briefs>/2026-12-07_B2743A_X322_STATUS.md`. R2 `<briefs>/2026-12-07_B2737A_X319_HANDOVER.md` THE TOOLS. R3 in the clone: `Oxpd1/PanelPhoneSignIn.cs` from the class `PanelPhoneSignInRoutes` summary to the end of its `StartAsync`; `PanelRoutes.EntryAsync` and its `internal` helpers `IsForm`, `ReadFormAsync`, `One`, `ErrorAsync`; `ServerHost.cs` lines 199-210; the test file's C01 to C03, C12, `Devices`, `EntryAsync`; `PanelEntryPageCellTests.cs` E05.
+
+## REFUSE AT ONCE (Step 0; last line `STOPPED: NEEDS TUESDAY <which>`)
+- A stamp slot unfilled (four underscores), or the last line does not start `READ-WHOLE-BY-TUESDAY: DONE`.
+- A live pane `Datasec/OXPd2-X319` or `Datasec/OXPd2-X322`, or two `Datasec/OXPd2-X323`.
+- By program: clone HEAD not HEAD1; branch not `b2737a/x319-phone-signin`; porcelain not 0 lines; origin ref by `gh api` GET not HEAD1; `<lane>/gate` tools not sha256-equal to S6; `gh` not logged in under `<project>/4_Credentials/.gh-config`; dotnet not 10.0.404.
+
+## THE OWNED PATHS (as a property)
+Against HEAD1, exactly 9 rows, all M: `src/Datasec.Suite.Server/Oxpd1/PanelPhoneSignIn.cs`, `src/Datasec.Suite.Server/ServerHost.cs`, `src/Datasec.Suite.Server/README.md`, `tests/Datasec.Suite.Server.Tests/PanelPhoneSignInCellTests.cs`, and the FIVE RESTORED: `src/Datasec.Suite.Server/Panel/PanelRoutes.cs`, `src/Datasec.Suite.Server/Panel/PanelDevices.cs`, `tests/Datasec.Suite.Server.Tests/PanelEntryPageCellTests.cs`, `tests/Datasec.Suite.Server.Tests/SignInAgainPageCellTests.cs`, `tests/Datasec.Suite.Server.Tests/SignInOnOpenCellTests.cs`; the five equal BASE (`git diff --quiet BASE --` over them, rc 0). Against BASE: X319's 22 rows less the five, 17. Anything else is `STOPPED: NEEDS TUESDAY <what>`.
+
+## THE WORK
+0. STATUS `<briefs>/2026-12-07_B2745A_X323_STATUS.md`, first line `PROGRESS B2745A-X323: PENDING` within 5 minutes; REFUSE AT ONCE; copy this kit into `<briefs>` (`cp -n`, `cmp`, sha256). New files carry `x323`; never overwrite or delete an X319 or X322 file (MOVE to `<lane>/_quarantine/2026-12-07/`).
+1. **Tools.** Copy the lane's `job_x322.sh`, `four_x322.sh`, `chain_x322.sh` to `*_x323.sh`, changing only the owner word and the job script called (print each diff). Copy `checks_x319.py` to `checks_x323.py`, changing only: OWNED loses the five restored rows (17 left); check (5) keeps HubPageTests (2, 2) and adds the five-equal-BASE property over the staged tree (control: the same over HEAD1 fails). Copy `mutants_x319.json` to `mutants_x323.json` with row M4 (step 4) and cell C13 added to the server suite.
+2. **Predictions** in `<lane>/scratch/predictions_x323.txt` before any clone change: each cell's red on HEAD1; totals Entra 123, Hub 71, Panel 180, Server 814 + 4 = 818; solution 5402 + 4 = 5406; hosted 5406; guard 48, 46, 49, 47; mutants 4 of 4.
+3. **Red first on HEAD1** (the new cell file, the product at HEAD1). The cells never name the new constant, so every red is at run time. In `PanelPhoneSignInCellTests.cs`:
+   - The helper `EntryAsync` posts to `panel/entry/phone`; `Devices(int count)` loses its sign-in parameter; every `.UserSignIn` assertion goes. C04 to C12 keep their text and now start through the separate entry.
+   - **C02 (changed), the existing entry unchanged for a device with no setting.** Theory `absent`, `empty-token`: a NEW helper posts to `panel/entry` with the device's key; answer 302 to `PhoneValues.AuthorizeAddress`, one `__Host-dssignin=` cookie, Entra starts 0, phone entries 0, the redirect flow's count 1. Red: SeeOther, not Found.
+   - **C03 (changed), its own POST route.** The E05 reading: `/panel/entry/phone` has only POST; `/panel/entry` keeps GET and POST. Red: none mapped.
+   - **C12 (one line added):** after the 429, a `POST /panel/entry` from the same caller answers 302 (windows counted apart).
+   - **C13 (new), the separate entry refuses without proof and starts nothing.** Theory `no-panelkey`, `wrong-panelkey`, `unknown-device`, `token` (a non-empty token beside a good key): 400 with the SignInAgain page, no cookie, Entra starts 0, phone entries 0, the redirect flow's count 0.
+   - Record every cell's outcome on HEAD1 by name; a cell predicted red that passes is a STOP. Control for the restored files: BASE's `SignInOnOpenCellTests.cs` against HEAD1's product fails (absent means Phone there); restore it after (`cmp`).
+4. **The change.**
+   - `git -C '<clone>' checkout BASE --` the five restored paths.
+   - In `PanelPhoneSignInRoutes`: `internal const string EntryPath = "/panel/entry/phone";` and `internal static async Task EntryAsync(HttpContext context, PanelPhoneSignIn phone)`, in `PanelRoutes.EntryAsync`'s order: not HTTPS 403 no body; not a form 415 General; over `MaxEntryBytes` 413 General; then BASE's start-branch condition word for word (no token or an empty one, a device key, the table holds it, `ProvesDevice` on its `panelkey`) calls the existing `StartAsync(context, phone, held)` unchanged (resume, X322's window, start); anything else 400 SignInAgain (the existing entry's answer to that form). The class and `StartAsync` summaries name `EntryPath` as the start, and no setting.
+   - `ServerHost.cs`: ONE line after the existing entry's MapPost: `app.MapPost(PanelPhoneSignInRoutes.EntryPath, (HttpContext context, PanelPhoneSignIn phone) => PanelPhoneSignInRoutes.EntryAsync(context, phone));`
+   - Server README: the `POST /panel/entry` row, the sign-in-on-open bullet and the device table back to BASE's text; ONE new route row for the phone entry (the second button's target); the phone paragraph names the phone entry in place of the existing entry and drops the setting.
+   - Property: `git -C '<clone>' grep -i -c -E '[^e]UserSignIn' -- src tests` prints nothing, rc 1 (control: the same over HEAD1 lists 8 files, 24 lines).
+   - M4: in the new `EntryAsync`, the `ProvesDevice(...)` call replaced by `true`; expected red C13.
+5. **Green:** build 0 warnings; the four test projects with each `Total:` (Server 818); C01, C02, C03, C12, C13 by name; the three restored classes by name all pass. Mutants M1 to M4 (`<lane>/gate/mutants_c3.py`, `mutants_x323.json`, NEW keep folder `<lane>/scratch/mkeep_x323`): 4 of 4 MATCH, 4 of 4 undone equal, sha256 before and after.
+6. **Chain** (`chain_x323.sh`, BASE): solution failed 0, total 5406; lock diff 0; guard 48, 46, 49, 47; unittest 162; repo rules 1145 files.
+7. **CHECKS:** `checks_x323.py <clone> BASE <lane>/gate/words.py <message>` 5 of 5 PASS, 5 of 5 controls; the 9-row HEAD1 property by program with a control (one more row: `cmp` rc 1); gitleaks `--staged` and the planted-token control in a NEW `<lane>/scratch/leakctl_x323` (MOVED to quarantine after).
+8. **ONE more commit** (repository identity; message `<lane>/scratch/commit-message-x323.txt` ending with the Co-Authored-By line; no B-number, seat id or person name). **MAIN MOVED:** fetch; a landing on any of the 22 paths is `STOPPED: NEEDS TUESDAY main moved under <path>`; else NO rebase. Push by sha, fast-forward (never force); ref GET equals your sha; compare ahead 3, behind 0 (or N, named). Hosted: `hosted3.py <sha40> <lane>/logs/hosted-head-x323 --wait --total 5406 --rules 1145 --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --hardened-scan --guard-linux 48 --guard-windows 49`; red is a STOP, never re-run.
+9. **CONTEXT BAND:** at about 75% stop at a safe boundary; write `<briefs>/2026-12-07_B2745A_X323_HANDOVER.md`.
+10. STATUS: every step's numbers, DEVIATIONS, FOR TUESDAY (G1 range HEAD1..<sha>; the pull request's text still describes the old design). LAST LINE exactly one of: `READY B2745A-X323: <sha40>` | `STOPPED: NEEDS TUESDAY <one question>` | `BLOCKED: <reason>` | `HANDOVER B2745A-X323: next <step> | done <steps>`.
+
+## STANDING LINES
+Change only what THE DESIGN names. Never skip a failure. Every count with a positive control by `/usr/bin/grep -i`. Nothing deployed; no button registered.
+
+## Stamp
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole): ____
+- (S2) HEADS (main sha40 and branch head by GET at the stamp; pull request 223 state; compare): ____
+- (S3) PANES (X319 and X322 panes closed; panes allowed beside this one; heavy-slots): ____
+- (S4) MODEL-AND-LEVEL (model id, routing row, level): ____
+- (S5) DECISIONS (the setting removed, not kept: yes or no; C13's `token` case refused 400: yes or no): ____
+- (S6) GATE TOOLS (`<src>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s461/d2730c/seat-tools`, the sha256 of each of the six): ____
+- (S7) HARD-STOP (latest start; push by; READY by; hard stop): ____
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X323 "WED_USAGE_STOP=100 CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2745A_SEAT-X323_oxpd2-phone-signin-separate-app.md'"`
+
+READ-WHOLE-BY-TUESDAY: ____
