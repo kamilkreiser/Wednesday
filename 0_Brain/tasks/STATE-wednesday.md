@@ -1,18 +1,19 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-07 20:55:13 AEDT
-block_bytes: 7890
-block_sha256: 4c7a5e61444871cc5eb23894c7aa0de00dac74b29c2bbf6c5f90e1ad7cd950a1
+written: 2026-12-07 21:04:52 AEDT
+block_bytes: 8631
+block_sha256: 688218d0c97901d0e345ed03fdcc50bbad5e22d72d7ad7ba7bf930c02b4c8702
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS: three card answers at 20:12 (KS-1690 OAuth = a; demo-pk = a; KS-1882 /issue = b). NO word since (board read 20:46) on my 20:26 'admin' reading or my 20:40 second-effect note. ONE CARD OPEN, mine: secuura-demo-pk-what-a-deploy-would-change-1207 (a anchoring alone, recommended; b everything after a disk check; c nothing yet).
 - QA GATE 439, pane %360 'QA/gate439', Opus 5.5: PR 2310 (KS-1691 with KS-1690), pinned head 46dd453b87d1fba3ef18a4fc2c215fdafda1d522, base develop efe2a42553e30b419ce16526cafbe67345c92254 (my GitHub reads 09:42:02Z and 09:45:06Z). Lane 2_Project_Files/qa-checks/gate439-ks1691-ks1690-revoked-session-oauth-refresh (COMMISSION.md, ADDENDUM-1-ci-finals.md). It writes verdict.md and STATUS.md there; the idle-pane wake brings me. It measures the SECOND FIELD EFFECT under its own heading and treats red CI as Major unless develop fails the same way.
 - SEAT C 62ND, pane %351 'Secuura/Blockchain-C', Sonnet 5.5: WAITS for the gate's verdict on PR 2310. Its READY /private/tmp/wed_newmail/batch_20261207T093912Z.txt; its CI STATUS batch_20261207T095024Z.txt (FIVE red jobs by its account; Playwright, k6, Akto gave no result). Two comment drafts by sha256 in its READY, unread by me, NOT licensed.
-- SEAT U 34TH, pane %357 'Secuura/Blockchain-U', Opus 5.5: KS-1882 on PR 2309; commit 227c01f6f1aa50753c58721da68d6201f4a2d903 on ef04ed25cda3, push started 09:42:48Z (hook about 15 min). Its STATUS in batch_20261207T094529Z.txt. Next from it READY FOR QA. THE LETTER-CASE RESIDUAL IS REAL by its measure (own id in upper case gets 201, session issued under the upper-case string): for the gate, then a ticket or fix is mine. 'An admin' = isPlatformRole is MY reading, told to Kam 20:26.
+- SEAT U 34TH, pane %357 'Secuura/Blockchain-U', Opus 5.5: PR 2309 (KS-1882) is READY FOR QA at head 227c01f6f1aa50753c58721da68d6201f4a2d903 (my GitHub read 10:02:48Z: open, 10 files, 6 commits, base develop efe2a425...). Its READY: /private/tmp/wed_newmail/batch_20261207T100237Z.txt (read whole by me). WRAP WORD SENT 21:03 (briefs_staged/2026-12-07_seatU34_ANSWER_ready_wrap.md): next from it a wrap mail, then close its pane (pane_close.sh %357 after reading the pane idle). THE LETTER-CASE RESIDUAL IS REAL by its measure: for gate 440, then Kam, then a ticket or fix. Its KS-1882 comment draft (sha256 ef31b4f67ae9..., in its READY) is unread and NOT licensed. 'An admin' = isPlatformRole is MY reading, told to Kam 20:26, not confirmed.
 - SEAT D 99TH: WRAPPED, pane closed. Its measure is on the card. Routed to me: demo-service exited (20,022 restarts), seven containers recreated 2026-11-20 with no REVISION entry, an image label against REVISION, the word 'demo' unsettled. Its HANDOVER.md serves a later demo-pk round.
-- A DRAFTER IS OUT (in-session Sonnet) for SEAT S 163RD's brief: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatS163_board_findings_tickets_and_leftovers.md with a DRAFTER-REPORT beside it. If the files exist at boot: read both WHOLE, fill {{SELF_CHECK_DATE}} and {{KS2396_LICENCE_LINE}}, launch on Sonnet. The KS-2396 comment draft is READ WHOLE by me and may be licensed: /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-07_seatD-98th/mail/ks2396_comment_draft.md, 1452 bytes, sha256 413adac188783b0e2689e32a14313252de377aab07dc1aa256096277792a881e.
+- SEAT S 163RD, pane %363 'Secuura/Blockchain-S', Sonnet 5.5, LAUNCHED 20:56 on briefs_staged/2026-12-07_seatS163_board_findings_tickets_and_leftovers.md: it posts the KS-2396 comment (licensed in the brief by sha256), drafts the rest and sends ONE QUESTION; I read every draft WHOLE and license by sha256 (model: briefs_staged/2026-12-07_seatS162_ANSWER_licence_five.md). It asks which roles 'admin' means: my reading above. Its ctx read 51% at 21:00; at 75% it hands over.
+- GATE 440 FOR PR 2309: a drafter (in-session Sonnet) writes briefs_staged/2026-12-07_gate_pr2309_commission.md and a DRAFTER-REPORT. If I rotated before stamping it: read both WHOLE, fill {{ROUTING_ROW}} (G1), {{PIN_REREAD}} twice (a fresh GitHub read), {{MODEL_ID}}, {{SELF_CHECK_DATE}} by program under asserts (the way is in the note entry stamped 20:45), make the lane 2_Project_Files/qa-checks/gate440-ks1882-kyc-routes-check-the-caller, copy as COMMISSION.md, launch. LOAD: read uptime first; above load1 7 wait (gate 439 runs suites).
 - GRANTS REGISTER TIDY DONE and pushed (29 rows under Expired, 91 conserved); Friday and Tuesday mailed. The pack is smaller by nothing (the file is carried whole): the tidy only sorts it.
 - HELD, NOT RULED: L3 KS-1890 (read KS-1536 first), L4 KS-2051 with KS-2049, L5 KS-1831. KS-1937, KS-2071, KS-1205 stay open. KS-2396 stays open (the word to Platform S is Kam's).
 - DEVELOP'S TIP efe2a42553e30b419ce16526cafbe67345c92254 (09:45:06Z). NOT deployed.
@@ -24,14 +25,14 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 ## FIRST WORK
 - kam_rulings_today.sh (the open demo-pk card; my two notes), newmail.sh, tmux capture of %360, %351, %357.
 - GATE 439's verdict.md: read WHOLE. On a GO (and no change of Kam's a): a head-pinned merge brief (model briefs_staged/2026-12-07_seatK103_merge_pr2307.md) under the TESTED row; then license C 62nd's two comments by sha256 after reading them, wrap C 62nd, mark secuura-ks1690-oauth-refresh-needs-live-session-1207 delivered. On a NO GO: a fix seat from C 62nd's record. Put the SECOND FIELD EFFECT section before Kam either way.
-- U 34th's READY FOR QA: read WHOLE, then gate 440 (Opus, tier 1) on PR 2309's final head; tell it of the red CI and the letter-case residual.
-- S 163rd: stamp and launch its brief (above).
+- Gate 440: stamp and launch (FLOOR), unless its pane 'QA/gate440' exists. U 34th's wrap mail: read, close %357.
+- S 163rd's QUESTION: read each draft whole, license by sha256.
 - Then L3, L4, L5 reads; the KS-2017 build (a small originate build guarding certifications.ts 1016 to 1018).
 
 ## OWED
 - A PRUNE CARD before any later Kintsugi build (free 60,871 MB against the 60,000 MB line by D 98th's STATUS B); what a prune would free is not measured.
-- AT THE WRAP: FOURTEEN ledger rows. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) the 19:07 seat: note entries 19:16 to 19:33. (12) the 19:38 seat: 19:38 to 20:07. (13) the 20:12 seat: 20:12 to 20:40. (14) this seat: the FOR THE LEDGER ROW sentences of the entries stamped 20:44 and later. Then the retro block of the 7 Dec note and the history entry.
-- Scoreboard rows owed: D 99th (0.96), the gate 439 drafter (0.92), D 98th, U 32nd, U 33rd, C 60th, C 61st, the D 99th drafter, S 162nd and its drafter (0.95); today's six earlier drafters, the reviewer, the 1 Dec seats, the drafters for U 32nd and C 60th.
+- AT THE WRAP: FOURTEEN ledger rows (or more: one per later seat). (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) the 19:07 seat: note entries 19:16 to 19:33. (12) the 19:38 seat: 19:38 to 20:07. (13) the 20:12 seat: 20:12 to 20:40. (14) this seat: the FOR THE LEDGER ROW sentences of the entries stamped 20:44 and later. Then the retro block of the 7 Dec note and the history entry.
+- Scoreboard rows owed: D 99th (0.96), the gate 439 drafter (0.92), the S 163rd drafter (0.93), D 98th, U 32nd, U 33rd, C 60th, C 61st, the D 99th drafter, S 162nd and its drafter (0.95); today's six earlier drafters, the reviewer, the 1 Dec seats, the drafters for U 32nd and C 60th.
 - MINE TO ROUTE: KS-1148 item (a) as a CARD and KS-1138 item 2 as one line to Kam; D 99th's four open items (above); the rest is in S 163rd's brief.
 - LINEAR (WED board): 28 open issues by board_count.sh at 20:17. Past due by a 17:42 read, not re-read: WED-177, WED-156, WED-154, WED-147, WED-48. The lesson label name is unresolved (a zero that is not a measurement).
 - NOT DONE: the weekly consolidation and its AUDIT NOTE (due 7 Dec); boot step 6 (INDEX refresh) since the 06:04 boot; WED-179's last piece.
