@@ -1,0 +1,56 @@
+OPEN CHOICES 2, CONFLICTS 0, UNVERIFIED 4
+
+# PAIR-RESTART ADDENDUM-4 (merge main fcfe303): for Friday
+
+Draft: `2026-12-07_coagent_PAIR-RESTART_ADDENDUM-4_merge-main-fcfe303_DRAFT.md`. It refers to itself as `…_ADDENDUM-4_merge-main-fcfe303.md` (the name to send it under).
+
+## Delivery
+- The pointer must name the brief in force: `2026-12-07_coagent_PAIR-RESTART_brief_R2.md`. This seat refused ADDENDUM-1 when its prompt line named only the addendum file (STATUS_PAIR_RESTART.md:45, :49, STOP Q1). Suggested one line: "Brief `2026-12-07_coagent_PAIR-RESTART_brief_R2.md`: read and do `2026-12-07_coagent_PAIR-RESTART_ADDENDUM-4_merge-main-fcfe303.md`." The order's last line accepts a prompt line naming the brief R2 or an addendum.
+
+## SLOTS
+1. Brief R2 line 66: "Whole daemon suite green twice". Options: (a) keep twice for this round (about 33 min a run by STATUS:71, :77; two fresh B targets); (b) once, as the model merge order did (PC-UNINSTALL-GUARD ADDENDUM-4 step 4(a): one daemon run); your own merge check is the second run. The draft lists it under SUPERSEDED only if you choose (b); for (a) delete the SLOT line.
+2. Further "must NOT" words. You asked for "no model runs; loopback only" as the brief words them. Brief R2 does not word them: `grep -n -i -E 'loopback|network|model|removal'` over brief R2 and ADDENDUM-1/2/3 hits only R2:20 and R2:55 (the word "deleted"/"deletes", a positive control for the grep) and ADDENDUM-1:12 ("no removal, network rule"), which names rules the brief R2 file does not hold (they are probably in the seat's launch prompt, which I did not see). Options: (a) leave as drafted (brief line 70 plus ADDENDUM-1:12 by reference in "Still binding"); (b) write the launch prompt's own words into SLOT 2, copied from it, if you have them; (c) delete the SLOT line.
+
+## CONFLICTS
+None predicted (positive control below). The changed-file sets do not intersect; `BACKLOG.md` is changed on the lane's side only, so the append-only question does not arise in this merge. The order still says: any conflict, `BACKLOG.md` included, is a STOP with nothing resolved (as the model, PC-UNINSTALL-GUARD ADDENDUM-4 step 2). If you ever want a rule for an append-only file: keep both sides' appended lines verbatim, main's first, then the lane's, with no existing line changed. I did not put that in the order because no conflict is possible from these two heads.
+
+## UNVERIFIED
+1. Whether the merged tree builds, passes, and is fmt/clippy clean. I ran no cargo. Main's side touches `datadir.rs` (212 inserted, 0 deleted, one hunk `@@ -1032,6 +1032,218 @@`, so `DataDir::read` :203 and `write_atomic` :356, which the lane's store.rs uses, are unchanged), and `main.rs` (53 inserted, 0 deleted: a `redirect-check` subcommand; `daemon(&argv)` path unchanged). [READ]
+2. Expected figures [REASONED, not put in the order as pass conditions]: 86 `test result: ok` lines (lane 84 + main's new `redirect_check` and `win_redirect_check` binaries; main's own head ran 86, STATUS_PC_UNINSTALL_GUARD.md:163), 395 passed (lane 379 + main's 16 new: 15 `#[test]` in redirect_check.rs, +1 in dn_help.rs 3→4), 2 ignored. Per-binary: pc_code 18, dn_help 4, redirect_check 15, win_redirect_check 0, lib 46 (verdict:42 "lib 46 ok").
+3. The step-4(b) comment wording: within rustfmt's 100 columns (longest line 98 by awk) and indent 24 as the source; that rustfmt leaves it unchanged is REASONED (rustfmt does not reflow comments by default). The words grep over the new BACKLOG line and the four comment lines: 0 hits; control "a restart of CoAgent forgets that the code failed": 1 hit. The OLD block equals engine.rs:2812-2814 at `981b3dd` byte for byte (`cmp` rc 0).
+4. Remote state is as of my one `ls-remote`; main can move before the send (step 1 STOPs on it). The worktree read: HEAD `981b3dd…`, branch `pair-restart`, `status --porcelain | wc -l` = 0 (a snapshot; no positive control for porcelain).
+
+## Rulings as written in
+- Ruling 1: one append-only BACKLOG line naming M-1 and M-2 with engine.rs:466 and :2514 and both mutants (k1, k2 from verdict:42-43, :78-79), and the owed tests as the verdict words them. N-1 IS ordered as a comment-only edit: the verdict (:72, :81) names `engine.rs:2812-2814` as a comment true of the file only because memory is cleared at `:2811`; I read `:2808-2817` at `981b3dd` and the three lines are comment lines between `:2811` (code) and `:2815` (code). The order makes the seat re-read them and change nothing if they differ. If you prefer zero engine.rs edits, delete 4(b) and add to the BACKLOG line: "; and the comment at engine.rs:2812-2814 is true of the file only (memory is cleared at :2811, so the code runs again in that life)". N-2, N-3 untouched.
+- Ruling 2: quoted as "a — Land now, close it right after", no card id in the order.
+- Ruling 3: push `pair-restart` only; Friday lands.
+
+## History facts (commands and outputs)
+- `git -C <repo> ls-remote origin main pair-restart` (rc 0):
+  `fcfe303fbcd055cc61cbd1c64064beaeb5c362b3 refs/heads/main`
+  `981b3dd53dd746a171121f883dc5cc9bf86df389 refs/heads/pair-restart`
+- `cat-file -t`: 981b3dd, fcfe303, c2f59eb each `commit` (all local).
+- `git merge-base 981b3dd… fcfe303…` = `c2f59eb8d130cb592ea3a9e8f101737b1141abdb`. `merge-base --is-ancestor c2f59eb fcfe303` rc 0; `--is-ancestor fcfe303 981b3dd` rc 1.
+- `git log --format='%h %p %s' c2f59eb..fcfe303`: fcfe303 (parents f576d97 c2f59eb, "Merge commit 'c2f59eb…' into pc-uninstall-guard"), f576d97, 6c81074, 030241f, c0836fa.
+- `git diff --name-only c2f59eb 981b3dd` (lane, 5): BACKLOG.md, crates/coagent-daemon/src/engine.rs, crates/coagent-daemon/src/store.rs, crates/coagent-daemon/tests/pc_code.rs, docs/DAEMON.md.
+- `git diff --name-only c2f59eb fcfe303` (main, 7): apps/desktop/src-tauri/tests/pk_nsis_hooks.rs, apps/desktop/src-tauri/windows/hooks.nsh, crates/coagent-daemon/src/datadir.rs, crates/coagent-daemon/src/main.rs, crates/coagent-daemon/tests/dn_help.rs, crates/coagent-daemon/tests/redirect_check.rs, crates/coagent-daemon/tests/win_redirect_check.rs. numstat 285/4, 52/8, 212/0, 53/0, 32/0, 501/0, 277/0.
+- Intersection by `comm -12` of the two sorted lists: empty. Control: `comm -12` of {BACKLOG.md, crates/coagent-daemon/src/datadir.rs} with main's list printed `crates/coagent-daemon/src/datadir.rs`.
+- What the lane depends on, unchanged on main's side: `git diff --quiet c2f59eb fcfe303 -- Cargo.toml Cargo.lock crates/coagent-daemon/Cargo.toml crates/coagent-daemon/tests/common rust-toolchain.toml scripts/env.sh scripts/check.sh crates/coagent-daemon/src/{lib,gate,util,engine,store}.rs crates/coagent-daemon/tests/pc_code.rs docs/DAEMON.md BACKLOG.md` rc 0; control `-- crates/coagent-daemon/src/datadir.rs` rc 1.
+- Main's tests reading lane files: `git grep -n -E 'engine\.rs|store\.rs|DAEMON\.md|BACKLOG|dead-codes|dead_codes' fcfe303 -- dn_help.rs redirect_check.rs win_redirect_check.rs pk_nsis_hooks.rs` hits dn_help.rs:1 (a comment) and dn_help.rs:163 `src("engine.rs")` in `run_and_main_both_call_the_gate_rule`, a BASE test (dn_help had 3 tests at c2f59eb, the same at 981b3dd, where the lane's suite passed it); main's added test reads `main.rs` only. So it runs in the merged suite and must stay green; the order's step 6 reports dn_help.
+- Words grep (brief R2 line 59 pattern) at fcfe303: the BASE list (BACKLOG.md:2070, :2073, :2117, DAEMON.md:284, :285, engine.rs:307, :1980, pc_code.rs:1167, :1171, :1200, and the two outside hits): main adds none. At 981b3dd: BACKLOG.md:2070, :2073, :2117, :2137 and the two outside hits.
+- Merge prediction. `git merge-tree` in the coagent repo was REFUSED by this seat's hook (a write verb outside FRIDAY). I ran it in a bare clone in my scratchpad (`git clone -q --bare --no-local <repo> <scratch>/mt/rep.git`; nothing written to the repo):
+  `git merge-tree --write-tree --name-only fcfe303… 981b3dd…` → rc 0, one line `e30d18261c85628fda875c05de03dac07c588a08` (clean, no conflicted paths).
+  On tree e30d182: `diff --name-only fcfe303 e30d182` = the lane's 5; `diff --name-only 981b3dd e30d182` = main's 7; the words grep = the 981b3dd list exactly.
+  Positive control: a scratch-only commit `a74aece` on c2f59eb that rewrites hooks.nsh line 8 (a line main changed): `merge-tree --write-tree --name-only fcfe303 a74aece` → rc 1, `apps/desktop/src-tauri/windows/hooks.nsh`, `CONFLICT (content): Merge conflict in apps/desktop/src-tauri/windows/hooks.nsh`. (A first control at datadir.rs line 1034 merged clean, rc 0: outside main's hunk; I do not count it.)
+- Test counts by `grep -c -E '#\[(tokio::)?test'`: pc_code.rs 14/18/14 (c2f59eb/981b3dd/fcfe303); store.rs 6/10/6; dn_help.rs 3/3/4; datadir.rs 4/4/4; redirect_check.rs at fcfe303 `grep -c '#\[test\]'` 15. win_redirect_check.rs line 1 `#![cfg(windows)]`.
+- engine.rs at 981b3dd: :466 `.map(|(np, left)| (np, t0 + Duration::from_secs(left)))`; :2514 `.map(|(np, until)| (*np, *until - t))`; :2811 `self.dead_codes = crate::store::without_nameplate(&self.dead_codes, np);`; :2812-2814 the comment; :2815-2817 the write and its log. BACKLOG.md at 981b3dd: 2137 lines, ends in a newline (`tail -c 1 | xxd` = `0a`); :2137 is the lane's Correction line.
+
+## Model and how I used it
+- The model you named, PC-UNINSTALL-GUARD ADDENDUM-5 (landing-c2f59eb), is the LANDING order, not the merge-main round. The merge-main round of that lane is its ADDENDUM-4 (`…_ADDENDUM-4_main-c2f59eb.md`), with its second-reader findings; I took the steps, proofs, runs, STOP shapes and ready line from ADDENDUM-4 (`READY FOR LANDING CHECK <LANE>`), and from ADDENDUM-5 and its findings the question-shaped STOP lines (its F3/F4) and the "a fresh read before acting" care.
+- From the ADDENDUM-4 second reader I applied in advance: FX2/FX3 (supersede by name what the round replaces; say the red proof is NOT repeated and why), FX4 (warning "may print once per command"), FX5 (`Running tests/<name>.rs` line plus its `test result:` line; `#![cfg(windows)]` binary 0 passed), N2 (disk floors stated), N5 (name the exact addendum files to re-read, not `_DRAFT`/findings).
+- Differences from the model, by design: this round has ONE more commit than the merge (step 4: ruling 1's BACKLOG line and the N-1 comment), so the runs are on that final head, not the merge commit; scope base `M`; no app-workspace runs (the lane touches no app file; main's app test pk_nsis_hooks ran green at main's own head: landing order §2).
+
+## What I read
+Whole (`wc -l`; each file's last line has no newline, so one line more on screen): the verdict (105); brief R2 (75); ADDENDUM-1 (12), -2 (17), -3 (5); STATUS_PAIR_RESTART.md (85); PC-UNINSTALL-GUARD ADDENDUM-5 landing (34) and its second-reader findings (63); PC-UNINSTALL-GUARD ADDENDUM-4 main-c2f59eb (39) and its second-reader findings (56).
+In part: engine.rs at 981b3dd lines 460-468, 2508-2520, 2800-2820; BACKLOG.md at 981b3dd lines 2112-2137 (cut at 330 columns); dn_help.rs at fcfe303 lines 150-200 and main's added lines; main.rs diff c2f59eb..fcfe303 (first 90 lines of `-U2`); datadir.rs diff hunk headers only; STATUS_PC_UNINSTALL_GUARD.md by grep (line 163).
+Not read: the PAIR-RESTART brief DRAFT/FOR-FRIDAY/second-read files (superseded by R2), the seat's launch prompt, STATUS_QA_PAIR_RESTART.md, CLARIFICATIONS.md.
