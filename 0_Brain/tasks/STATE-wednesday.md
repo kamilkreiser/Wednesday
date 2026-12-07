@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 02:20:26 AEDT
-block_bytes: 9586
-block_sha256: 03ed078e50d52f1e318d3fed34f92856b721850c109125623e0cb18b33117aca
+written: 2026-12-08 02:22:03 AEDT
+block_bytes: 9639
+block_sha256: 3a4ebc01aca448e7a3d38a0e7af8da5a165273281b6882ca9af089d82830f11c
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -25,7 +25,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
 - MINE TO ROUTE, new: the unenforced pre-merge acknowledgement goes to Kam with the KS-1148 card; mapDbStatus hides a stored deleted status as draft, so the anchor route deleted refusal is dead (C 65th read): a board seat files it after the READY. NOT posted, held: S 168th drafts C2 (KS-1727) and C3 (KS-1148, reaches Peter).
-- C 65TH (%417): answered B at 02:17. Next: 'push now?' (yes if every non-terminal cell of its table is identical and develop is re-pinned), READY FOR GATE (my GitHub read; a drafter for the gate 444 commission, form briefs_staged/2026-12-08_gate_pr2313_commission.md; the race residual, the unrefused deleted row and its no-writer search frame put to the gate; scratch under _work), wrap word, close %417, score. If it stops at 82 before the push: the 66th C seat finishes from its HANDOVER.md.
+- C 65TH (%417): answered B at 02:17 and YES to push at 02:21 (commit 1c38261b9e38bc60f7e941f7cc569538993377ec, branch fix/originate-sign-refuses-revoked; the hook runs about 16 minutes). Next: READY FOR GATE (my GitHub read; a drafter for the gate 444 commission, form briefs_staged/2026-12-08_gate_pr2313_commission.md; the race residual, the unrefused deleted row and its no-writer search frame put to the gate; scratch under _work), wrap word, close %417, score. If it stops at 82 before the push: the 66th C seat finishes from its HANDOVER.md.
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of 7 Dec. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) to (19): the list VERBATIM in the OWED part of the archive block written 2026-12-07 23:57:45. (20) the seat booted 8 Dec 00:00 and (21) the seat booted 8 Dec 00:48, (22) the seat booted 01:46, (23) the seat booted 02:14: the FOR THE LEDGER ROW sentences of the 8 Dec note. Then the retro block of the 7 Dec note and the history entry.
