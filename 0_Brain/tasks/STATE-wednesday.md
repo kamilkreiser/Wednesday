@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 00:45:44 AEDT
-block_bytes: 9822
-block_sha256: 05615b96cb1100f562edb24fc8eede5758226398190cfc68348d4443887ba26a
+written: 2026-12-08 00:47:49 AEDT
+block_bytes: 9898
+block_sha256: bb650cb54ac80993c41fe4f1b5e26f5d2f4239fb05ffcd0fc131032b3cce06a4
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -24,13 +24,13 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - MORNING (first session after he wakes): the ticket sweep, the morning fleet-activity card (plan, counts awaiting him per project), stale_card_escalate.
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
-- C 64TH (pane %405): answer 'push now?' after reading its red and green (predictions: 3917 cells, 5 red at base plus tests, all green at head; the 29-input table equal at base and head, else STOP); on READY a drafter writes the gate 443 commission (form: briefs_staged/2026-12-07_gate_pr2312_commission.md), the gate checks first that nobody's access changes. Its wrap line is 85 percent for this build (my note, the 8 Dec 00:45 entry); if it stops short, a C 65th pushes its one commit from its HANDOVER.md.
+- C 64TH (pane %405): it HAS my yes for the push of commit 70a04d0ed684 (8 Dec note, the 00:47 entry). Read its READY mail WHOLE, read the PR on GitHub myself, wrap word, close %405, score; on READY a drafter writes the gate 443 commission (form: briefs_staged/2026-12-07_gate_pr2312_commission.md), the gate checks first that nobody's access changes. Its wrap line is 85 percent for this build (my note, the 8 Dec 00:45 entry); if it stops short, a C 65th pushes its one commit from its HANDOVER.md.
 - Scoreboard row owed: the C 64th drafter 0.97.
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of 7 Dec. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) to (19): the list VERBATIM in the OWED part of the archive block written 2026-12-07 23:57:45. (20) this seat, booted 8 Dec 00:00: the FOR THE LEDGER ROW sentences of the 8 Dec note. Then the retro block of the 7 Dec note and the history entry.
 - Scoreboard, older rows STILL OWED with no score sentence in the note: the S 165th drafter, D 98th, U 32nd, U 33rd, C 60th, C 61st, S 162nd, the D 99th drafter, the drafters for U 32nd and C 60th, and the unnamed earlier ones; each needs the seat's own mail read first.
-- MINE TO ROUTE: D 99th's four open items; D 100th's two (unrotated json-file logs on all 36 demo-pk containers; the nginx-gateway and pgbouncer latest tags differ from what runs); CI's Playwright, k6 and Akto give no result on recent PRs (oxlint not installed, KS-955, the Akto image pin); KS-626 is ARCHIVED IN BACKLOG with its question open; KS-2411's text calls PR 2310 open; the project CLAUDE.md says GitHub Actions is retired while checks run (raised by K 106th and K 107th; falls under the KS-1148 card); launcher warning F-02 (no SSH identity) at every K launch; NEW from K 107th: the project's session-start extranet hook tells an agent to call the seen route against the standing rule; the head branch of PR 2311 is still on origin; F-02 also for S 167th and C 64th; smoke-test.sh expects 200 from dsr/pending for an ISSUER_ADMIN login while the route admits SYSTEM_ADMIN and ORG_ADMIN (C 64th, by reading).
+- MINE TO ROUTE: D 99th's four open items; D 100th's two (unrotated json-file logs on all 36 demo-pk containers; the nginx-gateway and pgbouncer latest tags differ from what runs); CI's Playwright, k6 and Akto give no result on recent PRs (oxlint not installed, KS-955, the Akto image pin); KS-626 is ARCHIVED IN BACKLOG with its question open; KS-2411's text calls PR 2310 open; the project CLAUDE.md says GitHub Actions is retired while checks run (raised by K 106th and K 107th; falls under the KS-1148 card); launcher warning F-02 (no SSH identity) at every K launch; NEW from K 107th: the project's session-start extranet hook tells an agent to call the seen route against the standing rule; the head branch of PR 2311 is still on origin; F-02 also for S 167th and C 64th; packages/shared wallet-signature.test.ts fails on the untouched base (C 64th's run); smoke-test.sh expects 200 from dsr/pending for an ISSUER_ADMIN login while the route admits SYSTEM_ADMIN and ORG_ADMIN (C 64th, by reading).
 - LINEAR (WED board) at the 8 Dec boot by board_count.sh: started 6, unstarted 22, backlog 109. Past due at the 7 Dec read: WED-147, WED-48. Lesson label: 0 in every state (control: label proposal 31).
 - NOT DONE: the weekly consolidation and its AUDIT NOTE (due 7 Dec); boot step 6 (INDEX refresh); WED-179's last piece; the week instruction file reads lapsed since 12 Oct (not acted on, not re-carded).
 - Stuart's briefing: read review.md whole before any ticket; wait for Kam's word on which.
