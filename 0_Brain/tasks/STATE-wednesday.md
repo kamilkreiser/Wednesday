@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 02:12:47 AEDT
-block_bytes: 9854
-block_sha256: a99154c8e7b199a9d7f5ff99111848b8e99a131259e9e1f4ea3b42f16c2071bf
+written: 2026-12-08 02:13:12 AEDT
+block_bytes: 9941
+block_sha256: 0c26b8ed51161021be0e6e877377dcc8a9966da023304f3872d99652f574c79d
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -24,7 +24,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - MORNING (first session after he wakes): the ticket sweep, the morning fleet-activity card (plan, counts awaiting him per project), stale_card_escalate.
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
-- S 168TH (%414): KS-2426 (B1) and KS-2427 (X1) FILED by its mail; it has my YES to post the KS-1536 closing comment and move it to Done (8 Dec note, the 02:12 entry). Its STATUS and wrap: read WHOLE; MY OWN Linear read of both tickets (equal to its drafts/ T_B1 and T_X1 files) and of KS-1536 (Done, 14 comments, the comment equal to my substitution of the two keys into drafts/C1_KS-1536_closing_comment.md); close %414, score. MINE TO ROUTE: the unenforced pre-merge acknowledgement goes to Kam with the KS-1148 card.
+- S 168TH (%414): KS-2426 (B1) and KS-2427 (X1) FILED by its mail; it has my YES to post the KS-1536 closing comment and move it to Done (8 Dec note, the 02:12 entry). Its STATUS ARRIVED and is read (the 02:13 entry: Done by ITS read, comment ec9c69f5); its wrap: read WHOLE; STILL OWED: MY OWN Linear read of both tickets (equal to its drafts/ T_B1 and T_X1 files) and of KS-1536 (Done, 14 comments, the comment equal to my substitution of the two keys into drafts/C1_KS-1536_closing_comment.md); close %414, score. MINE TO ROUTE: the unenforced pre-merge acknowledgement goes to Kam with the KS-1148 card.
 - C 65TH (%417): PLAN CONFIRMED (the 02:12 entry), wrap line 85. Next: 'push now?' (yes if every non-terminal cell of its table is identical and develop is re-pinned), READY FOR GATE (my GitHub read; a drafter for the gate 444 commission, form briefs_staged/2026-12-08_gate_pr2313_commission.md; the race residual and the 'deleted' guard put to the gate; scratch under _work), wrap word, close %417, score. THE CARD FOR KAM on the signature check is OWED: findings at lines 42 to 47 of /private/tmp/wed_newmail/batch_20261207T151124Z.txt, plain words, each fact marked as the seat's read.
 
 ## OWED
