@@ -282,8 +282,11 @@ if [ -f "$RULES_CARD" ]; then
 fi
 
 # --- Wake pack (WED-170 step 1; Kam, live board 2026-11-27 11:43:52: "Go, steps 1 to 3 in that
-# order"). WEDNESDAY SEAT ONLY in this round: Tuesday's and Friday's boots do not change, and
-# every command added here sits inside a test on AGENT = wednesday. The pack is ONE generated
+# order"). WEDNESDAY AND FRIDAY SEATS: Tuesday's boot does not change, and every command added
+# here sits inside a test on AGENT = wednesday or AGENT = friday. Friday builds a pack only when
+# 0_Brain/tasks/STATE-friday.md exists; without it she boots on the legacy read list, the reason
+# in her prompt's first lines.
+# 2026-12-07: Friday added (Kam, card wed-friday-boot-half-the-window-1207, option a). The pack is ONE generated
 # file under a token budget (2_Project_Files/wake/wake_pack.py). It is built here, before
 # doctor, so doctor's freshness check reads this launch's pack. The build counts as done only
 # when it exits 0 AND the pack file is there and not empty. Anything else leaves WAKE_PACK_OK=0
@@ -291,7 +294,11 @@ fi
 # pack, and the prompt block further down puts that failure in the FIRST lines the seat reads
 # (an echo here scrolls away before the launcher's clear; it is not a channel).
 WAKE_PACK_OK=0; WAKE_PACK=""; WAKE_SUMMARY=""; WAKE_FAIL=""
-if [ "$AGENT" = "wednesday" ]; then
+if [ "$AGENT" = "friday" ] && [ ! -f "$BRAIN_DIR/tasks/STATE-friday.md" ]; then
+  WAKE_FAIL="no pack built: $BRAIN_DIR/tasks/STATE-friday.md is missing (write the first block with 2_Project_Files/wake/handover.sh write --stdin)"
+  echo "⚠ WAKE PACK NOT BUILT — $WAKE_FAIL — legacy read list this boot"
+fi
+if [ "$AGENT" = "wednesday" ] || { [ "$AGENT" = "friday" ] && [ -z "$WAKE_FAIL" ]; }; then
   WAKE_PACK="$BRAIN_DIR/wake/WAKE-${AGENT}.md"
   WAKE_PY="$PROJECT_DIR/2_Project_Files/wake/wake_pack.py"
   if [ -f "$WAKE_PY" ]; then
@@ -910,7 +917,7 @@ STANDING BEHAVIOUR:
 # A FAILED PACK IS LOUD (round 3): when no pack was built, the legacy prompt is kept whole and
 # its FIRST lines tell the seat that the pack failed, why, that this boot is on the legacy
 # reads, and that its first act is to tell Kam on the panel and fix or ticket it.
-if [ "$AGENT" = "wednesday" ]; then
+if [ "$AGENT" = "wednesday" ] || [ "$AGENT" = "friday" ]; then
   WAKE_NL='
 '
  if [ "${WAKE_PACK_OK:-0}" = "1" ]; then
@@ -932,7 +939,7 @@ if [ "$AGENT" = "wednesday" ]; then
     INITIAL_PROMPT="${WAKE_HEAD}FIRST ACTIONS (WAKE PACK boot, WED-170 step 1: Kam, live board 2026-11-27 11:43:52, 'Go, steps 1 to 3 in that order'):
 1. Read ./CLAUDE.md (project rules), then ${BRAIN_DIR}/CLAUDE.md (brain routing). Where either
    still describes a longer read list for session start, THIS prompt is the read list.
-2. Become Wednesday: read ${WAKE_PACK} WHOLE. It was GENERATED at this launch under a token
+2. Become ${AGENT_NAME}: read ${WAKE_PACK} WHOLE. It was GENERATED at this launch under a token
    budget (${WAKE_SUMMARY}). Its manifest table names every source file. It holds: persona,
    voice protocol and Kam, verbatim; the most reinforced rules of your rules card and the list
    of rule families; your STATE block (the one-block handover); the grants register in full,
