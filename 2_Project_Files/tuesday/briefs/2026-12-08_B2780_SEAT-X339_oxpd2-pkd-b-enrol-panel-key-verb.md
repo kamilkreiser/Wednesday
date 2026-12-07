@@ -90,14 +90,14 @@ No message to any human. Never skip a failure. Never delete (MOVE to quarantine)
 - Q-B10: push when green.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S3) PANES AND SLOT (OXPd panes allowed beside you, and which heavy slot is yours): ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA: ____
-- (S7) HARD-STOP (latest start, push-by, READY-by, hard stop): ____
+- (S1) STAMP: STAMPED 03:01 AEDT 2026-12-08 by Tuesday s476; this kit read whole with the Read tool (21598 B, 103 lines) and the drafter report read whole. Checked at the stamp, from source at BASE by GET: Oxpd1OnboardingCatalogue.cs:28 `ArgumentNullException.ThrowIfNull(agent)` (the Q-B1 premise holds); Oxpd1Writer.cs:577-581 the Request summary scrubs only a network credential's password (D2 holds: a button register's envelope carries the key); PanelSignIn.cs:288-296 the shape check precedes the store read (F1's subject). Main re-read 892c977a, 0 open PRs. The nine <src> files re-hashed: each matches the drafter's tools_sha256.txt. Read list 162611 B (report), under 250 KB, every file above 20 KB by range. No who-decided words name Kam: the Qs below are Tuesday's rulings.
+- (S2) BASE: 892c977a0e3e9ec02adc693a6940a19e7d6019b8 (re-read by GET at the stamp; PR 232's squash; 0 open PRs).
+- (S3) PANES AND SLOT (OXPd panes allowed beside you, and which heavy slot is yours): No OXPd pane is live at the stamp. Allowed beside: Datasec/OXPd2-X332 (kit B2758B, launched about 09:30, no repository write, no heavy slot; it runs azbridge and reads the M577, which you never touch) and any Datasec/OXPd2-R<n> records seat. Heavy slot: whichever of the two heavy.py grants you (both free at the stamp).
+- (S4) Q-ANSWERS: Tuesday's rulings, all defaults (a): Q-PKD-2 two-slot rotation, Unknown keeps both keys valid until settled (fail-open only for a key the device may already hold; one slot can lock the device out). Q-B2 a rotation with no store record keeps the table's PanelKeySha256 as current (the hand-placed M577 key keeps working until re-enrolled). Q-B3 a rotation over a held pending slot is refused, exit 12 (no third key, no lockout). Q-PKD-3 $DEVICE_SERIAL_NUM$. Q-B1 the lane's own narrow port, the engine untouched. Q-B4 record before the register, restored on No. Q-B5 the name rule written out, pinned by EK01. Q-B6 phone entry only. Q-B7 include the Onboarding README section (9 owned paths). Q-B8 the four helpers internal. Q-B9 --addressing required, position default 1, exits 11, 12, 13, 16. Q-B10 push when green.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus line), BRIEF_SEAT_LEVEL=opus, routing row C3; <project>/CLAUDE.md:7.
+- (S6) TOOLS-SHA: re-hashed by Tuesday with shasum -a 256: <src>/clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 ; <src>/commit-message-x339.txt eb0bdb0c96354664713be21c4aec3253204aa634f7462aae470b69fd55878dd8 ; <src>/heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 ; <src>/hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce ; <src>/mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 ; <src>/mutants_x339_frozen.json f818a8c6ec3e652ad16c9674251e43d5a5f9766060358bc7cbbe78be76993a18 ; <src>/owned_x339_split.txt 9d4486e730810cda39978d4b2aa094af758b498cfee0432afa7874e269b5ebce ; <src>/owned_x339.txt e5fec52a9a6ff28c252c32280ea8355e97aa4c8c8ae90b2346448ce64ecbf6ef ; <src>/words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea
+- (S7) HARD-STOP (latest start, push-by, READY-by, hard stop): latest start 06:00, push-by 10:30, READY-by 11:30, hard stop 12:30, all AEDT 2026-12-08.
 
 **Launch (Tuesday), after the Stamp and when a heavy slot is free:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X339 "WED_USAGE_STOP=100 CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2780_SEAT-X339_oxpd2-pkd-b-enrol-panel-key-verb.md'"`. Your commission is THIS file (read-only).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE 03:01 by Tuesday s476 (Read tool, whole)
