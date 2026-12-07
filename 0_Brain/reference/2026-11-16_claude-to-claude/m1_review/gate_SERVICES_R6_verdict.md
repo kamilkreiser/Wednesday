@@ -1,0 +1,4 @@
+IN PROGRESS
+head 4251016467f0450fba3331be6d929be202536e69
+
+QA-SERVICES-R6 seat, started Mon  7 Dec 2026 20:16:39 AEDT. Q=/private/tmp/qa-s6-71d272
