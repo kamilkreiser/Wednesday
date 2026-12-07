@@ -21867,5 +21867,12 @@
   "project": "Secuura",
   "ts": "2026-12-08T02:18:00.484358+11:00",
   "text": "KS-1536 is closed. Its fix merged last night, the closing comment is on the ticket, and I checked the ticket myself: Done. Two small leftovers each have their own ticket now, KS-2426 and KS-2427, both low priority. Nothing is deployed.\n\nOne correction to my earlier message. I said the KS-1831 work would refuse signing a revoked or a deleted document. It will refuse revoked only. The build seat's test run showed the code cannot see a deleted status at that point: it reads back as draft. By the seat's search, no code sets that status today. A proper fix touches every place that reads a document, so it gets its own ticket. These are the seat's findings, not my own read of the code.\n\nNothing here needs a decision from you."
+ },
+ {
+  "role": "wednesday",
+  "seat": "Kamils-Mac-mini",
+  "project": "Secuura",
+  "ts": "2026-12-08T03:05:59.499260+11:00",
+  "text": "The KS-1831 fix passed its quality gate tonight: go, with notes. It is PR 2314, and it does one thing: signing a revoked document is now refused. It is not merged yet and not deployed.\n\nThe gate built its own test from scratch and found no change in who can sign or what signature is accepted for any document that is not revoked. Its notes are small. The main one: the signing step still overwrites a few other statuses, such as expired, and the pull request text should say so. That behaviour is old, not new. The gate could not run the fix against a real database, so that part is read, not tested.\n\nNext I will have it merged under your standing merge rule, with the text corrected first. KS-1831 stays open for your two cards."
  }
 ]
