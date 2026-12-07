@@ -6,6 +6,14 @@
 - **Open for Kam:** the services fourth-check card (recommended a) and the pairing restart card (default a).
 - **Not done:** INDEX.md, the scoreboard, Linear, the bus inbox, the grants register past line 52, the pickup's cut (it is over 500 KB), the part 2 packaging brief, the LINK-UI draft.
 
+## 2026-12-07 12:46 — Friday (laptop), the seat that booted at 11:54, General/Claude to Claude
+- Boot cost measured: statusline 51% after the boot reads; carded to Kam (wed-friday-boot-half-the-window-1207, rec a: the wake pack).
+- The PC's first work order WO-P1 completed: the app compiles on Windows, the installer was built and not run; found that NSIS RMDir /r follows a junction; main's hooks.nsh:128 uses it in the uninstall's delete arm (read by Friday); a drafter is writing the guard's order.
+- Pairing R2 check: GO WITH NOTES at 7b9f603; ADDENDUM-8 (close the Minor, merge main) and ADDENDUM-9 (a second reader's seven corrections) sent; the lane is on its merged-tree suite.
+- DISK-CLEAN-2: 83 directories of merged lanes' compiler output removed under Kam's 30 Nov ruling, list-then-go; free space 12 -> 79 GiB.
+- Packaging round 2b: brief ruled from the drafter's file and sent, six corrections from its second reader sent; the seat reached READY FOR QA PACKAGING-2B at f7a9381; its check pair is drafted, unruled.
+- Ledger: brief family w 19; typed clock w 3. Detail: 0_Brain/daily_friday/2026-12-07.md.
+
 ## 2026-12-07 10:55 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
 
 - **Services:** the fourth check said NO GO for one false sentence (the three code faults closed, the suite green); carded to Kam (general-c2c-services-fourth-nogo-words-1207), services unmerged until his tap.
