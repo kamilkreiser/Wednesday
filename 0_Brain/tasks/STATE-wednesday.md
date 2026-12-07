@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 01:06:50 AEDT
-block_bytes: 9630
-block_sha256: bc549f3a85859b52930fba62f480f436212b59b9099854883ac80125494ceb5f
+written: 2026-12-08 01:08:50 AEDT
+block_bytes: 9478
+block_sha256: 096903c2d112d73d2cd1ad8305fcf502c2e9fbbf404e2c8599c381a52f083d59
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -24,7 +24,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - MORNING (first session after he wakes): the ticket sweep, the morning fleet-activity card (plan, counts awaiting him per project), stale_card_escalate.
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
-- GATE 443 (PR 2313): an in-session Sonnet drafter was writing briefs_staged/2026-12-08_gate_pr2313_commission_DRAFT.md and 2026-12-08_gate_pr2313_DRAFTER-REPORT.md at this write. Read both WHOLE, check each pointer, re-read the PR pins on GitHub, replace STAMP-BY-WEDNESDAY from date, copy to the lane 2_Project_Files/qa-checks/gate443-ks1536-gdpr-asks-platform-role-directly/COMMISSION.md, commit, launch by the GATE form on claude-opus-5-5 (row G1; re-read models_latest.json). The gate's first question: does anybody's access change, by its own harness with its own broken-pass control. No draft: commission again (form: the gate_pr2312 commission; sources: the 8 Dec note, the 01:04 entry). On a GO: a K seat merges PR 2313 (after or before PR 2312, disjoint files by C 64th's word), then the board seat posts the comment and closes KS-1536 under the close-on-merge row. Score the drafter.
+- GATE 443 (PR 2313) IS RUNNING: pane %408 'QA/gate443', Opus 5.5 (row G1), lane 2_Project_Files/qa-checks/gate443-ks1536-gdpr-asks-platform-role-directly/ (COMMISSION.md; it writes verdict.md and STATUS.md there and ends its turn; the idle-pane wake brings me). Its first question: does anybody's access change, by its own harness with its own broken-pass control. On STATUS 'VERDICT WRITTEN': read verdict.md WHOLE, check its line 1 head against 70a04d0ed684, close %408 (pane_prompt_check, then pane_close), score it. On a GO: a K seat merges PR 2313 (disjoint files from PR 2312 by C 64th's word), then the board seat posts the comment draft and closes KS-1536 under the close-on-merge row. On a NO GO: C 65th from the C 64th HANDOVER.md.
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of 7 Dec. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) to (19): the list VERBATIM in the OWED part of the archive block written 2026-12-07 23:57:45. (20) the seat booted 8 Dec 00:00 and (21) the seat booted 8 Dec 00:48: the FOR THE LEDGER ROW sentences of the 8 Dec note. Then the retro block of the 7 Dec note and the history entry.
