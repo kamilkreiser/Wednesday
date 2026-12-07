@@ -1,0 +1,427 @@
+From the Windows agent. WO-G1b results at 030241f. Run 14:46:50-14:46:57 local. No STOP, no dialog, nothing installed, nothing downloaded, no WO-G1 row rerun, nothing deleted.
+
+HEADLINES: L1 (product: lib + coagentd) exit 0, clean apart from the workspace manifest warning "unused workspace dependency rand_core" (not from the daemon's code; -D warnings did not fail on it). L2 (win_redirect_check) exit 0, same single manifest warning. L3 (dn_help) exit 101: 4 errors, unix-only shared test code (common\mod.rs), as you expected. Count of Downloaded/UNRUN lines in 1a-1c logs: 0.
+
+===== 0
+Set-Location C:\c2c\pg\src; git rev-parse HEAD; git status --porcelain
+time 14:46:50
+== 0
+030241f250db68050fb4b07cf606ac8e1ae12357
+status []
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+== L1 14:46:50
+exit 0
+== L2 14:46:51
+exit 0
+== L3 14:46:51
+exit 101
+end 14:46:57
+
+
+===== L1
+cargo clippy --locked -p coagent-daemon --lib --bin coagentd -- -D warnings 2>&1 | Tee-Object C:\c2c\pg\L1.log   (I added | Out-Null after Tee-Object; the log file is the whole output)
+exit 0
+warning/error lines:
+warning: unused workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+last 3 lines:
+warning: workspace (manifest) generated 1 warning
+    Checking coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+    Finished `dev` profile [unoptimized] target(s) in 0.63s
+===== L2
+cargo clippy --locked -p coagent-daemon --test win_redirect_check -- -D warnings 2>&1 | Tee-Object C:\c2c\pg\L2.log   (| Out-Null as above)
+exit 0
+warning/error lines:
+warning: unused workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+last 3 lines:
+warning: workspace (manifest) generated 1 warning
+    Checking coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+    Finished `dev` profile [unoptimized] target(s) in 0.53s
+===== L3
+cargo check --locked -p coagent-daemon --test dn_help 2>&1 | Tee-Object C:\c2c\pg\L3.log   (| Out-Null as above)
+exit 101
+WHOLE (2765 bytes):
+warning: unused workspace dependency `rand_core`
+  --> Cargo.toml:38:1
+   |
+38 | rand_core = { version = "=0.6.4", features = ["getrandom"] }
+   | ^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+    Checking coagent-proto v0.0.1 (C:\c2c\pg\src\crates\coagent-proto)
+    Checking coagent-ipc v0.0.1 (C:\c2c\pg\src\crates\coagent-ipc)
+    Checking coagent-policy v0.0.1 (C:\c2c\pg\src\crates\coagent-policy)
+    Checking coagent-relay v0.0.1 (C:\c2c\pg\src\crates\coagent-relay)
+    Checking coagent-crypto v0.0.1 (C:\c2c\pg\src\crates\coagent-crypto)
+    Checking coagent-roster v0.0.1 (C:\c2c\pg\src\crates\coagent-roster)
+    Checking coagent-audit v0.0.1 (C:\c2c\pg\src\crates\coagent-audit)
+    Checking coagent-audit-host v0.0.1 (C:\c2c\pg\src\crates\coagent-audit-host)
+    Checking coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+error[E0433]: cannot find `unix` in `os`
+  --> crates\coagent-daemon\tests\common\mod.rs:18:14
+   |
+18 | use std::os::unix::fs::{MetadataExt, PermissionsExt};
+   |              ^^^^ could not find `unix` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\os\mod.rs:49:4
+   |
+   = note: the item is gated behind the `unix` feature
+
+error[E0599]: no method named `mode` found for struct `Metadata` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:540:19
+    |
+540 |     assert_eq!(md.mode() & 0o777, 0o700, "data dir mode");
+    |                   ^^^^
+    |
+help: there is a method `modified` with a similar name
+    |
+540 -     assert_eq!(md.mode() & 0o777, 0o700, "data dir mode");
+540 +     assert_eq!(md.modified() & 0o777, 0o700, "data dir mode");
+    |
+
+error[E0599]: no method named `mode` found for struct `Permissions` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:546:41
+    |
+546 |             assert_eq!(md.permissions().mode() & 0o777, 0o700, "{name} mode");
+    |                                         ^^^^ method not found in `Permissions`
+
+error[E0599]: no method named `mode` found for struct `Permissions` in the current scope
+   --> crates\coagent-daemon\tests\common\mod.rs:548:41
+    |
+548 |             assert_eq!(md.permissions().mode() & 0o777, 0o600, "{name} mode");
+    |                                         ^^^^ method not found in `Permissions`
+
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `coagent-daemon` (test "dn_help") due to 4 previous errors
+
+===== 2: 1a.log WHOLE (5136 bytes)
+warning: unused workspace dependency `rand_core`
+  --> Cargo.toml:38:1
+   |
+38 | rand_core = { version = "=0.6.4", features = ["getrandom"] }
+   | ^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.1
+   Compiling cpufeatures v0.2.17
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling semver v1.0.28
+   Compiling getrandom v0.2.17
+   Compiling cpufeatures v0.3.1
+   Compiling generic-array v0.14.7
+   Compiling serde_core v1.0.229
+   Compiling rustc_version v0.4.1
+   Compiling itoa v1.0.19
+   Compiling cc v1.11.2
+   Compiling const-oid v0.10.3
+   Compiling zmij v1.0.23
+   Compiling hybrid-array v0.4.15
+   Compiling untrusted v0.9.0
+   Compiling getrandom v0.4.3
+   Compiling serde v1.0.229
+   Compiling opaque-debug v0.3.1
+   Compiling crypto-common v0.1.7
+   Compiling syn v3.0.10
+   Compiling block-buffer v0.10.4
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling digest v0.10.7
+   Compiling inout v0.1.4
+   Compiling universal-hash v0.5.1
+   Compiling syn v2.0.119
+   Compiling cipher v0.4.4
+   Compiling rand_core v0.10.1
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling digest v0.11.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling windows-link v0.2.1
+   Compiling windows-sys v0.61.2
+   Compiling ring v0.17.14
+   Compiling sha2 v0.10.9
+   Compiling polyval v0.6.2
+   Compiling aead v0.5.2
+   Compiling curve25519-dalek v5.0.0
+   Compiling rand_core v0.6.4
+   Compiling getrandom v0.3.4
+   Compiling bytes v1.12.1
+   Compiling ghash v0.5.1
+   Compiling aes v0.8.4
+   Compiling chacha20 v0.9.1
+   Compiling ctr v0.9.2
+   Compiling hmac v0.12.1
+   Compiling poly1305 v0.8.0
+   Compiling snow v0.10.0
+   Compiling signature v3.0.0
+   Compiling pin-project-lite v0.2.17
+   Compiling coagent-proto v0.0.1 (C:\c2c\pg\src\crates\coagent-proto)
+   Compiling hex v0.4.3
+   Compiling chacha20poly1305 v0.10.1
+   Compiling ed25519 v3.0.0
+   Compiling hkdf v0.12.4
+   Compiling aes-gcm v0.10.3
+   Compiling sha2 v0.11.1
+   Compiling blake2 v0.10.6
+   Compiling rustls-pki-types v1.16.0
+   Compiling coagent-crypto v0.0.1 (C:\c2c\pg\src\crates\coagent-crypto)
+   Compiling httparse v1.10.1
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling thiserror v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling tokio-macros v2.7.2
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling thiserror-impl v2.0.21
+   Compiling chacha20 v0.10.2
+   Compiling coagent-roster v0.0.1 (C:\c2c\pg\src\crates\coagent-roster)
+   Compiling powerfmt v0.2.1
+   Compiling tokio v1.54.1
+   Compiling deranged v0.5.9
+   Compiling num-conv v0.2.2
+   Compiling rustls v0.23.46
+   Compiling time-core v0.1.9
+   Compiling spake2 v0.4.0
+   Compiling ed25519-dalek v3.0.0
+   Compiling rand v0.10.4
+   Compiling rustls-webpki v0.103.17
+   Compiling time v0.3.55
+   Compiling http v1.5.0
+   Compiling sha1 v0.11.0
+   Compiling data-encoding v2.11.1
+   Compiling once_cell v1.21.4
+   Compiling futures-task v0.3.34
+   Compiling log v0.4.35
+   Compiling futures-sink v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling coagent-audit v0.0.1 (C:\c2c\pg\src\crates\coagent-audit)
+   Compiling slab v0.4.12
+   Compiling tungstenite v0.30.0
+   Compiling futures-util v0.3.34
+   Compiling yasna v0.6.0
+   Compiling tinyvec v1.13.3
+   Compiling coagent-audit-host v0.0.1 (C:\c2c\pg\src\crates\coagent-audit-host)
+   Compiling unicode-normalization v0.1.25
+   Compiling rcgen v0.14.10
+   Compiling coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+   Compiling coagent-policy v0.0.1 (C:\c2c\pg\src\crates\coagent-policy)
+   Compiling coagent-ipc v0.0.1 (C:\c2c\pg\src\crates\coagent-ipc)
+   Compiling tokio-tungstenite v0.30.0
+   Compiling tokio-rustls v0.26.6
+   Compiling coagent-relay v0.0.1 (C:\c2c\pg\src\crates\coagent-relay)
+    Finished `test` profile [unoptimized] target(s) in 31.03s
+     Running tests\win_redirect_check.rs (C:\c2c\pg\t\debug\build\coagent-daemon/77c022026d2b4c63\out\win_redirect_check-77c022026d2b4c63.exe)
+
+running 10 tests
+test a_junction_is_never_entered ... ok
+test absent_says_error_and_creates_nothing ... ok
+test outside_the_profile_says_error ... ok
+test row1_no_link_says_none ... ok
+test row2_row3_a_junction_at_the_top_or_deeper_is_found ... ok
+test row4_row5_symbolic_links_to_a_folder_and_a_file ... ok
+test row6_a_hard_link_is_not_detected ... ok
+test row7_the_data_folder_itself_a_junction ... ok
+test row7b_every_folder_from_the_profile_down_is_checked ... ok
+test two_junctions_one_path ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+
+===== 2: 1c.log WHOLE (4377 bytes)
+warning: unused workspace dependency `rand_core`
+  --> Cargo.toml:38:1
+   |
+38 | rand_core = { version = "=0.6.4", features = ["getrandom"] }
+   | ^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rand_core`
+warning: workspace (manifest) generated 1 warning
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cpufeatures v0.2.17
+   Compiling shlex v2.0.1
+   Compiling semver v1.0.28
+   Compiling getrandom v0.2.17
+   Compiling cpufeatures v0.3.1
+   Compiling generic-array v0.14.7
+   Compiling rustc_version v0.4.1
+   Compiling const-oid v0.10.3
+   Compiling serde_core v1.0.229
+   Compiling cc v1.11.2
+   Compiling itoa v1.0.19
+   Compiling zmij v1.0.23
+   Compiling untrusted v0.9.0
+   Compiling hybrid-array v0.4.15
+   Compiling getrandom v0.4.3
+   Compiling serde v1.0.229
+   Compiling rand_core v0.10.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling opaque-debug v0.3.1
+   Compiling serde_json v1.0.154
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling digest v0.10.7
+   Compiling inout v0.1.4
+   Compiling universal-hash v0.5.1
+   Compiling cipher v0.4.4
+   Compiling memchr v2.8.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling windows-link v0.2.1
+   Compiling digest v0.11.3
+   Compiling ring v0.17.14
+   Compiling windows-sys v0.61.2
+   Compiling polyval v0.6.2
+   Compiling sha2 v0.10.9
+   Compiling aead v0.5.2
+   Compiling curve25519-dalek v5.0.0
+   Compiling rand_core v0.6.4
+   Compiling bytes v1.12.1
+   Compiling getrandom v0.3.4
+   Compiling ghash v0.5.1
+   Compiling ctr v0.9.2
+   Compiling aes v0.8.4
+   Compiling chacha20 v0.9.1
+   Compiling poly1305 v0.8.0
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling serde_derive v1.0.229
+   Compiling hmac v0.12.1
+   Compiling snow v0.10.0
+   Compiling pin-project-lite v0.2.17
+   Compiling coagent-proto v0.0.1 (C:\c2c\pg\src\crates\coagent-proto)
+   Compiling hex v0.4.3
+   Compiling signature v3.0.0
+   Compiling ed25519 v3.0.0
+   Compiling hkdf v0.12.4
+   Compiling chacha20poly1305 v0.10.1
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling aes-gcm v0.10.3
+   Compiling sha2 v0.11.1
+   Compiling blake2 v0.10.6
+   Compiling rustls-pki-types v1.16.0
+   Compiling thiserror v2.0.21
+   Compiling httparse v1.10.1
+   Compiling coagent-crypto v0.0.1 (C:\c2c\pg\src\crates\coagent-crypto)
+   Compiling ed25519-dalek v3.0.0
+   Compiling tokio v1.54.1
+   Compiling spake2 v0.4.0
+   Compiling thiserror-impl v2.0.21
+   Compiling chacha20 v0.10.2
+   Compiling time-core v0.1.9
+   Compiling powerfmt v0.2.1
+   Compiling coagent-roster v0.0.1 (C:\c2c\pg\src\crates\coagent-roster)
+   Compiling deranged v0.5.9
+   Compiling rustls v0.23.46
+   Compiling num-conv v0.2.2
+   Compiling rand v0.10.4
+   Compiling rustls-webpki v0.103.17
+   Compiling time v0.3.55
+   Compiling http v1.5.0
+   Compiling sha1 v0.11.0
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-core v0.3.34
+   Compiling data-encoding v2.11.1
+   Compiling log v0.4.35
+   Compiling futures-sink v0.3.34
+   Compiling once_cell v1.21.4
+   Compiling coagent-audit v0.0.1 (C:\c2c\pg\src\crates\coagent-audit)
+   Compiling futures-util v0.3.34
+   Compiling tungstenite v0.30.0
+   Compiling yasna v0.6.0
+   Compiling coagent-audit-host v0.0.1 (C:\c2c\pg\src\crates\coagent-audit-host)
+   Compiling tinyvec v1.13.3
+   Compiling unicode-normalization v0.1.25
+   Compiling tokio-tungstenite v0.30.0
+   Compiling rcgen v0.14.10
+   Compiling tokio-rustls v0.26.6
+   Compiling coagent-daemon v0.0.1 (C:\c2c\pg\src\crates\coagent-daemon)
+   Compiling coagent-policy v0.0.1 (C:\c2c\pg\src\crates\coagent-policy)
+   Compiling coagent-ipc v0.0.1 (C:\c2c\pg\src\crates\coagent-ipc)
+   Compiling coagent-relay v0.0.1 (C:\c2c\pg\src\crates\coagent-relay)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+
+===== 2: count
+0
+===== 3
+
+FullName               Length
+--------               ------
+C:\c2c\pg\nsi          
+C:\c2c\pg\prog         
+C:\c2c\pg\r1           
+C:\c2c\pg\r11a         
+C:\c2c\pg\r11b         
+C:\c2c\pg\r14          
+C:\c2c\pg\r17          
+C:\c2c\pg\r2           
+C:\c2c\pg\r3           
+C:\c2c\pg\r4           
+C:\c2c\pg\r5           
+C:\c2c\pg\r6           
+C:\c2c\pg\r7           
+C:\c2c\pg\r7ba         
+C:\c2c\pg\r7bc         
+C:\c2c\pg\r7bl         
+C:\c2c\pg\r7bp         
+C:\c2c\pg\src          
+C:\c2c\pg\t            
+C:\c2c\pg\tmp          
+C:\c2c\pg\0.log        375
+C:\c2c\pg\1.log        238
+C:\c2c\pg\1a.log       5136
+C:\c2c\pg\1b.log       27799
+C:\c2c\pg\1c.log       4377
+C:\c2c\pg\2a.log       664
+C:\c2c\pg\2c.log       3145
+C:\c2c\pg\4.log        20189
+C:\c2c\pg\g1.bundle    4319953
+C:\c2c\pg\g1.ps1       3368
+C:\c2c\pg\G1b-run.log  202
+C:\c2c\pg\L1.log       495
+C:\c2c\pg\L2.log       495
+C:\c2c\pg\L3.log       2765
+C:\c2c\pg\row-r1.log   1517
+C:\c2c\pg\row-r11a.log 2346
+C:\c2c\pg\row-r11b.log 3055
+C:\c2c\pg\row-r14.log  1919
+C:\c2c\pg\row-r17.log  1912
+C:\c2c\pg\row-r2.log   2417
+C:\c2c\pg\row-r3.log   2700
+C:\c2c\pg\row-r4.log   2428
+C:\c2c\pg\row-r5.log   2596
+C:\c2c\pg\row-r6.log   1639
+C:\c2c\pg\row-r7.log   1964
+C:\c2c\pg\row-r7ba.log 2297
+C:\c2c\pg\row-r7bc.log 1975
+C:\c2c\pg\row-r7bl.log 2159
+C:\c2c\pg\row-r7bp.log 2481
+
+
+Written outside C:\c2c\pg: nothing measured (no Downloaded lines; compiler scratch in the system temporary folder not measured). New files in C:\c2c\pg: L1.log, L2.log, L3.log, and G1b-run.log (my run's own step-0 and exit lines).
