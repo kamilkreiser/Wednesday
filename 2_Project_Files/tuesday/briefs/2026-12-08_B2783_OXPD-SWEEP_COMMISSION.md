@@ -1,0 +1,15 @@
+# COMMISSION B2783 (Tuesday s477, Tue 2026-12-08, before dawn): ONE fresh OXPd actionable sweep, no kit.
+
+Commissioned under Kam's standing order of 2026-10-24 (verbatim: "check tickets that can be actioned and if there are any, always start the process of working through it.  You dont need to wait on me to request") and his OXPd-first instruction (pickup `/Volumes/Datasec_DEV/TUESDAY/0_Brain/tasks/NEXT-PICKUP-TUESDAY.md` lines 12-23).
+
+**You are a read-only drafter.** Commission B2752 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2752_OXPD-EVENING-SWEEP_COMMISSION.md`, read it whole) binds you, with B2783 in place of B2752 and the changes below; its own pointers (B2720's commission) bind you as they bound B2752. Where they differ, this file wins.
+
+- **Write ONLY** `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2783_SWEEP.md` and scratch under `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s477/d2783/`. STOP if the sweep file exists.
+- **Starting point:** last evening's `2026-12-07_B2752_SWEEP.md` (read whole). Main then was f25abc4c; Tuesday's notes say main is now 892c977a0e3e9ec02adc693a6940a19e7d6019b8 after PRs 224-232 (a pointer: read `git ls-remote` and the compare yourself). For EACH lane B2752 named, say DONE (PR and sha read now), IN FLIGHT, HELD (why, with source) or OPEN.
+- **EXCLUDED from your lanes (Tuesday's, in flight or owed):** seat X339 (LIVE, lane PKD-B: operator verb enrol-panel-key, BACKLOG 389, plus gate B2778 F1/F2; kit `tuesday/briefs/2026-12-08_B2780_SEAT-X339_oxpd2-pkd-b-enrol-panel-key-verb.md`: read its owned paths and partition every lane you propose against them by program); seat X332 (stamped, launches about 09:30 for Kam's 11:00 M577 phone test; kit `2026-12-08_B2758B_SEAT-X332_oxpd2-m577-phone-signin-window.md`: the printer, the relay, the test server and Azure are its, and until 11:45 any OXPd seat must not run azbridge, touch the M577 or deploy the server); records R439 (drafter B2782 in session: PRs merged after 3db58c93). HPSM and HPSM-POC are held to the end of Thu 2026-12-10.
+- **The one open card with Kam** is `datasec-oxpd-phone-signin-v2-design-1207` (phone sign-in screen v2 design PDF, mailed 2026-12-07): lanes that depend on its answer are HELD, named, not proposed.
+- Kam's 2026-11-27 design instruction (every OXPd panel screen in the playbook's style, PDF emailed to him): say whether it was delivered (program search with a control), as B2752 did.
+
+**Return as B2752 did** (head under 300 words: counts with predicates and their `board_count.sh` lines; ranked lanes with disjointness by program and a firing control; heavy vs beside; the TWO lanes to kit first, at least one startable in heavy slot 2 NOW beside X339; NEEDS KAM with defaults after checking for an existing card, Datasec cards only, filtered on `Datasec/` before any row is read), detail under about 30 KB, last line `LAST READ: <clock printed by date>`.
+
+**Reply in under 120 words:** path and bytes, lane count, the two lanes to kit first, the NEEDS-KAM count, the design-PDF finding, and anything you could not read.

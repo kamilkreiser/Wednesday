@@ -1,0 +1,17 @@
+# COMMISSION B2782 (Tuesday s477, Tue 2026-12-08, before dawn): ONE records-kit drafter in session, seat R439 (OXPd records). Drafter only.
+
+Commission B2766 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2766_RECORDS-OXPD-R437_COMMISSION.md`, read whole) and through it B2749 bind you for form, scanner, sidecar, report and limits, with B2782 in place of B2766, R439 in place of R437, scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s477/d2782/`, kit `2026-12-08_B2782R_SEAT-R439_oxpd2-records-prs-227-232.md`, report `2026-12-08_B2782R_DRAFTER-REPORT.md`. Form: the newest OXPd records kit `2026-12-07_B2766R_SEAT-R437_oxpd2-records-pr226-cp1-landing.md` and its R437 STATUS (`<OXPd_2>/1_Project_Definition/Briefs/2026-12-07_B2766R_R437_STATUS.md`): the next C-number and BACKLOG number are read at source by the seat, never predicted in the kit.
+
+## The set is established by program, not from this list
+R437 recorded PR 226 (squash 3db58c93). Enumerate EVERY OXPd_2 pull request merged after it up to main now (GitHub GET with the project's GH_CONFIG_DIR; print the list, its count and a control). Tuesday's notes name six, 227 to 232, landing to main 892c977a0e3e9ec02adc693a6940a19e7d6019b8: a POINTER (`/Volumes/Datasec_DEV/TUESDAY/0_Brain/daily_tuesday/2026-12-07.md` tail and `2026-12-08.md`), not a source. Any PR in your list and not in that one, or the reverse, goes at the head of the report.
+
+## Owed (each from the source named)
+1. **One landing record per PR in the set:** squash sha, one parent, tree = the reviewed head's tree (GET); the seat reads main's push checks itself and records what it reads. BACKLOG items each PR closes are ticked only after the item's text is read at source; anything a PR only partly did stays open and says so.
+2. **The gate verdicts for those PRs**, read whole: `tuesday/briefs/2026-12-0[78]_B27*_verify/VERDICT-X33[3-8].md` (find them by `ls`; Tuesday's notes name gates B2773, B2774, B2775, B2777, B2778, B2779). For every Minor or Info finding NOT already fixed on main (check at source: X338, PR 232, was the follow-up lane for gates on 227/228), a NEW BACKLOG item worded from the verdict with file:line. Two are known owed: B2779 G1 (Server README scan-result paragraph, README.md about line 461, should name 408 and 416 as not confirmed) and G2 (ScanRoutes.cs CauseOf summary wording).
+3. **B2778 F1 and F2 are NOT yours:** seat X339 (kit `tuesday/briefs/2026-12-08_B2780_SEAT-X339_oxpd2-pkd-b-enrol-panel-key-verb.md`) carries them. Record them as 'carried by X339' only.
+4. One history entry for the above.
+
+## Partition against the live seat (STOP-class)
+Seat `Datasec/OXPd2-X339` is live and building. Read its kit's owned-paths list by program and print the overlap with every path your kit would have R439 EDIT. **R439 edits records files only** (BACKLOG, history, CLARIFICATIONS if any): it never edits product code or the Server README. B2779 G1's README wording therefore becomes a BACKLOG item, not an edit. If any records file R439 would edit is on X339's owned list, say so at the head of the report and stop.
+
+No Jira write; no product-owner card ids in the project's files; no C-entry for anything the product owner did not say. Reply under 80 words: kit path and bytes, the PR count found and whether it matches six, the overlap count with X339 (and its control), and anything you could not read.
