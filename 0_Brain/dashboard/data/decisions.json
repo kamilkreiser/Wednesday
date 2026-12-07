@@ -111356,5 +111356,49 @@
    "CARD wed-plan-1201",
    "CARD wed-plan-1207"
   ]
+ },
+ {
+  "id": "secuura-ks1831-wallet-registration-not-proven-1208",
+  "client_project": "Secuura/Blockchain",
+  "title": "KS-1831: registering a wallet does not prove you hold it. Fix that with the signature check, after it, or not now?",
+  "bluf": "This follows your answer this morning that a signature counts only from the wallet registered on the signer's own account. The seat drafting that build read the code and reports a gap under it: when a user registers a wallet, the auth service checks that the signature is genuine for the key that was sent, and that the address written inside the signed message equals the address claimed, but it does not check that the key belongs to that address. I read lines 140 to 172 of services/auth/src/utils/cip8.ts myself at last night's merged code and they match that description; I did not read the rest of the routine and nothing was run. If the report is right, a person could register a wallet address that is not theirs, and your rule would then accept their signatures as that wallet's. How many accounts have a registered wallet today is not measured. The signature check itself can be built to tie the key to the address at signing time whichever option you pick; this card is only about registration. Any change is code in the Secuura repository, branch develop, built by a Secuura build seat behind a QA gate, with no deploy. Nothing is built on registration until you answer. Prior-rulings check: the 13 matches the tool printed were read. Four are panel messages of August and September on other subjects; seven are ruled cards on other wallet tickets (session reply shape, referral wallet, Entra address, wallet-spending routes, governance stake, erased user's wallet twice); two are your KS-1831 answers of today, which this card follows from. None rules whether registering a wallet must prove the key.",
+  "default_action": "Unanswered: the signature check is built as you ruled, registration is not changed, and a ticket records the gap.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Fix registration as its own lane now",
+    "detail": "The signature check is built as you ruled. A second lane makes registration prove the key belongs to the address, behind its own QA gate. Wallets already registered stay as they are and are listed for you."
+   },
+   {
+    "key": "b",
+    "label": "Ticket it, build the signature check only",
+    "detail": "The signature check is built as you ruled and proves key and address at signing time. Registration stays as it is, with a High ticket on the board."
+   },
+   {
+    "key": "c",
+    "label": "Hold the signature check until registration is fixed",
+    "detail": "Registration is fixed first behind a QA gate; the signature check is built after it merges."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-08T07:07:20.604511+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-08-21 09:47",
+   "2026-08-21 21:02",
+   "2026-09-10 17:11",
+   "2026-09-18 10:27",
+   "CARD secuura-ks1360-wallet-session-delete-reply-shape",
+   "CARD secuura-ks1223-referrer-wallet-source-1013",
+   "CARD secuura-ks1677-entra-redirect-uri-registration-1020",
+   "CARD secuura-ks1819-ks1820-wallet-routes-off-by-default-1030",
+   "CARD secuura-ks1942-register-sets-any-wallet-stake-1102",
+   "CARD secuura-ks2060-erased-user-wallet-vote-power-1106",
+   "CARD secuura-ks2060-clear-wallet-null-migration-1106",
+   "CARD secuura-ks1831-who-may-sign-a-document-1207",
+   "CARD secuura-ks1831-signature-check-what-counts-1208"
+  ]
  }
 ]
