@@ -49,7 +49,7 @@ Row 29 (continue building Claude to Claude to production ready; standing) · row
 - In-session agents: write each file ONCE with the Write tool; never a command that rewrites or removes a file.
 
 ## WRAP STATE of the 13:42 seat
-Ledger: one count (the 12-06 brief-family row, now w 23) and one new row (2026-12-07, a capped listing written as the whole). No lesson file written or edited (no digest, index or card regeneration owed). History entry: see the note's last entry for whether it was prepended. Boot cost: 41% after the brain load, 58% at 13:46:50, 72% at 13:55:49 (each a statusline read with `date` in the same command).
+Ledger: one count (the 12-06 brief-family row, now w 23) and one new row (2026-12-07, a capped listing written as the whole). No lesson file written or edited (no digest, index or card regeneration owed). Retro: the note's entry "SESSION RETRO and ROTATION WRAP of the seat that booted at 13:42". History entry prepended. Everything pushed. Boot cost: 41% after the brain load, 58% at 13:46:50, 72% at 13:55:49 (each a statusline read with `date` in the same command).
 
 ## NOT READ by the 13:42 seat
 The old pickup below its line 28, the grants register past its line 52, INDEX.md, the scoreboard, Linear, the bus inbox, the 12-06 note, Friday's live-board poller log (the Wednesday seat reports hers silent since 1 Dec, her ticket WED-179).
