@@ -59,10 +59,10 @@ READY: branch, S2, main now, sha40, identity line, FACT 5 as measured, totals, N
 **Launch (Tuesday, after the Stamp):** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M193 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2784B_SEAT-M193_mps-dependabot-14-minimatch-11-0-10.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S5) Q-ANSWERS: ____
-- (S7) MODEL RECEIPT: ____
-- (S8) HARD STOP: ____
+- (S1) STAMP: 03:31 by Tuesday s478 (16-item checklist run in session: kit read whole by the Read tool; at main 10e3ec3a by GET: web/package.json :44 typescript-eslint 8.71.1, :49 the typescript-estree override, :50 minimatch 11.0.8; .github/workflows/ci.yml :45 web, :58 node 24, :61 npm ci, :65 production audit, :66 lint, :67 npm test, :71-:76 stub on (port 5183), :85-:89 stub off, :93 entra build + check-bundle, all as FACT 6. Alert 14 by GET: open, minimatch, '>= 11.0.6, <= 11.0.9', first patched 11.0.10; open alerts 1. Tools in scratch re-hashed: apply_m193.py 956aad9459ad, checks_m193.py 4189ca29140a, vcompare_m193.py 40290bf39fc7 = the kit. Who decided: C-207 (CLARIFICATIONS.md:3808-3819) 'Who decided' line reads 'the product owner's 2026-11-12 ruling that the MPS and HPSM minimatch alerts each get a small change of their own (relayed by the coordinator)'; the 11.0.10 choice is Tuesday's. Landing note: CLAUDE.md:50 names Friday as the one who opens the PR; on this run the coordinator who opens and lands it is Tuesday; you open nothing.)
+- (S2) BASE: 10e3ec3a6622848fd2795c791309007c609de8a3
+- (S5) Q-ANSWERS: Q-1 = default: pin 11.0.10 (the typescript-eslint 8.74.0 route moves other dependencies: STOP if it seems needed). Q-2 = default: both Playwright modes, base and head. Q-3 = default: Sonnet C2, G1. All three are Tuesday's rulings.
+- (S7) MODEL RECEIPT: claude-sonnet-5-5 (models_latest.json levels.sonnet) -- row C2 (model-routing.md:92) -- gate G1 (:108) -- weekly gauge 7d:82% read by Tuesday from the statusline.
+- (S8) HARD STOP: 07:31 AEDT 2026-12-08: at that clock stop safely and write the HANDOVER as HOLDS say.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s478, 03:31 AEDT 2026-12-08 (stamp_brief clock), Read tool, 69 lines, 10237 B before the stamp.

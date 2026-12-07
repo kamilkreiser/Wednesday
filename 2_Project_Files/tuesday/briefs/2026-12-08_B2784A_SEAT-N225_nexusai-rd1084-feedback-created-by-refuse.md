@@ -74,11 +74,11 @@ STATUS `## READY`: BASE, commit, parent, `git log --format='%h %ae | %ce'` (the 
 - Q-3 Fixed text: default `(not a text name)`.
 
 ## Stamp
-- STAMPED: ____
-- HEADS AT LAUNCH: ____
-- Q-ANSWERS: ____
-- LAUNCH WINDOW: ____
-- HARD STOP: ____
+- STAMPED: 03:31 by Tuesday s478 (16-item checklist run in session: kit read whole by the Read tool; cited lines printed at main d4f74cd8 by GET: feedback.js :182 :198-:200 (:197 is the RD-1083 comment) :258; feedback-admin.js :86 :91 :92 (U+00B7 count 2 by python, :91 0) :138-:141; server.js:22490; feedbackAttachments.js:317; test-server.js:90 worktreeSlot; rd1081 test file is __tests__/rd1081-feedback-admin-text.test.js :89 and rd1083 is __tests__/rd1083-feedback-page-address-object.test.js :189, both lift showDetail with ['esc','escAttr']; CLAUDE.md:273; C-190 :2062 :2067 'Never squash, never rebase'. Blobs at main: feedback.js 8628d3161a73, feedback-admin.js 43ceda55f32b, verify-expected-counts.json 0ea34755c6d5, all = FACTS. Who decided: LOCK BUDGET is Tuesday's ruling (B2753B ANSWER-1), no product-owner ruling is claimed.) CORRECTION to FACTS 'open PRs 0' (item 16): ONE PR is open now, #304 records/b2764-history head 8fb0424a, HISTORY.md +4 -0 only; Tuesday merges it (merge commit) once its checks are green, so main WILL move during your run: that is the expected case of Step 1's moved-main rule (both product blobs unchanged and T1 absent: proceed, BASE = the new main), not a STOP.
+- HEADS AT LAUNCH: NexusAI main d4f74cd89cb9d7cb52b47e0b37b7e4584201be8b (GET by Tuesday); open PR #304 (HISTORY.md only, see STAMPED). Lane ports: no listener in slot 18 or vf slot 4 bands at the stamp.
+- Q-ANSWERS: Q-1 = default: Opus C3 (model-routing.md:93), claude-opus-5-5 (models_latest.json levels.opus), G1 round 1 of 2. Q-2 = default: refuse 400 'created_by must be text' (false and 0 are then refused, as the twin). Q-3 = default: '(not a text name)'. All three are Tuesday's rulings (the ticket's proposed defaults, approved by Tuesday), not the product owner's.
+- LAUNCH WINDOW: now, through launch_when_cool.sh (load gate LOAD_MAX 24); jest lock queued if busy.
+- HARD STOP: 07:31 AEDT 2026-12-08: at that clock stop safely and write the HANDOVER as HOLDS say.
 Launch: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N225 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2784A_SEAT-N225_nexusai-rd1084-feedback-created-by-refuse.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: 03:31 by Tuesday s478, Read tool, 85 lines, 10238 B before the stamp.
