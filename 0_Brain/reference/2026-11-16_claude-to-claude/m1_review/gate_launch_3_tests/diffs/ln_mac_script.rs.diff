@@ -1,0 +1,109 @@
+diff --git a/apps/desktop/src-tauri/tests/ln_mac_script.rs b/apps/desktop/src-tauri/tests/ln_mac_script.rs
+index 38d4f74..f1776f4 100644
+--- a/apps/desktop/src-tauri/tests/ln_mac_script.rs
++++ b/apps/desktop/src-tauri/tests/ln_mac_script.rs
+@@ -8,7 +8,9 @@
+ //! -0`) holds none of the removed names, every other variable arrives with its value unchanged,
+ //! and no planted command ran. Red controls inside: a file made with a quoting that does not
+ //! rewrite `'` fails the `'` row; a file whose `exec` line drops the run-time `-u` list lets the
+-//! made-up `ANTHROPIC_` names through.
++//! made-up `ANTHROPIC_` names through. ADDENDUM-5 R1: a row runs the file with a variable whose
++//! NAME holds a newline (`ANTHROPIC_NL<newline>X`): it exits 1 with one line and the stand-in never
++//! runs; red control 3, the file without its refusal lines, lets an `ANTHROPIC_` name through.
+ #![cfg(unix)]
+ mod ln_support;
+ 
+@@ -54,11 +56,18 @@ set -f
+ IFS='
+ '
+ set --
++if [ -n \"$(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p' | LC_ALL=C /usr/bin/tr -dc '\\001' | LC_ALL=C /usr/bin/tr '\\001' x)\" ]; then
++  echo 'CoAgent did not start Claude Code: a variable whose name begins ANTHROPIC_ holds a line break, which CoAgent cannot remove.' >&2
++  exit 1
++fi
+ for n in $(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p'); do
+   set -- \"$@\" -u \"$n\"
+ done
+ exec /usr/bin/env -u CLAUDE_CONFIG_DIR -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \"$@\" ";
+ 
++/// The one line the launch file prints when it refuses (ADDENDUM-5 R1).
++const NL_REFUSAL: &str = "CoAgent did not start Claude Code: a variable whose name begins ANTHROPIC_ holds a line break, which CoAgent cannot remove.";
++
+ const REMOVED: [&str; 6] = [
+     "CLAUDE_CONFIG_DIR",
+     "CLAUDECODE",
+@@ -133,6 +142,31 @@ fn run(file: &Path, rec: &Path, planted: &Path) -> std::process::Output {
+     c.output().unwrap()
+ }
+ 
++/// [`run`] plus one variable whose NAME holds a newline: `ANTHROPIC_NL<newline>X`.
++fn run_nl(file: &Path, rec: &Path, planted: &Path) -> std::process::Output {
++    let _ = fs::remove_file(rec.join("args"));
++    let p = planted.display();
++    let mut c = Command::new("/bin/sh");
++    c.arg(file)
++        .env_clear()
++        .env("PATH", "/usr/bin:/bin")
++        .env("HOME", "/nonexistent-home")
++        .env("CLAUDE_CONFIG_DIR", "/elsewhere/cfg")
++        .env("CLAUDECODE", "1")
++        .env("CLAUDE_CODE_ENTRYPOINT", "cli")
++        .env("ANTHROPIC_MADE_UP_ONE", "two words and a \" quote ' too")
++        .env(
++            "ANTHROPIC_made_up_two",
++            format!("v\nANTHROPIC_FAKE=$(touch '{p}')\n-u PATH"),
++        )
++        .env("ANTHROPIC_3", format!("$(touch '{p}') `touch '{p}'` *"))
++        .env("ANTHROPIC_NL\nX", "nl");
++    for (k, v) in kept(planted) {
++        c.env(k, v);
++    }
++    c.output().unwrap()
++}
++
+ /// The B1 check on one run: no removed name, every kept one unchanged, nothing planted.
+ fn env_ok(rec: &Path, planted: &Path) -> Result<(), String> {
+     let seen = ln_support::recorded_env(rec);
+@@ -218,6 +252,24 @@ fn ln_mac_script() {
+     // A program path holding '=' is refused (env would read it as a variable).
+     assert!(mac_script(&d.join("a=b/claude"), &plugin, &d).is_err());
+ 
++    // ADDENDUM-5 R1: a name that begins ANTHROPIC_ and holds a newline cannot be named by `-u`:
++    // the file prints one line and exits 1 before `exec`; the stand-in never runs.
++    let work = d.join("w0").join("plain");
++    let file = d.join("nl.command");
++    fs::write(&file, mac_script(&claude, &plugin, &work).unwrap()).unwrap();
++    let _ = fs::remove_file(rec.join("args"));
++    let _ = fs::remove_file(rec.join("env"));
++    let o = run_nl(&file, &rec, &planted);
++    assert_eq!(o.status.code(), Some(1), "the newline-name row: {o:?}");
++    assert_eq!(
++        String::from_utf8_lossy(&o.stderr),
++        format!("{NL_REFUSAL}\n"),
++        "the newline-name row's stderr"
++    );
++    assert!(!rec.join("args").exists() && !rec.join("env").exists());
++    assert!(!planted.exists());
++    println!("newline-name row: exit 1, {NL_REFUSAL:?}; the stand-in did not run");
++
+     // Red control: a quoting that does not rewrite ' (what such a function writes for "it's").
+     let (work, bytes) = quote_row.unwrap();
+     let text = String::from_utf8(bytes).unwrap();
+@@ -247,4 +299,17 @@ fn ln_mac_script() {
+     assert!(run(&file, &rec, &planted).status.success());
+     let e = env_ok(&rec, &planted).expect_err("RED CONTROL 2 did not fire");
+     println!("red control 2 fired: {e}");
++
++    // Red control 3 (ADDENDUM-5 R1): the same file without its four refusal lines lets the
++    // newline name through (`-u` names a variable that does not exist).
++    let text = String::from_utf8(mac_script(&claude, &plugin, &work).unwrap()).unwrap();
++    let i = text.find("if [ -n ").unwrap();
++    let j = i + text[i..].find("\nfi\n").unwrap() + 4;
++    let cut = format!("{}{}", &text[..i], &text[j..]);
++    assert_ne!(cut, text);
++    let file = d.join("nl-cut.command");
++    fs::write(&file, cut).unwrap();
++    assert!(run_nl(&file, &rec, &planted).status.success());
++    let e = env_ok(&rec, &planted).expect_err("RED CONTROL 3 did not fire");
++    println!("red control 3 fired: {e}");
+ }

@@ -1,0 +1,27 @@
+#!/usr/bin/python3 -I
+
+import os, sys, json, time, subprocess
+SA='/private/tmp/ql3-2f27833/sa'
+d={'argv':[os.fsencode(a).hex() for a in sys.argv[1:]],'env':[[k.hex(),v.hex()] for k,v in os.environb.items()],'t':time.time()}
+with open(SA+'/open.jsonl','a') as f: f.write(json.dumps(d)+'\n')
+a=sys.argv[1:]
+if len(a)!=3 or a[0]!='-b' or a[1]!='com.apple.Terminal':
+    sys.stderr.write('fake-open: refused arguments\n'); sys.exit(3)
+path=a[2]
+homes=json.load(open(SA+'/homes.json'))
+row=None
+for h,r in homes.items():
+    if os.fsencode(path).startswith(bytes.fromhex(h)+b'/'): row=r
+if row is None: sys.stderr.write('fake-open: no row for this file\n'); sys.exit(4)
+pre=row+'/pre_exec.py'
+if os.path.exists(pre): subprocess.run(['/usr/bin/python3','-I',pre],check=True)
+penv=json.load(open(row+'/penv.json'))
+env={bytes.fromhex(k):bytes.fromhex(v) for k,v in penv}
+# QA-LAUNCH-3: run the file as a CHILD with the row's environment (argv [path], as execve did), record its
+# exit code, stdout and stderr (hex), and exit 0 whatever the file does, as /usr/bin/open does.
+t0=time.time()
+r=subprocess.run([path],executable=path,env=env,stdin=subprocess.DEVNULL,capture_output=True)
+with open(SA+'/fo_run.jsonl','a') as f:
+    f.write(json.dumps({'row':row,'file':os.fsencode(path).hex(),'exit':r.returncode,'stdout':r.stdout.hex(),
+                        'stderr':r.stderr.hex(),'secs':time.time()-t0})+'\n')
+sys.exit(0)

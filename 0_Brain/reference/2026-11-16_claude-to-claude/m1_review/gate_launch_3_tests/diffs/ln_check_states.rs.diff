@@ -1,0 +1,76 @@
+diff --git a/apps/desktop/src-tauri/tests/ln_check_states.rs b/apps/desktop/src-tauri/tests/ln_check_states.rs
+index 17784a1..3bc4c50 100644
+--- a/apps/desktop/src-tauri/tests/ln_check_states.rs
++++ b/apps/desktop/src-tauri/tests/ln_check_states.rs
+@@ -198,6 +198,49 @@ fn run_table(comb: &dyn Fn([Part; 5]) -> ClaudeCheck) -> Result<(), String> {
+     Ok(())
+ }
+ 
++/// ADDENDUM-5 R4: an OK Plan part reads `PLAN_WAITS_TEXT` while any of the other four parts is
++/// blocked; with the four OK it comes back as given; a Plan part with its own refusal keeps it.
++fn plan_waits(comb: &dyn Fn([Part; 5]) -> ClaudeCheck) -> Result<(), String> {
++    let blocked = || Part {
++        ok: false,
++        lines: vec!["no".into()],
++    };
++    let ready_plan = || Part {
++        ok: true,
++        lines: vec!["Ready to start.".into()],
++    };
++    let refused_plan = || Part {
++        ok: false,
++        lines: vec!["The start file cannot be written: x.".into()],
++    };
++    let waits = Part {
++        ok: false,
++        lines: vec![PLAN_WAITS_TEXT.into()],
++    };
++    for i in 0..4 {
++        let mut parts = [ok(), ok(), ok(), ok(), ready_plan()];
++        parts[i] = blocked();
++        let c = comb(parts);
++        if c.plan != waits {
++            return Err(format!("part {i} blocked: the Plan part is {:?}", c.plan));
++        }
++        let mut parts = [ok(), ok(), ok(), ok(), refused_plan()];
++        parts[i] = blocked();
++        let c = comb(parts);
++        if c.plan != refused_plan() {
++            return Err(format!(
++                "part {i} blocked: a refused Plan part became {:?}",
++                c.plan
++            ));
++        }
++    }
++    let c = comb([ok(), ok(), ok(), ok(), ready_plan()]);
++    if c.plan != ready_plan() {
++        return Err(format!("all four OK: the Plan part is {:?}", c.plan));
++    }
++    Ok(())
++}
++
+ fn real([a, b, c, d, e]: [Part; 5]) -> ClaudeCheck {
+     combine(a, b, c, d, e)
+ }
+@@ -205,6 +248,7 @@ fn real([a, b, c, d, e]: [Part; 5]) -> ClaudeCheck {
+ #[test]
+ fn ln_check_states() {
+     run_table(&real).unwrap();
++    plan_waits(&real).unwrap();
+     // A WARN shows its line with the button allowed.
+     let p = claude_part_of(Os::Mac, &found(), Some(&VersionRun::Text("2.1.337".into())));
+     assert!(p.ok && p.lines.iter().any(|l| l == NEWER_TEXT));
+@@ -254,4 +298,13 @@ fn ln_check_states() {
+     let bad = |[a, b, c, _d, e]: [Part; 5]| combine(a, b, c, ok(), e);
+     let e = run_table(&bad).expect_err("RED CONTROL did not fire");
+     println!("red control fired: {e}");
++
++    // Red control 2 (ADDENDUM-5 R4): a combiner that keeps the Plan part as given.
++    let keeps = |[a, b, c, d, e]: [Part; 5]| {
++        let mut k = combine(a, b, c, d, e.clone());
++        k.plan = e;
++        k
++    };
++    let e = plan_waits(&keeps).expect_err("RED CONTROL 2 did not fire");
++    println!("red control 2 fired: {e}");
+ }

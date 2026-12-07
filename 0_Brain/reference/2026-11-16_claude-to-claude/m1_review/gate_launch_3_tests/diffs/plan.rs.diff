@@ -1,0 +1,17 @@
+diff --git a/apps/desktop/src-tauri/src/launch/plan.rs b/apps/desktop/src-tauri/src/launch/plan.rs
+index d4b131e..4e04512 100644
+--- a/apps/desktop/src-tauri/src/launch/plan.rs
++++ b/apps/desktop/src-tauri/src/launch/plan.rs
+@@ -206,7 +206,11 @@ pub fn pc_version_env(app: &Env) -> Vec<(OsString, OsString)> {
+ /// first `=` of a record that begins `ANTHROPIC_` is kept, split on newlines only (globbing off),
+ /// and each becomes ONE `-u` argument of `env`. Nothing is evaluated and no value is split. It
+ /// ends with `exec /usr/bin/env -u … "$@" ` and the program's own quoted word follows.
+-pub const MAC_REMOVE: &str = "# Claude Code gets this shell's variables except CLAUDE_CONFIG_DIR, CLAUDECODE,\n# CLAUDE_CODE_ENTRYPOINT and every ANTHROPIC_* variable. No name or value is run.\nset -f\nIFS='\n'\nset --\nfor n in $(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p'); do\n  set -- \"$@\" -u \"$n\"\ndone\nexec /usr/bin/env -u CLAUDE_CONFIG_DIR -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \"$@\" ";
++/// A name that begins `ANTHROPIC_` and holds a newline cannot be named by `-u`, so the file prints
++/// one line and exits 1 before `exec` (ADDENDUM-5 R1); a name that begins `ANTHROPIC_` and holds
++/// byte 0x01 itself (no newline) is refused the same way, with the same line, because the
++/// pipeline cannot tell it from a newline.
++pub const MAC_REMOVE: &str = "# Claude Code gets this shell's variables except CLAUDE_CONFIG_DIR, CLAUDECODE,\n# CLAUDE_CODE_ENTRYPOINT and every ANTHROPIC_* variable. No name or value is run.\nset -f\nIFS='\n'\nset --\nif [ -n \"$(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p' | LC_ALL=C /usr/bin/tr -dc '\\001' | LC_ALL=C /usr/bin/tr '\\001' x)\" ]; then\n  echo 'CoAgent did not start Claude Code: a variable whose name begins ANTHROPIC_ holds a line break, which CoAgent cannot remove.' >&2\n  exit 1\nfi\nfor n in $(/usr/bin/env -0 | LC_ALL=C /usr/bin/tr '\\n\\0' '\\001\\n' | LC_ALL=C /usr/bin/sed -n 's/^\\(ANTHROPIC_[^=]*\\)=.*/\\1/p'); do\n  set -- \"$@\" -u \"$n\"\ndone\nexec /usr/bin/env -u CLAUDE_CONFIG_DIR -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \"$@\" ";
+ 
+ /// One POSIX single-quoted word: `'…'` with every `'` written `'\''`.
+ pub fn sh_quote(s: &OsStr) -> Vec<u8> {
