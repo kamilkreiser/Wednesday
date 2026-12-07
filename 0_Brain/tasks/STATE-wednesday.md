@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-07 22:16:19 AEDT
-block_bytes: 7807
-block_sha256: d49c75bfc01d704ec016df576ce6844c3bb3c249ad58d8c445554fa4b56286d2
+written: 2026-12-07 22:18:39 AEDT
+block_bytes: 8388
+block_sha256: 6fc788f7f476f5253a2f297aaed46cc1666a38fd09c1f3b6882d9d18683e7951
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -18,7 +18,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 
 ## FIRST WORK
 - kam_rulings_today.sh (three open cards; the nod), newmail.sh, tmux list-panes (no seat pane was open at this write).
-- L3, L4, L5: their headers are in the note entry stamped 22:16 (my Linear read; not the whole tickets). My reading there: each is a 'who may do this' rule on a High ticket, so ONE read-only Sonnet board seat reads KS-1536, KS-1890, KS-2051, KS-2049 and KS-1831 whole and searches the card store for rules Kam already gave (KS-2038 transfer, KS-2314 platform settings), then one card per rule still open, then build seats. Brief to write.
+- L3, L4, L5: A BRIEF DRAFT IS WAITING, UNREAD BY ME: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatS166_L_lanes_rule_reads_DRAFT.md (8713 bytes, sha256 875d0a2006d7ba047e373171abee8bff7d062da0993050445e201b79b7b0a493 by my shasum), by a Sonnet drafter, for a READ-ONLY Sonnet board seat S 166th on KS-1536, KS-1890, KS-2051, KS-2049, KS-1831 (which rule each needs from Kam, whether he already ruled it, draft cards). Read it WHOLE, check every PROVENANCE line at its source, fill the SELF-CHECK stamp from date, then brief_and_launch. The drafter's DOUBTS: it read send_brief.sh in part; the comment counts for KS-2049 and KS-1831 and the 17:48 authority quote are carried from my commission (both are true by my Linear read and by kam_rulings_today); it did not open the two cards it names (KS-2314 and KS-2343 ids), and I did not either; the write-tool names it forbids (move_comment_s165.py) are from S 165th's mail. The tickets' headers are in the note entry stamped 22:16. Drafter score owed after the read.
 - The KS-2017 build needs no rule: a small originate build guarding certifications.ts 1016 to 1018, behind a gate. Brief to write.
 
 ## OWED
