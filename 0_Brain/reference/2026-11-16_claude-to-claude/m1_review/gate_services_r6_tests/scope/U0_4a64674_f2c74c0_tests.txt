@@ -1,0 +1,108 @@
+diff --git a/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs b/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
+index e1aac78..aa2a2e2 100644
+--- a/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
++++ b/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
+@@ -55 +55 @@
+-//! | pe  | End over a holder of the name that gives no usable answer (Mac, periodic probe 600 s); test `sv_end_silent_holder` | refused with `Line::NoAnswer`'s words; line still `Running`; 0 stops, 0 other requests |
++//! | pe  | End over a holder of the name that gives no usable answer (Mac, periodic probe 600 s); test `sv_end_silent_holder` | refused with `Line::NoAnswer`'s words; line `NoAnswer`; 0 stops, 0 other requests |
+@@ -57,0 +58,7 @@
++//! ADDENDUM-14 (nothing is started over a holder of the name that gives no usable answer):
++//!
++//! | Row | Case                                                             | Checked                         |
++//! |-----|------------------------------------------------------------------|---------------------------------|
++//! | hs  | the app's started child KILLed while a holder of its name gives no usable answer; test `sv_silent_holder_after_death` | no start ("starting it again" never logged); `SILENT_AFTER_DEATH` logged once; no daemon held; line `NoAnswer`; 0 stops, 0 other requests |
++//! | ha  | an ADOPTED daemon (probe 500 ms) whose name is then held by a holder with no usable answer: three misses reach `died`; test `sv_silent_holder_adopted` | the same as hs, and the adopted daemon still runs |
++//!
+@@ -895 +902 @@ fn sv_page_commands_ask_through_the_check() {
+-/// `end`), and the line is not changed.
++/// `end`), and the line becomes `NoAnswer`.
+@@ -917 +924 @@ fn sv_end_silent_holder() {
+-        assert_eq!(s.line(), Line::Running, "{row}: the line");
++        assert_eq!(s.line(), Line::NoAnswer, "{row}: the line");
+@@ -928 +935 @@ fn sv_end_silent_holder() {
+-            Line::Running
++            Line::NoAnswer
+@@ -931,0 +939,83 @@ fn sv_end_silent_holder() {
++
++/// ADDENDUM-14 item 2: `died`'s fixed app.log line when the name gives no usable answer.
++const SILENT_AFTER_DEATH: &str = "the daemon this app held is gone or does not answer, and something holds its connection without answering; nothing started";
++/// `died`'s app.log line before a restart.
++const RESTARTING: &str = "the daemon stopped by itself; starting it again";
++
++/// hs (ADDENDUM-14): the app's started child dies (KILL) while a holder of its name gives no
++/// usable answer (a front with nothing behind it): `died` starts nothing over it.
++#[test]
++fn sv_silent_holder_after_death() {
++    let Some(bin) = bin_or_say("sv_silent_holder_after_death") else {
++        return;
++    };
++    let r = Run::new(&bin, "hs");
++    r.settings();
++    let s = r.mac(Between::Running, free_port());
++    assert_eq!(s.start(), Line::Running, "hs");
++    let d = s.daemon_pid().unwrap();
++    let f = StopFront::swap(&r, scratch("hsx").join("none.sock"));
++    kill(d, "KILL");
++    until("hs: died met the holder", T, || {
++        let log = r.app_log();
++        log.contains(SILENT_AFTER_DEATH) || log.contains(RESTARTING)
++    });
++    let log = r.app_log();
++    assert!(
++        !log.contains(RESTARTING),
++        "hs: a start over the holder: {log}"
++    );
++    assert_eq!(log.matches(SILENT_AFTER_DEATH).count(), 1, "hs: {log}");
++    // `daemon_pid` waits for the lock `died` holds until it has set the line.
++    assert_eq!(s.daemon_pid(), None, "hs: a daemon held");
++    assert_eq!(s.line(), Line::NoAnswer, "hs: the line");
++    assert_eq!((f.stops(), f.others()), (0, 0), "hs: sent to the holder");
++    assert_eq!(s.quit(), QuitOutcome::Exit, "hs: Quit");
++    f.close();
++    println!(
++        "hs: the app's child died, a holder gives no usable answer: nothing started; line {:?}; nothing sent",
++        Line::NoAnswer
++    );
++}
++
++/// ha (ADDENDUM-14): an ADOPTED daemon keeps running but its name is held by a holder with no
++/// usable answer; the watcher's three misses reach `died`, which starts nothing over it.
++#[test]
++fn sv_silent_holder_adopted() {
++    let Some(bin) = bin_or_say("sv_silent_holder_adopted") else {
++        return;
++    };
++    let r = Run::new(&bin, "ha");
++    r.settings();
++    let s1 = r.mac(Between::Running, free_port());
++    assert_eq!(s1.start(), Line::Running, "ha: first");
++    let d = s1.daemon_pid().unwrap();
++    drop(s1);
++    let s = r.mac(Between::Running, free_port());
++    assert_eq!(s.start(), Line::Running, "ha: adopted");
++    assert_eq!(s.daemon_pid(), Some(d), "ha: adopted");
++    let f = StopFront::swap(&r, scratch("hax").join("none.sock"));
++    until("ha: died met the holder", T, || {
++        let log = r.app_log();
++        log.contains(SILENT_AFTER_DEATH) || log.contains(RESTARTING)
++    });
++    let log = r.app_log();
++    assert!(
++        !log.contains(RESTARTING),
++        "ha: a start over the holder: {log}"
++    );
++    assert_eq!(log.matches(SILENT_AFTER_DEATH).count(), 1, "ha: {log}");
++    // `daemon_pid` waits for the lock `died` holds until it has set the line.
++    assert_eq!(s.daemon_pid(), None, "ha: a daemon held");
++    assert_eq!(s.line(), Line::NoAnswer, "ha: the line");
++    assert_eq!((f.stops(), f.others()), (0, 0), "ha: sent to the holder");
++    assert!(alive(d), "ha: the adopted daemon");
++    assert_eq!(s.quit(), QuitOutcome::Exit, "ha: Quit");
++    f.close();
++    kill(d, "TERM");
++    until("ha: the adopted daemon gone", T, || !alive(d));
++    println!(
++        "ha: an adopted daemon's name held without an answer: nothing started; line {:?}; nothing sent; it still ran",
++        Line::NoAnswer
++    );
++}

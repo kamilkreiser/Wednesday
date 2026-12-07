@@ -1,0 +1,12 @@
+2:+  - Where: `apps/desktop/src-tauri/src/service/mod.rs` `start_daemon` (:768; it spawns at :785 with no probe before the spawn); Start session 8d-8g (`held_now` :694 gives `Held::Nothing` on a probe with no usable answer (:712), only `Held::Stranger` is refused (:1225), and 8g starts when the app holds no daemon (:1238-1242)); and the starts right after `stop_ours` returned `Ok` (8g :1238-1242, `session_end`'s restart :1465-1466, `reload` :1511-1512; `stop_ours` returns `Ok` with no probe when the app holds no daemon)
+4:+  - Why deferred: closing it needs a probe inside `start_daemon` before every start, wider than fix round 6
+11:+//!   when the app holds none even if the probe after the relay's start got no usable answer;
+14:+    /// already read). Any other daemon: the first time, [`Service::found`]: the "not ours" line,
+16:+    /// `found`, nothing logged (the page polls), the line set again only if another line stands.
+17:+                    // A repeat: adopted only if it has become adoptable; else refused with no
+18:+                    // log line, the line set again only if another line stands.
+25:+    /// Anything else: [`Service::not_ours`], never shown as running, never sent anything. `true`:
+28:+            // R-N1: another daemon answers in its place: never a restart over it, never "running".
+33:+            // Something holds the name without answering: never a start over it (T1 1d).
+41:+                    // 3d: the record is kept; started again under 3b's bound, never over a holder that does not answer (`died`).
+59:+                    Ok(_) => show_main(&app, None),

@@ -1,0 +1,62 @@
++- [ ] SERVICES: a daemon can be started over a holder of its name that does not answer
++  - Where: `apps/desktop/src-tauri/src/service/mod.rs` `start_daemon` (:768; it spawns at :785 with no probe before the spawn); Start session 8d-8g (`held_now` :694 gives `Held::Nothing` on a probe with no usable answer (:712), only `Held::Stranger` is refused (:1225), and 8g starts when the app holds no daemon (:1238-1242)); and the starts right after `stop_ours` returned `Ok` (8g :1238-1242, `session_end`'s restart :1465-1466, `reload` :1511-1512; `stop_ours` returns `Ok` with no probe when the app holds no daemon)
++  - Symptom: by reading: a second CoAgent program can be started while something holds its connection without answering (a holder that takes the name during the relay's start in Start session, or between the last probe and the start)
++  - Why deferred: closing it needs a probe inside `start_daemon` before every start, wider than fix round 6
++  - Discovered: 2026-12-07 during SERVICES fix round 6 (a reading of the start paths)
++  what was already shown), `watch::RESTARTED_TEXT`, then the new daemon's lines from its first
++  (a program this app does not hold is refused, with the line).
++//!   (ADDENDUM-5, ADDENDUM-8); no usable answer → no daemon started over it here (`classify`),
++//!   at the held daemon's death or an adopted one's third missed probe (`died`), or after a
++//!   refused stop (`stop_ours`). Recorded in BACKLOG, not closed: Start session (8g) starts one
++//!   when the app holds none even if the probe after the relay's start got no usable answer;
++//!   and no start probes first, so a holder that takes the name after the last probe (as
++//!   between a stop and the start in 8g, End's restart and reload) gets one started over it.
++    /// already read). Any other daemon: the first time, [`Service::found`]: the "not ours" line,
++    /// nothing more sent; a repeat over a program already not ours: the same refusal without
++    /// `found`, nothing logged (the page polls), the line set again only if another line stands.
++                    // A repeat: adopted only if it has become adoptable; else refused with no
++                    // log line, the line set again only if another line stands.
++                        if self.line() != Line::RunningOutsideUnchecked {
++                            self.set_line(Line::RunningOutsideUnchecked);
++            if self.line() != Line::RunningOutsideUnchecked {
++                self.set_line(Line::LeftoverRelayStopped);
++    /// reload, Start session, End, File away the log, the page's first request over it (a repeat
++    /// is refused in `page_ask` without it), a stop). Adoptable (the three conditions): adopted.
++    /// Anything else: [`Service::not_ours`], never shown as running, never sent anything. `true`:
++    /// adopted.
++        match daemon::probe(&self.inner.client) {
++            // R-N1: another daemon answers in its place: never a restart over it, never "running".
++            Probe::Up(s) => {
++                self.log("the daemon this app held is gone and another one answers");
++                self.found(&mut st, s);
++                return;
++            // Something holds the name without answering: never a start over it (T1 1d).
++            Probe::NoAnswer => {
++                st.gen += 1;
++                st.owner = Owner::Silent;
++                self.log("the daemon this app held is gone or does not answer, and something holds its connection without answering; nothing started");
++                self.set_line(Line::NoAnswer);
++                self.probe_silent(st.gen);
++                return;
++                    // 3d: the record is kept; started again under 3b's bound, never over a holder that does not answer (`died`).
++    /// it was left running (4b), or when its name gives no usable answer (nothing sent then).
++        match daemon::probe(&self.inner.client) {
++            Probe::Up(s) if s.pid != pid => {
++            // A holder of the name with no usable answer is not this app's: nothing is sent,
++            // no signal either; left running, as 4b's tail, still held and probed.
++            Probe::NoAnswer => {
++                if let Some(w) = &watch {
++                    w.asked.store(true, Ordering::SeqCst);
++                self.log("the stop was not sent: the daemon's name gives no usable answer");
++                st.gen += 1;
++                self.set_line(Line::NoAnswer);
++                self.watch_held(st.gen, pid, watch.is_none());
++                return Err(());
++            Probe::NoAnswer => {
++                self.set_line(Line::NoAnswer);
++                return Err(Line::NoAnswer.text().into());
++                match s.session_start() {
++                    Ok(_) => show_main(&app, None),
++                    // The "not ours" refusal: its own line stands, said by the check that met it.
++                    Err(e) if e == crate::service::state::Line::RunningOutsideUnchecked.text() => {}
++                    Err(_) => s.note_session_not_started(),

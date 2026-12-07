@@ -1,0 +1,57 @@
+- **F1. Can anything still start a daemon while the probe gives no usable answer?** READ.
+  - Both of `died`'s routes end in its arm `:929-936`: (a) adopted, misses `:1002` → `:1005-1008`; (b) started, the child's thread `:808-815`, when not `asked`.
+  - All six `start_daemon(` calls, each with its probe before it:
+    - `classify` `:537`: only after `NotRunning` `:526`.
+    - `died` `:956`: `NotRunning` or `NoDataDir`, through `_ => {}` `:937`.
+    - 8g `:1242`: carried (ii)(a).
+    - End's restart `:1466` and reload `:1512`: carried (ii)(b).
+    - reload `:1519`: after `NotRunning`.
+  - `probe_silent` (`:1014-1032`) hands only a probe that is not `NoAnswer` to `classify`, which probes again.
+  - **No third route.** The sentence and the BACKLOG entry name every route that is not closed. Not R6-C.
+- **F2. Is the end state after `died`'s new arm coherent?** REASONED.
+  - The state: owner `Silent`, gen+1 (held watchers end at `:983`), record kept, restarts not counted (the arm is before `:954`), relay untouched, line `NoAnswer`, `probe_silent`.
+  - Each action over `Silent`:
+    - Quit: `ours` false on `NoAnswer`, nothing sent, the relay stopped, exit. On `Up` adoptable: the late hold `:1558-1567`.
+    - End: refused with `NoAnswer` (`:1414-1417`).
+    - 8b: refused (`:1197`).
+    - A page check: an error, no line. On `Up` → `found`.
+    - reload: `_ => {}`.
+    - Uninstall: `LeftRunning`.
+  - **With a session live, the relay keeps listening on port 7443 with no daemon held.** End is refused (it stops the relay only after `end_sequence`). Start session is refused at 8b. Only Quit (`:1557`) or logout stops it. If the holder goes within `probe_silent`'s 15 s, `classify` starts the daemon again with the record's relay flags and the line says `Running` while the old relay still listens. A later Start session keeps that relay (8d is skipped when `st.relay` is `Some`). After the three probes nothing watches the name (ADDENDUM-14 second reader, NOTE 5).
+  - **Judged:** coherent and true to the owner (the line and End both say "does not answer"). The owner cannot end the meeting point except by Quit. Note N4.
+- **F3. `hs`/`ha`, free of timing luck:** confirmed (Item R). The assert order at H6 is: no `RESTARTING` `:963-967`, `SILENT_AFTER_DEATH` once `:968`, `daemon_pid` `:970`, the line `:971`, the front `:972`. Neither row can pass emptily (`until` panics). The front gives `NoAnswer` (confirmed by the run). `ha`'s three misses (~1.5-2 s) are well inside `T`.
+- **F4. Does a line other than `NoAnswer` stand after End's refusal?** REASONED.
+  - The arm sets the line and changes no owner and no gen. Next:
+    - A started watcher: nothing on a miss.
+    - An adopted watcher: three misses → `died` → `NoAnswer`.
+    - A page check over the holder: no line.
+    - The relay watcher: `RelayStoppedItself` if the relay exits twice.
+    - The tray's Start session: `SessionNotStarted` (`tray.rs:172`).
+  - The other way: once the holder goes and the held daemon answers again, "does not answer" stands over a daemon that answers until an action sets a line (Start session's `SessionOn`, End's `SessionOff`). Pages and watchers set none over the held daemon.
+  - **Judged:** stale, not harmful. It never shows a running line over a silent name, and the next action corrects it. Note N3.
+- **A1. The repeat arm's new set** (`:346-350`) runs under the service lock (`:331`) and stays quiet in app.log (row `pl`).
+  - A repeat that has become adoptable still adopts: `:351` → `found` → `adopt`, by reading. No row drives it.
+  - The lines it replaces while the owner stays Foreign include `FileRefused` (Start session's guard `:1157`), `RelayStoppedItself` (`:1371`/`:1387`), `QuitRefused*`/`NoAnswer`/`FileRefused` from `quit_timed_out` (`:1679-1701`), `SessionNotStarted` and `LeftoverRelayStopped` (now guarded).
+  - **`FileRefused` is the only one that is the sole notice of something the owner must act on** (a link or a bad folder in CoAgent's own folders). The next page check (screen 6, the Activity poll, a tray hover) replaces it with the not-ours line. The refusal's words still reach the window that asked, and app.log holds the reason.
+  - `RelayStoppedItself` CAN stand under a Foreign owner: End, File away and a page check over a stranger leave a session's relay running (R5's F4, out of scope), and that relay may then stop twice. The next page check replaces it, but the owner can do nothing about the meeting point anyway (Start session is refused while the stranger answers), so it is not the only notice of something to act on.
+  - **Judged:** Minor N6 (owner-visible, small). F1 ordered it.
+- **A2. The tray guard on WORDS.** No `self.line()` return carries the not-ours words unless `found`/`not_ours` has just set that line (section 2). The exception is Note N5's `:1191` adopt case, unreached.
+  - After `stop_ours`'s new arm, `:1240` returns the `NoAnswer` words, and the tray puts `SessionNotStarted` over the `NoAnswer` line. That is a non-running line after a probe with no usable answer, and the order (ADDENDUM-13 item 1, the B2 row) keeps it. **Judged:** not false (the window and app.log say why), a Note.
+  - The compare and the set run outside the service lock (`tray.rs:168-173`). Only the `Err(_)` arm sets anything, as at HEAD5 (B2's race, pre-existing). The new arm sets nothing, so it opens no window.
+- **A3. App start's guard** (`:503-510`): the reap is decided before `classify`, and the guard keys on the line `classify` left. Only a not-ours line is kept, and the log line is kept (`:506`). B5 still holds (`sv_relay_reaped` green in the suite). `m6a` is reported under Item M.
+- **A4. `stop_ours`'s new arm** (`:1056-1065`) returns before `send_shutdown` (`:1090`) and before `daemon::signal` (`:1107`). It writes one fixed line (`:1060`), marks `asked`, bumps the gen (`:1061`), sets `NoAnswer` (`:1062`) and renews the watcher (`:1063`). Owner and record are unchanged.
+  - `Probe::NoDataDir` still falls to `send_shutdown`: the client fails with no wire write, then 4b's SIGTERM goes to the HELD pid.
+  - The ruling's words ("a holder of the socket name that gives no usable answer") do not reach it: there is no name, so there is no holder. C4's "same" holds.
+- **A5. Each caller after the new arm:** see section 3 (a) and BLIND LIST (b). Grep with control: `self.stop_ours(st)` 9, `fn stop_ours` 1; reload 0 callers; `stop_for_uninstall` 1 (unreachable from `src`).
+- **A6. The rows' reach:** Item R.
+  - The tray guard and the app-start guard have no row (UNTESTED, as the lane says).
+  - `pe` sees the old Mac path only by its words.
+  - Row `m`'s new assert is positive and free of timing.
+- **A7. The docs and comments:** Item W. All TRUE at H6. `mod.rs:869-870` (2b) is FALSE when the stop is refused: report only, finding C-3.
+- **A8. The earlier copies (CLAIMS, laid against the functions).**
+  - ADDENDUM-13's rule (`stop_ours`, `session_end`, `page_ask`, `start`, plus `mse`): the lane re-ran `m13_m4`, `m13_m5`, `m13_m15` (`stop_ours`), `m13_m17`, `m13_m18` (`session_end`), `m13_m12_2` (`page_ask`) and `m13_mse`, and says no copy mutates `Service::start`.
+  - ADDENDUM-14's rule (`died`, `session_end`): it re-ran `m14_m17`, `m14_m18` and `m14_mse`, and says no copy mutates `died`.
+  - Every NOT RE-RUN copy the lane lists names a function that no commit of round 6 changes. That includes `found`'s body: round 6 changed its doc only, which my byte-equal strip confirms, since `found`'s body is the same at HEAD5 and H6.
+  - `m8_24` (8h's last arm, in `session_start`): `session_start` is unchanged by round 6, so the order's rule did not require it. `m13_1`/`m14_1` show row `m` counting 1 on the old code. **Judged:** acceptable.
+  - I did not open the lane's folder B (another seat's) to see the copies. The list is taken as the lane's claim, checked only against the function names.
+- **A9. The suite list:** exactly the three new names (Suite).

@@ -1,0 +1,78 @@
+diff --git a/apps/desktop/README.md b/apps/desktop/README.md
+index 89240f0..e90dbdf 100644
+--- a/apps/desktop/README.md
++++ b/apps/desktop/README.md
+@@ -49 +49,2 @@ only by `service` (never from the page or a command). Not in the app: `send`, `i
+-  what was already shown), `watch::RESTARTED_TEXT`, then the new daemon's lines from its first.
++  what was already shown), `watch::RESTARTED_TEXT`, then the new daemon's lines from its first
++  (a program this app does not hold is refused, with the line).
+diff --git a/apps/desktop/src-tauri/src/service/mod.rs b/apps/desktop/src-tauri/src/service/mod.rs
+index 8921fb6..cb3fecd 100644
+--- a/apps/desktop/src-tauri/src/service/mod.rs
++++ b/apps/desktop/src-tauri/src/service/mod.rs
+@@ -318,3 +318,3 @@ impl Service {
+-    /// already read). Any other daemon → [`Service::found`]: the "not ours" line, nothing more
+-    /// sent; when it was already not ours before this check, nothing is logged and the line is
+-    /// not set again (the page polls).
++    /// already read). Any other daemon: the first time, [`Service::found`]: the "not ours" line,
++    /// nothing more sent; a repeat over a program already not ours: the same refusal without
++    /// `found`, nothing logged (the page polls), the line set again only if another line stands.
+@@ -337 +337,2 @@ impl Service {
+-                    // A repeat: adopted only if it has become adoptable; else refused quietly.
++                    // A repeat: adopted only if it has become adoptable; else refused with no
++                    // log line, the line set again only if another line stands.
+@@ -340,0 +342,3 @@ impl Service {
++                        if self.line() != Line::RunningOutsideUnchecked {
++                            self.set_line(Line::RunningOutsideUnchecked);
++                        }
+@@ -498 +502,3 @@ impl Service {
+-            self.set_line(Line::LeftoverRelayStopped);
++            if self.line() != Line::RunningOutsideUnchecked {
++                self.set_line(Line::LeftoverRelayStopped);
++            }
+@@ -656,3 +662,4 @@ impl Service {
+-    /// reload, Start session, End, File away the log, the page's requests, a stop). Adoptable
+-    /// (the three conditions): adopted. Anything else: [`Service::not_ours`], never shown as
+-    /// running, never sent anything. `true`: adopted.
++    /// reload, Start session, End, File away the log, the page's first request over it (a repeat
++    /// is refused in `page_ask` without it), a stop). Adoptable (the three conditions): adopted.
++    /// Anything else: [`Service::not_ours`], never shown as running, never sent anything. `true`:
++    /// adopted.
+@@ -1013 +1020 @@ impl Service {
+-    /// it was left running (4b).
++    /// it was left running (4b), or when its name gives no usable answer (nothing sent then).
+@@ -1021,2 +1028,2 @@ impl Service {
+-        if let Probe::Up(s) = daemon::probe(&self.inner.client) {
+-            if s.pid != pid {
++        match daemon::probe(&self.inner.client) {
++            Probe::Up(s) if s.pid != pid => {
+@@ -1029,0 +1037,13 @@ impl Service {
++            // A holder of the name with no usable answer is not this app's: nothing is sent,
++            // no signal either; left running, as 4b's tail, still held and probed.
++            Probe::NoAnswer => {
++                if let Some(w) = &watch {
++                    w.asked.store(true, Ordering::SeqCst);
++                }
++                self.log("the stop was not sent: the daemon's name gives no usable answer");
++                st.gen += 1;
++                self.set_line(Line::NoAnswer);
++                self.watch_held(st.gen, pid, watch.is_none());
++                return Err(());
++            }
++            _ => {}
+@@ -1376,0 +1397 @@ impl Service {
++            Probe::NoAnswer => return Err(Line::NoAnswer.text().into()),
+diff --git a/apps/desktop/src-tauri/src/tray.rs b/apps/desktop/src-tauri/src/tray.rs
+index 2f55dbc..f25c044 100644
+--- a/apps/desktop/src-tauri/src/tray.rs
++++ b/apps/desktop/src-tauri/src/tray.rs
+@@ -168,4 +168,5 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
+-                if s.session_start().is_ok() {
+-                    show_main(&app, None);
+-                } else {
+-                    s.note_session_not_started();
++                match s.session_start() {
++                    Ok(_) => show_main(&app, None),
++                    // The "not ours" refusal: its own line stands, said by the check that met it.
++                    Err(e) if e == crate::service::state::Line::RunningOutsideUnchecked.text() => {}
++                    Err(_) => s.note_session_not_started(),

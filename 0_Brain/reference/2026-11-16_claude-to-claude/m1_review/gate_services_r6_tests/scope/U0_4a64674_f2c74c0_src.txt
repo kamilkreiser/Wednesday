@@ -1,0 +1,36 @@
+diff --git a/apps/desktop/src-tauri/src/service/mod.rs b/apps/desktop/src-tauri/src/service/mod.rs
+index cb3fecd..0474458 100644
+--- a/apps/desktop/src-tauri/src/service/mod.rs
++++ b/apps/desktop/src-tauri/src/service/mod.rs
+@@ -916,5 +916,17 @@ impl Service {
+-        // R-N1: another daemon answers in its place: never a restart over it, never "running".
+-        if let Probe::Up(s) = daemon::probe(&self.inner.client) {
+-            self.log("the daemon this app held is gone and another one answers");
+-            self.found(&mut st, s);
+-            return;
++        match daemon::probe(&self.inner.client) {
++            // R-N1: another daemon answers in its place: never a restart over it, never "running".
++            Probe::Up(s) => {
++                self.log("the daemon this app held is gone and another one answers");
++                self.found(&mut st, s);
++                return;
++            }
++            // Something holds the name without answering: never a start over it (T1 1d).
++            Probe::NoAnswer => {
++                st.gen += 1;
++                st.owner = Owner::Silent;
++                self.log("the daemon this app held is gone or does not answer, and something holds its connection without answering; nothing started");
++                self.set_line(Line::NoAnswer);
++                self.probe_silent(st.gen);
++                return;
++            }
++            _ => {}
+@@ -989 +1001 @@ impl Service {
+-                    // 3d: the record is kept; started again under 3b's bound.
++                    // 3d: the record is kept; started again under 3b's bound, never over a holder that does not answer (`died`).
+@@ -1397 +1409,4 @@ impl Service {
+-            Probe::NoAnswer => return Err(Line::NoAnswer.text().into()),
++            Probe::NoAnswer => {
++                self.set_line(Line::NoAnswer);
++                return Err(Line::NoAnswer.text().into());
++            }

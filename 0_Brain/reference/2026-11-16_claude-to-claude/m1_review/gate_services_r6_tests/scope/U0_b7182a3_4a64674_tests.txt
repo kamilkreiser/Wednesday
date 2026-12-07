@@ -1,0 +1,103 @@
+diff --git a/apps/desktop/src-tauri/tests/sv_one_stop_request.rs b/apps/desktop/src-tauri/tests/sv_one_stop_request.rs
+index f28fb30..b459f42 100644
+--- a/apps/desktop/src-tauri/tests/sv_one_stop_request.rs
++++ b/apps/desktop/src-tauri/tests/sv_one_stop_request.rs
+@@ -319,0 +320,6 @@ fn row_m(bin: &std::path::Path) {
++    assert_eq!(
++        log.matches("the stop was not sent: the daemon's name gives no usable answer")
++            .count(),
++        1,
++        "m: the stop path ran and said so: {log}"
++    );
+@@ -324,6 +330,5 @@ fn row_m(bin: &std::path::Path) {
+-/// The number of stop requests the CORRECT code sends at 8h's last arm in row m, taken from its
+-/// run (STATUS, ADDENDUM-8 item 3) before it was asserted here: 1. The daemon behind the front is
+-/// dead, so the request reaches only the front: 8h's probe got no usable answer, and `stop_ours`
+-/// sends its one request to whatever holds the name (T4 4d), then the signal fallback sees the
+-/// exit. A doubled stop there counts 2.
+-const M_STOPS: usize = 1;
++/// The number of stop requests the code sends at 8h's last arm in row m: 0 (ADDENDUM-13 item 4:
++/// was 1). The daemon behind the front is dead, so the name gives no usable answer; that holder
++/// is not this app's, so `stop_ours` sends nothing to it, and no signal. Any stop there counts 1
++/// or more; that the stop path ran is shown by its app.log line, asserted once in row m.
++const M_STOPS: usize = 0;
+diff --git a/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs b/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
+index 47d722b..e1aac78 100644
+--- a/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
++++ b/apps/desktop/src-tauri/tests/sv_stranger_never_running.rs
+@@ -49,0 +50,8 @@
++//! ADDENDUM-13 (the fifth check's F1, and the ruling on a holder that gives no usable answer):
++//!
++//! | Row | Case                                                             | Checked                         |
++//! |-----|------------------------------------------------------------------|---------------------------------|
++//! | pl  | status over a stranger, then another line set while the owner stays not-ours (`note_session_not_started`), then status again | refused; the line set again to `RunningOutsideUnchecked`; app.log unchanged by that call; 0 sent |
++//! | pe  | End over a holder of the name that gives no usable answer (Mac, periodic probe 600 s); test `sv_end_silent_holder` | refused with `Line::NoAnswer`'s words; line still `Running`; 0 stops, 0 other requests |
++//! | pep | the same on the PC rules                                         | the same (no `end` sent)        |
++//!
+@@ -685 +693 @@ fn page_req(row: &str) -> Request {
+-        "ps" => Request::Status,
++        "ps" | "pl" => Request::Status,
+@@ -707 +715 @@ fn page_rows(bin: &Path) {
+-    for row in ["ps", "pi", "pj", "pa", "pv", "pw"] {
++    for row in ["ps", "pl", "pi", "pj", "pa", "pv", "pw"] {
+@@ -732,0 +741,18 @@ fn page_rows(bin: &Path) {
++        if row == "pl" {
++            // Another line set while the owner stays not-ours; the next check sets it back,
++            // quietly.
++            s.note_session_not_started();
++            assert_eq!(
++                s.line(),
++                Line::SessionNotStarted,
++                "pl: the other line stands"
++            );
++            let before = r.app_log();
++            assert_eq!(
++                s.page_ask(&Request::Status).map(|_| ()),
++                Err(Line::RunningOutsideUnchecked.text().to_string()),
++                "pl: the repeat"
++            );
++            not_running(&s, "pl");
++            assert_eq!(r.app_log(), before, "pl: the repeat wrote to app.log");
++        }
+@@ -864,0 +891,41 @@ fn sv_page_commands_ask_through_the_check() {
++
++/// pe, pep (ADDENDUM-13 item 4): End over a holder of the daemon's name that gives no usable
++/// answer (a front with nothing behind it). It is not this app's: End is refused with the
++/// "does not answer" words before anything more is sent (Mac: no second status, no filing; PC: no
++/// `end`), and the line is not changed.
++#[test]
++fn sv_end_silent_holder() {
++    let Some(bin) = bin_or_say("sv_end_silent_holder") else {
++        return;
++    };
++    for row in ["pe", "pep"] {
++        let r = Run::new(&bin, row);
++        r.settings();
++        let s = if row == "pe" {
++            r.mac_probe(Between::Running, free_port(), Duration::from_secs(600))
++        } else {
++            r.pc()
++        };
++        assert_eq!(s.start(), Line::Running, "{row}");
++        let d = s.daemon_pid().unwrap();
++        let f = StopFront::swap(&r, scratch(&format!("{row}x")).join("none.sock"));
++        assert_eq!(
++            s.session_end(),
++            Err(Line::NoAnswer.text().to_string()),
++            "{row}: End"
++        );
++        assert_eq!(s.line(), Line::Running, "{row}: the line");
++        assert_eq!((f.stops(), f.others()), (0, 0), "{row}: sent to the holder");
++        assert_eq!(s.quit(), QuitOutcome::Exit, "{row}: Quit");
++        f.close();
++        kill(d, "TERM");
++        until(&format!("{row}: the app's own daemon gone"), T, || {
++            !alive(d)
++        });
++        println!(
++            "{row}: End over a holder with no usable answer: refused ({:?}); line {:?}; nothing sent",
++            Line::NoAnswer.text(),
++            Line::Running
++        );
++    }
++}
