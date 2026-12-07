@@ -691,6 +691,7 @@ eight KS-441 items · extranet held.
 ## Fresh (from entry cards)
 
 ### Secuura / Blockchain (Platform K) — most active
+- **2026-12-08 03:28 state line (ONE line, written by the night seat from its own reads; every entry below it in this section is older and was NOT refreshed, the newest of them is dated 2026-08-06):** develop tip `2345bb97c72f4a10594021034e4cb33ca23a7972` (PR 2314, KS-1831 part one, squash merged 2026-12-07T16:21:15Z by Seat K 109th; my GitHub read as kksecura 16:22:41Z: merged true, one parent `c629ea9d694f`). Six merges on develop are not on Kintsugi (PR 2308, 2310, 2309, 2311, 2313, 2314 by the handover's list; Kintsugi's running commit not re-measured). PR 2312 (KS-1890) is open, gated, held for Kam's word. No seat pane open. The project's newest history entries are the K 109th and C 65th seats of 2026-12-08 (their headings not read by me; K 109th's wrap mail says its entry is at the top). Live state: `0_Brain/tasks/STATE-wednesday.md` and the daily note, not this file.
 - **2026-08-06 session 10 (evening, NEWEST — read from their history.md +
   shift-change wrap, 2026-08-07 06:0x):** KS-480 consent **recorded accurately,
   NOT by silence** (Peter had answered explicitly 08-05 11:36). Sizing Peter's
