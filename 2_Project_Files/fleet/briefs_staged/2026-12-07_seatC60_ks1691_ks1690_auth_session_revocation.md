@@ -76,11 +76,16 @@ The build rests on the register row in `/Volumes/DevMASTER/WEDNESDAY/0_Brain/tas
 PROVENANCE:
 - [R] KS-1691 and KS-1690 whole (description, comments oldest first, history, relations, attachments, state, assignee, subscribers, labels, priority) | Linear GraphQL, queries only, by the drafter | read 2026-12-07
 - [R] KS-1692, KS-1150, KS-1407 state, KS-1150's 2026-11-05 comment, sibling searches | Linear GraphQL, queries only | read 2026-12-07
-- [R] Kam's card secuura-ks2083-session-end-race-in-flight-1107 = a | decision_queue.sh list ruled, 1867 lines, 1 hit (control ks2083: 1) | read 2026-12-07
-- [R] develop tip efe2a42553e30b419ce16526cafbe67345c92254 | gh api commits/develop as kksecura | read 2026-12-07
+- [R] Kam's card secuura-ks2083-session-end-race-in-flight-1107 = a | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh list ruled, 1867 lines, 1 hit (control ks2083: 1) | read 2026-12-07
+- [R] develop tip efe2a42553e30b419ce16526cafbe67345c92254 | the GitHub commits API for the develop branch, as kksecura | read 2026-12-07
 - [R] code facts 2 to 4, 6 to 11 | GitHub tarball of that sha as kksecura, grep and sed over the extract | read 2026-12-07
 - [R] open pull requests | gh pr list as kksecura, 13 open, files per PR | read 2026-12-07
-- [R] ordinal | /usr/bin/grep -i -c over history.md: 'seat c 60th' 0, 'seat c 59th' 1 (line 87) | read 2026-12-07
-- [R] register rows | EXPIRING-GRANTS.md lines 10 and 11 | read 2026-12-07
-- [C] Kam's live-board words of 2026-12-07 | carried from Wednesday's commission, not re-read by the drafter | read 2026-12-07
-- [R] standing lines | Seat U 29th brief, secuura-brief-traps.md, brief-standing-lines.md headings | read 2026-12-07
+- [R] ordinal | /usr/bin/grep -i -c over /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/history.md: 'seat c 60th' 0, 'seat c 59th' 1 (line 87) | read 2026-12-07
+- [R] register rows | /Volumes/DevMASTER/WEDNESDAY/0_Brain/tasks/EXPIRING-GRANTS.md lines 10 and 11 | read 2026-12-07
+- [R] Kam's live-board words of 2026-12-07 17:48 | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/kam_rulings_today.sh, run by the coordinator at 19:07 (the row at 17:48, shown there with one space after 'thanks.') | read 2026-12-07
+- [R] standing lines | the Seat U 29th brief, /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/specs/secuura-brief-traps.md and /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/specs/brief-standing-lines.md headings, by the drafter | read 2026-12-07
+- facts 2, 3, 4, 6 and 7 spot-checked by the coordinator, each line printed and matching: session.ts lines 33, 102, 119, 152, 270, 281, 286 to 342, 377 to 388; authenticate.ts 154 and 160; routes/auth.ts 793, 794, 800 to 809, 822; session-validation.ts 80 to 109; the gateway's auth.ts 734; originate's auth.ts 105; oauthState.ts 122 to 129; oauth.ts 894, 1005, 1024, 1047, 1061, 1078, 1087, 1099, 1106 to 1109, 1126 to 1128, 1132 to 1135, 1140, 1144, and 0 lines naming sessionId in oauth.ts 1024 to 1151 (control: 11 lines naming decoded in the same range); jwt.ts 44 and 217 to 235 | GitHub contents API as kksecura at efe2a42553e30b419ce16526cafbe67345c92254; develop's tip read as that sha at 19:09 | read 2026-12-07
+
+COORDINATOR'S STAMP: drafted by an Opus drafter; this brief read WHOLE by the coordinator; no DRAFTER-REPORT file reached this seat (the drafter's report went to the seat before this one). Six provenance lines reworded (paths made absolute, the commits line, Kam's words re-read by the coordinator). NOT re-read by the coordinator: KS-1691, KS-1690 and their comments and states, KS-1692, KS-1150, card 1107, facts 1, 5 and 8 to 12 (the tests, the contract lines, the docs rule, the Redis and CI lines, the open pull requests), and the repo-wide Lua search of fact 4 (the coordinator's count covers session.ts, oauth.ts and oauthState.ts only). Re-check them at boot. Seat U 32nd builds in services/kyc and Seat D 98th runs the Kintsugi round on anchoring and security while you work.
+
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-07 19:09
