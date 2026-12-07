@@ -77,10 +77,10 @@ READY section: branch, S2, main now, sha40 with identity line, cells, mutants, T
 **Launch (Tuesday, after the Stamp):** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M191 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2753C_SEAT-M191_mps-442-refuse-two-tier-store.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S5) Q-ANSWERS: ____
-- (S7) MODEL RECEIPT: ____
-- (S8) HARD STOP: ____
+- (S1) STAMP: Tuesday s467 stamped 18:57 after reading the kit and its .measured file whole with the Read tool. Main re-read by gh api GET on datasecau/MPS-Commercial-Calculator: 4494f2d9 (MPSCALC-439), equal to the drafting base, so MOVED MAIN does not apply; open PRs 0; heads/b2753 refs 0. FACT lines 2-4 (EngineRead :460, callers :210 :361 :563 :1017 :112) are the drafter's awk reads at a tarball of this same main; you re-print them at Step 1. NOTE (Tuesday's, after drafting): the product owner ruled the wire name ScalePlus at 18:48:27 on card datasec-mps-442-wire-name-scaleplus-1207; the names half STAYS OUT of this kit (a later lane takes it after you land). Q-2's default stands: you add no wire name or log text.
+- (S2) BASE: 4494f2d9bbba40eff816731660e605a1e0e56b72
+- (S5) Q-ANSWERS: Q-1 default: the refusal inside EngineRead (all paths). Q-2 default: existing codes only, no new log text or code. Q-3 default: Opus, C3, G1 (Tuesday's decisions, s467).
+- (S7) MODEL RECEIPT: model: claude-opus-5-5 (models_latest.json opus.model_id) -- row C3 (fleet/specs/model-routing.md:93) -- gate G1 -- weekly gauge 57% (usage_gate at 18:57).
+- (S8) HARD STOP: 00:30 Tue 08 Dec; latest start 20:45 Mon 07 Dec
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s467, 18:57)

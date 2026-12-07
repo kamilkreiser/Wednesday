@@ -49,14 +49,14 @@ Quote every path (`!`). No `cd`. `python3 -I -B` for every Python call; every `g
 - **Q-5: 385 (X312) and PR 219's halves of 313 and 384, which the sweep also routed to R434, are NOT in this kit (the commission names 217 and 218 only).** Default: left for a later pass.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) Q-ANSWERS: ____
-- (S3) PANES: ____ (at drafting, 18:46: `%1761 Datasec/OXPd2-X328` live beside `%0 tuesday`; MEASURED)
-- (S4) MODEL: ____
-- (S5) LATEST START ____; HARD STOP ____
-- (S6) RECORDS: ____
-- (S7) Re-hash and selftest: ____
+- (S1) STAMP: Tuesday s467 stamped 18:56 after reading the kit and its .measured file whole with the Read tool; tool and texts re-hashed equal to the table, selftest re-run by Tuesday: SELFTEST: 42 of 42 PASS; cards re-read by decision_queue.sh show: switch choice b 17:48:21, flows choice a 16:40:00.
+- (S2) Q-ANSWERS: Q-1 to Q-5: the defaults, as frozen (Tuesday's decision, s467).
+- (S3) PANES (at drafting, 18:46: `%1761 Datasec/OXPd2-X328` live beside `%0 tuesday`; MEASURED): %1761 Datasec/OXPd2-X328 and %1767 Datasec/OXPd2-X330 are ALLOWED beside you (both code lanes, neither touches the three records files); any other OXPd2 pane is a REFUSE.
+- (S4) MODEL: opus (newest Opus per models_latest.json; records seat, Tuesday's launch line).
+- (S5) LATEST START and HARD STOP: LATEST START 20:45 Mon 07 Dec; HARD STOP 22:45 Mon 07 Dec
+- (S6) RECORDS: WRITE
+- (S7) Re-hash and selftest: b2755r.py ed4aea37... and texts b67e97ad... equal; SELFTEST: 42 of 42 PASS (Tuesday s467, 18:56).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-R434 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2755R_SEAT-R434_oxpd2-records-switch-deploy-phone-button.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s467, 18:56)
