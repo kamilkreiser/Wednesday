@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 06:03:39 AEDT
-block_bytes: 9859
-block_sha256: 651ea24dff249255cb53f8196d78ed1a379b78ed05ed8024fd963cc45c3a0eca
+written: 2026-12-08 06:08:30 AEDT
+block_bytes: 9696
+block_sha256: a45812fdd3727b66c88b13c26fcd07d734638fd993faf0f62a3aa99df038034b
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -28,7 +28,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - AFTER K 109TH, for the board seat (the 169th S): C 65th ticket draft (path and sha256 in batch_20261207T153752Z.txt); one follow-up ticket for the deleted mapping gap with G444-2314-2, the unspent nonce, the case-sensitive guard and the stale e2e lines; C 65th's ks1831_comment_draft.md (unread by me); gate 444's findings into BACKLOG.md. Note 8 (read-only scope at the gateway) goes with the who-may-sign card. No team update to Stuart or Peter went out for PR 2314: Kam's. The head branch of PR 2314 is still on origin. Forms of the chain: briefs_staged/2026-12-08_seatK109_ANSWER_plan_confirmed.md, _GO_pr2314.md, _WRAP_word.md; a K seat's GO may carry the line 'PR 2312 ref read: yes' only for a seat that asks.
 
 ## OWED
-- AT THE WRAP: ledger rows, one per seat of 7 Dec. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) to (19): the list VERBATIM in the OWED part of the archive block written 2026-12-07 23:57:45. (20) the seat booted 8 Dec 00:00 and (21) the seat booted 8 Dec 00:48, (22) 01:46, (23) 02:14, (24) 03:11, (25) 06:00: the FOR THE LEDGER ROW sentences of the 8 Dec note. Then the retro block of the 7 Dec note and the history entry.
+- LEDGER: rows (1) to (24) FILED 8 Dec by the 06:00 seat (11 checked at source by it, 13 marked not re-read; draft and sources in 5_Project_History/2026-12-08_ledger_rows_draft.md). OWED: row (25) for the seat booted 06:00 (its FOR THE LEDGER ROW sentences, 8 Dec note from 06:03); the clerk's 13 flagged sentences weighed against lessons at the consolidation; the retro block of the 7 Dec note.
 - Scoreboard, older rows STILL OWED with no score sentence in the note: the S 165th drafter, D 98th, U 32nd, U 33rd, C 60th, C 61st, S 162nd, the D 99th drafter, the drafters for U 32nd and C 60th, and the unnamed earlier ones; each needs the seat's own mail read first. NEW rows owed: none (S 168th and the C 65th drafter entered).
 - MINE TO ROUTE (seventeen-odd items from D 99th, D 100th, CI, K 106th, K 107th, S 167th and C 64th; none added since): the list VERBATIM in the OWED part of the archive block written 2026-12-08 00:47:49.
 - LINEAR (WED board) at the 8 Dec boot by board_count.sh: started 6, unstarted 22, backlog 109. Past due at the 7 Dec read: WED-147, WED-48. Lesson label: 0 in every state (control: label proposal 31).
