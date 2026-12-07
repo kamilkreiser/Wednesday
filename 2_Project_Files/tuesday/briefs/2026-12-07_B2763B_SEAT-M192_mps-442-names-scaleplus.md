@@ -74,10 +74,10 @@ READY section: branch, S2, main now, both sha40 with identity lines, cells, muta
 **Launch (Tuesday, after the Stamp):** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M192 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2763B_SEAT-M192_mps-442-names-scaleplus.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S5) Q-ANSWERS: ____
-- (S7) MODEL RECEIPT: ____
-- (S8) HARD STOP: ____
+- (S1) STAMP: STAMPED 21:36:52 AEDT Mon 2026-12-07 by Tuesday s470. Read whole by Tuesday (Read tool): this kit (84 lines) and the B2763 drafter report (64 lines). Checked at source in the stamp action: main = 7d2b54da044aaf37576f41ce439357f546930bde (GET, repo datasecau/MPS-Commercial-Calculator); open PRs 0; `heads/b2763b` 0 (control `heads/b2753c` 1); `.heavy-lock-1`, `.heavy-lock-2`, `.git-lock`, your folder: absent (control `b2763a-r436` present); Briefs `B2763B` 0 (control `B2763A` 2); dotnet 10.0.404; MPS panes 0 (cockpit status 21:34). Who decided: `decision_queue.sh show datasec-mps-442-wire-name-scaleplus-1207` = ruled a, client_project Datasec/MPS Commercial Calculator, ruled_ts 18:48:45, option a detail equal to the kit's quoted ruling word for word. Note: `<P>/CLAUDE.md:50-51` says the coordinator role opens the PR and merges; for this seat it changes nothing (push the branch only). R436's records commit f8a3ba0e (C-220 holds this ruling) is in the root records repo, not your clone. The pointer checker's drafter run is at this same main; Step 1 re-runs it.
+- (S2) BASE: 7d2b54da044aaf37576f41ce439357f546930bde
+- (S5) Q-ANSWERS: Q-1 KEEP #243's refusal (cells use FixedActiveSources). Q-2 the override input stays Auto, Core, Growth, Scale. Q-3 `openapi.json:1271` stays a plain string. Q-4 Sonnet, row C2, gate G1. All four are the drafter's defaults, chosen by Tuesday.
+- (S7) MODEL RECEIPT: model: claude-sonnet-5-5 -- row C2 (fleet/specs/model-routing.md:92) -- P2 -- weekly gauge 67%
+- (S8) HARD STOP: 02:30 AEDT Tue 2026-12-08 (latest start 23:30 Mon)
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s470, 21:36:52 AEDT 2026-12-07

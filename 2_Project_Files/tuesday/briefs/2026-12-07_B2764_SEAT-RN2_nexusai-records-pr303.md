@@ -49,10 +49,10 @@ Quote every path (`!`). No `cd`. `python3 -I -B`. After each step the LAST STATU
 **Questions.** Q-1: Bug, Low (alt Medium). Q-2: model row C7 (`fleet/specs/model-routing.md` line 97), `claude-sonnet-5-5` (`models_latest.json` line 23). Q-3: 298, 299 stay unrecorded.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) Q-ANSWERS: ____
-- (S3) S-MAIN, main's push checks at `d4f74cd8`: ____
-- (S4) PANES, MODEL, LATEST START, HARD STOP: ____
-- (S5) SLOTS: JIRA ____; MOVE ____; RECORDS ____; HISTORY ____; PRIORITY ____; ISSUETYPE ____
+- (S1) STAMP: STAMPED 21:35:06 AEDT Mon 2026-12-07 by Tuesday s470. Read whole by Tuesday (Read tool): this kit (59 lines) and the B2764 drafter report. Checked at source by Tuesday in the stamp action: main = d4f74cd89cb9d7cb52b47e0b37b7e4584201be8b (GET); CLARIFICATIONS.md last section 127 (line 3440), last entry C-366, `pull request 303` 0 lines (control `pull request 301` 1); `<lane>` absent; `<B>` holds 0 names with B2764 or RN2 (control B2741N 3); GitHub `matching-refs/heads/records/b2764` 0 (control records/b2741 1); repo `git config user.email` = the noreply address. **CORRECTION to FACTS line 5:** `<P>/CLAUDE.md` lines 300 to 304 say only `Code change -> Testing` with a final evidence comment; they do NOT name In Review or id 31. Follow Step 4(c) as written (transitions chosen by `to.name`: In Progress, then Testing), as RN1 did (its STATUS line 60: 21 then 31 by to.name, id 51 never used). Who-decided grep: the texts say `no ruling of the product owner is involved`; every default below is Tuesday's.
+- (S2) Q-ANSWERS: Q-1 Bug, Low. Q-2 `claude-sonnet-5-5` (row C7: the comment bodies are frozen in this kit and approved by Tuesday at this stamp). Q-3 yes, 298 and 299 stay unrecorded (named as owed in H_1). Q-4 the identity for the history commit is the repository's own configured one (`git config user.email`, the noreply address); only the NEW commit is compared with it; older commits carrying another address are an existing condition, not a STOP. Never `-c`, never GIT_AUTHOR_* or GIT_COMMITTER_*.
+- (S3) S-MAIN, main's push checks at `d4f74cd8`: 8 check runs, all finished: Analyze (actions, javascript-typescript, python), audit-production-deps, build and scan succeeded; the Deploy demo workflow's two jobs were skipped (Tuesday GET, 21:31). {SMAIN} = that sentence from `8 check runs` to `skipped`. Step 2's poll must read the same 8.
+- (S4) PANES, MODEL, LATEST START, HARD STOP: no NexusAI pane (cockpit status 21:34: only `tuesday`); model `claude-sonnet-5-5`; latest start 23:00, HARD STOP 00:30 Tue 2026-12-08.
+- (S5) SLOTS: JIRA WRITE; MOVE WRITE; RECORDS WRITE; HISTORY WRITE; PRIORITY Low; ISSUETYPE Bug
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s470, 21:35:06 AEDT 2026-12-07
