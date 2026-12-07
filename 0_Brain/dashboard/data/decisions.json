@@ -111622,5 +111622,55 @@
   ],
   "delivered_artefact": "/Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatD104_kintsugi_k50_at_4525dd21.md",
   "delivered_ts": "2026-12-08T10:19:27.397872+11:00"
+ },
+ {
+  "id": "secuura-wallet-signin-key-not-tied-to-address-1208",
+  "client_project": "Secuura/Blockchain",
+  "title": "Wallet sign-in does not prove you hold the wallet. Close it in the registration lane, and measure the two boxes?",
+  "bluf": "This follows your answer this morning to fix wallet registration as its own lane. The drafter of that brief reported the same missing check in wallet SIGN-IN, and I have now read the code myself on GitHub at develop's tip 4525dd2183c5: services/auth/src/utils/cip8.ts lines 40 to 222 and services/auth/src/routes/wallet.ts lines 95 to 569. What the code does: sign-in accepts a challenge signed by ANY key, provided the signed message names the address being claimed. Nothing checks that the key belongs to that address. The challenge route is public and issues a challenge for any well-formed address. So by the code, a person who knows a registered wallet address (addresses are public) could sign in as that account without holding the wallet. The account is looked up by the wallet address on the user record (migration 039, read in the shared checkout, not at the tip), so this reaches accounts created by wallet sign-in and also email accounts that linked a wallet, whatever their role. The one thing in the way is a second factor where the account has it switched on; wallet accounts are created with it off. NOTHING WAS RUN: this is a code read, not a demonstrated break-in. KINTSUGI: both files are byte-identical at the commit it runs (a884cf7f3765) and at the tip, by their blob ids on GitHub; the verify routine's newest commit on develop is dated 25 April. DEMO: not measured by me. NOT MEASURED on either box: how many accounts carry a wallet, and whether the wallet sign-in route answers from outside. A third, smaller weakness is in the link route (registration): it does not check that the challenge was issued for the address being linked, nor that it is unused; sign-in does check both. One check inside the shared routine closes registration and sign-in together. Any change is code on develop by a build seat behind a tier 1 QA gate. This card licenses no deploy: the fix reaching Kintsugi or demo is its own card. Prior-rulings check: the 19 matches the tool printed were read: four are panel messages of September on other subjects (a NexusAI answer and a PR triage paste), 15 are ruled cards that share only the words wallet, address or signin; the nearest is your registration answer of today, which this card follows from. None rules on wallet sign-in.",
+  "default_action": "Unanswered: the lane starts as you ruled this morning (registration), plan first; its plan question on sign-in gets the registration-only answer, and sign-in goes on the board as a High ticket. No box is read.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Close all three in the one lane",
+    "detail": "The lane you ruled this morning puts the key-belongs-to-address check inside the shared routine, so registration and sign-in both get it, and gives the link route the challenge checks sign-in has. One PR, one tier 1 QA gate. Stored wallets are not changed. After a deploy, a wallet sign-in whose key does not belong to its address is refused."
+   },
+   {
+    "key": "b",
+    "label": "Registration only; sign-in as the next lane",
+    "detail": "The lane stays as you ruled this morning. Sign-in and the link route's challenge checks get a High ticket and their own lane after it. The sign-in gap stays open for longer."
+   },
+   {
+    "key": "c",
+    "label": "Close all three, and measure both boxes",
+    "detail": "Option a, plus one read-only check on Kintsugi and on demo: how many accounts carry a wallet, how many of those have no second factor, and whether the wallet sign-in route answers from outside. Counts only, no address or name leaves the box, nothing is changed. You then know how urgent the deploy is and whether Stuart and Peter need telling."
+   }
+  ],
+  "recommended": "c",
+  "ts": "2026-12-08T10:28:00.746517+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-09-08 10:05",
+   "2026-09-10 09:01",
+   "2026-09-10 09:08",
+   "2026-09-10 09:08",
+   "CARD secuura-audit-row-ip-address-high-override",
+   "CARD secuura-ks1360-wallet-session-delete-reply-shape",
+   "CARD secuura-ks1223-referrer-wallet-source-1013",
+   "CARD secuura-ks1689-m365-failed-signin-status-1020",
+   "CARD secuura-ks1819-ks1820-wallet-routes-off-by-default-1030",
+   "CARD secuura-ks1942-register-sets-any-wallet-stake-1102",
+   "CARD wed-nas-address-and-memory-1106",
+   "CARD secuura-ks2060-erased-user-wallet-vote-power-1106",
+   "CARD secuura-ks2060-clear-wallet-null-migration-1106",
+   "CARD secuura-ks2060-address-in-history-dpia-1106",
+   "CARD general-c2c-inbox-guard-windows-address-1121",
+   "CARD general-c2c-project-seats-signin-1127",
+   "CARD wed-seat-signin-new-account-1127",
+   "CARD secuura-kintsugi-orgless-admins-after-signin-1130",
+   "CARD secuura-ks1831-wallet-registration-not-proven-1208"
+  ]
  }
 ]
