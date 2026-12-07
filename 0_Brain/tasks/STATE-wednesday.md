@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 00:40:11 AEDT
-block_bytes: 9772
-block_sha256: 9cc8980093c91d2d62b8198d3c839b21024ec1747f748915be79d137a1f557a1
+written: 2026-12-08 00:45:44 AEDT
+block_bytes: 9822
+block_sha256: 05615b96cb1100f562edb24fc8eede5758226398190cfc68348d4443887ba26a
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -24,7 +24,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - MORNING (first session after he wakes): the ticket sweep, the morning fleet-activity card (plan, counts awaiting him per project), stale_card_escalate.
 - EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role. Load: ROOM under load1 24.
 
-- C 64TH (pane %405): answer 'push now?' after reading its red and green (predictions: 3917 cells, 5 red at base plus tests, all green at head; the 29-input table equal at base and head, else STOP); on READY a drafter writes the gate 443 commission (form: briefs_staged/2026-12-07_gate_pr2312_commission.md), the gate checks first that nobody's access changes. If it reaches 70 percent before the push it writes HANDOVER.md and a C 65th pushes its one commit.
+- C 64TH (pane %405): answer 'push now?' after reading its red and green (predictions: 3917 cells, 5 red at base plus tests, all green at head; the 29-input table equal at base and head, else STOP); on READY a drafter writes the gate 443 commission (form: briefs_staged/2026-12-07_gate_pr2312_commission.md), the gate checks first that nobody's access changes. Its wrap line is 85 percent for this build (my note, the 8 Dec 00:45 entry); if it stops short, a C 65th pushes its one commit from its HANDOVER.md.
 - Scoreboard row owed: the C 64th drafter 0.97.
 
 ## OWED
