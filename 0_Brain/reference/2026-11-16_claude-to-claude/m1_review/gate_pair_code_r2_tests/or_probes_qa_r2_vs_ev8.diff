@@ -1,0 +1,230 @@
+525a526,529
+>     /// QA-R2 C1: TCP accepts at this impostor (counted right after `accept()`, before TLS).
+>     conns: usize,
+>     /// QA-R2 C1: on receiving the PC's pake message, close the WebSocket (the peer leaves).
+>     close_after_pake: bool,
+553a558,564
+>         if self.close_after_pake && f.kind == coagent_proto::handshake::PairingKind::PakeMsg {
+>             self.events.push(format!("got {:?}: closing (QA-R2 close_after_pake)", f.kind));
+>             if let Some(tx) = self.tx.take() {
+>                 let _ = tx.send(Message::Close(None));
+>             }
+>             return;
+>         }
+570a582
+>         m.lock().unwrap().conns += 1;
+616c628
+<     let imp = Arc::new(Mutex::new(Impostor { pin_hex: imp_pin.clone(), pairing: None, tx: None, events: vec![] }));
+---
+>     let imp = Arc::new(Mutex::new(Impostor { pin_hex: imp_pin.clone(), pairing: None, tx: None, events: vec![], conns: 0, close_after_pake: false }));
+617a630
+>     let mut pakes = 0;
+622a636,638
+>             if e.starts_with("got PakeMsg") {
+>                 pakes += 1;
+>             }
+624a641
+>         println!("P-8 round {round}: impostor TCP accepts so far {}; impostor got PakeMsg so far {pakes}", imp.lock().unwrap().conns);
+629a647,655
+>     println!("P-8 Mac status after: {}", brief(&run.status(a)));
+>     if j["ok"] != true {
+>         println!("P-8 (QA-R2) refused: no wait_connected; impostor TCP accepts {} got PakeMsg {pakes}", imp.lock().unwrap().conns);
+>         let _ = run.ctl(a, "end", json!({}));
+>         run.finish();
+>         rt.block_on(r.shutdown());
+>         rt.shutdown_timeout(Duration::from_secs(1));
+>         return;
+>     }
+634a661,746
+>     );
+>     let _ = run.ctl(a, "end", json!({}));
+>     run.finish();
+>     rt.block_on(r.shutdown());
+>     rt.shutdown_timeout(Duration::from_secs(1));
+> }
+> 
+> // ---------------------------------------------------------------------------------------------
+> // QA-PAIR-CODE-R2 (C3, C4): count connections at the Mac's relay; P8a, P8b, P8c1-3.
+> 
+> /// QA-R2 C3: a plain TCP forwarder in front of the in-process relay that counts accepts.
+> async fn tcp_count_proxy(l: tokio::net::TcpListener, up: String, n: Arc<AtomicUsize>) {
+>     loop {
+>         let Ok((mut c, _)) = l.accept().await else { return };
+>         n.fetch_add(1, Ordering::SeqCst);
+>         let up = up.clone();
+>         tokio::spawn(async move {
+>             if let Ok(mut u) = tokio::net::TcpStream::connect(&up).await {
+>                 let _ = tokio::io::copy_bidirectional(&mut c, &mut u).await;
+>             }
+>         });
+>     }
+> }
+> 
+> type QaSetup = (tokio::runtime::Runtime, RelayHandle, Run, usize, usize, Arc<AtomicUsize>, String, String);
+> 
+> /// The Mac (a) on an outside relay reached through the counting forwarder; the PC (b); ONE code.
+> fn qa_setup(name: &str) -> QaSetup {
+>     let rt = runtime();
+>     let r = relay_in_process(&rt);
+>     let ru = r.url();
+>     let up = ru.trim_start_matches("wss://").split('/').next().unwrap().to_string();
+>     let n = Arc::new(AtomicUsize::new(0));
+>     let l = rt.block_on(tokio::net::TcpListener::bind("127.0.0.1:0")).unwrap();
+>     let purl = format!("wss://127.0.0.1:{}/v1", l.local_addr().unwrap().port());
+>     rt.spawn(tcp_count_proxy(l, up, n.clone()));
+>     let mut run = Run::new(name);
+>     let a = run.daemon("a", &["--relay-url", &purl, "--relay-pin", &pin_hex(&r)]);
+>     let b = run.daemon("b", &[]);
+>     let (code, curl) = invite_code(&run, a);
+>     println!("{name}: relay {ru}; Mac's relay URL (forwarder) {curl}; ONE code, nameplate {}", code.split('-').next().unwrap());
+>     (rt, r, run, a, b, n, code, curl)
+> }
+> 
+> fn qa_impostor(rt: &tokio::runtime::Runtime, close_after_pake: bool) -> (Arc<Mutex<Impostor>>, String) {
+>     let (acc, pin) = own_tls();
+>     let l = rt.block_on(tokio::net::TcpListener::bind("127.0.0.1:0")).unwrap();
+>     let url = format!("wss://127.0.0.1:{}/v1", l.local_addr().unwrap().port());
+>     let imp = Arc::new(Mutex::new(Impostor {
+>         pin_hex: pin,
+>         pairing: None,
+>         tx: None,
+>         events: vec![],
+>         conns: 0,
+>         close_after_pake,
+>     }));
+>     rt.spawn(impostor_relay(l, acc, imp.clone()));
+>     (imp, url)
+> }
+> 
+> /// Prints and drains the impostor's events; returns how many were `got PakeMsg` (a guess offered).
+> fn qa_drain(tag: &str, imp: &Arc<Mutex<Impostor>>) -> usize {
+>     std::thread::sleep(Duration::from_millis(300));
+>     let mut n = 0;
+>     for e in imp.lock().unwrap().events.drain(..) {
+>         if e.starts_with("got PakeMsg") {
+>             n += 1;
+>         }
+>         println!("{tag}: impostor: {e}");
+>     }
+>     n
+> }
+> 
+> fn qa_try(tag: &str, db: &std::path::Path, code: &str, url: &str, imp: &Arc<Mutex<Impostor>>, guesses: &mut usize, macn: &Arc<AtomicUsize>) -> Value {
+>     let (c0, m0) = (imp.lock().unwrap().conns, macn.load(Ordering::SeqCst));
+>     let t = Instant::now();
+>     let j = join_code(db, code, url);
+>     let el = t.elapsed().as_secs_f64();
+>     *guesses += qa_drain(tag, imp);
+>     println!(
+>         "{tag}: join_code({:?}, {url}) -> {} ({el:.2} s) | impostor TCP accepts {c0} -> {} | Mac-relay TCP accepts {m0} -> {} | guesses offered at this impostor so far {}",
+>         if code.len() > 4 { format!("<code nameplate {}…, {} chars>", code.trim().split('-').next().unwrap(), code.len()) } else { code.to_string() },
+>         reply(&j),
+>         imp.lock().unwrap().conns,
+>         macn.load(Ordering::SeqCst),
+>         guesses
+635a748,754
+>     j
+> }
+> 
+> fn qa_end(rt: tokio::runtime::Runtime, r: RelayHandle, mut run: Run, a: usize, b: usize, linked: bool) {
+>     if linked {
+>         run.wait_connected(a, b);
+>     }
+640a760,856
+> 
+> /// P8a: the SAME code twice at ONE impostor, then at the Mac's relay.
+> #[test]
+> fn p8a_same_code_twice_one_impostor_then_mac_relay() {
+>     let (rt, r, mut run, a, b, macn, code, curl) = qa_setup("q8a");
+>     let db = run.dir(b);
+>     let (imp, iurl) = qa_impostor(&rt, false);
+>     let mut g = 0;
+>     for round in 1..=2 {
+>         qa_try(&format!("P8a round {round} impostor"), &db, &code, &iurl, &imp, &mut g, &macn);
+>         println!("P8a round {round}: Mac status: {}", brief(&run.status(a)));
+>     }
+>     let j = qa_try("P8a Mac relay", &db, &code, &curl, &imp, &mut g, &macn);
+>     std::thread::sleep(Duration::from_millis(500));
+>     println!("P8a Mac status after: {} | Mac-relay TCP accepts {}", brief(&run.status(a)), macn.load(Ordering::SeqCst));
+>     println!("P8a RESULT: guesses offered for ONE code on this PC (no restart): {g}");
+>     let ok = j["ok"] == true;
+>     qa_end(rt, r, run, a, b, ok);
+> }
+> 
+> /// P8b: one guess at impostor 1, then the SAME code at a SECOND impostor address.
+> #[test]
+> fn p8b_second_impostor_address() {
+>     let (rt, r, mut run, a, b, macn, code, _curl) = qa_setup("q8b");
+>     let db = run.dir(b);
+>     let (imp1, u1) = qa_impostor(&rt, false);
+>     let (imp2, u2) = qa_impostor(&rt, false);
+>     let (mut g1, mut g2) = (0, 0);
+>     qa_try("P8b impostor-1", &db, &code, &u1, &imp1, &mut g1, &macn);
+>     qa_try("P8b impostor-2", &db, &code, &u2, &imp2, &mut g2, &macn);
+>     qa_try("P8b impostor-2 again", &db, &code, &u2, &imp2, &mut g2, &macn);
+>     println!("P8b Mac status: {}", brief(&run.status(a)));
+>     println!("P8b RESULT: guesses offered: impostor-1 {g1}, impostor-2 {g2}, total {}", g1 + g2);
+>     qa_end(rt, r, run, a, b, false);
+> }
+> 
+> /// P8c1 (row 6): after a guess, the same code written otherwise: leading zeros, upper case + blanks.
+> #[test]
+> fn p8c1_other_spellings_at_the_impostor() {
+>     let (rt, r, mut run, a, b, macn, code, curl) = qa_setup("q8c1");
+>     let db = run.dir(b);
+>     let (imp, iu) = qa_impostor(&rt, false);
+>     let mut g = 0;
+>     qa_try("P8c1 first", &db, &code, &iu, &imp, &mut g, &macn);
+>     for (k, c) in [
+>         format!("0{code}"),
+>         format!("000{code}"),
+>         format!("  {}  ", code.to_uppercase()),
+>         format!("\t0{}\n", code.to_uppercase()),
+>     ]
+>     .iter()
+>     .enumerate()
+>     {
+>         qa_try(&format!("P8c1 spelling {k}"), &db, c, &iu, &imp, &mut g, &macn);
+>     }
+>     qa_try("P8c1 leading zero at the Mac relay", &db, &format!("0{code}"), &curl, &imp, &mut g, &macn);
+>     println!("P8c1 Mac status: {}", brief(&run.status(a)));
+>     println!("P8c1 RESULT: guesses offered {g}");
+>     qa_end(rt, r, run, a, b, false);
+> }
+> 
+> /// P8c2 (row 5 / E3): guesses for ONE code with and without a restart of the PC's daemon.
+> #[test]
+> fn p8c2_restart_then_same_code() {
+>     let (rt, r, mut run, a, b, macn, code, curl) = qa_setup("q8c2");
+>     let db = run.dir(b);
+>     let (imp, iu) = qa_impostor(&rt, false);
+>     let mut g = 0;
+>     qa_try("P8c2 before restart, try 1", &db, &code, &iu, &imp, &mut g, &macn);
+>     qa_try("P8c2 before restart, try 2", &db, &code, &iu, &imp, &mut g, &macn);
+>     let before = g;
+>     run.stop(b);
+>     run.start(b);
+>     println!("P8c2 PC daemon restarted");
+>     qa_try("P8c2 after restart 1, try 1", &db, &code, &iu, &imp, &mut g, &macn);
+>     qa_try("P8c2 after restart 1, try 2", &db, &code, &iu, &imp, &mut g, &macn);
+>     qa_try("P8c2 after restart 1, Mac relay", &db, &code, &curl, &imp, &mut g, &macn);
+>     println!("P8c2 Mac status: {}", brief(&run.status(a)));
+>     println!("P8c2 RESULT: guesses offered without a restart {before}; after one restart {g} in all");
+>     qa_end(rt, r, run, a, b, false);
+> }
+> 
+> /// P8c3 (row 3 by the peer-left end; M-2's end): the impostor sends its pake message, then leaves.
+> #[test]
+> fn p8c3_peer_leaves_after_its_pake() {
+>     let (rt, r, mut run, a, b, macn, code, curl) = qa_setup("q8c3");
+>     let db = run.dir(b);
+>     let (imp, iu) = qa_impostor(&rt, true);
+>     let mut g = 0;
+>     qa_try("P8c3 first", &db, &code, &iu, &imp, &mut g, &macn);
+>     println!("P8c3 PC status after: {}", brief(&run.status(b)));
+>     qa_try("P8c3 same code, impostor", &db, &code, &iu, &imp, &mut g, &macn);
+>     qa_try("P8c3 same code, Mac relay", &db, &code, &curl, &imp, &mut g, &macn);
+>     println!("P8c3 Mac status: {}", brief(&run.status(a)));
+>     println!("P8c3 RESULT: guesses offered {g}");
+>     qa_end(rt, r, run, a, b, false);
+> }

@@ -1,0 +1,42 @@
+1:+- Correction (PAIR-CODE ADDENDUM-4, 2026-12-07): in the entry above beginning "For the wizard-text and app lanes: three things the screens must say about pairing by code", the example words "if linking fails twice, make a new code" are WITHDRAWN (the coordinator's ruling): they invite a retry that gives whoever answers the PC at a wrong address one more guess. The screens say instead: a code that fails is dead; make a new one on the Mac. The PC's `join_code` now refuses such a code itself ("this code is dead: a pairing with it already failed; make a new code on the Mac").
+2:+- [ ] A dead code is remembered in memory only: a restart of the PC's daemon within the code's life forgets it, and the code then admits one more guess at whoever answers the PC
+3:+  - Where: `crates/coagent-daemon/src/engine.rs` (`dead_codes`); a kept form would touch `crates/coagent-daemon/src/store.rs` (every state file is read with unknown fields refused)
+7:+- [ ] Trust-read M-1: the Mac can show a code link as done while the PC failed ("linked on the Mac only"), caused by a party on the PC's path that cuts the PC after its confirm and holds no key
+17:+- [ ] Trust-read M-3: a host that reaches the relay can take nameplates (1 to 9,999) and so block every code link
+19:+  - Symptom: a taken code is refused on the PC "code refused by the relay …" and the Mac shows `waiting` and refuses a new `invite_code` until `end` or 600 s (probe P-5); repeatable for every code
+24:+  - Symptom: a guess in the Mac's joiner seat shows on the Mac as `waiting`, then "the other side left the mailbox" or "timed out"; a guess at a wrong address never shows on the Mac (probes P-5, P-8)
+42:+- [ ] cargo warns "unused workspace dependency `rand_core`" on every build of the workspace
+47:+- [ ] A dead-code record that survives a restart of the joining daemon (option (b) of lane PAIR-CODE's question Q10; the coordinator ruled memory only for that round, the owner decides when (b) is built)
+48:+  - Where: a new data-folder file, e.g. `dead-codes.json` (nameplates and wall-clock ends only, nothing from the words), written atomically through `crates/coagent-daemon/src/datadir.rs` like the others and quarantined (never deleted) if unreadable; this needs `crates/coagent-daemon/src/store.rs` (or a second writer in `engine.rs` beside the store)
+49:+  - Symptom: today a restart of the joining daemon while a code is live forgets that the code failed, and the code admits one more guess per restart (`tests/pc_code.rs` `pc_dead_code_known_residual_restart_forgets`, which a fix turns red on purpose)
+50:+  - Costs: the data folder's documented layout (`docs/DAEMON.md` §5); the tests that list a data folder's files (`pc_code_never_on_disk_or_in_a_log`, the differential's file comparison, which would show the new file after a failed code only); a wall clock instead of the monotonic one (compared so that a clock set back keeps a record longer, never shorter). Not a field in `contacts.json`/`session.json`: those are read with unknown fields refused, so an older daemon would refuse to start on them
+53:+- [ ] Sentences in two crates' comments that the trust read of lane PAIR-CODE found false (finding m-2); a ready correction is the patch `5_Project_History/PAIR_CODE_R2_forbidden-crate-comment-edits.patch` in the project folder (outside this repository; comment lines only), for the lane that owns those crates
+54:+  - Where: `crates/coagent-crypto/src/pairing.rs:18-19` ("A wrong code therefore fails on BOTH sides: the joiner at msg3 (Noise), the inviter because no valid confirm can ever arrive"), `:20` ("The inviter sends its own confirm only after checking the joiner's", true but silent that the inviter reports success once IT has checked, so a cut can leave the joiner failed), `:25-26` ("a new attempt needs a new code (the relay burns the mailbox on `abort`)"); `crates/coagent-proto/src/handshake.rs:6-7` ("None of them carries the code, a key, or a secret: SPAKE2 and Noise handshake messages are public by construction")
+55:+  - Symptom: "both sides" holds for both runs of one pairing, not both machines (a party at another relay playing the inviter involves only the joiner's run); the relay burns only its own mailbox, so a run that failed at another relay left the code usable until the daemon's dead-code refusal; Noise messages 2 and 3 carry each side's static key and hello, encrypted under keys a party without the code can derive
+63:+/// ADDENDUM-6 (F-5): at most this many dead codes are held; when full, `join_code` refuses every
+69:+    /// message) and did not link, each with the end of its life (`PAIRING_TIMEOUT` after that
+70:+    /// answer). The nameplate only: nothing here is derived from the three words. Memory only: a
+76:+        // life, before anything is sent for it: one guess per machine per code, except that a
+77:+        // restart of this daemon while the code is still live forgets it (memory only, ADDENDUM-5).
+110:+/// (the PC keeps a dead code by its nameplate only; the relay may hand the same number out again).
+121:+    /// Every TCP connection the double accepted, in either mode (ADDENDUM-4: "nothing sent").
+126:+    /// A silent mailbox: answers `mailbox.join`, then never sends a PAKE message.
+153:+    // One attempt per code: the PAKE ran and failed, so the PC refuses the right code itself
+157:+    // The Mac's code was never touched (it still waits), but the impostor had its one guess: the
+169:+/// the PC is given plays the Mac with words of its own. Every later `join_code` with that code (at
+259:+/// Rows "never tried" and "tried; no peer answered with a pake message": nothing was guessed, so
+261:+/// know the nameplate; (3) a mailbox that answers the join and never sends a pake message (the PC
+405:+/// KNOWN RESIDUAL (ADDENDUM-5, Q10 ruled (a)): the dead-code record is kept in memory only, so a
+449:+**At most one guess per machine per code** (the owner's ruling of 2026-12-07, after the trust read), **except
+451:+failed** (the record is kept in memory only; `pc_dead_code_known_residual_restart_forgets`). A guess at the
+452:+words is made each time a pairing with the code runs, i.e. a peer's pake message arrives. On the Mac: the
+453:+relay's mailbox takes a second party once and lives 600 s, the daemon's pairing times out at 600 s, and any
+454:+pairing error burns the mailbox. On the joining daemon (the PC): `join_code` does not retry, and once a
+455:+peer's pake message has arrived for a code, every end of that run other than a link (a pairing error, the
+462:+(`pc_dead_code_not_marked_without_a_pake_answer`). So one code admits at most two guesses, restarts
+463:+aside: one by whoever answers the PC at the address it is given (a spoofed or mistyped address: the Mac
+464:+does not see that one, and its code stays live) and one in the Mac's joiner seat. **A code that fails is
+465:+dead: make a new one on the Mac** (`end` if the old one still waits, then `invite_code`). The joining
+466:+daemon keeps a dead code's nameplate only (no word, nothing derived from the words): a new code that gets
+468:+held every code is refused until they expire. A wrong word makes the link fail on both sides
+470:+ QA-R2 PLANTED CONTROL: every code is refused only once

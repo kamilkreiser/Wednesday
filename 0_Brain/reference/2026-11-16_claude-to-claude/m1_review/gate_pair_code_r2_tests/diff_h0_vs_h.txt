@@ -1,0 +1,157 @@
+diff -r /private/tmp/qa-r2-8ed0c6/h0/BACKLOG.md /private/tmp/qa-r2-8ed0c6/h/BACKLOG.md
+2037a2038,2094
+> - Correction (PAIR-CODE ADDENDUM-4, 2026-12-07): in the entry above beginning "For the wizard-text and app lanes: three things the screens must say about pairing by code", the example words "if linking fails twice, make a new code" are WITHDRAWN (the coordinator's ruling): they invite a retry that gives whoever answers the PC at a wrong address one more guess. The screens say instead: a code that fails is dead; make a new one on the Mac. The PC's `join_code` now refuses such a code itself ("this code is dead: a pairing with it already failed; make a new code on the Mac").
+> - [ ] A dead code is remembered in memory only: a restart of the PC's daemon within the code's life forgets it, and the code then admits one more guess at whoever answers the PC
+>   - Where: `crates/coagent-daemon/src/engine.rs` (`dead_codes`); a kept form would touch `crates/coagent-daemon/src/store.rs` (every state file is read with unknown fields refused)
+>   - Symptom: `join_code` with a code whose pairing ran and failed, the daemon restarted, the same code again within 600 s: it runs
+>   - Why deferred: the daemon keeps no state file that can hold it without a new storage form; the coordinator's question STOP Q10 of lane PAIR-CODE
+>   - Discovered: 2026-12-07 during PAIR-CODE ADDENDUM-4
+> - [ ] Trust-read M-1: the Mac can show a code link as done while the PC failed ("linked on the Mac only"), caused by a party on the PC's path that cuts the PC after its confirm and holds no key
+>   - Where: `crates/coagent-daemon/src/engine.rs` (`on_paired`, `convener_setup`: the convener's state until the joiner's first session frame), `docs/DAEMON.md` §3 `status`, and the app's screens
+>   - Symptom: the convener's `status` shows `pairing: done`, a session and a stored contact `by_code_with_me` while the joiner answered "pairing failed" (the read's probe P-6)
+>   - Why deferred: named for the backlog by the owner's ruling of 2026-12-07 (card trust-read-broken, option a); not built in that round
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read M-2: the joiner's hello and the inviter's Noise static key are readable before the words are proven
+>   - Where: `crates/coagent-crypto/src/pairing.rs` and `crates/coagent-proto/src/handshake.rs` (the Noise pattern and where the hello rides): a change of the pairing messages on the wire
+>   - Symptom: whoever answers in the mailbox reads the PC's hello (device keys, display name, client, adapters) from message 2, and the Mac's static key from message 3, without the code (probes P-2a, P-2b, P-8)
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read M-3: a host that reaches the relay can take nameplates (1 to 9,999) and so block every code link
+>   - Where: the relay server (`crates/coagent-relay/src/limits.rs`, `state.rs`, `meter.rs`: joins by nameplate per address, the nameplate range) or a longer nameplate (`crates/coagent-crypto/src/pake.rs`)
+>   - Symptom: a taken code is refused on the PC "code refused by the relay …" and the Mac shows `waiting` and refuses a new `invite_code` until `end` or 600 s (probe P-5); repeatable for every code
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read m-1: a failed guess is not shown to both owners as a wrong code
+>   - Where: `crates/coagent-daemon/src/engine.rs` (the convener's failure texts for a joiner-seat failure) and the app's screens
+>   - Symptom: a guess in the Mac's joiner seat shows on the Mac as `waiting`, then "the other side left the mailbox" or "timed out"; a guess at a wrong address never shows on the Mac (probes P-5, P-8)
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read n-1: `spake2` 0.4 accepts the identity point and a small-order element as the peer's message
+>   - Where: `crates/coagent-crypto/src/pake.rs` (refuse such a message before `finish`)
+>   - Symptom: the inviter goes on to Noise message 1 after such a message (probe P-3b); no gain for an attacker was found
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read n-2: `join_code` blocks the daemon's engine for up to 10 s (the learning connect)
+>   - Where: `crates/coagent-daemon/src/engine.rs` `cmd_join_code` and `crates/coagent-daemon/src/link.rs` `mailbox_join_nameplate` (connect off the engine loop)
+>   - Symptom: a `status` sent 2 s into a `join_code` to a silent address is answered at 10 s (probe P-7)
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] Trust-read n-3: `end` answers `{"ended": false}` when it cancelled a waiting code invitation
+>   - Where: `crates/coagent-daemon/src/engine.rs` (the `end` command) and `docs/DAEMON.md` §3 `end` row
+>   - Symptom: the owner may think nothing happened, while the waiting pairing was ended and its mailbox burned (probe P-5)
+>   - Why deferred: as M-1
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE
+> - [ ] cargo warns "unused workspace dependency `rand_core`" on every build of the workspace
+>   - Where: root `Cargo.toml:38` (`[workspace.dependencies]` `rand_core`)
+>   - Symptom: `warning: unused workspace dependency \`rand_core\`` on `cargo check`/`clippy`/`test`; seen 2026-12-07 on the base copy of `33b6c12` as well (cargo 1.100.0), so not caused by lane PAIR-CODE; not seen in that lane's logs of 2026-12-06
+>   - Why deferred: `Cargo.toml` is forbidden to lane PAIR-CODE; harmless (a warning, exit 0)
+>   - Discovered: 2026-12-07 during PAIR-CODE ADDENDUM-4
+> - [ ] A dead-code record that survives a restart of the joining daemon (option (b) of lane PAIR-CODE's question Q10; the coordinator ruled memory only for that round, the owner decides when (b) is built)
+>   - Where: a new data-folder file, e.g. `dead-codes.json` (nameplates and wall-clock ends only, nothing from the words), written atomically through `crates/coagent-daemon/src/datadir.rs` like the others and quarantined (never deleted) if unreadable; this needs `crates/coagent-daemon/src/store.rs` (or a second writer in `engine.rs` beside the store)
+>   - Symptom: today a restart of the joining daemon while a code is live forgets that the code failed, and the code admits one more guess per restart (`tests/pc_code.rs` `pc_dead_code_known_residual_restart_forgets`, which a fix turns red on purpose)
+>   - Costs: the data folder's documented layout (`docs/DAEMON.md` §5); the tests that list a data folder's files (`pc_code_never_on_disk_or_in_a_log`, the differential's file comparison, which would show the new file after a failed code only); a wall clock instead of the monotonic one (compared so that a clock set back keeps a record longer, never shorter). Not a field in `contacts.json`/`session.json`: those are read with unknown fields refused, so an older daemon would refuse to start on them
+>   - Why deferred: the coordinator's ruling (ADDENDUM-5 of lane PAIR-CODE); the owner's card on the restart residual
+>   - Discovered: 2026-12-07 during PAIR-CODE ADDENDUM-4/5
+> - [ ] Sentences in two crates' comments that the trust read of lane PAIR-CODE found false (finding m-2); a ready correction is the patch `5_Project_History/PAIR_CODE_R2_forbidden-crate-comment-edits.patch` in the project folder (outside this repository; comment lines only), for the lane that owns those crates
+>   - Where: `crates/coagent-crypto/src/pairing.rs:18-19` ("A wrong code therefore fails on BOTH sides: the joiner at msg3 (Noise), the inviter because no valid confirm can ever arrive"), `:20` ("The inviter sends its own confirm only after checking the joiner's", true but silent that the inviter reports success once IT has checked, so a cut can leave the joiner failed), `:25-26` ("a new attempt needs a new code (the relay burns the mailbox on `abort`)"); `crates/coagent-proto/src/handshake.rs:6-7` ("None of them carries the code, a key, or a secret: SPAKE2 and Noise handshake messages are public by construction")
+>   -diff: /private/tmp/qa-r2-8ed0c6/h0/crates/coagent-daemon/tests/gate/common: Directory loop detected
+diff: /private/tmp/qa-r2-8ed0c6/h/crates/coagent-daemon/tests/gate/common: Directory loop detected
+diff: /private/tmp/qa-r2-8ed0c6/h0/crates/coagent-daemon/tests/gate/gate_hostile: Directory loop detected
+diff: /private/tmp/qa-r2-8ed0c6/h/crates/coagent-daemon/tests/gate/gate_hostile: Directory loop detected
+ Symptom: "both sides" holds for both runs of one pairing, not both machines (a party at another relay playing the inviter involves only the joiner's run); the relay burns only its own mailbox, so a run that failed at another relay left the code usable until the daemon's dead-code refusal; Noise messages 2 and 3 carry each side's static key and hello, encrypted under keys a party without the code can derive
+>   - Why deferred: those crates are outside lane PAIR-CODE (the coordinator's ruling Q12: no change there in that round)
+>   - Discovered: 2026-12-07 by the trust read of lane PAIR-CODE (m-2, its table (b))
+diff -r /private/tmp/qa-r2-8ed0c6/h0/crates/coagent-daemon/src/engine.rs /private/tmp/qa-r2-8ed0c6/h/crates/coagent-daemon/src/engine.rs
+39c39
+< use coagent_proto::handshake::{Claims, PairingFrame};
+---
+> use coagent_proto::handshake::{Claims, PairingFrame, PairingKind};
+95a96,102
+> /// ADDENDUM-4 (BROKEN-1): `join_code`'s refusal of a code whose PAKE already ran on this machine and
+> /// failed (`invite_refused`; nothing is sent on the network for it).
+> pub const CODE_DEAD_TEXT: &str =
+>     "this code is dead: a pairing with it already failed; make a new code on the Mac";
+> /// ADDENDUM-6 (F-5): at most this many dead codes are held; when full, `join_code` refuses every
+> /// code (fails closed) until records reach the end of their life.
+> const MAX_DEAD_CODES: usize = 1024;
+294a302,308
+>     /// ADDENDUM-4 (BROKEN-1): the `join_code` pairing now pending, as (its `gen`, its nameplate).
+>     code_try: Option<(u64, u32)>,
+>     /// ADDENDUM-4: nameplates of codes whose PAKE ran on this PC (a peer answered with a pake
+>     /// message) and did not link, each with the end of its life (`PAIRING_TIMEOUT` after that
+>     /// answer). The nameplate only: nothing here is derived from the three words. Memory only: a
+>     /// daemon restart forgets it (`STOP Q10`).
+>     dead_codes: Vec<(u32, Instant)>,
+489a504,505
+>         code_try: None,
+>         dead_codes: Vec::new(),
+1961a1978,1987
+>         // ADDENDUM-4 (BROKEN-1): a code whose PAKE already ran here and failed is refused for its
+>         // life, before anything is sent for it: one guess per machine per code, except that a
+>         // restart of this daemon while the code is still live forgets it (memory only, ADDENDUM-5).
+>         let t = now();
+>         self.dead_codes.retain(|(_, until)| *until > t);
+>         if self.dead_codes.len() >= MAX_DEAD_CODES || self.dead_codes.iter().any(|(n, _)| *n == np)
+>         {
+>             log!("join_code refused: nameplate {np} already failed here, or the dead-code list is full");
+>             return Err(Response::err(id, code::INVITE, CODE_DEAD_TEXT));
+>         }
+1992a2019
+>         self.code_try = Some((self.gen, np));
+2541a2569,2578
+>                 // ADDENDUM-4 (BROKEN-1): the peer of a `join_code` pairing answered with a pake
+>                 // message, so a guess at the words has run: the code is dead here unless this
+>                 // pairing links (`on_welcome` clears it).
+>                 if frame.kind == PairingKind::PakeMsg {
+>                     if let Some((g, np)) = self.code_try {
+>                         if g == p.gen && !self.dead_codes.iter().any(|(n, _)| *n == np) {
+>                             self.dead_codes.push((np, now() + PAIRING_TIMEOUT));
+>                         }
+>                     }
+>                 }
+2726a2764,2769
+>                 // ADDENDUM-4: a code that LINKED is not dead (its later use is answered as before).
+>                 if let Some((g, np)) = self.code_try.take() {
+>                     if self.pend.as_ref().map(|p| p.gen) == Some(g) {
+>                         self.dead_codes.retain(|(n, _)| *n != np);
+>                     }
+>                 }
+diff -r /private/tmp/qa-r2-8ed0c6/h0/docs/DAEMON.md /private/tmp/qa-r2-8ed0c6/h/docs/DAEMON.md
+184c184
+< | `join_code` | `code`, `relay_url` (both required, an object with nothing else; any other shape `bad_args` "arguments missing or invalid") | Lane PAIR-CODE. Blocks until paired, then the reply of `join` (`paired`, `peer_key_id`, `session_id`). Refusals in this order: `session_active`; `invite_refused` "code not readable" (the code is read before any network action); `invite_refused` "code names an unusable relay" (not `wss://`, or over 256 bytes); `invite_refused` "code refused by the relay (used, expired or unknown)"; `invite_refused` "pairing failed". |
+---
+> | `join_code` | `code`, `relay_url` (both required, an object with nothing else; any other shape `bad_args` "arguments missing or invalid") | Lane PAIR-CODE. Blocks until paired, then the reply of `join` (`paired`, `peer_key_id`, `session_id`). Refusals in this order: `session_active`; `invite_refused` "code not readable" (the code is read before any network action); `invite_refused` "code names an unusable relay" (not `wss://`, or over 256 bytes); `invite_refused` "this code is dead: a pairing with it already failed; make a new code on the Mac" (a code whose pairing already ran on this machine, i.e. a peer answered with a pake message, and did not link; for 600 s from that answer; nothing is sent; see §4 "Pair by code"); `invite_refused` "code refused by the relay (used, expired or unknown)"; `invite_refused` "pairing failed". |
+276,277c276,278
+<    that played the convener with words of its own; both failed, and the untouched code then paired through
+<    the real relay. A copy that bound the URL instead of the pin paired through the stand-in (that test red).
+---
+>    that played the convener with words of its own; both failed. After the second the convener's code was
+>    untouched (it still waited), but the stand-in had had its guess, so the joiner then refused that code at
+>    the real relay as well, and a new code paired. A copy that bound the URL instead of the pin paired through the stand-in (that test red).
+282,285c283,303
+< One code is one attempt, for at most 600 s: the relay's mailbox takes a second party once and lives 600 s,
+< the daemon's pairing times out at 600 s, any pairing error burns the mailbox, and `join_code` does not retry.
+< A wrong word makes the link fail on both sides (`pc_wrong_word_fails_on_both_sides`; the right code is then
+< refused by the relay); a new code needs `end` (if the old one still waits) and a new `invite_code`. The relay
+---
+> **At most one guess per machine per code** (the owner's ruling of 2026-12-07, after the trust read), **except
+> that a restart of CoAgent on the joining machine (the PC) while the code is still live forgets that the code
+> failed** (the record is kept in memory only; `pc_dead_code_known_residual_restart_forgets`). A guess at the
+> words is made each time a pairing with the code runs, i.e. a peer's pake message arrives. On the Mac: the
+> relay's mailbox takes a second party once and lives 600 s, the daemon's pairing times out at 600 s, and any
+> pairing error burns the mailbox. On the joining daemon (the PC): `join_code` does not retry, and once a
+> peer's pake message has arrived for a code, every end of that run other than a link (a pairing error, the
+> peer leaving, a relay error, the timeout, the owner's `end`) leaves the code refused "this code is dead: …"
+> for 600 s from that arrival (the daemon's monotonic clock), before any connection is made
+> (`pc_dead_code_refused_after_a_failed_guess`, `pc_dead_code_refused_after_end_once_a_pake_arrived`); the
+> same code in another spelling or with another `relay_url` is the same code. An attempt that ended before
+> any peer pake message arrived (nothing listening, a relay that does not know the nameplate, a mailbox
+> that stays silent until `end`) guessed nothing and may be repeated
+> (`pc_dead_code_not_marked_without_a_pake_answer`). So one code admits at most two guesses, restarts
+> aside: one by whoever answers the PC at the address it is given (a spoofed or mistyped address: the Mac
+> does not see that one, and its code stays live) and one in the Mac's joiner seat. **A code that fails is
+> dead: make a new one on the Mac** (`end` if the old one still waits, then `invite_code`). The joining
+> daemon keeps a dead code's nameplate only (no word, nothing derived from the words): a new code that gets
+> the same nameplate within those 600 s is refused as well (make another code), and with 1,024 dead codes
+> held every code is refused until they expire. A wrong word makes the link fail on both sides
+> (`pc_wrong_word_fails_on_both_sides`; the PC then refuses the right code itself). The relay
