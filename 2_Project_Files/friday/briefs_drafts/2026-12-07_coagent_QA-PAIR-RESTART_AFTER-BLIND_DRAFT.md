@@ -1,0 +1,58 @@
+AFTER-BLIND FILE for the QA-PAIR-RESTART check. DRAFT. Do NOT read before your BLIND LIST PAIR-RESTART is in STATUS. Write in STATUS the clock time you first opened this file.
+
+`<HEAD>` is the lane's head; Friday fills it by program with the head named in the brief.
+
+Drafted for Friday on 2026-12-07 while the build seat was at work. Its branch was NOT on origin at drafting (`git ls-remote origin pair-restart main` printed main only, twice); the drafter read the LOCAL branch `pair-restart`, first at `992b574a16a2c079074fb6250b3dcd0f0632f56e`, then at `7d5bd12` (three commits on BASE: `a6a9f0d`, `992b574`, `7d5bd12`; `7d5bd12` changes one line each of `docs/DAEMON.md` and `BACKLOG.md`, so no line number moved), and the lane STATUS as it stood (51 lines, through its `## ADDENDUM-1` section). Every line number below is at `7d5bd12` unless marked BASE; re-read each at `<HEAD>`, where lines may have moved. READ = read by `git show`/`git grep`/`git diff` (read verbs only); REASONED = not run, not traced to the end. Nothing was built or run by the drafter. None of this is a finding until your runs show it.
+
+## 1. The Q-A sites (the open owner question)
+Q-A: whether a damaged or unreadable `dead-codes.json` refuses the start. The lane builds "refuse the start" and was ordered (lane brief D8) to mark every site with `Q-A` and list every site file:line in its STATUS. The sites D8 names, with what the drafter found marked (`git grep -n -i 'Q-A' 992b574`):
+1. D5's error path: `engine.rs:464` `// Q-A` on the `load_dead_codes(...)?` at `:462-468`. READ.
+2. gate.rs's three shapes: `store.rs:468` (enum doc), `:482` (Display), `:519`, `:521` (decode), `:633` (load). READ.
+3. Rows 6 and 7 and their tests: `pc_code.rs:1474` (doc of `pc_dead_code_file_refuses_the_start`). READ.
+4. Row 8's restart (a folder left at the name refuses the start): `pc_code.rs:1405-1411`, assertion text "row 6: the folder refuses the start". **No `Q-A` mark found there.** READ.
+5. DAEMON.md: §2 row `:70`; fail-closed bullet `:81`; downgrade sentence `:87-88`. READ.
+6. `store.rs` module doc (BASE `:6-7`): `:7`; also `:47` (`DEAD_CODES_FILE` doc). READ.
+7. BACKLOG's closing entry: `BACKLOG.md:2137`, "[Q-A: built as refuse-start; the owner's answer is awaited]". READ.
+8. The lane STATUS list of sites: **absent** from the STATUS as read (lines 1-43). READ.
+For each site: confirm the mark at `<HEAD>`, and that it behaves as refuse-the-start in your run (exit 1, the file named on stderr, the file left byte-for-byte). A site unmarked or missing from STATUS: Minor against the lane.
+
+## 2. The two earlier reads of the lane brief, as things to attack
+The lane brief went through two reads before launch (`<bd>/2026-12-07_coagent_PAIR-RESTART_second-reader_findings.md`, `<bd>/2026-12-07_coagent_PAIR-RESTART_brief_second-read_findings.md`). The parts that bear on correctness:
+- **X1, row 8's no-frame assertion.** The first wording would fail on correct code: the impostor (the Inviter) answers the PC's own pake with Noise and logs `answered Noise` (pc_code.rs BASE `:396-399`) whatever the PC does; the order was reworded to "no event `got <kind>` other than `got PakeMsg`". Attack: at `<HEAD>` the assertion is `pc_code.rs:1390-1396`. **But the status assertion `:1387` (`st["error"] == NOT_SAVED`) comes BEFORE it**, and the lane's STATUS quotes its red at BASE on `:1387`'s text ("handshake failed …" vs NOT_SAVED). So the no-frame assertion has NOT been shown red by red-first. READ. Make it red by its own mutant: e.g. `engine.rs:2616` `fail_pairing_with(None, …)` → with the abort frame that BASE sends (`engine.rs` BASE `:2596-2607`), or the write moved after `handle`. If no single edit turns `:1394` red while `:1387` stays green, say so: A-3.
+- **Red-first cannot hold for row 3 and the store unit tests.** Row 3 is a guard (BASE ignores the file). The lane names its mutant "decode without the `until > now` filter" (`store.rs:527`). The `store.rs` unit tests (`:1081`, `:1112`, `:1163`, `:1183`) cannot compile at BASE. Attack both by your own mutants; do not take the lane's word.
+- **The 64 KiB cap.** `MAX_DEAD_CODES_FILE` `store.rs:52`; read at `:630`; write refuses over it at `:656-660`. Longest valid file: 1024 rows `{"np":99999999,"until":18446744073709551615}` (`MAX_CODE_NAMEPLATE` = 99_999_999, `invite.rs:208`) is about 46 KB by the drafter's arithmetic, REASONED. Attack the boundary: exactly 65536 bytes starts, 65537 refused (`pc_code.rs` row-6 cases claim both); `DataDir::read`'s cap compare (`datadir.rs` BASE `:214`, `md.len() > max`) for off-by-one.
+- **CLARIFICATIONS entry C-43.** Present at `<proj>/1_Project_Definition/CLARIFICATIONS.md:370`, heading `## C-43 — 2026-12-07 16:40:49 (live board, view friday; ruled in the store 16:42:11), card `general-c2c-pair-code-restart-forgets-dead-code-1207``, a Context line marked "the coordinator's, NOT the owner's words", the ruling as a `>` quote equal to the order's text. READ. Confirm it is the last entry, appended (C-42 at `:362` unchanged), and grade only as a Note. The card id in the heading is the seat's; Friday has not confirmed it is the card's id.
+
+## 3. THE UNESTABLISHED PREMISE (must prove by a run)
+Row 14 of the lane brief, and the lane's test of it (`pc_code.rs:1230-1236`), rest on this: **after a link, `end` on both sides and a restart of the PC's daemon, a `join_code` with the LINKED code is still refused with CODE_REFUSED** ("code refused by the relay (used, expired or unknown)"). Neither earlier reader traced it; the second read says "likely yes, not established". The drafter did not establish it either:
+- `cmd_join_code` checks `session_active()` first (`engine.rs:1962`), then the dead list (`:1994-2000`), then the network (`:2001-2011`). READ.
+- `session_active` = a session not `ended`, or a pairing Waiting (`engine.rs:1611-1618`). READ. Whether `restore` (`:918`) of the ended `session.json` leaves the session `ended` was NOT traced (`ended_cleaned` at `:528` is set from it). REASONED.
+- **CODE_REFUSED is the text for ANY failed mailbox join** (`engine.rs:2004-2010`: every `Err` of `mailbox_join_nameplate` maps to it). READ. So the assertion cannot tell "the relay refused a used nameplate" from "nothing listens there" (the Mac's relay stops with its session). REASONED.
+Must prove, by a run at `<HEAD>`: row 14's test green; the PC's stderr after the restart, quoted, showing which `mailbox join failed: <e>` produced the answer; `status` of the restarted PC showing no active session. If it fails or shows SESSION_ACTIVE, that is A-1. Record which world produced CODE_REFUSED under W, since `docs/DAEMON.md` (around `:326-330`) says which.
+
+## 4. The drafter's readings of the code and the STATUS
+- R-1 (READ) Mark: `engine.rs:2603-2621`. Memory push `:2610`, then `save_dead_codes` `:2611`, then on error the log names `DEAD_CODES_FILE` and `fail_pairing_with(None, DEAD_CODE_NOT_SAVED_TEXT)` `:2616`, before `let Some(p) = self.pend.as_mut()` and `handle`. `fail_pairing_with` (`:2521-2536`) sends `MbOut::Burn` (`:2529`) and the reply "pairing failed". What `Burn` puts on the wire was not read: does the impostor log any `got <kind>` for it? REASONED.
+- R-2 (READ) `save_dead_codes` `engine.rs:2508-2521` writes EVERY live in-memory entry each time. So after a failed write at the mark for code X, any later successful write in the same life (another code's mark, a link's clear at `:2815`) puts X on disk. **`docs/DAEMON.md:321` says "once the fault is gone and the daemon has been started again, that code is not on record and runs"**: wider than the code if a later write succeeded (the safe side, but a false sentence). REASONED; a run can show it (row 8 world, remove the folder while running, a second code's pake, then restart).
+- R-3 (REASONED) Row 4 world: a file `until` far ahead is clamped to 600 s at EACH start (`store.rs:528`, `engine.rs:462-468`) and not rewritten at load (D6), so stop/start cycles with no write keep the code refused past 600 s in total. DAEMON.md `:308` "held to 600 s from that start" is per start; check the words do not promise a total.
+- R-4 (READ) The load runs on both machines (`engine.rs:462`), before `Gate::open` and `restore`. A bad file refuses the Mac's start too; DAEMON.md `:81` says "on either machine".
+- R-5 (READ) `decode_dead_codes` refuses a duplicate even when one copy has ended (`store.rs:499-510` runs on every row before the filter). At a start with wall clock 0 every entry with `until > 0` is live for at most 600 s (`store.rs` unit test `:1098-1102`): asymmetric with the write, which fails at clock 0. Safe side.
+- R-6 (READ) Row 8's test asserts the failed write LEFT its temp file (`pc_code.rs:1413-1419`, `write_atomic` leaves it, doc at `datadir.rs` BASE `:351-354`). Repeated failed writes leave one temp each, 0600, nameplates only. Note at most.
+- R-7 (READ) The `store.rs` unit test `:1183-1236` writes under `CARGO_MANIFEST_DIR/../../../tools/tmp/m1-daemon/dc-<pid>` (`:1190`), the same pattern as BASE `store.rs:678`. From the lane's worktree that is `<proj>/worktrees/tools/tmp/m1-daemon/`, which exists with entries dated November; no `dc-` entry left there at drafting (`ls`, count 0). Not a lane fault (pattern at BASE); the order's write list missed it.
+- R-8 (READ) The lane STATUS's clock labels do not match the clock. STATUS says `## 17:55`, `## 18:15 — … Commit a6a9f0d`, `## 18:35 — Commit 992b574`; `git log` gives `a6a9f0d` at 17:27:24 and `992b574` at 17:29:54 (+1100); the drafter's `date` read 17:32:16 while the STATUS file's mtime was 17:30. The lane's build folders `/private/tmp/prr-*` have mtimes 17:25:47 to 17:30:01; three mutant folders 17:27:35, 17:27:50, 17:28:13. REASONED: if those mutants ran at once in ONE worktree ("reverted with `git checkout -- crates`"), a mutant's build may have compiled another edit or the clean tree. Treat every lane mutant and red claim as unproven; yours decide.
+
+## 5. Faults the drafter found in the lane brief R2 (late read)
+- L-1 (line 46) Row 8's red-first: the order lists the status-WHY assertion and the no-frame assertion together and says "at BASE it gets the PC's abort frame … so this is red there", without ordering the frame assertion first or a mutant for it. Result: R-1/§2 X1 above.
+- L-2 (line 63) "Outside the repo you write ONLY …" names `<coagent>/tools/tmp/m1-daemon` but not `<coagent>/worktrees/tools/tmp/m1-daemon`, where the unit-test pattern lands from a worktree (R-7).
+- L-3 (lines 34, 53) Row 8 and the Words bullet promise "after a restart with the fault gone, runs"; R-2 shows a later successful write in the same life puts the code on record.
+- L-4 (line 46) Row 14 orders `refused(&j, "invite_refused", CODE_REFUSED)` after a restart without naming which failure produces CODE_REFUSED (§3).
+- L-5 (line 12, 66) The order asks for the whole suite twice and the STATUS to carry times; it does not require times from `date`. R-8.
+Grade none of these against the lane; record under "against the coordinator".
+
+## FOR FRIDAY TO RULE (substance; numbered)
+1. §2 X1: the no-frame assertion not shown red by any run: drafter: A-3 if no mutant turns it red alone; else closed.
+2. §3: row 14 failing, or green only because nothing listens: drafter: failing = A-1; green with "nothing listens" = Minor on the Words, not on the code.
+3. R-2: DAEMON.md `:321` wider than the code: drafter: Minor (owner-visible sentence, safe side).
+4. R-8: STATUS times not from a clock: drafter: Minor against the lane (process), no effect on the verdict if your runs re-prove everything.
+5. §1 site 4 unmarked: drafter: Minor.
+
+## RULED BY THE COORDINATOR ON SUBSTANCE
