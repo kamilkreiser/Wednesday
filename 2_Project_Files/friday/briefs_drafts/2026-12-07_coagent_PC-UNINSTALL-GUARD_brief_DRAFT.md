@@ -1,47 +1,42 @@
 From Friday, 2026-12-07. DRAFT for Friday to rule. READ WHOLE FIRST.
 
-For a NEW Opus seat, PC-UNINSTALL-GUARD, no memory. Project CoAgent, personal. Repo `R` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/2_Project_Files`. [READ] = read at main `f3900ec` (pk test also at packaging-2b `f7a9381`); [REASONED] = not read or run: the PC appendix proves it.
+For a NEW Opus seat, PC-UNINSTALL-GUARD, no memory. CoAgent, personal. `<repo>` = `/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/2_Project_Files`; single-quote every path, never `cd`. Cites are [READ] at main `f3900ec` (pk test also at 2b `f7a9381`) unless [REASONED].
 
 # The PC uninstaller deletes the data folder only when coagentd.exe has just said it holds no link.
 
 ## Why
-`RMDir /r "$CoAgentData"` (`hooks.nsh:128` [READ]) runs when the owner answers No to "Keep your CoAgent data?". On his PC (WO-P1 step 8b, NSIS 3.13) `RMDir /r` FOLLOWED a junction and deleted the marker file it pointed at. NSIS cannot read file attributes without the System plugin, which the pin bans (`pk_nsis_hooks.rs:40`). So CoAgent's own program answers, where the logic has real tests.
+The owner's No runs `RMDir /r "$CoAgentData"` (`hooks.nsh:128`); on his PC (WO-P1 step 8b) it FOLLOWED a junction and deleted the target's marker. NSIS reads no attributes without the banned System plugin, so CoAgent's own program answers, with real tests.
 
 ## Base, branch, STATUS, stop
-- `git -C "$R" ls-remote origin main`; record it as BASE in STATUS (expected `f3900ec28af9ea481ef8123a842ca453dc4878d8`; if later, name the lanes it holds with `git -C "$R" merge-base --is-ancestor origin/<lane> BASE`).
-- `git -C "$R" worktree add --no-track -b pc-uninstall-guard '<coagent>/worktrees/pc-uninstall-guard' BASE` (name free locally [READ `ls worktrees/`]; check `ls-remote origin pc-uninstall-guard` prints nothing).
-- Main moves during the round: do NOT merge; finish; Friday orders the merge-in.
-- STATUS `coagent/5_Project_History/STATUS_PC_UNINSTALL_GUARD.md`, every 20 minutes. Unsettled: `STOP Q<n>`, continue what does not depend on it. After a compaction re-read this brief and STATUS whole.
-- Last lines: the head sha, then `READY FOR QA PC-UNINSTALL-GUARD`.
+- BASE = `git -C '<repo>' ls-remote origin main` at your start, in STATUS (expected `f3900ec28af9ea481ef8123a842ca453dc4878d8`; later: its lanes by `merge-base --is-ancestor`). `git -C '<repo>' worktree add --no-track -b pc-uninstall-guard '<coagent>/worktrees/pc-uninstall-guard' BASE` (free locally; check `ls-remote`). Main moves: no merge; Friday orders it.
+- STATUS `coagent/5_Project_History/STATUS_PC_UNINSTALL_GUARD.md` every 20 minutes; `STOP Q<n>`, continue the rest; after a compaction re-read brief and STATUS whole. Last lines: head sha, then `READY FOR QA PC-UNINSTALL-GUARD`.
 
 ## Case table (owner answered No; KL, KE = the boxes below)
 | # | World | Outcome | Said |
 |---|---|---|---|
-| 1 | no link | 0, `RMDir /r`, gone | - |
-| 2-5 | junction at top / deeper, dir or file symbolic link | 4, nothing removed | KL |
-| 6 | hard link to an outside file | not detected: 0, name removed, outside content survives [REASONED] | - |
-| 7 | `data` itself a link | tested first: 4 | KL |
-| 7b | profile, `AppData`, `Local` or `CoAgent` a link | tested from the profile down (`datadir.rs:878`): 4 | KL |
-| 8 | other reparse kinds (OneDrive) | 0x400: 4 [REASONED] | KL |
-| 9 | link made between check and removal | NOT caught: residual R5 | - |
-| 10 | removal stops half way | the rest stays (follow-up) | - |
-| 11 | unreadable folder | 3, kept | KE |
-| 12 | folder absent | no question (`hooks.nsh:126`) | - |
-| 13 | Yes, silent, passive, update | as today (`:125-127`) | - |
-| 14 | `coagentd.exe` missing at PRE | Var `not run`, kept | KE |
-| 15 | exit 1, 2, 3 (time bound included), crash | kept | KE |
+| 1 | no link | 0: removed | - |
+| 2-5 | junction at top, deeper; dir, file symlink | 4: kept | KL |
+| 6 | hard link outside | not detected: 0, removed; outside content survives [REASONED] | - |
+| 7 | `data` itself a link | 4 | KL |
+| 7b | profile, `AppData`, `Local`, `CoAgent` a link | 4 (profile down, as `datadir.rs:878`) | KL |
+| 8 | other reparse (OneDrive) | 4 [REASONED] | KL |
+| 9 | link made after the check | NOT caught (R5) | - |
+| 10 | removal stops half way | rest stays | - |
+| 11 | unreadable folder | 3: kept | KE |
+| 12 | absent | no question (`hooks.nsh:126`) | - |
+| 13 | Yes, silent, passive, update | as today | - |
+| 14 | `coagentd.exe` missing | `not run`: kept | KE |
+| 15 | exit 1-3 (time bound), crash | kept | KE |
 | 16 | nsExec `error`/`timeout` | kept | KE |
-| 17 | Var unset (check never ran) | `""`, kept | KE |
+| 17 | Var unset | kept | KE |
 
 ## The subcommand
-- `coagentd redirect-check --data-dir <dir>`: the shape of `ctl`/`watch` (`main.rs:88-93` [READ]). Not "link": that is CoAgent's word for pairing (`src/link.rs`, lane LINK-UI).
-- Exit 0 + `none`; 4 + the first link's path; 3 + `error: <reason>` (unreadable, absent, outside the profile, profile unset, time bound); 2 usage (as `main.rs:301-302`); 1 runtime (`:82-85`).
-- Windows: `win_profile_from_env`, `win_data_dir_rule` (`datadir.rs:786`, `:722`), the profile-down `symlink_metadata` loop of `:878-897`, then the tree; link = `win_is_reparse_point` (`:816`). Unix: profile = `HOME`, data strictly below it; link = `is_symlink()`.
-- Descends only into non-link directories; stops at the first find; writes nothing. MUST NOT reuse `open_windows`: it creates the folder (`:888`).
-- Time: the walk (a pub fn taking a deadline) runs on its own thread; `main` waits `recv_timeout(20 s)`, then `error: time bound`, 3.
-- In `datadir.rs` (FOR FRIDAY 1). `USAGE` gains one line.
+- `coagentd redirect-check --data-dir <dir>`, shaped as `ctl`/`watch` (`main.rs:88-93`). "link" is CoAgent's pairing word (`src/link.rs`).
+- 0 + `none`; 4 + the first link's path; 3 + `error: <reason>` (unreadable, absent, outside the profile, time bound); 2 usage (as `:301-302`); 1 runtime (`:82-85`).
+- Windows reuses `win_profile_from_env`, `win_data_dir_rule` (`datadir.rs:786`, `:722`), the loop of `:878-897`, `win_is_reparse_point` (`:816`). Unix: profile `HOME`; `is_symlink()`. Never `open_windows`: it creates the folder (`:888`).
+- The walk is a pub fn with a deadline, on its own thread; `main` waits `recv_timeout(20 s)`, then `error: time bound`, 3. In `datadir.rs` (FOR FRIDAY 1); one `USAGE` line.
 
-## The hook (proposed shape; no comment may hold `nsExec::` or a NEVER word: those pins read comments, `pk_nsis_hooks.rs:119-124`, `:173`)
+## The hook (proposed; comments must hold no `nsExec::` or NEVER word: `pk_nsis_hooks.rs:119-124`, `:173` read them)
 ```
 Var CoAgentGuard
 !macro CoAgentGuardCheck
@@ -66,58 +61,53 @@ CoAgentDataQuestion, after its MessageBox MB_YESNO line:
     MessageBox MB_OK|MB_ICONINFORMATION "<KE>" /SD IDOK
     coagent_keep_data:
 ```
-KL (R6, marked AWAITING THE OWNER in comment and STATUS): "CoAgent kept your data folder and deleted nothing: $CoAgentData. Something inside it points to another place on this PC, and deleting it could have removed files there." KE: FOR FRIDAY 2. No macro parameter (`body()` finds `!macro <name>\n`, `:97-99`). Pop order as `hooks.nsh:57-58`. Comments `:1-14` and `:117-122` gain R4's limit, R5's window, the awaited words. StrCmp's jumps [REASONED]: PC rows 1 and 2 prove them.
+KL (R6; AWAITING THE OWNER in comment and STATUS): "CoAgent kept your data folder and deleted nothing: $CoAgentData. Something inside it points to another place on this PC, and deleting it could have removed files there." KE: FOR FRIDAY 2. No macro parameter (`body()`, `:97-99`). Comments `hooks.nsh:1-14`, `:117-122` gain R4, R5 and the awaited words. StrCmp jumps [REASONED]: PC rows 1-2 prove them.
 
 ## Tests
 **Red first:** write the tests, run them on the unchanged code, quote the failures in STATUS, then code.
-**Mac, `crates/coagent-daemon/tests/redirect_check.rs` (`#![cfg(unix)]`, real symbolic links):** runs `CARGO_BIN_EXE_coagentd` with `env_clear()`, `HOME` = a made-up profile under `CARGO_TARGET_TMPDIR`; not the `common` module (it needs the tools folder). Rows 1-5, 7, 7b (each level, the profile too), 6 (hard link → 0, the limit pinned), 11 (chmod 000, restored; skipped as root, said), 12 (→ 3, still absent); outside the profile or `data` = profile → 3; usage → 2; two links → one path; a link to a folder holding an unreadable one → 4, not 3 (never entered); every row: whole-tree snapshot (names, kinds, sizes, mtimes) equal after; the pub fn with a past deadline → time-bound error.
-**PC, `tests/win_redirect_check.rs` (`#![cfg(windows)]`):** `win_support::scratch` profile passed as the child's `USERPROFILE` (never `set_var`); junctions by `cmd /d /c mklink /J` (no Administrator, per the comment at `win_datadir.rs:221`). Rows 1-3, 6 (`hard_link` → 0), 7, 7b (`CoAgent`, `AppData`), one path, never entered, absent, outside. Rows 4, 5 (`symlink_dir`/`symlink_file`): on OS error 1314 print `UNRUN: row <n> needs the symbolic-link privilege` and return.
-**`dn_help.rs`:** the help holds the new line; red control: a `main.rs` copy without it.
-**Text pins (`pk_nsis_hooks.rs`):** `:173`'s count becomes its own rule, `nsExec::` = 3. New rules at the END of `check()`, after 2b's `OWNER_LINES` rule (`f7a9381:281-291`), in order:
-- G1 `code(CoAgentGuardCheck)` = a `GUARD_CHECK` const.
-- G2 `code(PREUNINSTALL)` = the stop insert then the check insert; the check inserted once in the file.
-- G3 in the question: the line before `THE_ONE_RECURSIVE` is `StrCmp $CoAgentGuard "0" 0 coagent_data_kept`, before that the `MessageBox MB_YESNO` line, after it `Goto coagent_keep_data`, then `coagent_data_kept:`; both new boxes start `MessageBox MB_OK|MB_ICONINFORMATION`, hold `$CoAgentData`, end `/SD IDOK`.
-- G4 every code line naming `$coagentguard` = the four above, in file order.
-
-Red controls after 2b's 9-11, each asserting its own rule's message (as `:336-339`): 12 a fourth nsExec line in an added macro (count); 13 the check pointed at `"$CoAgentHome\plugin"` (G1); 14 the check insert removed (G2); 15 the two inserts swapped (G2); 16 the `StrCmp "0"` line removed (G3); 17 its jumps swapped (G3); 18 KL without `/SD IDOK` (G3); 19 `StrCpy $CoAgentGuard 0` in an added macro (G4). An older rule fires first: re-form at most twice, then `STOP Q<n>`.
+**Mac, `crates/coagent-daemon/tests/redirect_check.rs` (`#![cfg(unix)]`, real symlinks):** the built `coagentd`, `env_clear()`, `HOME` = a made-up profile under `CARGO_TARGET_TMPDIR` (not `common`, which needs the tools folder). Rows 1-5, 6 (0: the limit), 7, 7b (every level), 11 (chmod 000; skipped as root, said), 12 (3, still absent); outside the profile 3; usage 2; two links, one path; a link to a folder holding an unreadable one gives 4, not 3 (never entered); tree snapshot (names, kinds, sizes, mtimes) unchanged after every row; past deadline gives the time bound.
+**PC, `tests/win_redirect_check.rs` (`#![cfg(windows)]`):** a `win_support::scratch` profile as the child's `USERPROFILE`; junctions by `cmd /d /c mklink /J` (no Administrator, says `win_datadir.rs:221`). Rows 1-3, 6, 7, 7b, one path, never entered, absent, outside. Rows 4-5 by `symlink_dir`/`_file`: OS error 1314 prints `UNRUN: row <n>`, returns.
+**`dn_help.rs`:** the new line shown; red: `main.rs` copy without it.
+**Pins:** `:173`'s count becomes its own rule (= 3). After 2b's last rule (`f7a9381:281-291`): G1 `code(CoAgentGuardCheck)` = a `GUARD_CHECK` const. G2 `code(PREUNINSTALL)` = stop insert, then check insert (once in the file). G3 in the question: `MessageBox MB_YESNO…`, the `StrCmp … "0"` line, `THE_ONE_RECURSIVE`, `Goto coagent_keep_data`, then `coagent_data_kept:`; both new boxes `MessageBox MB_OK|MB_ICONINFORMATION`, with `$CoAgentData`, ending `/SD IDOK`. G4 code lines naming `$coagentguard` = the shape's four, in order.
+Red controls after 2b's 9-11, each asserting its own rule's message (as `:336-339`): 12 a fourth nsExec line (count); 13 the check aimed at `"$CoAgentHome\plugin"` (G1); 14 check insert removed, 15 inserts swapped (G2); 16 `StrCmp "0"` removed, 17 its jumps swapped, 18 KL without `/SD IDOK` (G3); 19 `StrCpy $CoAgentGuard 0` in an added macro (G4). Older rule first: re-form twice at most, then `STOP Q<n>`.
 
 ## Scope and runs
 - Files (CLOSED): `crates/coagent-daemon/src/{main,datadir}.rs`, `crates/coagent-daemon/tests/{redirect_check,win_redirect_check,dn_help}.rs`, `apps/desktop/src-tauri/{windows/hooks.nsh,tests/pk_nsis_hooks.rs}`. Else `STOP Q<n>`.
 - Scope check, prints nothing: `git -C '<wt>' diff --name-only BASE...HEAD | /usr/bin/grep -v -E '^(crates/coagent-daemon/(src/(main|datadir)|tests/(redirect_check|win_redirect_check|dn_help))\.rs|apps/desktop/src-tauri/(windows/hooks\.nsh|tests/pk_nsis_hooks\.rs))$'`; control: fed `crates/coagent-daemon/src/lib.rs`, it prints it.
-- Before each run: `bash /Volumes/Laptop-DEV/FRIDAY/2_Project_Files/fleet/heavy_runs.sh` prints 0 to 2; `df -g` ≥ 8 on `/private/tmp`, ≥ 2 on `/Volumes/Laptop-DEV`. B = `/private/tmp/pcug-<6 hex>`, an empty target per run.
-- rustup reads `rust-toolchain.toml` (1.100.0) from the current folder [REASONED]; you never `cd`, so set `RUSTUP_TOOLCHAIN`. Literals, UNRUN:
-  - `bash -c 'export CARGO_TARGET_DIR=B/td RUSTUP_TOOLCHAIN=1.100.0; . "<wt>/scripts/env.sh"; rustc --version; cargo build --locked --workspace --bins --manifest-path "<wt>/Cargo.toml" && cargo test --locked --no-fail-fast -p coagent-daemon --manifest-path "<wt>/Cargo.toml"'` (`env.sh:7-21` keeps the target and finds `<coagent>/tools`; the build as `test-daemon.sh:10`). Log: `Compiling coagent-daemon` from `<wt>`.
-  - The same with `B/ta` and `cargo test --locked --manifest-path "<wt>/apps/desktop/Cargo.toml" --test pk_nsis_hooks`. Log: `Compiling coagent-app` from `<wt>`.
-  - fmt `--check` and clippy `--all-targets --locked -- -D warnings` (`check.sh:11-12`), both workspaces, by `--manifest-path`.
-- No app or installer build, no makensis, no PC program, nothing installed. Push `pc-uninstall-guard` only.
+- Before each run: `bash /Volumes/Laptop-DEV/FRIDAY/2_Project_Files/fleet/heavy_runs.sh` prints 0-2; `df -g` ≥ 8 on `/private/tmp`, ≥ 2 on `/Volumes/Laptop-DEV`; B = `/private/tmp/pcug-<6 hex>`, an empty target per run.
+- You never `cd`, so rustup misses `rust-toolchain.toml` [REASONED]: set `RUSTUP_TOOLCHAIN`. UNRUN literals:
+  - `bash -c 'export CARGO_TARGET_DIR=B/td RUSTUP_TOOLCHAIN=1.100.0; . "<wt>/scripts/env.sh"; rustc --version; cargo build --locked --workspace --bins --manifest-path "<wt>/Cargo.toml" && cargo test --locked --no-fail-fast -p coagent-daemon --manifest-path "<wt>/Cargo.toml"'` (`env.sh:7-21` keeps the target, finds `<coagent>/tools`; build first as `test-daemon.sh:10`). Log: `Compiling coagent-daemon` from `<wt>`.
+  - Same with `B/ta`: `cargo test --locked --manifest-path "<wt>/apps/desktop/Cargo.toml" --test pk_nsis_hooks`. Log: `Compiling coagent-app`.
+  - fmt `--check`, clippy `--all-targets --locked -- -D warnings` (`check.sh:11-12`), both workspaces.
+- No app or installer build, no makensis, nothing on the PC, nothing installed.
 
 ## PC appendix (Friday sends it; the seat writes it in STATUS whole)
-Rules as WO-P1 (`STATUS_PACKAGING.md:286` [READ]): no Administrator, nothing installed, silent, folders under `C:\c2c\pg` absent first, a dialog = record, STOP.
-1. Clone `{{GUARD_HEAD}}` as WO-P1 steps 2-3; `RUSTUP_TOOLCHAIN=1.100.0`; `cargo test --locked -p coagent-daemon --test win_redirect_check -- --test-threads=1`, every `UNRUN:` line reported; `cargo build --release --locked -p coagent-daemon --bin coagentd`.
-2. Stand-in `.nsi` (`Unicode true`, `RequestExecutionLevel user`, `SilentInstall silent`, `InstallDir C:\c2c\pg\prog` holding that `coagentd.exe`, stub `Var PassiveMode`/`UpdateMode`, `!include` the head's `hooks.nsh`); one Section: `!insertmacro NSIS_HOOK_PREUNINSTALL`, then the question's lines after `MessageBox MB_YESNO` through `coagent_keep_data:`, EXTRACTED from the file by PowerShell, then `$CoAgentGuard` into `<profile>\guard.txt`. Variants `noprog` (empty InstallDir, row 14), `nopre` (no PRE, row 17). Step 8b's makensis.
-3. Per row: profile `C:\c2c\pg\r<n>\p`, `own.txt` in `data\sub`, `C:\c2c\pg\r<n>\elsewhere\marker.txt`, the link by `New-Item -ItemType Junction|SymbolicLink|HardLink`; `Start-Process cmd.exe -ArgumentList '/d /c "set USERPROFILE=C:\c2c\pg\r<n>\p&& <stand-in>"' -Wait -PassThru` (as WO-P1 step 7). Report `guard.txt`, **`marker survives: True`**, `data left:`, the listing with `LinkType`. Rows 1-7b, 11 (`icacls` deny on its own folder), 14, 17; privilege refused: UNRUN. Not on the PC: 8, 9, 10, 15, 16.
+WO-P1's rules (`STATUS_PACKAGING.md:286`): no Administrator, nothing installed, silent, `C:\c2c\pg` absent first, a dialog = record, STOP.
+1. Clone `{{GUARD_HEAD}}` as WO-P1 steps 2-3; `RUSTUP_TOOLCHAIN=1.100.0`; `cargo test --locked -p coagent-daemon --test win_redirect_check -- --test-threads=1` (report `UNRUN:` lines); build `coagentd` release.
+2. Stand-in `.nsi` as step 8b's (`:321`) plus `InstallDir C:\c2c\pg\prog` (that `coagentd.exe`), stub `Var PassiveMode`/`UpdateMode`, `!include` the head's `hooks.nsh`; Section: `!insertmacro NSIS_HOOK_PREUNINSTALL`, the question's lines after `MessageBox MB_YESNO` through `coagent_keep_data:` EXTRACTED by PowerShell, `$CoAgentGuard` to `<profile>\guard.txt`. Variants: empty InstallDir (14), no PRE (17).
+3. Per row: profile `C:\c2c\pg\r<n>\p` with `data\sub\own.txt`, `r<n>\elsewhere\marker.txt`, the link by `New-Item -ItemType`; run by `cmd.exe /d /c "set USERPROFILE=…&& <stand-in>"` (WO-P1 step 7). Report `guard.txt`, **`marker survives: True`**, `data left:`, the `LinkType` listing. Rows 1-7b, 11 (`icacls` deny), 14, 17; privilege refused: UNRUN. Not run: 8-10, 15, 16.
 
 ## RULED BY THE COORDINATOR (binds you; wins over any section above)
-- R1 Route C: no NSIS scan. One read-only `coagentd` subcommand: tests the folder, every folder from the profile down to it, everything under it; never enters a link; stops at the first; creates nothing; bounds its own time. 0 = `none`, 4 = path, other = error. Windows link = attribute 0x400; Unix = symbolic link.
-- R2 Run in PREUNINSTALL after the stop, by ONE more pinned `nsExec::ExecToStack` line (count 2 → 3, own red control); exit code in a Var; delete ONLY on exactly `0`. Everything else keeps.
-- R3 `system::call` stays in NEVER. Nothing uses the System plugin.
-- R4 Any link keeps everything and says so. No walking removal. Hard links not detected: a limit in STATUS and the comment; PC row 6 proves the outside file survives.
-- R5 The window between check and removal is a named residual, stated in comment and STATUS; not closed.
-- R6 KL as above, the owner's to rule, marked so; `/SD IDOK`. Row 10's box is out of this round: follow-up.
-- R7 Scope closed as listed; 2b touches `pk_nsis_hooks.rs`: controls from 12, rules after 2b's.
-- R8 Base from `ls-remote` at start; no merge of your own; scope check against your recorded base.
-- R9 Runs only as listed, own targets, floors, heavy-runs check; push only `pc-uninstall-guard`.
-- R10 PC: `cargo test` of the Windows file in `C:\c2c` plus one stand-in run per row, `marker survives: True`, silent, no Administrator; privilege rows UNRUN.
+- R1 Route C, no NSIS scan: one read-only `coagentd` subcommand tests the folder, each folder from the profile down, everything under it; never enters a link; stops at the first; creates nothing; bounds its own time. 0 `none`, 4 path, else error. Windows: any reparse point (0x400); Unix: symlink.
+- R2 Run in PREUNINSTALL after the stop by ONE more pinned `nsExec::ExecToStack` line (count 3, own red control), exit code in a Var; delete ONLY on exactly `0`; anything else KEEPS.
+- R3 `system::call` stays in NEVER; no System plugin.
+- R4 Any link keeps EVERYTHING and says so; no walking removal. Hard links undetected: a stated limit; PC row 6 proves the outside file survives.
+- R5 The check-to-removal window is a named residual (comment, STATUS); not closed.
+- R6 KL is the owner's: placeholder marked awaiting him, `/SD IDOK`. No half-way box: follow-up.
+- R7 Scope closed as listed; controls from 12, rules after 2b's.
+- R8 Base = main at your start; never merge on your own; scope check from that base.
+- R9 Only the runs listed, own targets, heavy-runs, floors; push only `pc-uninstall-guard`.
+- R10 PC: the Windows tests in `C:\c2c`, one stand-in run per row, `marker survives: True`, silent, no Administrator; privilege rows UNRUN.
 
 ## FAULTS OF THE FIRST DRAFT, HOW MET
-1 no macro parameter (`CoAgentGuardCheck` reads `$CoAgentData`). 2 row 10's box dropped (R6); no `ClearErrors` needed. 3 every literal has `-C` or `--manifest-path`. 4 scope check from the recorded BASE, no merge. 5 boxes `/SD IDOK`, stand-in silent. 6 profile from the made-up `USERPROFILE` per child; no new `ReadEnvStr` or `StrCpy $CoAgentHome/Data` in hooks.nsh. 7 gone: no System line (R3). 8 controls reach their own rules; the Var's start is `not run`. 9 the stand-in includes the head file, inserts the real PRE hook, extracts the arm; NSIS still first compiles on the PC (stated). 10 `merge-base --is-ancestor`, `Compiling` lines, 2 GiB floor.
+1 no macro parameter. 2 no half-way box (R6). 3 `-C`, `--manifest-path`. 4 recorded BASE, no merge. 5 `/SD IDOK`, silent stand-in. 6 made-up `USERPROFILE` per child; no new `ReadEnvStr` or folder `StrCpy`. 7 gone (R3). 8 controls reach own rules; Var starts `not run`. 9 real PRE hook, arm extracted; first NSIS compile still on the PC. 10 `merge-base --is-ancestor`, `Compiling` lines, 2 GiB floor.
 
 ## FOR FRIDAY TO RULE
-1. R7 says "one new module beside datadir.rs", but a module needs `pub mod` in `lib.rs:25-43` [READ], which R7 does not list. Drafter: code in `datadir.rs`, no new module.
-2. KE, the box when the check could not answer (rows 11, 14-18). Drafter's placeholder, the owner's to rule: "CoAgent kept your data folder and deleted nothing: <path>. It could not check that deleting it was safe."
-3. KL says "Something inside it", false for rows 7 and 7b (the folder or one above it is the link). For the owner's card.
-4. A Windows type-check on the Mac (`scripts/windows/build.sh` kit) is outside R9; without it the Windows test and `cfg(windows)` code first compile on the PC.
-5. The check also runs during updates (PRE always runs): up to 20 s added. Skip when `$UpdateMode = 1`?
+1. R7's "one new module beside it" needs a `pub mod` line in `lib.rs:25-43`, a file R7 does not list. Drafter: all in `datadir.rs`.
+2. KE (rows 11, 14-17), the owner's words. Drafter's placeholder: "CoAgent kept your data folder and deleted nothing: <path>. It could not check that deleting it was safe."
+3. KL's "Something inside it" is false for rows 7, 7b. For the owner's card.
+4. No Windows type-check on the Mac in R9: the `cfg(windows)` code first compiles on the PC. Allow `scripts/windows/build.sh`'s kit?
+5. PRE runs on updates too: up to 20 s added. Skip when `$UpdateMode = 1`?
 
 ## NOT READ / UNRUN
-UNRUN: everything. NOT READ: NSIS sources and manual (StrCmp, `/SD`, nsExec without `/TIMEOUT`, label scope); the bundler template (hook order is `STATUS_PACKAGING.md:163-176`'s reading); whether `mklink /J` needs no Administrator; whether rustup reads the toolchain file from the current folder.
+UNRUN: everything. NOT READ: NSIS manual and sources (StrCmp, `/SD`, nsExec timeout, labels); the bundler template (hook order per `STATUS_PACKAGING.md:163-176`); `mklink /J` without Administrator; rustup's toolchain-file lookup.
