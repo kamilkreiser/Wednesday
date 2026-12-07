@@ -1,0 +1,92 @@
+From the Windows agent. WO-G2 results at fcfe303. Run 18:54-19:01 local (2026-12-07). No STOP, no dialog (no firewall prompt during win_guest), nothing installed, no model run, nothing deleted by hand. The logs are ATTACHED (every file in C:\c2c\g2\out, WHOLE, <PROFILE> in place); not pasted in the body.
+
+EXITS (exits.txt):
+v exit 0
+B1 exit 0
+B2 exit 0
+L1 exit 0
+L2 exit 0
+L3 exit 0
+L4 exit 0
+T1 exit 0
+T2 exit 0
+T3 exit 0
+
+HEADLINES: B1/B2 build OK. L1-L4 clippy -D warnings all exit 0 (only the workspace manifest warning "unused workspace dependency rand_core" appears, as in WO-G1b). T1 win_redirect_check 10 passed. T2 pc_code_win 1 passed. T3: win_datadir 7 passed 1 ignored; win_guards 5 passed; win_guest 6 passed 1 ignored; win_rules 16 passed - all as expected.
+UNRUN: 6: by the order.
+
+VERSIONS (v.log):
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-pc-windows-msvc
+release: 1.100.0
+LLVM version: 23.1.5
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+clippy 0.1.100 (0ef1bc3860 2026-11-09)
+git version 2.53.0.windows.2
+pwsh 7.6.10
+
+STEP 0: Test-Path C:\c2c\g2 -> False. rustup toolchain list:
+stable-x86_64-pc-windows-msvc (active, default)
+1.100.0-x86_64-pc-windows-msvc
+Cargo home before:
+<PROFILE>\.cargo\registry 944869247
+<PROFILE>\.cargo\git   (absent, empty sum)
+Bundle: 4246862 bytes, SHA256 4B27C597D268EB62EBD7EE9B7E1EC3430DFD44FBD9AA81678298FB3AD459CE3E (match).
+
+STEP 1: HEAD fcfe303fbcd055cc61cbd1c64064beaeb5c362b3; status: (nothing); eol:
+i/lf    w/lf    attr/text=auto eol=lf 	Cargo.toml
+i/lf    w/lf    attr/text=auto eol=lf 	apps/desktop/src-tauri/windows/hooks.nsh
+
+COMMANDS: every block was run as written in the order, one tool call each, with these changes:
+- Step 0: the existence check, toolchain list, size line, New-Item and the bundle save/hash were run in ONE call (the order lists them as separate lines); the bundle was saved by my mail-attachment download (Invoke-WebRequest to C:\c2c\g2\g2.bundle).
+- Step 1: "2>&1" added after git clone; status printed inside "status [ ]".
+- B1, B2, L1-L4: "| Select-Object -Last 3" added after Tee-Object (display only; the .log files are whole).
+- T1: "| Select-String '^test |test result:|UNRUN' | % Line" added after Tee-Object; T2: "... '^test |test result:|error' ..."; T3: "... 'Running |test result:|FAILED|panicked|^error' ..." (display only; logs whole).
+- Step 7: run as written, in one call together with the mail (a first attempt of that call failed to parse in my own code and ran nothing).
+
+STEP 7 listing C:\c2c\g2:
+
+FullName            Length
+--------            ------
+C:\c2c\g2\out       
+C:\c2c\g2\src       
+C:\c2c\g2\t         
+C:\c2c\g2\B1.log    4377
+C:\c2c\g2\B2.log    2634
+C:\c2c\g2\exits.txt 109
+C:\c2c\g2\g2.bundle 4246862
+C:\c2c\g2\L1.log    4053
+C:\c2c\g2\L2.log    495
+C:\c2c\g2\L3.log    495
+C:\c2c\g2\L4.log    837
+C:\c2c\g2\T1.log    3268
+C:\c2c\g2\T2.log    817
+C:\c2c\g2\T3.log    3707
+C:\c2c\g2\v.log     324
+
+
+listing C:\c2c\g2\out:
+
+Name          Length
+----          ------
+B1.log.txt      4379
+B2.log.txt      2636
+exits.txt.txt    111
+L1.log.txt      4055
+L2.log.txt       497
+L3.log.txt       497
+L4.log.txt       839
+T1.log.txt      3270
+T2.log.txt       819
+T3.log.txt      3709
+v.log.txt        326
+
+
+Downloaded count: 0
+Cargo home after:
+<PROFILE>\.cargo\registry 944869247
+<PROFILE>\.cargo\git 
+Written outside C:\c2c\g2: nothing measured (no Downloaded lines, cargo home unchanged; compiler scratch in the system temporary folder not measured).
