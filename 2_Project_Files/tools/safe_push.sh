@@ -58,8 +58,18 @@ SP_UNION_SB="$W/2_Project_Files/tools/union_scoreboard.py"
 [ -s "$SP_UNION_DEC" ]  || { echo "missing union helper: $SP_UNION_DEC" >&2; exit 2; }
 [ -s "$SP_UNION_SB" ]   || { echo "missing union helper: $SP_UNION_SB" >&2; exit 2; }
 
+# 2026-12-07 (Wednesday seat, rc 22 met at 18:09 and reported the same minute by Friday as a
+# reading of this file): models_latest added. Every launcher regenerates it from the live
+# models page, so two seats booting between pushes both carry a change to it; the two sides
+# differed in the checked_at lines alone. It had no rule, so the autostash reapply conflicted
+# and the tool refused. It is now treated as the other regenerated feeds: local churn is
+# discarded before the pull and the committed copy stands until the next launcher run.
+# Previous version one file away: safe_push.sh.pre-1207-modelsfeed.
+# KNOWN, NOT FIXED HERE (Friday's note entry of 2026-12-07, observed on her tree): naming
+# usage_<seat>.json as an extra path can end in exit 24 with a rebase left open, because that
+# feed is rewritten every few seconds. Working rule: never name usage_<seat>.json in a push.
 FEEDS="agentmail brain_state datasec_calendar linear_personal linear_wed news
-       parkinglot personal_calendar secuura_error tickets"
+       parkinglot personal_calendar secuura_error tickets models_latest"
 
 # PHASE 0 (2026-09-08, Kam's two-agent commission): the chat is no longer one
 # shared mutable file. `chat_log.json` is DERIVED and untracked; the record lives
