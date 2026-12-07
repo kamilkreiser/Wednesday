@@ -1,0 +1,89 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2. **Your STATUS file is the channel and the wrap** (no mail, no board). A question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **Anything the product owner must do is a line `NEEDS KAM: <one sentence>`; Tuesday talks to him; you never message him.** Another seat's STATUS, lane or `owner.txt` is not yours. Every file, folder and label of yours carries `X317`, `x317` or `b2735a`.
+
+Marks: **MEASURED** = the drafter printed it (scratch `<d>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s464/d2735`); **DERIVED** = source or arithmetic; **RELAYED** = read in a record; **UNMEASURED** = nobody has; **PREDICTED** = expected of you; **NEVER RUN** = the three new tools against the printer (selftests only). A FAIL you can trace to this kit or a tool is `STOPPED: NEEDS TUESDAY`, never yours to amend. Drafted 2026-12-07 by a read-only drafter (Opus) for Tuesday s464 (B2735); no call to the printer, the server or Azure.
+
+# BRIEF B2735A | SEAT-X317: OXPd, THE M577 PANEL BROWSER CAPABILITY TEST
+
+**Outcome.** One reading that separates the two causes of diagnosis B2734: (1) the FutureSmart 5 browser cannot run Microsoft's scripts; (2) the printer cannot reach or trust Microsoft's content hosts (DNS, proxy, TLS, roots, clock). You read the printer's settings, serve ONE page from this Mac, add a second button "Datasec test" to it; he presses once; you read the page's own results, remove the button, stop the page. **Two device writes (add, remove). No az, azbridge, server, deploy, repository write or new secret.** The Datasec button stays unchanged.
+
+## PLACES
+- `<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<lane>` = `<project>/.tools/b2735a-x317` (absent at drafting, MEASURED); `<B>` = `<project>/1_Project_Definition/Briefs`. STATUS `<B>/2026-12-07_B2735A_X317_STATUS.md`. Tuesday's answer: `<B>/2026-12-07_B2735A_X317_ANSWER-1.md` (his words and times, then `DONE`).
+- `<key>` = `<project>/3_Access_Keys/oxpd2-m577-panel-key.txt`; `<info>` = `<project>/.tools/b2044/logs/r03b-device-info-2004.out`. Opened only by the tools.
+- The Datasec button: id `864b6ab7-1af2-4d02-9a90-3b940086c7d1` (RELAYED X308; `BUTTON: PASS` at 09:51 today, X315).
+- `<URL>` = `http://192.168.20.220:443/x317/cap`. **Why (MEASURED unless marked):** this Mac is 192.168.20.220/24, the printer 192.168.8.157 (routed); 443 is the one port of this Mac the printer is known to reach directly (X315's watch: sockets with peer 192.168.8.157 on this Mac's 443 at 10:10 and 10:12 today, RELAYED); other ports UNMEASURED. The azbridge path reaches only the test server. Plain HTTP needs no certificate the printer trusts; HP allows an HTTP target (`uiconfiguration.xsd` line 357). A user may bind 443 on `0.0.0.0` only (127.0.0.1:443 refused, errno 13). The application firewall is OFF (10:27).
+
+## THE TOOLS (`<d>/seat-tools/`, and two earlier files)
+| File | sha256 | Selftest last line (MEASURED 10:31) |
+|---|---|---|
+| `cappage_x317.py` | `6ac69ced1f384989683226431f9be458946dd4e2c5238a582ba7e33522d8fdf1` | `SELFTEST: 31 of 31 PASS ...` |
+| `button_x317.py` | `ed76dcff9c25ad8d8e178ccce60ada074ef82d37a164975056cb91bd16e1edd1` | `SELFTEST: 21 of 21 PASS` |
+| `ews_x317.py` | `ec14a78d316166ffb83901cc9ddfcea3184fa3c7fa7a7f7b19f57d77e78285e5` | `SELFTEST: 15 of 15 PASS ...` |
+| `m577_x315.py`, from `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s460/d2729b/seat-tools/` | `0193104880737f265a7bbcf22f12a905ddacfd6497427537e6052871d76f79c2` | `SELFTEST: 15 of 15 PASS` (X315) |
+| `envsecret.py`, from `<project>/.tools/b2717b-x308/gate/` | `53174619f8067d8230939585629df639d5c297e244941948969f78c3812b9de5` | `--shape`: `envsecret: SHAPE OK (no value printed)` |
+
+Read whole: this kit, `<project>/CLAUDE.md`, the five tools (each header is its contract).
+- **`cappage_x317.py`**: rows PAGE OK; ES5 OK; ES2015 OK (`let` and an arrow, own block); FETCH, PROMISE, COOKIES; a local image and script (controls); an image and a script from each of `aadcdn.msftauth.net` and `aadcdn.msauth.net` (OK, FAILED, or TIMEOUT after 15 s); the UA; the printer's clock minus this Mac's. Rows start as NOT RUN or WAITING, so a photo shows what never happened. The page posts its rows at 3, 15 and 30 s into `results-x317.txt`; requests go to `requests-x317.txt`. The CDN files were 200 from this Mac at 10:27 (MEASURED).
+- **`button_x317.py`**: the lab takes https targets only (`Oxpd1Command.cs` `Address`, MEASURED at `89f9a3b5`), so this tool sends the lab's own envelope of 2026-12-06 (2004/08, Basic admin, pinned) with NO post string (the press is a GET). `add` refuses unless the Datasec button is listed once and no "Datasec test" exists; `remove` refuses any id not titled "Datasec test".
+- **`ews_x317.py`**: GET only, ONE sign-in then the sign-out; follows the printer's own menu links (never a path with save, apply, reset, delete, sign, print, test and the like), at most 30 pages; page texts (serial blanked) to `<lane>/ews/`, `PAIR` lines for DNS, gateway, proxy, date, time, zone, firmware, browser. This firmware's network and date page paths are UNMEASURED; the walk finds them.
+
+## THE WORK
+0. **Step 0.** REFUSE AT ONCE first. STATUS's FIRST line `PROGRESS B2735A-X317: PENDING` within 5 minutes. `cp -n` this kit to `<B>/2026-12-07_B2735A_X317_BRIEF.md`, `cmp`, sha256. After each step the LAST line is a `WORKING:` line whose clock comes from `date` in the same command.
+1. **PRIOR WORK.** `/usr/bin/grep -c -i -F` of `B2735`, `X317` and `userAgent` over `<project>/5_Project_History/history.md`, `<project>/BACKLOG.md`, `<project>/1_Project_Definition/CLARIFICATIONS.md` (control `OXPd` at least 1 each). Read every hit. A record that this test already ran is a STOP.
+2. **THE TOOLS.** `umask 077`; `mkdir` `<lane>` with `tools logs tmp www ews _quarantine`. `cp -n` the five files into `<lane>/tools/`; every sha256 equal to THE TOOLS. The four selftests with `TMPDIR='<lane>/tmp'`, and `envsecret.py --shape`.
+3. **THE PRINTER'S SETTINGS, read only.** `python3 -I -B '<lane>/tools/ews_x317.py' read '<info>' '<lane>/ews'`, ONCE (failed sign-ins can lock the account). All its lines into STATUS. Then from the `ews-*.txt` files, into STATUS with each file named: DNS servers, gateway, subnet mask, proxy (on/off, address, exceptions), date, time, zone, NTP server, firmware, any browser or engine name; else `NOT FOUND in <n> pages`. `EWS: FAIL` or `signed out no` is recorded, not a STOP.
+4. **THE DATASEC BUTTON, before.** `python3 -I -B '<lane>/tools/m577_x315.py' button '<key>' 864b6ab7-1af2-4d02-9a90-3b940086c7d1`, last line `BUTTON: PASS`. Anything else: `STOPPED: NEEDS TUESDAY Datasec button check failed: <its line>`.
+5. **CDN FROM THIS MAC.** `python3 -I -B '<lane>/tools/cappage_x317.py' cdncheck`, last line `CDNCHECK: PASS`. A FAIL (Microsoft renamed a file): `STOPPED: NEEDS TUESDAY cdncheck: <its lines>`.
+6. **SERVE.** GUARD: `ifconfig | /usr/bin/grep -c 'inet '` prints 2 (127.0.0.1, 192.168.20.220); nothing LISTENS on 443; no azbridge (REFUSE's `pgrep`); `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate` says disabled (else `STOPPED: NEEDS TUESDAY the firewall is on`). ONE background call, output `<lane>/logs/serve.out`:
+   `python3 -I -B '<lane>/tools/cappage_x317.py' serve 0.0.0.0 443 '<lane>/www' <S6>`
+   Its first line `SERVE: START ... | pid <pid> ...` gives the pid (into `<lane>/pid-serve.txt`). Within 30 s: `lsof -nP -iTCP:443 -sTCP:LISTEN` ONE line owned by that pid. Then `python3 -I -B '<lane>/tools/cappage_x317.py' selfget '<URL>'`, last line `SELFGET: PASS`. A FAIL: DOWN, then `STOPPED: NEEDS TUESDAY the page did not serve: <line>`.
+7. **THE TEST BUTTON.** `<TID>` = `uuidgen | tr 'A-Z' 'a-z'`, kept in `<lane>/button-id-x317.txt`. Dry: `python3 -I -B '<lane>/tools/button_x317.py' add <TID> '<URL>'` (last line begins `ADD: DRY`, into `<lane>/logs/add-dry.out`). Then the same with `--execute`, output `<lane>/logs/add.out`, PREDICTED last line `ADD: PASS | writes 1 | undo: python3 -I -B '<lane>/tools/button_x317.py' remove <TID> --execute`; the UNDO line into STATUS at once. **A FAIL** (refused, a fault such as an http target refused, or not listed after): if the line holds `undo:`, run that undo ONCE; then DOWN and `STOPPED: NEEDS TUESDAY add failed: <its last line>`. Never retry the add. Then `button_x317.py list`: 2 buttons, the Datasec one unchanged.
+8. **READY FOR THE PRESS.** Write `NEEDS KAM: TEST READY X317 until <S6>: at the M577 press "Datasec test" once, do not touch the screen for 30 seconds, photograph the whole screen (scroll and photograph again if the list runs off it), then press Home.` From here you make NO connection to the printer until CLOSE.
+9. **WATCH.** Every 2 minutes (ONE background `sleep 120; date` per wait): ANSWER-1 and the new lines of `<lane>/www/requests-x317.txt` and `results-x317.txt`; one STATUS row. A printer request with no result line 45 s later: write `FOR TUESDAY NOW: the printer loaded the page but its script sent nothing` (a reading, not a fault). The listener ends by itself at `<S6>`.
+10. **CLOSE** at `DONE` in ANSWER-1, at `<S6>` minus 5 minutes, or at S5's hard stop minus 15 minutes, whichever is first, in this order: (a) the UNDO line from Step 7 (`remove <TID> --execute`), last line `REMOVE: PASS | writes 1 | buttons now 1`; (b) `m577_x315.py button` again, last line `BUTTON: PASS`; (c) DOWN. A REMOVE FAIL: never retry; still DOWN; last line `STOPPED: NEEDS TUESDAY UNDO OWED: test button <TID> may still be on the printer: <its line>` (Tuesday's fallback: the lab's `UnregisterTopLevelButton` as X308's U1 ran it, `--button-id <TID>`).
+    **DOWN:** `kill -INT <pid>`; `ps -p <pid>` rc 1 within 10 s; `lsof -nP -iTCP:443 -sTCP:LISTEN` prints nothing; the last line of `serve.out` is `SERVE: END ...`. Never `-9` without Tuesday.
+11. **THE READING.** Every line of `results-x317.txt` and every printer line of `requests-x317.txt` into STATUS (the page sends only its own rows). Then one row per load (`load=`) by the table, his words and times RELAYED from ANSWER-1. You never judge his screen.
+
+| The page reported | Reading |
+|---|---|
+| no request from 192.168.8.157 | the press never reached this Mac; nothing about causes 1 or 2 |
+| request, no result line, the local image fetched | the page drew but JavaScript did not run at all |
+| `es5=ES5 OK`, no `es6` row | cause 1: no ES2015, and Microsoft's scripts need more than ES5 (DERIVED) |
+| ES5 and ES2015 OK, local rows OK, a CDN row `FAILED` or `TIMEOUT` | cause 2 for that host: Step 3's DNS, proxy and the CLOCK row beside it |
+| every row OK | neither cause as tested; FETCH, PROMISE, COOKIES, UA are next |
+| `printer minus Mac` beyond 300 s either way | a skew that can break certificate checks; record it always |
+
+12. **CONTEXT BAND.** At about 70% start no new step. At about 75%: if the press is still awaited, CLOSE first; then write `<B>/2026-12-07_B2735A_X317_HANDOVER.md` (done / in hand / next / button state / listener pid).
+13. **STATUS sections:** one per step, then UNDO OWED | RESOURCES AND COST | BOARD LINES | NEEDS KAM | DEVIATIONS | NOT RUN | FOR RECORDS | FOR TUESDAY. **LAST LINE on finish is EXACTLY one of:** `READY B2735A-X317: ews <n> pages, signed out <yes|no> | Datasec button PASS before and after | test button added and removed | served <start>-<end> | printer requests <n> | results <n> | es5 <OK|none> es2015 <OK|none> | msftauth img <r> script <r> | msauth img <r> script <r> | clock <n> s | listener stopped, 443 closed | 2 device writes` | `STOPPED: NEEDS TUESDAY <one question>` | `BLOCKED: <reason>` | `HANDOVER B2735A-X317: next <step> | done <steps>`.
+
+## PARTITION AND COST
+**Yours:** `<lane>/**`; `<B>/2026-12-07_B2735A_X317_*` except the ANSWER; on the M577: the EWS reads of Step 3, the two button checks, the add and the remove of `<TID>` only; ONE listener on this Mac's 443. **Not yours:** the Datasec button, every other printer setting, every Azure call, the server, every repository ref, X308's and X315's lanes (you copy one file from each). No other seat may run azbridge, a 443 listener or touch the M577 while you run. Cost: A$0, nothing created.
+
+## STANDING LINES AND HOLDS
+PRIOR-WORK CHECK (a READY without `## PRIOR WORK` is returned). No message to any human, board, mail or Jira. Never skip a failure; never retry a device write or the EWS read. **Never delete:** move to `<lane>/_quarantine/`. No `cd`; absolute single-quoted paths; one plain command per call; counts by `/usr/bin/grep -i` with a positive control; every clock by `date` in the command that writes it. No sudo; no change to this Mac's firewall, routes, DNS or keychains. Files under `<project>/3_Access_Keys/`, `<project>/4_Credentials/` or Tuesday's `4_Credentials/` are opened only by the tools; never print the key, the serial or the password. **The listener and the test button never outlive a STOP, a BLOCKED, a HANDOVER or the hard stop** (the remove first, then DOWN). Test environment only, nothing HP-facing; the printer grant (EXPIRING-GRANTS line 19). No commit, no push. **No history.md entry, even at wrap: STATUS only.** STATUS and a HANDOVER are built whole, written to a temp file beside the target, then `os.replace`d. No person's name in any file of yours.
+
+## REFUSE AT ONCE (before `<lane>` exists; last line `STOPPED: NEEDS TUESDAY <which>`)
+- `/usr/bin/grep -c -E '_''_''_''_'` over this kit prints a number other than 0, or its last line does not begin `READ-WHOLE-BY-TUESDAY: DONE`.
+- The sha256 of any file in THE TOOLS is not the one there.
+- `<lane>` or a STATUS of yours exists and no HANDOVER of yours names it.
+- An azbridge runs (`/usr/bin/pgrep -fl '^/Volumes/[^ ]*/azbridge -e '` prints a line; control `/usr/bin/pgrep -fl zsh` rc 0), or anything LISTENS on 443.
+- `tmux list-panes -a -F '#{pane_id} #{@cockpit_name}'` shows a pane whose name holds `OXPd2` that is neither yours nor allowed by S3.
+- The time is past S5's latest start.
+
+## Questions with defaults
+- **Q-1 (STOP-class: S2 must answer it): the page is plain HTTP on this Mac's port 443, and the test button is written by `button_x317.py`, not the lab** (default). The lab refuses an http target; HP allows one; whether the M577 accepts it is UNMEASURED and Step 7 finds out (a refusal STOPs with nothing left on the printer). Alternatives: a self-signed HTTPS page (a certificate refusal would blur the reading), or a lab code change (a repository write).
+- **Q-2: the test button lives only for the window** (default). Alternative: keep it for another day (its undo stays owed).
+- **Q-3: both CDN hosts are tested** (default): `aadcdn.msftauth.net` as commissioned, and `aadcdn.msauth.net`, which Microsoft's page names first today (MEASURED). Alternative: msftauth only.
+- **Q-4: the EWS reader walks the printer's menu, up to 30 GET pages, after one sign-in** (default). Alternative: visitor pages only.
+
+## Stamp
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole; grant rows re-printed): STAMPED 10:35 AEDT 2026-12-07 by Tuesday s464. Read whole by s464: this kit, its drafter report, diagnosis B2734. Grants: EXPIRING-GRANTS line 19 (the M577 is ours for the project, the product owner on the live board 2026-11-27 17:54:13: "this printer is yours for the project. We can wipe it after. do what you need, install what you need, provision what you need") and line 10 (the emulated client environment, 2026-12-03 15:59:23). Usage: the product owner ruled card datasec-weekly-usage-new-account-98pct-1207 = c, "Keep going to 100%", at 10:20 today. This kit creates no Azure resource.
+- (S2) Q-ANSWERS (Q-1 in words; Q-2 to Q-4): Q-1: YES, plain HTTP on this Mac's port 443, and the test button written by button_x317.py, not the lab. Note: while it runs, the page is reachable by anything on the office network; it is a static page with no secret, and a POST only appends to your lane's results file. Keep the window short. Q-2: default, the test button lives only for the window. Q-3: default, both CDN hosts. Q-4: default, the EWS walk after one sign-in.
+- (S3) PANES (live OXPd2 panes allowed beside; no azbridge; 443 free): none allowed beside you: no OXPd2 pane was open at the stamp (cockpit.sh status), no azbridge ran, nothing listened on 443, the firewall is off.
+- (S4) MODEL (`claude-opus-5-5`, `models_latest.json` line; `<project>/CLAUDE.md` model rule; level opus): `claude-opus-5-5`, models_latest.json line 17; `<project>/CLAUDE.md` line 7; level opus.
+- (S5) LATEST START AND HARD STOP (AEDT, absolute; the hard stop at least 15 minutes after S6): latest start 11:00 AEDT; HARD STOP 11:50 AEDT, both 2026-12-07.
+- (S6) WINDOW END (HH:MM AEDT today; at most 45 minutes after the expected Step 8, under 4 hours from launch; the listener's end): 11:35 AEDT 2026-12-07.
+- (S7) THE TOOLS re-hashed by Tuesday (5 of 5): 5 of 5 equal, re-hashed by Tuesday s464 at the stamp. The three new selftests were also run by Tuesday s464, rc 0 each (31 of 31, 21 of 21, 15 of 15), with TMPDIR in Tuesday's tree (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s464/d2735/tmp-stamp`), NOT in your `<lane>/tmp`. If a selftest fails in `<lane>/tmp` and passes with TMPDIR outside the project, write both results in STATUS and go on.
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X317 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2735A_SEAT-X317_oxpd2-m577-browser-capability-test.md'"`
+
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s464, 10:35 AEDT 2026-12-07
