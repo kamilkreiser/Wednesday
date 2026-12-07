@@ -1,0 +1,21 @@
+$ diff --name-only BASE...head | grep -v allowed
+(grep exit 1; 1 = printed nothing)
+$ diff --name-only BASE...head (whole)
+apps/desktop/scripts/package-mac.sh
+apps/desktop/src-tauri/tests/pk_scripts.rs
+$ control: 71a85fc...BASE | same grep
+apps/desktop/scripts/check-bundle.sh
+apps/desktop/src-tauri/tauri.conf.json
+apps/desktop/src-tauri/tests/pk_identifier_one_place.rs
+apps/desktop/src-tauri/tests/pk_nsis_hooks.rs
+apps/desktop/src-tauri/windows/hooks.nsh
+(count above expected 5)
+$ control: printf 'BACKLOG.md
+' | same grep
+BACKLOG.md
+$ merges BASE..head
+       0
+$ BACKLOG.md BASE vs head
+(empty = untouched)
+$ lane STATUS: MERGE-IN appended line present?
+523:- **BACKLOG text, appended:** the line "package-mac.sh's record of earlier images is by /dev/diskN" is CLOSED by `packaging-2a` (`f3900ec`: records are device AND image file); WIZARD should not place it. If any line is placed for it, use: `- [x] package-mac.sh's record of earlier images was by /dev/diskN only; closed 2026-12-07 by PACKAGING-2a (records by device and image file; a reused number is reported as a new image and the earlier one as gone).`
