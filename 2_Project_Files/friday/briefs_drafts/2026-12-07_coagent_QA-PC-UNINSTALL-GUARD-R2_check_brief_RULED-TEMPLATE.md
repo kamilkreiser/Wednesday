@@ -14,7 +14,7 @@ Project CoAgent, personal; no client. You are a NEW seat **QA-PC-UNINSTALL-GUARD
 1. Verdict FIRST, one line `IN PROGRESS`: `<rev>/gate_PC_UNINSTALL_GUARD_R2_verdict.md`; evidence `<rev>/gate_pc_uninstall_guard_R2_tests/` (logs as you go; `MANIFEST.sha256` last).
 2. STATUS `<proj>/5_Project_History/STATUS_QA_PC_UNINSTALL_GUARD_R2.md`; last line `IN PROGRESS: …`, `STOP Q<n>: …` or, at the end, `VERDICT WRITTEN: <GO | GO WITH NOTES | NO GO> {{HEAD}}`; updated at least every 15 minutes.
 3. 6 hex: `python3 -B -c 'import secrets; print(secrets.token_hex(3))'`; make `Q`. `id -u` quoted.
-4. Facts (`git --no-optional-locks -C '<repo>'`; one differs: `STOP Q1`): `ls-remote origin pc-uninstall-guard main` (branch = `H2`; main = BASE, or say it moved); `merge-base --is-ancestor H1 H2` exits 0; `log --merges --oneline H1..H2` empty; `log --format='%H %p %ad %s' --date=iso H1..H2` quoted; the lane STATUS `<proj>/5_Project_History/STATUS_PC_UNINSTALL_GUARD.md`: its last two non-empty lines only.
+4. Facts (`git --no-optional-locks -C '<repo>'`; one differs: `STOP Q1`): `ls-remote origin pc-uninstall-guard main` (branch = `H2`; main has moved past BASE since this lane forked: it read `83fffc36de04264073531d50a4038e96273e52fe` at Friday's last read; quote what you see; a main that differs from BASE is NOT a difference here and no STOP); `merge-base --is-ancestor H1 H2` exits 0; `log --merges --oneline H1..H2` empty; `log --format='%H %p %ad %s' --date=iso H1..H2` quoted; the lane STATUS `<proj>/5_Project_History/STATUS_PC_UNINSTALL_GUARD.md`: its last two non-empty lines only.
 
 ## 1. THE BLIND PART
 Before you read any order, verdict, test or the lane's account. Under STATUS `BLIND LIST PCUG-R2`, `date` at its start.
