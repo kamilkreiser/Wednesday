@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-07 22:37:36 AEDT
-block_bytes: 9733
-block_sha256: 4811741612571e08a7bfe098d034f3001e7107d787e0f4e57b1560c82a2a0e78
+written: 2026-12-07 22:46:08 AEDT
+block_bytes: 9895
+block_sha256: 178c25058d144895a00576e91e037fe5707e741f186181997f0fd7bc7558d370
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -18,8 +18,8 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 
 ## FIRST WORK
 - kam_rulings_today.sh (three open cards; the nod), newmail.sh, tmux capture of %384 and %387.
-- SEAT U 35TH IS RUNNING: pane %387 'Secuura/Blockchain-U', Sonnet 5.5, the KS-2017 build (certifications.ts 1016 to 1018 and every other read in that catch). Brief: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatU35_ks2017_outer_catch_reads.md. Its plan is ANSWERED GO (briefs_staged/2026-12-07_seatU35_ANSWER_plan.md). COMING: 'push now?' (answer yes if develop's tip is unmoved or its merge-in is clean), then READY FOR GATE with a second finding (the real logger throws on a hostile field value: a ticket for a board seat); then a gate commission (PR 2160 was tier 1 by the lane rule; read the routing rows G1 and G2), my GO, a K merge seat. Scoreboard rows owed: U 35th, S 166th 0.96, the scoreboard clerk 0.95, the C 63rd drafter 0.95, C 63rd.
-- SEAT C 63RD IS RUNNING: pane %390 'Secuura/Blockchain-C', Sonnet 5.5, the KS-1890 build. Brief: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatC63_ks1890_tenant_provisioning_role_check.md. COMING: a plan QUESTION. Before the GO read in it: where the shared platform-role check lives and whether the service can import it; HOW THE GATEWAY CALLS THE SERVICE (a check that refuses the gateway's own call locks out the front door: that is a STOP); which is true of the gateway's list (the ticket says four exact spellings, S 166th says the shared check). Then 'push now?', READY FOR GATE, a tier 1 gate, my GO, a K merge seat. Load rule: ROOM under load1 24 (the 22:37 note entries).
+- SEAT U 35TH IS RUNNING: pane %387 'Secuura/Blockchain-U', Sonnet 5.5, the KS-2017 build (certifications.ts 1016 to 1018 and every other read in that catch). Brief: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatU35_ks2017_outer_catch_reads.md. Plan answered GO and 'push now?' answered YES (commit acddf534d975, 4 files; the 22:41 note entry); its push was in the hook at its last mail. COMING: READY FOR GATE with a second finding (the real logger throws on a hostile field value: a ticket for a board seat); then a gate commission (PR 2160 was tier 1 by the lane rule; read the routing rows G1 and G2), my GO, a K merge seat. Scoreboard rows owed: U 35th, S 166th 0.96, the scoreboard clerk 0.95, the C 63rd drafter 0.95, C 63rd.
+- SEAT C 63RD IS RUNNING: pane %390 'Secuura/Blockchain-C', Sonnet 5.5, the KS-1890 build. Brief: 2_Project_Files/fleet/briefs_staged/2026-12-07_seatC63_ks1890_tenant_provisioning_role_check.md. ITS PLAN IS ANSWERED: SHAPE B, MY DECISION, told to Kam (bf-db18acfc2670; the 22:45 note entry): six routes platform-only, GET /api/tenants also admits the provisioning connector (the door Platform S uses to register organisations) with id and slug only. If Kam overrules, relay it before any merge. Required before its 'push now?': its proof with the real gateway router against the real service. Then READY FOR GATE, a tier 1 gate, my GO, a K merge seat. Two tickets for a board seat (the 167th S seat): the logger hole from U 35th, and gateway platform.ts 1101 (clone-to-tenant sends no headers) from C 63rd. Load rule: ROOM under load1 24 (the 22:37 note entries).
 
 ## OWED
 - AT THE WRAP: ledger rows, one per seat of today. (1) to (10): pointers VERBATIM in the OWED part of the archive block written 2026-12-07 19:05:54. (11) to (14): the OWED part of the archive block written 2026-12-07 21:07:56. (15) the seat booted at 21:09: the FOR THE LEDGER ROW sentences of the entries stamped 21:12 to 21:37. (16) the seat before this one: the same sentences of the entries stamped 21:41 to 21:59. (17) the seat booted at 22:01: the same sentences of the entries stamped 22:01 to 22:20. (18) this seat: the same of the entries stamped 22:21 to its last. Then the retro block of the 7 Dec note and the history entry.
