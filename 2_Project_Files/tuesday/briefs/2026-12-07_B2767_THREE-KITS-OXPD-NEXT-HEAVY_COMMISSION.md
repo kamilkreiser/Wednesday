@@ -1,0 +1,16 @@
+# COMMISSION B2767 (Tuesday s471, Mon 2026-12-07 late evening): ONE drafter, up to THREE OXPd build-seat kits. Drafter only.
+
+Commission B2753 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2753_THREE-KITS-QR-NH-ML4A_COMMISSION.md`, read whole) binds you for rules, kit shape, sidecars and limits, with B2767 in place of B2753, scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s471/d2767/`, and only the kits below. Also read whole: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md`.
+
+Base: OXPd_2 main **3db58c9373fb271efa0d5e91b60f7a2de907354d** (PR 226, CP1, merged 2026-12-07; PR 225, OX1, merged before it; 0 open PRs at 22:1x by gh pr list, Tuesday's read). Re-read main by GitHub GET before you measure anything; if it moved, say so and measure at the new head.
+
+Sources (read whole): sweep `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2752_SWEEP.md` (its §2 says B2721F's P2-P6 and the queued heavy lanes OXE3, OXL, OXG wait behind CP1 and OX1, which have now both landed); the design note `B2721F_COMMON-OPTION-PAGES-HOST-DESIGN.md` (find it under the briefs folder); `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/BACKLOG.md` items 379, 397, 398, 399, 400 (headings are `NNN. - [ ]`); the OXPd project's own `CLAUDE.md` (models, landing rule).
+
+Kits (forms: the newest OXPd build kits under the briefs folder, `ls -t`; the CP1 kit `2026-12-07_B2754A2_SEAT-X329_oxpd2-cp1-info-guide-pages.md` is the nearest):
+- **Kit A, seat X333: the next B2721F common-page lane** that is startable at main (P2, or P3 if the note's order and OX1's landing make it first; say which and why from the note's own words). Heavy. Opus (OXPd CLAUDE.md). Gate G1.
+- **Kit B, seat X334: sign-in hardening** = queued lane OXE3 (item 379; RE-MEASURE: PR 223 moved the bound throw, the sweep's §1 row says `DeviceCodeSignIn.cs:435`) with item 397 folded in (the sign-in module's authority host has no allow-list; F3 of gate B2756 on PR 224, `EntraOptions.cs:29-37` at afe5ebfa). Security surface: Opus, gate G1 security tier; the kit names what an allowed authority set must contain for the device-code path that X332 tests at 11:00 on Tue 8 Dec (do NOT change that deployed server; this is main only), with each choice a Q with a default.
+- **Kit C, seat X335: PR 226's follow-ups** items 398 (SV05/TV05 allowances page-wide), 399 (names/summaries of P17, SR01, TP02) and 400 (Universal Print's information and guide links not reachable through the host) ONLY IF disjoint by program from Kit A; else fold them into Kit A and say so. Gate G2 unless 400 changes a route (then G1).
+
+Each kit: heavy-lock need, owned paths, disjointness BY PROGRAM (with a firing control) from the other kits and from kit B2758B (seat X332, `2026-12-08_B2758B_SEAT-X332_oxpd2-m577-phone-signin-window.md`: M577 + test server only, no repository write; confirm by reading it). Hard stop in each kit: 05:30 Tue 8 Dec. No device, no Azure, no deploy in any of the three.
+
+Report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2767_DRAFTER-REPORT.md` (`STARTABLE:` first line, then per kit: seat, lane, items, heavy or beside, owned-path count, the disjointness print). Reply under 100 words.
