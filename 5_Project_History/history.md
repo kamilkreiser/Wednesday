@@ -1,3 +1,12 @@
+## 2026-12-07 10:55 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
+
+- **Services:** the fourth check said NO GO for one false sentence (the three code faults closed, the suite green); carded to Kam (general-c2c-services-fourth-nogo-words-1207), services unmerged until his tap.
+- **Packaging part 1 LANDED:** its check said GO WITH NOTES, Friday's own clean-clone app check was green, the seat fast-forwarded main to ae0714e on her GO. The app carries the identifier live.coagent.desktop.
+- **Packaging part 2a started:** the check's two Minors and two Notes on a new branch; a second reader found one blocking fault in Friday's order (a BACKLOG append the lane's brief forbids), corrected by an addendum within minutes; one ledger count (w 17).
+- **Pairing:** still on its suites for the fix Kam ruled; its check is staged. Design notes 03 and 31 amended to the ruled promise.
+- **The PC:** Kam said it was waiting for a reply; the first work order had been in its inbox since 10:09 by the mail API; he was given one line to type to the PC agent.
+- **Not done:** INDEX.md, the scoreboard, Linear, the grants register past line 52, the pickup's cut, the LINK-UI draft, the part 2a check brief.
+
 ## 2026-12-07 10:37 boot to the rotation of the same morning — Friday (laptop seat; General/Claude to Claude; Fable 5.2)
 
 - **Pairing:** the seat had made comment edits in two files outside its lane before that order was withdrawn; answered ahead of its stop (ADDENDUM-7: kept as a patch file, taken out of the tree). Its short check is ruled in two files and waits for the seat's READY line and head.
