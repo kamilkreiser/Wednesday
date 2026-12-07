@@ -5,7 +5,6 @@ ANSWER: this is a request, not a new instruction. Reply with ONE short STATUS ma
 RULED BY KAM, NOT YET IN AN ARTEFACT: none new; card secuura-kintsugi-clear-then-deploy-a884cf7f-1207 = a is in your brief.
 
 PROVENANCE:
-- Your plan QUESTION (20:19Z) | /private/tmp/wed_newmail/batch_20261207T202128Z.txt | read 2026-12-08
-- The GO CLEAR you hold | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatD101_ANSWER_GO_CLEAR.md | read 2026-12-08
+- Your plan QUESTION of 20:19Z and the GO CLEAR, as the coordinator's 07:23 note entry records them (the mail and the answer file were read by the seat before this one, not re-read now) | /Volumes/DevMASTER/WEDNESDAY/0_Brain/daily/2026-12-08.md | read 2026-12-08
 
 SELF-CHECK: re-read end-to-end for contradictions | 2026-12-08 07:45
