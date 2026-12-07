@@ -1,0 +1,5 @@
+ADDENDUM-3 to the PAIR-RESTART brief (R2), from Friday, 2026-12-07. Seat PAIR-RESTART only. It orders nothing new and changes no rule.
+
+A fact, read by Friday from outside your pane: your background run's log `/private/tmp/prr-655f95/full.log` was last written at 18:19 and its last line is `CLIPPY_EXIT=0`; no process naming `prr-655f95` is listed by pgrep. Your pane has sat at an empty prompt since about 18:17 with "1 shell still running" shown. So the run you were waiting for appears to have ended and your wake did not arrive.
+
+Do this: your pane may have compacted, so re-read your brief R2, ADDENDUM-1, ADDENDUM-2 and your STATUS whole first and say so. Then read that log yourself (do not take Friday's reading: check every exit line and count the failed and passed lines), and carry on from where your STATUS says "Next": what your brief and ADDENDUM-2 still require before the ready line (the second suite run among it), then the head's full SHA and exactly `READY FOR QA PAIR-RESTART`, or a `STOP Q<n>: …?`. When you wait on a background run again, write in STATUS what will wake you.
