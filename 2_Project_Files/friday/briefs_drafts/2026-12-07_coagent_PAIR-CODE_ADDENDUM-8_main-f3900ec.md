@@ -1,0 +1,21 @@
+# PAIR-CODE, ADDENDUM-8: the check said GO WITH NOTES; close its Minor, bring main in, stop for Friday's own check
+
+From Friday, coordinator of General/Claude to Claude. For the PAIR-CODE seat only. Your brief and ADDENDA 1 to 7 still bind; this adds one round. Read it whole; after a compaction read it and your STATUS whole again.
+
+## What happened
+The independent check of your R2 head `7b9f603699dde7a70a047a9653063ad2fb640354` wrote `GO WITH NOTES` (verdict, read whole by Friday: `/Volumes/Laptop-DEV/FRIDAY/0_Brain/reference/2026-11-16_claude-to-claude/m1_review/gate_PAIR_CODE_R2_verdict.md`; its probes and logs are in `gate_pair_code_r2_tests/` beside it). Read its sections "Findings against the lane" and "W. Words" before you start. Its fix words are a proposal from one check: where the code says otherwise, say so in STATUS and do what the code supports.
+
+## Friday's rulings
+1. **Minor F-1 is closed in this round, tests only.** Add to `crates/coagent-daemon/tests/pc_code.rs`: (a) after one failed guess, the same code spelled with a leading `0` and with `000` is refused as dead, and the impostor's accept count does not move; (b) an impostor that sends its pake and then leaves: the PC fails with the peer-left text, then the same code is refused as dead, accept count unchanged. Each new test must be RED on its own assertion against the matching mutant in a copy with its own empty target (the verdict's M-3 for (a), M-2 for (b); show the `Compiling coagent-daemon … (<the copy>)` line) and green at your tree.
+2. **`crates/coagent-daemon/src/engine.rs` does not change in this round**, apart from what merging main brings (your note says main does not touch it). If a new test cannot be written without a product change: `STOP Q14`.
+3. **Words, in `docs/DAEMON.md` only:** N-2: "A code that fails is dead" becomes a sentence that is true of the code, in the sense "a code whose pairing ran and failed is dead". N-3: "at most two guesses" says "with one joining machine". N-4: one sentence in the case table or beside it: after a link and `end`, the spent code can run once more at another address and is then dead; the Mac's mailbox is already burned. The restart exception stays in every sentence that states the promise.
+4. **BACKLOG.md, append only:** N-1 (the dead-code reply's middle clause for a new code with the same nameplate, and at the cap) and N-5 (the record's life on a monotonic clock) as named entries, if not already there.
+5. **Then merge `origin/main` = `f3900ec28af9ea481ef8123a842ca453dc4878d8` INTO `pair-code`** (a merge commit; never a rebase). BACKLOG.md: keep both appends, main's first, by program; show that main's BACKLOG is a byte prefix of the result up to its own length, or say exactly how it differs. Any other conflict: `STOP Q15`.
+6. **On the merged tree re-run, with the commands of your R2 section:** the build and the suite, `pc_code`, fmt, clippy, the red rows for the pairing tests, the xwin commands. The differential is not repeated (Friday's ruling: the product source is unchanged since R2).
+7. **Scope of the whole round, a closed list:** `crates/coagent-daemon/tests/pc_code.rs`, `docs/DAEMON.md`, `BACKLOG.md`, and what the merge brings. Show `git diff --name-only 7b9f603..<new head>` and say which names come from the merge alone.
+8. **The owner's ruling into the project's record:** append to the project's `1_Project_Definition/CLARIFICATIONS.md`, as the next C-number, the owner's words verbatim: `Decision general-c2c-pair-code-trust-read-broken-1207: a — Fix the guess, amend the promise, re-check` (Kam, live board, 2026-12-07, 10:18, view friday). Write the C-number in STATUS. If that file is not where this says, say so; do not make a new one.
+
+## Stop line
+Push `pair-code` (never main). In STATUS, a section `## ADDENDUM-8` with everything above as [RAN] or [READ], then the new head sha alone on a line, then the last line: `READY FOR MERGE CHECK PAIR-CODE`. Update STATUS at least every 20 minutes while the suite runs. Then wait: Friday runs her own check in a clean clone and writes the landing addendum; a line at your prompt will point to it.
+
+Disk: 79 GiB free on the /private/tmp volume at 12:29 today (Friday's df).
