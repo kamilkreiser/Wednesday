@@ -575,3 +575,10 @@ Kam 2026-11-23 10:22: the list for the Stuart meeting is built every Monday by 1
 - **Why:** Kam 2026-12-02 card `datasec-oxpd-steve-part2-local-transcribe-1202` = a: recordings are transcribed on this Mac; transcripts are client material and stay in the out-dir given, never in a repo. Needs `/opt/homebrew/bin/ffmpeg`.
 - **Rebuild on a new machine:** `/opt/homebrew/bin/python3 -m venv 2_Project_Files/tools/transcribe/.venv && 2_Project_Files/tools/transcribe/.venv/bin/pip install mlx-whisper`; the model downloads itself on the first `transcribe.sh` run (needs network, about 1.5 GB).
 - **Degrades to:** no local transcripts (Teams transcripts still work). `doctor.sh` warns if `import mlx_whisper` fails in the venv.
+
+## 33. NAS share Backup: NETWORK, Friday seat (2026-12-07)
+- **What:** the SMB share `Backup` on the home NAS, mounted at `/Volumes/Backup` (by `mount` on 2026-12-08: `//…@192.168.20.154/Backup`, smbfs, mounted by Kam's user; the same NAS as item 27's DEV-Working). Folder `/Volumes/Backup/FRIDAY_coagent_tmp-build_2026-12-07/` holds finished CoAgent check and build folders moved off the Mac's `/private/tmp`, one tar file per folder.
+- **Why:** Kam's card `general-c2c-mac-disk-old-build-folders-1207` = a, with his note "Backup / move things to NAS as you need to" (the Mac's internal disk was near its floor).
+- **Bring-up on a new machine:** Kam mounts the share in Finder with his NAS sign-in. The archive program is the one tool of this seat known to use it (no search of the tree was made for others).
+- **The program that made the archives:** `/private/tmp/arch_nas.run.sh`, MACHINE-LOCAL and gone after a restart (not in this tree). Its rule: a local folder leaves only after its tar exits 0, lists as many entries as the folder holds and is at least as large as the folder's regular files.
+- **Degrades to:** with the share absent, the archived build folders cannot be read (they are regenerable build output and check evidence copies); no seat is blocked.
