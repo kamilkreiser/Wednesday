@@ -1,0 +1,277 @@
+diff --git a/apps/desktop/scripts/package-mac.sh b/apps/desktop/scripts/package-mac.sh
+index 3fd6b0d..ee4db9f 100644
+--- a/apps/desktop/scripts/package-mac.sh
++++ b/apps/desktop/scripts/package-mac.sh
+@@ -12,7 +12,8 @@
+ #    programs (the repository as /coagent, CARGO_HOME as /cargo, RUSTUP_HOME as /rustup, the
+ #    target folder as /target).
+ # 3. check-bundle.sh compares the built CoAgent.app with expected-mac-app.txt and the staged hashes,
+-#    and counts the repository's path in every program of the bundle (it must be 0).
++#    and counts the repository's path, HOME, CARGO_HOME and RUSTUP_HOME in every program of the
++#    bundle (each must be 0).
+ # Without --for-owner the disk image is renamed CoAgent_<version>_aarch64-NOT-FOR-INSTALL.dmg.
+ # With --for-owner it refuses while tauri.conf.json's identifier is still the placeholder named in
+ # placeholder-identifier.txt.
+@@ -27,7 +28,8 @@
+ # bundler started, it detaches only the images under that folder that are NOT in that record
+ # (again after 10 s if busy, then once with -force), says what it did, what is still attached,
+ # what it left alone and what was there before and is gone (or, if hdiutil info fails then, that
+-# it cannot tell), and touches no other image. A failed build can also leave that rw.*.dmg file
++# it cannot tell; if it fails when the images to detach are listed, that no detach was tried), and
++# touches no other image. A failed build can also leave that rw.*.dmg file
+ # under the target folder. A build that reaches the bundler's Finder step leaves an empty
+ # createdmg.tmp.* file in the user's temporary folder (under CI=true the step's own rm is skipped);
+ # one that fails before it leaves none. While `hdiutil create -srcfolder` makes the image, a
+@@ -132,7 +134,8 @@ CARGO_ENCODED_RUSTFLAGS="$(printf '%s\037%s\037%s\037%s' \
+ export CARGO_ENCODED_RUSTFLAGS
+ echo "  (remapped: $repo=/coagent, CARGO_HOME=/cargo, RUSTUP_HOME=/rustup, CARGO_TARGET_DIR=/target)"
+ 
+-# F-3: on a failure after the bundler started, detach the images under OUR target folder only.
++# F-3: on a failure after the bundler started, detach only the images under OUR target folder that
++# are not in the record made before the build.
+ # Each image is one record, "<device> <image file>" (PACKAGING-2a: the file as well as the device).
+ images_ours() {
+   # hdiutil info: "image-path : <file>" then, for each attached image, "/dev/diskN ..." lines.
+@@ -161,8 +164,12 @@ images_gone() {
+     n = split(ENVIRON["P2_BEFORE"], b, "\n"); for (i = 1; i <= n; i++) if (b[i] != "" && !(b[i] in now)) print b[i] }'
+ }
+ detach_ours() {
+-  local d left kept gone
+-  for d in $(images_new | /usr/bin/cut -d' ' -f1); do
++  local d new left kept gone
++  if ! new="$(images_new)"; then
++    echo "package-mac.sh: hdiutil info failed: the images this build attached under $target_real could not be listed, so no detach was tried" >&2
++    new=""
++  fi
++  for d in $(printf '%s\n' "$new" | /usr/bin/cut -d' ' -f1); do
+     echo "package-mac.sh: detaching $d (an image under $target_real that was not attached there before this build)" >&2
+     if hdiutil detach "$d"; then continue; fi
+     echo "package-mac.sh: $d busy; trying again in 10 s" >&2
+diff --git a/apps/desktop/src-tauri/tests/pk_nsis_hooks.rs b/apps/desktop/src-tauri/tests/pk_nsis_hooks.rs
+index 3a75fb2..4a8a95b 100644
+--- a/apps/desktop/src-tauri/tests/pk_nsis_hooks.rs
++++ b/apps/desktop/src-tauri/tests/pk_nsis_hooks.rs
+@@ -10,6 +10,10 @@
+ //! owner-run guard, a copy whose guard lost its in-place condition, a copy whose guard lost its
+ //! positive temporary-copy sign, and (PACKAGING-2, N-a) a copy that sets `$CoAgentOwner` with
+ //! `IntOp` outside the guard.
++//! PACKAGING-2b (Note 4): the code lines naming `$CoAgentOwner` (any case, any form) are exactly
++//! its two writes and its one read; red controls 9-11 name it in forms N-a does not count (a
++//! quoted operand, a macro argument, a `\` continuation), each in an added macro. Not caught: a
++//! name built by `!define` (`$${X}`).
+ use std::path::PathBuf;
+ 
+ const SHUTDOWN: &str = r#"nsExec::ExecToStack '"$INSTDIR\coagentd.exe" ctl --data-dir "$CoAgentData" "{\"v\":1,\"id\":1,\"cmd\":\"shutdown\"}"'"#;
+@@ -73,6 +77,12 @@ const QUESTION_HEAD: [&str; 3] = [
+ /// N-a: every code line whose first operand is `$CoAgentOwner` (compared ignoring case) is a write,
+ /// except the LogicLib tests below, which read it. Exactly these two, both inside `OWNER_RUN`.
+ const OWNER_WRITES: [&str; 2] = ["StrCpy $CoAgentOwner 0", "StrCpy $CoAgentOwner 1"];
++/// PACKAGING-2b (Note 4): every code line naming the variable, in file order.
++const OWNER_LINES: [&str; 3] = [
++    "StrCpy $CoAgentOwner 0",
++    "StrCpy $CoAgentOwner 1",
++    "${If} $CoAgentOwner == 1",
++];
+ const LOGICLIB_READS: [&str; 8] = [
+     "${if}",
+     "${andif}",
+@@ -268,6 +278,17 @@ fn check(s: &str) -> Result<(), String> {
+             "$CoAgentOwner is set outside CoAgentOwnerRun: writes {writes:?}"
+         ));
+     }
++    // Note 4: any other form naming it (quoted, a macro argument, a continued line) is refused.
++    let named: Vec<&str> = lines
++        .iter()
++        .copied()
++        .filter(|l| l.to_lowercase().contains("$coagentowner"))
++        .collect();
++    if named != OWNER_LINES {
++        return Err(format!(
++            "$CoAgentOwner is named in other code lines than its two writes and its one read: {named:?}"
++        ));
++    }
+     Ok(())
+ }
+ 
+@@ -338,4 +359,21 @@ fn pk_nsis_hooks() {
+         "red control 8 fired for another reason: {e}"
+     );
+     println!("red control 8 fired: {e}");
++
++    // Note 4: forms N-a does not count, each in an added macro.
++    for (k, form) in [
++        ("9", "StrCpy \"$CoAgentOwner\" 1"),
++        ("10", "!insertmacro Extra2 $CoAgentOwner"),
++        ("11", "StrCpy \\\n    $CoAgentOwner 1"),
++    ] {
++        let m = format!("{s}\n!macro Extra\n  {form}\n!macroend\n");
++        let e = check(&m).expect_err(&format!(
++            "RED CONTROL {k} ($CoAgentOwner as {form:?}) did not fire"
++        ));
++        assert!(
++            e.contains("its two writes and its one read"),
++            "red control {k} fired for another reason: {e}"
++        );
++        println!("red control {k} fired: {e}");
++    }
+ }
+diff --git a/apps/desktop/src-tauri/tests/pk_scripts.rs b/apps/desktop/src-tauri/tests/pk_scripts.rs
+index 3464a4d..1fff939 100644
+--- a/apps/desktop/src-tauri/tests/pk_scripts.rs
++++ b/apps/desktop/src-tauri/tests/pk_scripts.rs
+@@ -19,11 +19,16 @@
+ //! record); both package scripts run `pk_bundler_pin` and check its `pinned:` line before their
+ //! first build line (red: the pin block moved after it, in each script).
+ //! PACKAGING-2a (still read as text): `images_new` keeps its filter of the earlier records (red:
+-//! the filter made to pass every record, K-4's edit); each image is recorded by its device AND its
+-//! file (red: by device only); a failed `hdiutil info` before the bundler ends with a
++//! the filter made to pass every record, K-4's edit in this shape); each image is recorded by its
++//! device AND its file (red: by device only); a failed `hdiutil info` before the bundler ends with a
+ //! `package-mac.sh` line and exit 1 (red: the guard dropped), and one in the trap is reported as
+-//! NOT known (red: the old silent line); the "differs" refusal of each pin is pinned too (red: it
+-//! made a no-op, in each script). The closing lines' behaviour is shown by stand-in runs, not here.
++//! NOT known (red: the old silent line); the "differs" refusal of each pin is pinned too (red: the
++//! refusal made a no-op, in each script).
++//! PACKAGING-2b: the image file is captured whole before it is recorded (red 17: only its first
++//! word, the check's K-9); a failed `hdiutil info` when the trap lists the images to detach is
++//! said, not skipped silently (red 18: the old silent loop); the PC pin's refusal is tied to the
++//! pin's own exit code (red 19: that one guard made `$false`, the check's K-8). The closing lines'
++//! behaviour is shown by stand-in runs, not here.
+ use std::collections::BTreeMap;
+ use std::path::PathBuf;
+ 
+@@ -140,7 +145,30 @@ const TRAP_UNKNOWN: [&str; 8] = [
+     "return",
+     "fi",
+ ];
+-const DETACH_LOOP: &str = "for d in $(images_new | /usr/bin/cut -d' ' -f1); do";
++const DETACH_LOOP: &str = r#"for d in $(printf '%s\n' "$new" | /usr/bin/cut -d' ' -f1); do"#;
++/// PACKAGING-2b item 2: the trap's list of images to detach, taken first; a failure is said.
++const DETACH_LIST: [&str; 4] = [
++    r#"if ! new="$(images_new)"; then"#,
++    r#"echo "package-mac.sh: hdiutil info failed: the images this build attached under $target_real could not be listed, so no detach was tried" >&2"#,
++    r#"new="""#,
++    "fi",
++];
++/// PACKAGING-2b item 1: `images_ours`' three awk lines, the path captured whole (`$0`).
++const PATH_CAPTURE: [&str; 3] = [
++    r#"/^image-path/ { sub(/^image-path[ \t]*:[ \t]*/, ""); path = $0; ours = (index(path, root) == 1); next }"#,
++    "/^=+$/ { ours = 0; next }",
++    IMAGE_RECORD,
++];
++/// PACKAGING-2b item 3: the PC pin's run, its own exit code, and the refusal tied to it.
++const WIN_GUARD: [&str; 7] = [
++    "$pinOut = (& cargo test --locked --manifest-path (Join-Path $App 'Cargo.toml') --test pk_bundler_pin -- --nocapture | Out-String)",
++    "$code = $LASTEXITCODE",
++    "$env:COAGENT_TAURI_CLI_SRC = $null",
++    "if ($code -ne 0) {",
++    "[Console]::Error.WriteLine($pinOut)",
++    WIN_DIFFERS,
++    "}",
++];
+ 
+ /// `want` as consecutive code lines.
+ fn has_window(c: &[&str], want: &[&str]) -> bool {
+@@ -330,12 +358,24 @@ fn check(t: &BTreeMap<&'static str, String>) -> Result<(), String> {
+             "{MAC}: the images under the target are not recorded by device AND file"
+         ));
+     }
++    // PACKAGING-2b item 1: the file captured whole, not its first word (a target with a space).
++    if !has_window(&mc, &PATH_CAPTURE) {
++        return Err(format!(
++            "{MAC}: the image file is not captured whole before it is recorded (the path capture)"
++        ));
++    }
+     // Minor 1: `images_new` filters out the earlier records (K-4 made it pass them all).
+     if !has_window(&mc, &IMAGES_NEW) {
+         return Err(format!(
+             "{MAC}: images_new does not filter out the records made before the build (the L-2 filter)"
+         ));
+     }
++    // PACKAGING-2b item 2: the list to detach taken first; a failed listing is said.
++    if !has_window(&mc, &DETACH_LIST) {
++        return Err(format!(
++            "{MAC}: a failed hdiutil info when the images to detach are listed is not said (no detach was tried)"
++        ));
++    }
+     // One detach loop, over the new images' devices; none over every image under the target.
+     let loops = |f: &dyn Fn(&str) -> bool| mc.iter().filter(|x| f(x)).count();
+     if loops(&|l| l == DETACH_LOOP) != 1 || loops(&|l| l.starts_with("for d in $(images_ours")) != 0
+@@ -353,6 +393,12 @@ fn check(t: &BTreeMap<&'static str, String>) -> Result<(), String> {
+     // STATUS_PACKAGING :1067: the bundler pin before the first build line, in both scripts.
+     pin_before_build(MAC, mac, &MAC_PIN, &MAC_BUILDS)?;
+     pin_before_build(WIN, &t[WIN], &WIN_PIN, &WIN_BUILDS)?;
++    // PACKAGING-2b item 3: the PC refusal tied to the pin's own exit code (the PC guard).
++    if !has_window(&code(&t[WIN]), &WIN_GUARD) {
++        return Err(format!(
++            "{WIN}: the pin's refusal is not tied to the pin's own exit code (the PC guard)"
++        ));
++    }
+     // The placeholder refusal and the NOT-FOR-INSTALL rename, in both package scripts.
+     for (n, flag) in [(MAC, "--for-owner"), (WIN, "-ForOwner")] {
+         let s = &t[n];
+@@ -663,4 +709,64 @@ fn pk_scripts() {
+         );
+         println!("red control {k} fired: {e}");
+     }
++
++    // PACKAGING-2b item 1, the check's K-9: only the file's first word captured.
++    let mut m = t.clone();
++    m.insert(MAC, t[MAC].replacen("path = $0;", "path = $1;", 1));
++    assert_ne!(m[MAC], t[MAC]);
++    let e = check(&m).expect_err("RED CONTROL 17 (K-9: the path's first word) did not fire");
++    assert!(
++        e.contains("the path capture"),
++        "red control 17 fired for another reason: {e}"
++    );
++    println!("red control 17 fired: {e}");
++
++    // PACKAGING-2b item 2: the old silent loop (a failed listing skips the detach unsaid).
++    let mut m = t.clone();
++    let listed = format!(
++        "  {}\n    {}\n    {}\n  fi\n  {}\n",
++        DETACH_LIST[0], DETACH_LIST[1], DETACH_LIST[2], DETACH_LOOP
++    );
++    m.insert(
++        MAC,
++        t[MAC].replacen(
++            &listed,
++            "  for d in $(images_new | /usr/bin/cut -d' ' -f1); do\n",
++            1,
++        ),
++    );
++    assert_ne!(m[MAC], t[MAC]);
++    let e = check(&m).expect_err("RED CONTROL 18 (the detach skipped silently) did not fire");
++    assert!(
++        e.contains("no detach was tried"),
++        "red control 18 fired for another reason: {e}"
++    );
++    println!("red control 18 fired: {e}");
++
++    // PACKAGING-2b item 3, the check's K-8: the pin's guard made `$false`, at that one line only.
++    let mut m = t.clone();
++    let x = t[WIN].replacen(
++        "if ($code -ne 0) {\n    [Console]::Error.WriteLine($pinOut)",
++        "if ($false) {\n    [Console]::Error.WriteLine($pinOut)",
++        1,
++    );
++    let diff: Vec<usize> = t[WIN]
++        .lines()
++        .zip(x.lines())
++        .enumerate()
++        .filter(|(_, (a, b))| a != b)
++        .map(|(i, _)| i + 1)
++        .collect();
++    assert!(
++        diff.len() == 1 && t[WIN].lines().nth(diff[0] - 1) == Some("if ($code -ne 0) {"),
++        "red control 19 did not change the pin's guard alone: lines {diff:?}"
++    );
++    println!("red control 19 edits package-windows.ps1:{} only", diff[0]);
++    m.insert(WIN, x);
++    let e = check(&m).expect_err("RED CONTROL 19 (K-8: the PC guard made $false) did not fire");
++    assert!(
++        e.contains("the PC guard"),
++        "red control 19 fired for another reason: {e}"
++    );
++    println!("red control 19 fired: {e}");
+ }

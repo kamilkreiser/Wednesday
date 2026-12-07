@@ -1,0 +1,65 @@
+=== k1
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/scripts/package-mac.sh /private/tmp/qa-2b-3a0440/k1/apps/desktop/scripts/package-mac.sh
+142a143
+>     { $0 = $1 " " $2 " " $3 }
+=== k2
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/scripts/package-mac.sh /private/tmp/qa-2b-3a0440/k2/apps/desktop/scripts/package-mac.sh
+169d168
+<     echo "package-mac.sh: hdiutil info failed: the images this build attached under $target_real could not be listed, so no detach was tried" >&2
+=== k3
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/scripts/package-windows.ps1 /private/tmp/qa-2b-3a0440/k3/apps/desktop/scripts/package-windows.ps1
+101c101
+< $code = $LASTEXITCODE
+---
+> $code = 0
+=== k4
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/src-tauri/windows/hooks.nsh /private/tmp/qa-2b-3a0440/k4/apps/desktop/src-tauri/windows/hooks.nsh
+149a150
+>     Pop "$CoAgentOwner"
+=== k5
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/scripts/package-mac.sh /private/tmp/qa-2b-3a0440/k5/apps/desktop/scripts/package-mac.sh
+171a172
+>   new="$(images_ours)"
+=== k6
+diff -r /private/tmp/qa-2b-3a0440/h/apps/desktop/scripts/package-mac.sh /private/tmp/qa-2b-3a0440/k6/apps/desktop/scripts/package-mac.sh
+42c42
+< set -euo pipefail
+---
+> set -eu
+diff --git a/apps/desktop/scripts/package-mac.sh b/apps/desktop/scripts/package-mac.sh
+index ee4db9f..bc78715 100644
+--- a/apps/desktop/scripts/package-mac.sh
++++ b/apps/desktop/scripts/package-mac.sh
+@@ -140,6 +140,7 @@ echo "  (remapped: $repo=/coagent, CARGO_HOME=/cargo, RUSTUP_HOME=/rustup, CARGO
+ images_ours() {
+   # hdiutil info: "image-path : <file>" then, for each attached image, "/dev/diskN ..." lines.
+   hdiutil info | /usr/bin/awk -v root="$target_real/" '
++    { $0 = $1 " " $2 " " $3 }
+     /^image-path/ { sub(/^image-path[ \t]*:[ \t]*/, ""); path = $0; ours = (index(path, root) == 1); next }
+     /^=+$/ { ours = 0; next }
+     ours && /^\/dev\/disk[0-9]+[ \t]/ { print $1 " " path; ours = 0 }'
+diff --git a/apps/desktop/scripts/package-mac.sh b/apps/desktop/scripts/package-mac.sh
+index ee4db9f..9ac5ced 100644
+--- a/apps/desktop/scripts/package-mac.sh
++++ b/apps/desktop/scripts/package-mac.sh
+@@ -169,6 +169,7 @@ detach_ours() {
+     echo "package-mac.sh: hdiutil info failed: the images this build attached under $target_real could not be listed, so no detach was tried" >&2
+     new=""
+   fi
++  new="$(images_ours)"
+   for d in $(printf '%s\n' "$new" | /usr/bin/cut -d' ' -f1); do
+     echo "package-mac.sh: detaching $d (an image under $target_real that was not attached there before this build)" >&2
+     if hdiutil detach "$d"; then continue; fi
+diff --git a/apps/desktop/scripts/package-mac.sh b/apps/desktop/scripts/package-mac.sh
+index ee4db9f..87c9e08 100644
+--- a/apps/desktop/scripts/package-mac.sh
++++ b/apps/desktop/scripts/package-mac.sh
+@@ -39,7 +39,7 @@
+ # Exit: 0 built and checked; 1 a step or a check failed, or apps/desktop/Cargo.lock changed;
+ # 2 refused or usage; 3 a staged program differs, or the renamed image already exists;
+ # 4 the identifier is still the placeholder.
+-set -euo pipefail
++set -eu
+ 
+ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+ app="$(cd "$here/.." && pwd -P)"
