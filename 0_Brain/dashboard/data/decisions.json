@@ -111003,8 +111003,8 @@
   "id": "secuura-ks1831-who-may-sign-a-document-1207",
   "client_project": "Secuura/Blockchain",
   "title": "KS-1831 (High): who should be allowed to sign a document?",
-  "bluf": "Not urgent tonight; a build waits on it. Today anyone signed in to the same customer account can add a signature to any document in that account, and the document then reads as signed whatever state it was in. I read that in tonight's signing code myself; it was not run. A read-only seat also reports, from the ticket's review note, that a connected system holding a read-only key gets through; I have not re-read that part. Your 16 November rule says writing is for the creator and uses the smart contract expressly allows; the seat found no signing action in the contract by a partial read, so anyone but the creator signing needs your word. Checking that the signature is real, and refusing a withdrawn or deleted document, get built either way. Prior-rulings check: the 4 matches the tool printed were read; they share only the word(s) document and sign and are other tickets; none rules this.",
-  "default_action": "Nothing changes in who may sign. The signature check and the refusal for withdrawn or deleted documents are built behind a QA gate; KS-1831 stays open for this rule.",
+  "bluf": "Not urgent tonight; a build waits on it. Today anyone signed in to the same customer account can add a signature to any document in that account, and the document then reads as signed whatever state it was in. I read that in tonight's signing code myself; it was not run. A read-only seat also reports, from the ticket's review note, that a connected system holding a read-only key gets through; I have not re-read that part. Your 16 November rule says writing is for the creator and uses the smart contract expressly allows; the seat found no signing action in the contract by a partial read, so anyone but the creator signing needs your word. CORRECTED 8 December: what is being built whatever you choose is narrower than this card first said. Signing a revoked document is refused; that is in build now. A deleted status cannot be seen by the signing step (the build seat's test run), so it is not refused and gets its own ticket. The check that a signature is real is NOT being built: it needs your choice on its own card, secuura-ks1831-signature-check-what-counts-1208. Prior-rulings check: the 4 matches the tool printed were read; they share only the word(s) document and sign and are other tickets; none rules this.",
+  "default_action": "Nothing changes in who may sign. The refusal to sign a revoked document is built behind a QA gate; KS-1831 stays open for this rule and for the signature check.",
   "options": [
    {
     "key": "a",
@@ -111032,7 +111032,22 @@
    "CARD secuura-ks256-sign-off-or-split-1106",
    "CARD secuura-ks1466-document-rules-untyped-creates-1112",
    "CARD secuura-ks2275-unverified-email-document-reads-1119"
-  ]
+  ],
+  "amendments": [
+   {
+    "ts": "2026-12-08T02:19:54.470145+11:00",
+    "reason": "The card said the signature check and a refusal for withdrawn or deleted documents get built either way; on 8 December the build was narrowed to the revoked refusal only (the drafter and build seat reads), so that sentence and the default were no longer true.",
+    "changed": [
+     "bluf",
+     "default_action"
+    ],
+    "before": {
+     "bluf": "Not urgent tonight; a build waits on it. Today anyone signed in to the same customer account can add a signature to any document in that account, and the document then reads as signed whatever state it was in. I read that in tonight's signing code myself; it was not run. A read-only seat also reports, from the ticket's review note, that a connected system holding a read-only key gets through; I have not re-read that part. Your 16 November rule says writing is for the creator and uses the smart contract expressly allows; the seat found no signing action in the contract by a partial read, so anyone but the creator signing needs your word. Checking that the signature is real, and refusing a withdrawn or deleted document, get built either way. Prior-rulings check: the 4 matches the tool printed were read; they share only the word(s) document and sign and are other tickets; none rules this.",
+     "default_action": "Nothing changes in who may sign. The signature check and the refusal for withdrawn or deleted documents are built behind a QA gate; KS-1831 stays open for this rule."
+    }
+   }
+  ],
+  "amended_ts": "2026-12-08T02:19:54.470167+11:00"
  },
  {
   "id": "secuura-ks2049-who-may-open-inheritance-handover-1207",
@@ -111072,6 +111087,52 @@
    "CARD secuura-ks1822-read-gate-probe-fault-fail-open-1030",
    "CARD secuura-ks1380-revert-pr1360-still-open-1106",
    "CARD general-c2c-n6-open-code-1116"
+  ]
+ },
+ {
+  "id": "secuura-ks1831-signature-check-what-counts-1208",
+  "client_project": "Secuura/Blockchain",
+  "title": "KS-1831 (High): a document's signature is not really checked today. What should count as a valid signature?",
+  "bluf": "Not urgent tonight and no build waits on it: the seat working KS-1831 builds only the refusal to sign a revoked document. Everything below is what two seats read in the code (the second at last night's develop); I have not read these lines myself and nothing was run. Today the signing step accepts a signature without checking it against a wallet. The thing being signed differs by path: the server's own request step offers one message, the issuer screen signs a different one that the server cannot rebuild, and the tests use made-up values. The issuer screen's Sign button cannot succeed today, because it never asks the server for the one-time value the server requires. The checking routine that exists does not tie the signing key to a wallet address, and the address is whatever the caller sends. Accounts can hold a registered wallet; which users have one was not read. One existing test of that routine fails for a valid signature and the cause is not established. Whichever option you pick, the build also makes every path sign the one message the server issues and repairs the Sign button. This card meets your open card on who may sign: under the first option a recipient needs a registered wallet before signing. Prior-rulings check: the 15 matches the tool printed were read; they share only the word what, counts or signature and are other subjects (one is a delegation mail's signature); none rules this.",
+  "default_action": "Unanswered: no signature check is built, signing keeps accepting unchecked signatures as it does today, and KS-1831 stays open.",
+  "options": [
+   {
+    "key": "a",
+    "label": "The signer's registered wallet",
+    "detail": "A signature counts only if it is genuine, over the message the server issued, and made by the wallet registered on the signer's own account. Someone with no registered wallet cannot sign until they register one. Made-up test signatures are refused outside test systems."
+   },
+   {
+    "key": "b",
+    "label": "Any genuine wallet signature",
+    "detail": "A signature counts if it is genuine and over the message the server issued. The wallet is recorded but need not be registered to the signer's account. Made-up test signatures are refused outside test systems."
+   },
+   {
+    "key": "c",
+    "label": "Leave it for now",
+    "detail": "No signature check is built. KS-1831 stays open for it."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-08T02:19:41.357000+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-08-28 09:36",
+   "2026-09-04 09:51",
+   "2026-09-07 18:04",
+   "2026-09-07 18:55",
+   "2026-09-17 08:47",
+   "CARD secuura-ks1102-public-status-what-may-show",
+   "CARD wed-delegation-grant-mail-lost-its-signature-1019",
+   "CARD secuura-1756-misfiled-docs-what-next-1028",
+   "CARD secuura-wednesday-go-counts-as-kams-word-1030",
+   "CARD secuura-ks1861-what-tenant-delete-means-1031",
+   "CARD secuura-ks-1171-8k-unconfigured-chain-counts-as-answered-1106",
+   "CARD secuura-ks2366-what-anchored-means-1126",
+   "CARD secuura-ks1991-dry-run-counts-apply-or-not-1130",
+   "CARD secuura-ks1688-recipient-version-what-it-may-change-1130",
+   "CARD secuura-demo-pk-what-a-deploy-would-change-1207"
   ]
  }
 ]
