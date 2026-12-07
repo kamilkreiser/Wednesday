@@ -4,17 +4,17 @@ AFTER-BLIND FILE for the QA-PAIR-RESTART check. DRAFT. Do NOT read before your B
 
 Drafted for Friday on 2026-12-07 while the build seat was at work. Its branch was NOT on origin at drafting (`git ls-remote origin pair-restart main` printed main only, twice); the drafter read the LOCAL branch `pair-restart`, first at `992b574a16a2c079074fb6250b3dcd0f0632f56e`, then at `7d5bd12` (three commits on BASE: `a6a9f0d`, `992b574`, `7d5bd12`; `7d5bd12` changes one line each of `docs/DAEMON.md` and `BACKLOG.md`, so no line number moved), and the lane STATUS as it stood (51 lines, through its `## ADDENDUM-1` section). Every line number below is at `7d5bd12` unless marked BASE; re-read each at `<HEAD>`, where lines may have moved. READ = read by `git show`/`git grep`/`git diff` (read verbs only); REASONED = not run, not traced to the end. Nothing was built or run by the drafter. None of this is a finding until your runs show it.
 
-## 1. The Q-A sites (the open owner question)
-Q-A: whether a damaged or unreadable `dead-codes.json` refuses the start. The lane builds "refuse the start" and was ordered (lane brief D8) to mark every site with `Q-A` and list every site file:line in its STATUS. The sites D8 names, with what the drafter found marked (`git grep -n -i 'Q-A' 992b574`):
+## 1. The Q-A sites (the owner question, now ruled)
+Q-A: whether a damaged or unreadable `dead-codes.json` refuses the start. The lane built "refuse the start" and was ordered (lane brief D8) to mark every site with `Q-A` and list every site file:line in its STATUS. During the round the owner ruled it: `<bd>/2026-12-07_coagent_PAIR-RESTART_ADDENDUM-1_question-A-ruled.md` ("a — Refuse to start and name the file"; marks STAY this round; STATUS lists every site; provisional wording corrected; the owner's line must name `dead-codes.json`). The lane's STATUS (`## ADDENDUM-1`, line 46) lists 13 sites. The sites D8 names, with what the drafter found marked (`git grep -n -i 'Q-A'`):
 1. D5's error path: `engine.rs:464` `// Q-A` on the `load_dead_codes(...)?` at `:462-468`. READ.
 2. gate.rs's three shapes: `store.rs:468` (enum doc), `:482` (Display), `:519`, `:521` (decode), `:633` (load). READ.
 3. Rows 6 and 7 and their tests: `pc_code.rs:1474` (doc of `pc_dead_code_file_refuses_the_start`). READ.
-4. Row 8's restart (a folder left at the name refuses the start): `pc_code.rs:1405-1411`, assertion text "row 6: the folder refuses the start". **No `Q-A` mark found there.** READ.
+4. Row 8's restart (a folder left at the name refuses the start): `pc_code.rs:1405-1411`, assertion text "row 6: the folder refuses the start". **No `Q-A` mark there, and not among the 13 sites the STATUS lists.** That assertion checks the exit code only (`Some(1)`), not stderr; the STATUS (line 48) says the file-naming line is "asserted in `pc_dead_code_file_refuses_the_start` and the row 8 test". The second half is not so by the drafter's reading. READ. Test both: the stderr text of that refused start, by your run.
 5. DAEMON.md: §2 row `:70`; fail-closed bullet `:81`; downgrade sentence `:87-88`. READ.
 6. `store.rs` module doc (BASE `:6-7`): `:7`; also `:47` (`DEAD_CODES_FILE` doc). READ.
 7. BACKLOG's closing entry: `BACKLOG.md:2137`, "[Q-A: built as refuse-start; the owner's answer is awaited]". READ.
-8. The lane STATUS list of sites: **absent** from the STATUS as read (lines 1-43). READ.
-For each site: confirm the mark at `<HEAD>`, and that it behaves as refuse-the-start in your run (exit 1, the file named on stderr, the file left byte-for-byte). A site unmarked or missing from STATUS: Minor against the lane.
+8. The lane STATUS list: line 46, 13 sites (engine.rs:464; store.rs:7, :47, :468, :482, :519, :521, :633; pc_code.rs:1474; DAEMON.md:70, :81, :88; BACKLOG.md:2137). READ. ADDENDUM-1's wording fix landed in `7d5bd12` (DAEMON.md:81, BACKLOG.md:2137 now name the owner's ruling). READ.
+For each site: confirm the mark at `<HEAD>`, and that it behaves as refuse-the-start in your run (exit 1, `dead-codes.json` named on stderr, the file left byte-for-byte). A site unmarked or missing from STATUS: Minor against the lane. Also: no sentence at `<HEAD>` still calls the behaviour provisional or awaited.
 
 ## 2. The two earlier reads of the lane brief, as things to attack
 The lane brief went through two reads before launch (`<bd>/2026-12-07_coagent_PAIR-RESTART_second-reader_findings.md`, `<bd>/2026-12-07_coagent_PAIR-RESTART_brief_second-read_findings.md`). The parts that bear on correctness:
@@ -38,14 +38,15 @@ Must prove, by a run at `<HEAD>`: row 14's test green; the PC's stderr after the
 - R-5 (READ) `decode_dead_codes` refuses a duplicate even when one copy has ended (`store.rs:499-510` runs on every row before the filter). At a start with wall clock 0 every entry with `until > 0` is live for at most 600 s (`store.rs` unit test `:1098-1102`): asymmetric with the write, which fails at clock 0. Safe side.
 - R-6 (READ) Row 8's test asserts the failed write LEFT its temp file (`pc_code.rs:1413-1419`, `write_atomic` leaves it, doc at `datadir.rs` BASE `:351-354`). Repeated failed writes leave one temp each, 0600, nameplates only. Note at most.
 - R-7 (READ) The `store.rs` unit test `:1183-1236` writes under `CARGO_MANIFEST_DIR/../../../tools/tmp/m1-daemon/dc-<pid>` (`:1190`), the same pattern as BASE `store.rs:678`. From the lane's worktree that is `<proj>/worktrees/tools/tmp/m1-daemon/`, which exists with entries dated November; no `dc-` entry left there at drafting (`ls`, count 0). Not a lane fault (pattern at BASE); the order's write list missed it.
-- R-8 (READ) The lane STATUS's clock labels do not match the clock. STATUS says `## 17:55`, `## 18:15 — … Commit a6a9f0d`, `## 18:35 — Commit 992b574`; `git log` gives `a6a9f0d` at 17:27:24 and `992b574` at 17:29:54 (+1100); the drafter's `date` read 17:32:16 while the STATUS file's mtime was 17:30. The lane's build folders `/private/tmp/prr-*` have mtimes 17:25:47 to 17:30:01; three mutant folders 17:27:35, 17:27:50, 17:28:13. REASONED: if those mutants ran at once in ONE worktree ("reverted with `git checkout -- crates`"), a mutant's build may have compiled another edit or the clean tree. Treat every lane mutant and red claim as unproven; yours decide.
+- R-8 (READ) The lane STATUS's clock labels do not match the clock. STATUS says `## 17:55`, `## 18:15 — … Commit a6a9f0d`, `## 18:35 — Commit 992b574`, ADDENDUM-1 "received 18:40", "ANSWERED 18:50"; `git log` gives `a6a9f0d` at 17:27:24, `992b574` at 17:29:54, `7d5bd12` at 17:37:52 (+1100); the ADDENDUM-1 file's mtime is 17:37:06; the drafter's `date` read 17:32:16 while the STATUS file's mtime was 17:30, and 17:40:36 after the STATUS had its ADDENDUM-1 lines. The lane's build folders `/private/tmp/prr-*` have mtimes 17:25:47 to 17:30:01; three mutant folders 17:27:35, 17:27:50, 17:28:13. REASONED: if those mutants ran at once in ONE worktree ("reverted with `git checkout -- crates`"), a mutant's build may have compiled another edit or the clean tree. Treat every lane mutant and red claim as unproven; yours decide.
 
 ## 5. Faults the drafter found in the lane brief R2 (late read)
 - L-1 (line 46) Row 8's red-first: the order lists the status-WHY assertion and the no-frame assertion together and says "at BASE it gets the PC's abort frame … so this is red there", without ordering the frame assertion first or a mutant for it. Result: R-1/§2 X1 above.
 - L-2 (line 63) "Outside the repo you write ONLY …" names `<coagent>/tools/tmp/m1-daemon` but not `<coagent>/worktrees/tools/tmp/m1-daemon`, where the unit-test pattern lands from a worktree (R-7).
 - L-3 (lines 34, 53) Row 8 and the Words bullet promise "after a restart with the fault gone, runs"; R-2 shows a later successful write in the same life puts the code on record.
 - L-4 (line 46) Row 14 orders `refused(&j, "invite_refused", CODE_REFUSED)` after a restart without naming which failure produces CODE_REFUSED (§3).
-- L-5 (line 12, 66) The order asks for the whole suite twice and the STATUS to carry times; it does not require times from `date`. R-8.
+- L-5 (lines 1, 66) The order asks for STATUS every 20 minutes and the whole suite twice; it does not require the times to come from `date`. R-8.
+- L-6 (ADDENDUM-1 lines 7 and 12) Item 2 keeps the `Q-A` marks in committed code and documents; line 12 says "Name no card or question id in anything you commit". `Q-A` is a question id. The lane followed item 2.
 Grade none of these against the lane; record under "against the coordinator".
 
 ## FOR FRIDAY TO RULE (substance; numbered)
@@ -53,6 +54,7 @@ Grade none of these against the lane; record under "against the coordinator".
 2. §3: row 14 failing, or green only because nothing listens: drafter: failing = A-1; green with "nothing listens" = Minor on the Words, not on the code.
 3. R-2: DAEMON.md `:321` wider than the code: drafter: Minor (owner-visible sentence, safe side).
 4. R-8: STATUS times not from a clock: drafter: Minor against the lane (process), no effect on the verdict if your runs re-prove everything.
-5. §1 site 4 unmarked: drafter: Minor.
+5. §1 site 4 unmarked and unlisted: drafter: Minor. The STATUS claim that the row 8 test asserts the file-naming line: if your reading agrees, A-8 does NOT apply (it is a reading claim, not a RAN claim): Minor.
+6. L-6, the `Q-A` marks in committed files: drafter: not graded against the lane (it followed ADDENDUM-1 item 2); recorded under "against the coordinator".
 
 ## RULED BY THE COORDINATOR ON SUBSTANCE
