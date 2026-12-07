@@ -1,0 +1,33 @@
+90d98253 | NOT RUN on Azure (`T precheck` reads the VM). Against vm2758.py's own fake of X325's after state: `vm2758.py dryrun fire` -> `PRECHECK: PASS` x1 (<d>/dry-fire.log: grep -c -F 'PRECHECK: PASS' printed 1); `DRYRUN fire: PASS (53 of 53 steps as wanted; NEVER RUN ON AZURE)`
+4d8350fc | python3 -I -B <d>/compare.py inputs f25abc4c2a6804722478b870312e1abab119fc0d afe5ebfa6e716837b324f40d85d1602e7dea7b38 (GitHub GET) -> COMPARE files 4 behind 0 (control: every file name read); INPUTS: 0 changed, 0 setting lines, 0 no-patch
+5883c9f5 | <d>/compare.py files f25abc4c... afe5ebfa... -> 4 FILE lines (src/Datasec.Suite.Panel/Hub/PhoneSignInPage.cs, src/Datasec.Suite.Panel/Hub/README.md, src/Datasec.Suite.Server/README.md, tests/Datasec.Suite.Panel.Hub.Tests/PhoneSignInPageTests.cs): none under packaging/ or deploy/
+5fcd6222 | python3 -I -B <d>/compare.py raw afe5ebfa... src/Datasec.Suite.Panel/Hub/PhoneSignInPage.cs > <d>/PhoneSignInPage.afe5ebfa.cs; sed -n 65p of it -> the QrHosts line (see the next claim); /usr/bin/grep -c -F login.microsoft.com -> 1
+8f72aa92 | a placeholder, no claim; `compare.py main` printed `MAIN afe5ebfa6e716837b324f40d85d1602e7dea7b38` (19:3x AEDT 2026-12-07)
+67aedadf | sed -n 65p <d>/PhoneSignInPage.afe5ebfa.cs -> `    internal static readonly string[] QrHosts = ["microsoft.com", "www.microsoft.com", "login.microsoftonline.com", "login.microsoftonline.us", "microsoft.us", "login.microsoft.com"];` (the line ends with the quoted text)
+b1eaf673 | same sed -n 65p line holds "microsoft.us" (the host before the added one)
+f29bb42b | same sed -n 65p line holds "login.microsoft.com"; the compare patch of PhoneSignInPage.cs shows exactly that host appended to the same array (+1 -1)
+1ac65c41 | RELAYED, NOT RUN (no az): X325 STATUS UPD/THE WAY BACK name /var/lib/datasec-suite/backups/x325/boot.env; /usr/bin/grep -c -F backups/x325 over X325's STATUS -> 4
+6762fb02 | dryrun fire against the fake az: `PAGE post:/panel/entry http 400 | type text/html; charset=utf-8 | size 123 | text yes | rc 0` x2 (before, after; <d>/dry-fire.log); RELAYED on the real server: X325 STATUS PAGES `post:/panel/entry http 400` (before and after); NEVER RUN on Azure as vm2758.py
+c901e074 | dryrun fire against the fake az: `PAGE post:/panel/entry/phone http 400 | type text/html; charset=utf-8 | size 123 | text yes | rc 0` x2 (<d>/dry-fire.log); RELAYED X325 STATUS PAGES: 404 before f25abc4c, 400 after; NEVER RUN on Azure as vm2758.py
+7adf76f2 | python3 -I -B <d>/seat-tools/dllprobe.py '<OXPd_2>/.tools/b2748a-x325/clone/out/linux/Datasec.Suite.Panel.dll' (X325's f25abc4c build, read-only) -> `login.microsoft.com          utf16 0 | utf8 0`
+5c22380d | same run -> last line `DLLPROBE: QR HOST NO`, rc 1; `dllprobe.py --selftest` -> SELFTEST: 5 of 5 PASS (the YES case, the missing host, the doubled host, utf-8 only, empty). The new build's YES is PREDICTED, NEVER RUN
+ada2425a | /usr/bin/grep -c -i -F X331 over history.md, BACKLOG.md, CLARIFICATIONS.md -> 0 0 0; control OXPd 193 740 487; ls <B> | grep -c -E 'X331|X332' -> 0
+1ce40fe0 | /usr/bin/grep -c -i -F afe5ebfa6e71 over the same three -> 0 0 0 (<sha12> is a placeholder for afe5ebfa6e71)
+6f0145ba | NOT RUN by the drafter (no clone made); the same form ran rc 0 for X325 (RELAYED X325 STATUS THE IMAGE); GitHub compare f25abc4c...afe5ebfa printed `STATUS ahead ahead 1 behind 0`
+c89768c9 | vm2758.py --selftest cell `bootcheck NOT YET (exit 2) with no `boot: ok done` and no `failed`` -> PASS (<d>/seat-tools-selftest-2.log); `SELFTEST: 336 of 336 PASS`
+e4442885 | same cell -> PASS; X325's first read printed BOOT: NOT YET (exit 2) (RELAYED X325 STATUS BOOT)
+c6570a38 | python3 -I -c re.fullmatch(r'[a-z0-9][a-z0-9-]{0,40}', 'j1-2') -> True (the tool's label rule); X325 ran j1-2 (RELAYED)
+41c37b41 | same rule with 'j1-3' -> True
+efab311b | NOT RUN by the drafter (a wait, no output to match); X325 ran it (RELAYED, 18:12 to 18:15)
+c7dd1e62 | /usr/bin/pgrep -fl 'Caskroom/azure-cli' at drafting (19:4x AEDT) -> printed nothing, rc 1
+88f9a529 | dryrun refuse (<d>/dry-refuse.log): /usr/bin/grep -c -F 'BOOT: FAILED' -> 1 (its cell)
+0b332afb | dryrun fire (<d>/dry-fire.log): /usr/bin/grep -c -F 'BOOT: DONE' -> 1
+0871ad9e | vm2758.py --selftest: /usr/bin/grep -c -i 'svccheck FAIL' <d>/seat-tools-selftest-2.log -> 5 cells, all PASS (a FAIL is the judge's own line)
+3ec4313e | NOT RUN by the drafter (a wait, no output to match)
+b45e80d6 | ls '<OXPd_2>/1_Project_Definition/Briefs' | /usr/bin/grep -c -E 'X331|X332' -> 0 (no file of this seat yet; a glob, no claim)
+c64286fa | ls -d '<OXPd_2>/.tools/b2758a-x331' -> No such file or directory (absent at drafting, 19:3x AEDT)
+c7ad3351 | tail -n 1 of X325's STATUS -> begins `READY B2748A-X325: server datasec-suite-server:f25abc4c2a68 | settings kept ...`
+6d795535 | same last line: /usr/bin/grep -c -F f25abc4c2a68 -> 1
+455e5593 | /usr/bin/pgrep -fl 'Caskroom/azure-cli' at drafting -> nothing, rc 1
+57a0cc92 | /usr/bin/pgrep -fl azbridge at drafting -> nothing, rc 1
+a39abe34 | /usr/bin/pgrep -fl zsh at drafting -> lines, rc 0 (the control)
