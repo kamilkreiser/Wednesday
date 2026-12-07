@@ -81,14 +81,14 @@ No message to any human. Never skip a failure. Never delete (MOVE to quarantine)
 - Q-B4: push when green, if nothing else blocks.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S3) PANES AND SLOT (OXPd panes allowed beside you, and which heavy slot is yours): ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA: ____
-- (S7) HARD-STOP (latest start, push-by, READY-by, hard stop): ____
+- (S1) STAMP: Tuesday s474 at 00:28 (Tue 2026-12-08), kit read whole by the Read tool. CORRECTIONS (wording, not new behaviour): (C1) Step 0's branch check is `gh api -X GET 'repos/datasecau/OXPd_2/git/matching-refs/heads/b2772b'` (the `git/` segment was missing; without it both the check and its control answer 404). Control: `git/matching-refs/heads/b27`. (C2) Main moved past 3db58c93 by PRs 227, 228 and 229 (ahead 3, behind 0, 29 files). NONE of the 4 owned paths moved (control: PanelRoutes.cs is in the moved list, 1). No Sessions file moved, so every TokenBroker.cs, ITokenBroker.cs and TS line number in THE CODE stands at S2 unchanged. (C3) The fixed numbers in Steps 2, 6 and 8 (5552, 1148, 1150, run 47803146391) are of 3db58c93 and are SUPERSEDED. Re-derive BASE's total and rules by GET from S2's push run; rules = that + 2. (C4) Who-decided grep: 0 hits (control 'tuesday' 10). The commit message holds no B-number, seat id or seat name (0 hits). (C5) Outside the tested frame, named: a default(SessionHandle), and a handle of a session ended by Sweep. Both must answer false in the one shape. An empty, whitespace or null serial throws InvalidArgument, per the :125 rule. If THE DESIGN's FindLocked does not give that, STOP and ask; do not invent a rule.
+- (S2) BASE: main 7ff83baca69a93b032b0b1769daa669a76bf9b21 (PR 229), one parent, read by gh api GET at the stamp; push checks 7 of 7 success (main_checks_wait MAIN GREEN, its line 00:26:51), ci push run 47828944636. 0 open pull requests is NOT re-measured by Tuesday: the seat reads it in Step 0.
+- (S3) PANES AND SLOT (OXPd panes allowed beside you, and which heavy slot is yours): Beside you: seat X336 (Datasec/OXPd2-X336, kit B2772A, pane %1809, launched 00:27:32, heavy slot 1; 0 shared files with you by program). Yours is heavy slot 2. Also allowed: drafter or records seats with no build, and seat X332 (kit B2758B, the M577 phone sign-in hour Tue 08 Dec about 09:30 to 11:30, NO repository write). Any other OXPd2 pane: STOP.
+- (S4) Q-ANSWERS: Tuesday's rulings (s474, inside commissioned work; Kam has not ruled on these): Q-B1 = a (a new interface on the broker; (b) would edit X336's two sign-in files while X336 is live). Q-B2 = a. Q-B3 = a. Q-B4 = a.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (newest Opus in models_latest.json, read at the stamp), routing row C3, gauge 7d 77% at the stamp; WED_USAGE_STOP=100.
+- (S6) TOOLS-SHA: sha256 of <src> at the stamp (first 16 hex; compare by prefix; 7 files): clone.py 6dc8394528ea9f94, commit-message-x337.txt 675b0553c43421b8, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, mutants_c3.py 08e43be70cb1e3e8, owned_x337.txt 0804e7fddb6d22cb, words.py 1863886bb7e2a421.
+- (S7) HARD-STOP (latest start, push-by, READY-by, hard stop): latest start 02:30, push-by 06:30, READY-by 07:30, hard stop 08:30 (Tue 08 Dec). Past the hard stop: HANDOVER, never a half step.
 
 **Launch (Tuesday), after the Stamp and when a heavy slot is free:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X337 "WED_USAGE_STOP=100 CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2772B_SEAT-X337_oxpd2-upsd-a-session-subject-read.md'"`. Your commission is THIS file (read-only).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
