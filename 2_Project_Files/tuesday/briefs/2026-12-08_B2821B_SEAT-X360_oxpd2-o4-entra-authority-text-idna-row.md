@@ -41,14 +41,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 the rows pin ACCEPTED: (a) yes; (b) refuse such hosts (a product change, not this kit). Q2 the trailing-dot Unicode row joins E19: (a) yes.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s487, date read 21:52:30 AEDT 2026-12-08. Read whole by the Read tool, all 55 lines. Who decided: "the gate read that as acceptable" is RELAYED from gate finding F5 (BACKLOG 402), not the product owner; Q1, Q2 are Tuesday's. Cited lines re-read by Tuesday at 36cfa7e3 by GET: DeviceCodeOptions.cs 17 (address checks only) and 26; EntraOptions.cs 24-25 (the rule text), 45 (`authorityHost.IdnHost.ToLowerInvariant()`, the mutant OLD text, once), 63 KnownAuthorityHosts; EntraTests.cs 581 `[InlineData("idn")]`, 598 the idn arm, 633 end of E24; E24_ 1, E25_ 0; BACKLOG 3165 (401), 3172 (402). Security frame: the rows PIN today's behaviour (tests only; no host check changes); a red on a hosted leg is a STOP, as written.
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (PR 244 landed 21:41; none of this kit's files changed). Hosted at 36cfa7e3, MEASURED by Tuesday (hosted3.py PASS): total 5858, rules 1169. So Step 6's --total is 5861 and --rules is Step 4's count (predicted 1169). Tuesday holds main still until seat X366 pushes.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905 and Datasec/OXPd2-X359 %1908 live (disjoint); Datasec/OXPd2-X361 allowed beside. Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a (Tuesday's).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62  clone.py; 8bc7cffb18af9d7990166c692ecf6547fa252509083a53a5931626658f8e27e6  commit-message-x360.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28  heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce  hosted3.py; 60a2d299f17be25da2f16f3d734963f26238c756a1a17ad4b48678ade0ea2321  idn_probe.csproj; b4d0d4c9564a3ca0299f507d4e5a0878723958fb2f853c466e8d7716427ddfd8  idn_probe_Program.cs; 1b383ba0615b80cb7a36c2bdc8555710f16a84cce0a36ce5930d15a4e7c2268f  idn_probe_out.txt; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27  mutants_c3.py; 71eb5469104a8223bf7d9e6b36dff0512b51558fe1d1de8b7e37aca1177e845c  owned_x360.txt; 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea  words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (about 21:58 AEDT 2026-12-08); push by 00:45; READY by 01:15; hard stop 02:00 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X360 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2821B_SEAT-X360_oxpd2-o4-entra-authority-text-idna-row.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s487, by the Read tool, all 55 lines)
