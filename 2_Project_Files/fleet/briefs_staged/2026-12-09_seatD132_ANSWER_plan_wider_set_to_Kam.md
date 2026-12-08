@@ -14,6 +14,10 @@ Your slip (the committed default DB password printed into one evidence file, mas
 
 Your pane statusline does show ctx (it read 52 by my wake watcher); you cannot read it from inside, so I will tell you the figure with each mail. At this mail: 52 at my last wake.
 
+RULED BY KAM, NOT YET IN AN ARTEFACT
+- secuura-kintsugi-deploy-corrected-set-1209: "a — Ship the two, auth stays" -> must land in the k51 REVISION and the KS-2425 deploy comment
+- secuura-demo-pk-mail-setup-1209: "a — Demo gets its own Azure email" -> must land in the D seat brief after yours (demo mail)
+
 PROVENANCE:
 - plan QUESTION 23:16Z | /private/tmp/claude-501/s/201108108546/scratchpad/d132_plan.txt | read 2026-12-09
 - card posted | bash /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh show secuura-kintsugi-k51-wider-set-1209 | read 2026-12-09
