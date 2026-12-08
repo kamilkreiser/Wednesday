@@ -43,14 +43,14 @@ A Stamp slot unfilled or the last line not `READ-WHOLE-BY-TUESDAY: DONE` | a `<s
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 the `Yes`-arm write that throws (`PK:269`, button `Written`): (a) named in the last sentence as written (its "both prove it" stands: the device took the new key); (b) left out, K6 naming only the register's `Unknown` and throw. | Q3 the old slot of a rotation in the NotWritten ends: (a) not named (the verb's line does not name it either); (b) a clause that the current slot's key still proves the device (needs a read of the proof code first: a STOP question).
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s500, 07:00 AEDT 2026-12-09 (stamp_brief.py clock). 16-item checklist: kit read whole with the Read tool (57 lines); who-decided grep 0 hits (control Tuesday|squash: 7); every WHY line re-printed by GET at 73d3dd68: RM:117-118 (K5 end and K6 as quoted), EV:174-176 (both owed texts as quoted), PK:249, 254, 269, 273, 282, 294 as quoted; PK:273-296 read whole (282 = the Delete throws when there was no record, 294 = the Put back throws) and PK:328-329 (UnknownEnd = StoppedUnknown, record Set or TwoSlots); RM 170 lines, ASCII. Rule 1's line checked against Step 4's bans: K5: 0, K7: 0, K6: 1, 'no key can match' 1, 'both prove it' 1, non-ASCII 0. Main moved 9514b96a -> 73d3dd68 since drafting (PR 265: PanelPhoneSignInCellTests.cs only; RM, EV, PK untouched). PARTITION correction: X384 and X385 are LANDED (PRs 265 and 264), not live; no OXPd build seat is live at the stamp. Project CLAUDE.md:7 (newest Opus) and :82 (squash, pinned) read. Drafter's checks never run on a real output (line 1 stands).
+- (S2) BASE (and hosted total and rules count if main moved): 73d3dd685593605c8370d8a3d187f9ab0d011259 (main by GET). Hosted MEASURED by Tuesday from its push-run job logs: linux 147760684687 and windows 147760683987 `total: 5936` (x2 each), rules 147760684698 `RULES: clean (1172 files)`, `Ran 162 tests`. So Step 5: `--total 5936 --rules 1172` (no test or file added). The WHY's '9514b96a' and '5932' are the drafting base, superseded here.
+- (S3) PANES AND SLOT: Pane Datasec/OXPd2-X387 only. No other OXPd seat is live at the stamp. Seats of kits B2867A (X386), B2867C (X388) and B2867D (X389) may launch beside you later: their owned paths exclude RM (the drafter's partition2867.py; Tuesday re-checks at each of their stamps), so a landing of theirs is MOVED-MAIN with RM unchanged, not a STOP. No heavy slot: you build nothing.
+- (S4) Q-ANSWERS: Q1 (a) Opus by the project's rule (CLAUDE.md:7 read). Q2 (a) the Yes-arm write that throws stays named in the last sentence, its 'both prove it' stands. Q3 (a) the old slot is not named. All three are the drafter's defaults, approved by Tuesday; nothing here is Kam's.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json read at s500 boot; project CLAUDE.md:7 wins over routing row C2). Gate G2 (docs), round 1 of 2.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62, heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28, hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce, words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 at the stamp; equal to X384's stamped S6).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by launch + 60 min; READY by launch + 90 min; stop safely at about 75% context with the HANDOVER line (Step 6).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X387 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2867B_SEAT-X387_oxpd2-onboarding-readme-k6-notwritten-ends.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
