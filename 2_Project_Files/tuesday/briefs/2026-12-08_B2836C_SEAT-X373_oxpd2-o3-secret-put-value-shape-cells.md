@@ -46,14 +46,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 a folder or link row: (a) no (not in the owed words; a link needs a privilege on the Windows leg); (b) yes. Q2 OV11's run: (a) OV02's; (b) OV04's dry run. Q3 a non-ASCII-only mutant: (a) none (mDel moves the top bound); (b) the seat proposes one.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-08 23:10:31 +1100, Tuesday s490. WHY re-printed at 36cfa7e3 by GET: V:20-21 the summary (from 'Each verb prints' to 'echoes an input.'), V:61 MaxValueBytes 1024, the length check (file.Length is 0 or > MaxValueBytes) and the bytes check (bytes.Length ... || !IsValueShape) both answer 'value shape', V:253-254 case "2005" -> Version200508, V:371 the byte rule; VT OV08 rows callbackname..space; Version200508 on 0 lines of VT; OV02-style 2005 runs at VT:90, :105, :119, :136. Mutant paths traced by Tuesday from those lines (PREDICTED, not run): mBoundUp lets over1024 through both checks (OV08 red); mBoundDown refuses OV10's 1024 bytes (OV10 red); mDel lets del through (OV08); mTab lets tab, and also the existing linefeed and space rows, through (OV08, one cell); m2005 makes OV11's port Version200408 (OV11). ONE CORRECTION, it WINS over the body: Step 1's PRIOR WORK check is `git grep -n -E '\bOV1[01]_|over1024' -- tests/Datasec.Suite.Server.Tests/Oxpd1OnboardAgentVerbTests.cs` prints nothing (control `\bOV09_` prints line 297), NOT the `Task OV1[01]_` form (a void cell of that name would hide from it; measured at the stamp by GET: 0, control 1).
+- (S2) BASE (and hosted total and rules count if main moved): 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (ls-remote 23:07:17; not moved); hosted total 5858, rules 1169 (drafter's PASS, push run 48042218740); this kit adds no tracked file, so Step 5's rules count = S2's count is right.
+- (S3) PANES AND SLOT: Live OXPd2 panes at the stamp: X366 %1905, X360 %1911, X367 %1917, X368 %1920, X369 %1923, X370 %1926, X371 %1941, X372 (launching); this wave adds X373 and X374. Those and your own are allowed; any other OXPd2 pane is a STOP question. Heavy work only through heavy.py's one OXPd slot: a wait is not a refuse (X367, X368 and X372 share the Server test project).
+- (S4) Q-ANSWERS: Q1 (a) no folder or link row. Q2 (a) OV02's run. Q3 (a) no non-ASCII-only mutant.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 'opus', checked 23:05:01), level opus; row C3 model-routing.md:93 and OXPd_2/CLAUDE.md:7 (read at the stamp).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 04:30 AEDT 2026-12-09; READY by 06:00; stop at Step 8's 75% context with the HANDOVER.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X373 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2836C_SEAT-X373_oxpd2-o3-secret-put-value-shape-cells.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

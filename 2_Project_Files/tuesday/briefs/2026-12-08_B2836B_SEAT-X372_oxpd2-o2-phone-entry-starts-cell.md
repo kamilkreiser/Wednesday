@@ -41,14 +41,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 wrong-key count: (a) `StartsPerCaller + 1` (one past the bound, as SO21's 7); (b) `StartsPerCaller`. Q2 a malformed key row too: (a) no (SO22 covers the store read; this is the bound); (b) yes. Q3 mutant compile fails on `held!` or `Starts`: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-08 23:09:39 +1100, Tuesday s490. WHY re-printed at 36cfa7e3 by GET: PanelPhoneSignIn.cs:456 ProvesDevice, :476-481 StartAsync's TryTake on 'device:'+Serial; test file C12 :428 (loop of StartsPerCaller Form(0), cookie null), C13 :464, wrong-panelkey row :471, C19_ :621. Path traced for a wrong key: device held -> ProvesDevice not Proven -> 400 SignInAgain, no StartAsync. TWO CORRECTIONS, they WIN over the body. (1) PRIOR WORK: the check is `git grep -n -E '\bC20_' -- tests/Datasec.Suite.Server.Tests/PanelPhoneSignInCellTests.cs` prints nothing (control `\bC19_` prints line 621), NOT the `Task C20_` form (a void cell of that name would hide from it; measured at the stamp by GET: 0, control 1). Another class's C20_ is not a conflict. (2) Step 3's expected red is NOT C20 alone: under mSpendBeforeProof every proven entry also takes one start BEFORE the proof, so each right-key post spends two; every cell that posts StartsPerCaller proven entries for one device in a window goes red too (PREDICTED by Tuesday, not run: C12 :428-456, and the cells holding the StartsPerCaller loops at :320, :654, :676-690). Before the run, name every such cell by `grep -n -i StartsPerCaller` on the file and put them ALL in the row's expected set with C20; MATCH on that set. A red outside the start-bound cells, or C20 green, is a STOP question. SO21 stays green (the other entry).
+- (S2) BASE (and hosted total and rules count if main moved): 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (ls-remote 23:07:17; not moved); hosted total 5858, rules 1169 (drafter's PASS, push run 48042218740); this kit adds no tracked file, so Step 4's rules count = S2's count is right.
+- (S3) PANES AND SLOT: Live OXPd2 panes at the stamp: X366 %1905, X360 %1911, X367 %1917, X368 %1920, X369 %1923, X370 %1926, X371 %1941; this wave adds X372-X374. Those and your own are allowed; any other OXPd2 pane is a STOP question. Heavy work only through heavy.py's one OXPd slot: a wait is not a refuse (X367, X368 and X373 share the Server test project).
+- (S4) Q-ANSWERS: Q1 (a) StartsPerCaller + 1. Q2 (a) no malformed row. Q3 (a) a compile error is a STOP question.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 'opus', checked 23:05:01), level opus; row C3 model-routing.md:93 and OXPd_2/CLAUDE.md:7 (read at the stamp).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 04:00 AEDT 2026-12-09; READY by 05:30; stop at Step 7's 75% context with the HANDOVER.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X372 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2836B_SEAT-X372_oxpd2-o2-phone-entry-starts-cell.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

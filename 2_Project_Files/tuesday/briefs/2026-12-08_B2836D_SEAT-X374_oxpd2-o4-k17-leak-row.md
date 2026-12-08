@@ -43,14 +43,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by the commission. Q2 also re-run kit B2791's `mChildCopy` on the new row: (a) no (its text is not in the tree; the gate already read it); (b) yes, from B2791's kit text. Q3 the child name: (a) `pin` (no stem, not `id`); (b) another name the seat shows holds no stem.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-08 23:11:10 +1100, Tuesday s490. WHY re-printed at 36cfa7e3 by GET: Oxpd1Soap.cs:387-390 (a deny-listed element becomes one XText, with the mark when it HasElements) and :400 (copy.Add(Mask(child, ...))); DenyList.cs:20 TryFindClass(string?, out string?), already used in Oxpd1Soap.cs:382 (so the mutant's call names a reachable member); ClientTests K17 rows :508-516, held :529, the checks :555-:561 in the kit's order. unlisted-child 0 in the file (control "secret-child" 2). Path traced by Tuesday (PREDICTED, not run): the row's networkCredentials is a child of a non-deny-listed element, so it is masked at :400 into one text node with the mark; mChildHoist then adds its pin element as a raw sibling, so :555-:558 hold, :559 holds (no element named id), and :561 is the first to fire; id-child's hoisted id fails :559 first. No correction.
+- (S2) BASE (and hosted total and rules count if main moved): 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (ls-remote 23:07:17; not moved); hosted total 5858, rules 1169 (drafter's PASS, push run 48042218740); this kit adds no tracked file, so Step 4's rules count = S2's count is right.
+- (S3) PANES AND SLOT: Live OXPd2 panes at the stamp: X366 %1905, X360 %1911, X367 %1917, X368 %1920, X369 %1923, X370 %1926, X371 %1941, X372 and X373 (launching in this wave). Those and your own are allowed; any other OXPd2 pane is a STOP question. Heavy work only through heavy.py's one OXPd slot: a wait is not a refuse.
+- (S4) Q-ANSWERS: Q1 (a) Opus, by OXPd_2/CLAUDE.md:7 (read at the stamp). Q2 (a) no mChildCopy re-run. Q3 (a) pin.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 'opus', checked 23:05:01), level opus; the project rule CLAUDE.md:7 wins over row C2's Sonnet.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (last of this wave); push by 05:00 AEDT 2026-12-09; READY by 06:30; stop at Step 7's 75% context with the HANDOVER.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X374 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2836D_SEAT-X374_oxpd2-o4-k17-leak-row.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

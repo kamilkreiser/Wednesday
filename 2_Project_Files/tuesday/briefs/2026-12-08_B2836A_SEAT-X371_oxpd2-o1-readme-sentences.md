@@ -48,14 +48,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by the commission. Q2 416 also adds a routes-table row near `SR:69`: (a) no, one bullet only; (b) yes.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-08 23:08:25 +1100, Tuesday s490. Checklist run: every WHY line re-printed at 36cfa7e3 by GET (SR:468, 270-272, 291, 461/472, 680, 684, 709-710, 719, 724; OR:116 K4, OR:118 K6; ScanRoutes.cs:164-165, 176; SecretStorePanelKeyStore.cs:69; PanelSignIn.cs:298; Oxpd1EnrolPanelKeyVerb.cs:79, 85): all hold. hand-placed 0 in SR and OR (control hand 70 and 2); ScanOptionRoutes|PanelJobDraft|PanelDeviceOptions 0 in SR (control ScanResultRoutes 2). R6's frozen sentence, the subject and a body line through words.py: clean (control FIRED 13 of 13). The kit adds no tracked file (both paths M), so Step 4's rules count = S2's count is right. Who-decided: only CLAUDE.md:7, printed by Tuesday at the stamp.
+- (S2) BASE (and hosted total and rules count if main moved): 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (ls-remote 23:07:17; not moved since the drafter); hosted total 5858, rules 1169 (drafter's PASS, push run 48042218740).
+- (S3) PANES AND SLOT: Live OXPd2 panes at the stamp: X366 %1905, X360 %1911, X367 %1917, X368 %1920, X369 %1923, X370 %1926; this wave adds X371-X374 (kits B2836A-D). Those and your own are allowed; any other OXPd2 pane is a STOP question. Heavy work only through heavy.py's one OXPd slot: a wait is not a refuse.
+- (S4) Q-ANSWERS: Q1 (a) Opus, by OXPd_2/CLAUDE.md:7 (the product owner's word, C-56), read by Tuesday at the stamp. Q2 (a) one bullet only, no routes-table row.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 'opus', checked 23:05:01), level opus; the project rule CLAUDE.md:7 wins over row C2's Sonnet.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 03:30 AEDT 2026-12-09; READY by 05:00; stop at Step 7's 75% context with the HANDOVER.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X371 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2836A_SEAT-X371_oxpd2-o1-readme-sentences.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
