@@ -1,0 +1,22 @@
+ADDENDUM-6 drafter notes for Friday (draft: launch_a6_DRAFT.md beside this file).
+
+READ whole: ADDENDUM-5 order; gate_LAUNCH_3_verdict.md. STATUS_LAUNCH.md last 170 lines (`tail -n 170`), plus `grep -i -o 'STOP Q…'` (last used Q6).
+READ at H5 = 2f27833 (all `git -C '<repo>' show 2f27833…:<path>`, `cat -n | sed -n`): launch/mod.rs 1-40, 100-184, 386-520, 692-783; words.rs whole; plan.rs 1-60, 200-215, 300-345; ui/claude.js whole; ui/index.html 68-82, 104-113; service/state.rs 60-95; tests ln_check_states.rs 1-40, 175-310; ln_program_state.rs 1-30, 90-102; ln_mac_start_standin.rs 1-50, 185-200.
+git grep at H5: 'Terminal window was opened|trust|untouched|own settings|settings or sign-in|leaves|never writes|not touch' over launch/, claude.js, tests/, READMEs; 'TRUST_TEXT|trust this folder|not ours|until it is gone'; 'Part::blocked|LOOKED_IN_TEXT'; 'touch|unchanged|sign-in|your settings' over launch/+ui; diff --name-only M2 H5 (30 paths; README.md files NOT lane paths).
+RAN (read-only): sha256 of mod.rs from `pub fn launch_dir_checks(` to EOF = a10822c6…0249, 392 lines; ls-tree blobs of plan.rs 4e045124…, ln_mac_script.rs f1776f4c…; PART C old/new grep controls at H5 (3 lines / exit 1).
+NOT read: the rest of mod.rs (184-386, 520-692 only via grep), plan.rs 60-200 and 215-300, ln_support, the brief and ADDENDUM-1..4, the 1m-token question's source. Compiled/ran nothing.
+
+FINDINGS
+- A1: the ONLY owner-read text about the start is the start answer (mod.rs:732-736 Mac, :767-771 PC) = "A Terminal window was opened for {}. " + words::TRUST_TEXT (words.rs:24). claude.js and index.html hold no start words (claude.js only shows invoke's answer, :46). Putting the sentence in TRUST_TEXT's VALUE leaves spawn_mac/spawn_pc code byte-equal. No test pins TRUST_TEXT or the old sentence (grep: none in tests/); ln_mac_start_standin.rs:41 pins only the prefix. So I order a NEW literal assertion there (red-first).
+- Doc a reader could take as "settings untouched": mod.rs:16 ("nothing in a Claude Code settings or sign-in folder") -> reworded; ln_mac_start_standin.rs:4-5 (seeded ~/.claude unchanged, true for its stand-in) -> clarified. Left as true: plan.rs:16-19 ("uses the owner's default Claude Code sign-in"; plan.rs must stay byte-equal anyway); find_mac.rs:23 (Place 4 "never written": about the program file).
+- A3 is IN: the join is lane code (blocked_lines mod.rs:476-484, `join(" ")`); the line enters via program_part mod.rs:181. Fixed in program_part (append "." unless it ends . ! ?), NOT blocked_lines, because other parts carry lines like "CoAgent looked in:" (words.rs:13) and path lines that must not get a stop. Side effect: the page's Program line also gains the stop. Every lane-made line already ends with "." (format "{r}." at :380, :425, :435, :457), so only main's Line texts change.
+- A5 holds: nothing in the byte-equal set (plan.rs whole, mod.rs launch_dir_checks..EOF incl. plan_part, blocked_lines, write_launch_file, run_opener, spawn, spawn_mac) changes. Only TRUST_TEXT's value changes spawn_mac's returned string.
+- Placeholders: ADDENDUM-5 used `M2`/`H4` defined inline; I used `M2` and `H5` with the two given shas written out, and left `<HH:MM>` for your ls-remote time: please re-read ls-remote before issue.
+- Closed path list (4): launch/words.rs, launch/mod.rs, tests/ln_mac_start_standin.rs, tests/ln_check_states.rs (all under apps/desktop/src-tauri/).
+
+QUESTIONS (each with my recommendation)
+Q1. The sentence says "CoAgent starts your own Claude Code" even when the launch file then refuses (N3-4, carried). Accept, or say "The window starts…"? Rec: accept as drafted; N3-4 is carried and the general sentence is about what a start does.
+Q2. "with your own settings": the file removes CLAUDE_CONFIG_DIR (plan.rs:16-18), so an owner who set it gets ~/.claude, not his chosen folder. Rec: keep the owner's words (still his own settings); optionally add "(its usual settings folder)", one more clause.
+Q3. The verdict's "1m tokens" question is not named in the sentence (only the trust example). Rec: keep one example; "its own questions" covers it.
+Q4. program_part's change also alters the PAGE's Program line (adds a stop). Rec: accept (smallest, consistent with lane lines); else fix in blocked_lines limited to c.program, a slightly larger change.
+Q5. No `#[test]` added; I expect 57/86/0 and NO diff in red-control lines vs suite-a5.log. Rec: keep; a second reader could confirm no ln_* test prints the start answer whole (I did not read every ln_* file).
