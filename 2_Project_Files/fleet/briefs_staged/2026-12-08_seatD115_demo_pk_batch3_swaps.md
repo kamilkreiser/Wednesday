@@ -52,3 +52,4 @@ PROVENANCE:
 - Form | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatD113_demo_pk_batch2_swaps.md | read 2026-12-08
 
 COORDINATOR'S STAMP. Wednesday wrote this brief herself from D 114th's STATUS (read to its swap proposal) and K.out (whole). Unread by Wednesday: REC114 HANDOVER, the box. Model: Opus, routing row C6.
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-08 23:03
