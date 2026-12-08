@@ -1,0 +1,48 @@
+diff --git a/apps/desktop/src-tauri/tests/ln_check_states.rs b/apps/desktop/src-tauri/tests/ln_check_states.rs
+index 3bc4c50..f175c06 100644
+--- a/apps/desktop/src-tauri/tests/ln_check_states.rs
++++ b/apps/desktop/src-tauri/tests/ln_check_states.rs
+@@ -2,7 +2,8 @@
+ //! plus all blocked: `ready` only when all five are OK, each blocked line present, no panic. Then
+ //! the start path itself (`start_with`, which `cmd_start_claude` calls): a not-ready check starts
+ //! nothing (the stand-in opener never runs, no launch folder appears). Red control inside: a
+-//! combiner that ignores the Program part calls the program-blocked row ready.
++//! combiner that ignores the Program part calls the program-blocked row ready. ADDENDUM-6 R4: a
++//! row starts with main's not-ours line (no final full stop) and reads it as its own sentence.
+ #![cfg(unix)]
+ mod ln_support;
+ 
+@@ -16,6 +17,7 @@ use coagent_app::launch::{
+ };
+ use coagent_app::plugin::launch::{NEWER_TEXT, OLDER_TEXT, TOO_OLD_TEXT};
+ use coagent_app::plugin::{Os, Refusal};
++use coagent_app::service::state::Line;
+ use coagent_app::settings::Settings;
+ use ln_support::{same, snapshot, Setup};
+ 
+@@ -293,6 +295,25 @@ fn ln_check_states() {
+     let s = Setup::new("2.1.333 (Claude Code)");
+     assert!(start_with(&s.ctx(), &ProgramState::Answers).is_ok());
+     assert!(s.rec.join("opened").exists());
++    // ADDENDUM-6 R4: main's not-ours line (no final full stop) reads as its own sentence.
++    let s = Setup::new("2.1.333 (Claude Code)");
++    let e = start_with(
++        &s.ctx(),
++        &ProgramState::Blocked(Line::RunningOutsideUnchecked.text().into()),
++    )
++    .unwrap_err();
++    assert_eq!(
++        e,
++        format!(
++            "Not started. {}. {}",
++            Line::RunningOutsideUnchecked.text(),
++            PLAN_WAITS_TEXT
++        )
++    );
++    assert_eq!(
++        program_part(&ProgramState::Blocked(PROGRAM_NOT_RUNNING_TEXT.into())).lines,
++        vec![PROGRAM_NOT_RUNNING_TEXT.to_string()]
++    );
+ 
+     // Red control: a combiner that ignores the Program part.
+     let bad = |[a, b, c, _d, e]: [Part; 5]| combine(a, b, c, ok(), e);

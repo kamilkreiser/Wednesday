@@ -1,0 +1,35 @@
+diff --git a/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs b/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs
+index 8128ac5..cbd32f9 100644
+--- a/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs
++++ b/apps/desktop/src-tauri/tests/ln_mac_start_standin.rs
+@@ -2,14 +2,16 @@
+ //! checks it got exactly `-b com.apple.Terminal <file>` and runs `/bin/sh <file>`, as Terminal's
+ //! window does) and `claude` a stand-in that records. Checked: the launch folder and file (modes,
+ //! bytes, no `.new` left), the ONLY new paths under the scratch `HOME`, every byte of the seeded
+-//! `~/.claude/`, `~/.claude.json` and `CLAUDE_CONFIG_DIR` unchanged (the owner's 12:02:50 ruling as
+-//! a test), a file on disk that differs is rewritten and a link in its place refused, a symlinked
++//! `~/.claude/`, `~/.claude.json` and `CLAUDE_CONFIG_DIR` unchanged
++//! (the stand-in claude writes nothing; a real Claude Code may update its own settings)
++//! (the owner's 12:02:50 ruling as a test), a file on disk that differs is rewritten and a link in its place refused, a symlinked
+ //! launch folder and a `CLAUDE_CONFIG_DIR` equal to the CoAgent folder refused with the tree
+ //! unchanged, and the production path names `MAC_OPENER`. ADDENDUM-1 A1/B3: a link at `.new` is
+ //! refused and kept, a stale regular `.new` is removed and the start runs, a folder at `.new` is
+ //! refused with nothing removed. Red controls inside: the confinement checker fed a tree with a
+ //! file planted under `.claude` reports it; a create-plus-truncate open (the old way) writes
+-//! through the `.new` link to the outside.
++//! through the `.new` link to the outside. ADDENDUM-6 R1: the start's answer ends with the owner
++//! sentence, pinned word for word (Claude Code may ask its own questions and update its own settings).
+ #![cfg(unix)]
+ mod ln_support;
+ 
+@@ -41,6 +43,10 @@ fn ln_mac_start_standin() {
+         msg.starts_with("A Terminal window was opened for "),
+         "{msg}"
+     );
++    assert!(
++        msg.ends_with(". CoAgent starts your own Claude Code with your own settings, from Claude Code's default settings folder, and with CoAgent's add-on; CoAgent leaves out CLAUDE_CONFIG_DIR and every ANTHROPIC_ variable. Claude Code itself may ask its own questions in the window (the first time, whether you trust this folder) and may update its own settings and files."),
++        "{msg}"
++    );
+ 
+     // The opener ran with the file; the window's claude ran in the work folder with the list.
+     assert_eq!(

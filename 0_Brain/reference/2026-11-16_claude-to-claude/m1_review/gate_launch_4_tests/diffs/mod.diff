@@ -1,0 +1,35 @@
+diff --git a/apps/desktop/src-tauri/src/launch/mod.rs b/apps/desktop/src-tauri/src/launch/mod.rs
+index b246798..9eb6987 100644
+--- a/apps/desktop/src-tauri/src/launch/mod.rs
++++ b/apps/desktop/src-tauri/src/launch/mod.rs
+@@ -13,12 +13,12 @@
+ //!   path as text to parse: on the Mac a launch file whose every path is one single-quoted word is
+ //!   handed to Terminal by `open -b`; on the PC the `.exe` is started directly.
+ //! * **Written:** only `<CoAgent>/launch/start-claude.command` (and `.new` before its rename), on
+-//!   the Mac. Nothing on the PC; nothing in a Claude Code settings or sign-in folder;
++//!   the Mac. Nothing on the PC; CoAgent writes nothing in a Claude Code settings or sign-in folder (the Claude Code it starts may update its own settings there);
+ //!   nothing else is removed (a stale regular `.new` is, ADDENDUM-1 B3).
+ //!   Two presses in quick succession can let the second rename land before Terminal reads
+ //!   the first file: both windows then run the second file, which differs from the first only if
+ //!   the settings changed in between.
+-//! * **Covered by main's `--gate-dir <CoAgent>` on the Mac; a gated agent's write is denied (shown by the check).**
++//! * **Covered by main's `--gate-dir <CoAgent>` on the Mac; a gated agent's write is denied (shown by the independent check's live gate request).**
+ //!   The launch file runs in the owner's own (unchecked) shell before Claude starts, so it is
+ //!   still never trusted: at every start it is compared byte for byte with what this start would
+ //!   write and rewritten on any difference; a link or non-file in its place refuses the start.
+@@ -174,11 +174,13 @@ pub fn program_state_of(r: Result<(), ClientError>) -> ProgramState {
+     }
+ }
+ 
+-/// The program part.
++/// The program part. A blocked line that does not end with `.`, `!` or `?` is shown with a full
++/// stop added (ADDENDUM-6 R4).
+ pub fn program_part(s: &ProgramState) -> Part {
+     match s {
+         ProgramState::Answers => Part::ok(vec!["CoAgent's program is running.".into()]),
+-        ProgramState::Blocked(l) => Part::blocked(vec![l.clone()]),
++        ProgramState::Blocked(l) if l.ends_with(['.', '!', '?']) => Part::blocked(vec![l.clone()]),
++        ProgramState::Blocked(l) => Part::blocked(vec![format!("{l}.")]),
+     }
+ }
+ 
