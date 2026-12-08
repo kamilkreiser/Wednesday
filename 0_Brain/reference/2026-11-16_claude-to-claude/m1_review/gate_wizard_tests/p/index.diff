@@ -1,0 +1,85 @@
+diff --git a/apps/desktop/ui/index.html b/apps/desktop/ui/index.html
+index fde5cb7..2a4f4bf 100644
+--- a/apps/desktop/ui/index.html
++++ b/apps/desktop/ui/index.html
+@@ -7,6 +7,7 @@
+ <link rel="stylesheet" href="app.css">
+ <script src="app.js" defer></script>
+ <script src="claude.js" defer></script>
++<script src="setup.js" defer></script>
+ </head>
+ <body>
+ <p id="program" class="program" role="status"></p>
+@@ -14,7 +15,12 @@
+ <main id="wizard">
+   <section class="screen" data-screen="1">
+     <h1>1. Welcome</h1>
+-    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++    <div class="side" data-side="mac">
++      <p>Once your work folder is saved, CoAgent's program runs while CoAgent is open and checks every Claude window CoAgent opens.</p>
++    </div>
++    <div class="side" data-side="pc">
++      <p>On this PC CoAgent does not check or record what Claude does.</p>
++    </div>
+   </section>
+   <section class="screen" data-screen="2" hidden>
+     <h1>2. Claude Code check</h1>
+@@ -23,15 +29,41 @@
+   </section>
+   <section class="screen" data-screen="3" hidden>
+     <h1>3. Your work folder</h1>
+-    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++    <p>Choose the folder Claude works in. Claude windows CoAgent starts open in it.</p>
++    <p>Work folder: <span id="work-folder"></span></p>
++    <button type="button" id="pick-work">Choose the work folder</button>
++    <div class="side" data-side="mac">
++      <p>You may also choose one folder inside it that CoAgent's program keeps Claude out of.</p>
++      <p>Kept out: <span id="exclude-folder"></span></p>
++      <button type="button" id="pick-exclude">Choose a folder inside it</button>
++      <button type="button" id="clear-exclude">Keep none out</button>
++    </div>
++    <button type="button" id="setup-save">Save</button>
++    <p id="folder-result" class="result" role="status"></p>
+   </section>
+   <section class="screen" data-screen="4" hidden>
+     <h1>4. Install</h1>
+-    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++    <p>The add-on is written into CoAgent's own folder and is loaded only in Claude windows CoAgent opens. Your other Claude sessions are untouched.</p>
++    <div class="side" data-side="pc">
++      <p>On this PC the add-on holds CoAgent's message tools only.</p>
++    </div>
++    <p id="addon-line" class="result" role="status"></p>
++    <div id="addon-replace-box" hidden>
++      <button type="button" id="addon-replace">Replace</button>
++      <p>Replace moves the earlier add-on aside in CoAgent's folder (nothing is deleted) and writes this version.</p>
++    </div>
++    <button type="button" id="addon-again" hidden>Check again</button>
++    <p id="addon-staging" class="result"></p>
+   </section>
+   <section class="screen" data-screen="5" hidden>
+     <h1>5. Start at login?</h1>
+-    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++    <p id="login-later">Start at login will be offered in a later version.</p>
++    <div id="login-ask" hidden>
++      <p>Start CoAgent when you log in?</p>
++      <label><input type="radio" name="login" id="login-yes" checked> Yes</label>
++      <label><input type="radio" name="login" id="login-no"> No</label>
++    </div>
++    <p id="login-result" class="result" role="status"></p>
+   </section>
+   <section class="screen" data-screen="6" hidden>
+     <h1>6. Link the two machines</h1>
+@@ -87,7 +119,12 @@
+ 
+ <section id="end-confirm" class="panel" hidden>
+   <h1>End session</h1>
+-  <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
++  <div class="side" data-side="mac">
++    <p>Ending the session files away its log first, then ends the session and stops the meeting point on this Mac.</p>
++  </div>
++  <div class="side" data-side="pc">
++    <p>Ending the session ends it on this PC.</p>
++  </div>
+   <button type="button" id="end-yes">End session</button>
+   <button type="button" id="end-no">Cancel</button>
+   <p id="end-result" class="result" role="status"></p>
