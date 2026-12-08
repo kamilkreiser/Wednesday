@@ -1,13 +1,14 @@
-VERDICT: GO WITH NOTES — head 2f27833b8dd41664eade264d394c16c65604819e (verdict so far, (R) pending)
+VERDICT: NO GO — head 2f27833b8dd41664eade264d394c16c65604819e
 
 Seat QA-LAUNCH-3, the one independent DELTA check of lane LAUNCH's fix round (CoAgent, project "Claude to Claude"). Brief: `<bd>/2026-12-08_coagent_QA-LAUNCH-3_check_brief.md`; binding: its RULED section and the AFTER-BLIND file's RULED section. `H` = `2f27833b8dd41664eade264d394c16c65604819e`, `H0` = `68cd610ac1a5d54547917e7d088d26eca4047061`, `M` = `3266ab971e28b7827e26e761f420d412b02b1a5c`, `Q` = `/private/tmp/ql3-2f27833`. Evidence: `<rev>/gate_launch_3_tests/` (`MANIFEST.sha256` last). Started 2026-12-08 07:52:34 AEDT; every cell but (R) done 08:15.
 
 ## BLUF
-1. **No NO GO reason in the delta (verdict so far).** `H0`→`H` is exactly the four ordered fixes in the five ordered paths; no dependency or pinned test changed.
+0. **NO GO, on cell (R) only: N15.** The one real launch WAS run (11:05:48, released by ADDENDUM-1). It started exactly ONE `claude` with the planned argv, folder and no listed variable name, and stopped cleanly; but two of R7's graded hashes changed while it ran: `~/.claude/settings.json` (written 17.1 s after LAUNCH NOW) and the `~/.claude/plugins` listing (two `synced/` marketplace-state entries, +7 s). Which process wrote them is NOT proven: five other Claude Code sessions shared `~/.claude` throughout. Closed fix list below.
+1. **No NO GO reason in the delta cells (D)-(N).** `H0`→`H` is exactly the four ordered fixes in the five ordered paths; no dependency or pinned test changed.
 2. **R1 holds:** a variable whose name begins `ANTHROPIC_` and holds a line break (or byte 0x01, or is the bare prefix plus a line break) makes the launch file print the one ordered line and exit 1 before anything starts; values holding line breaks, `=` or 0x01 never trigger it; the carried environment rows pass exactly as at `H0`. Lower-case `anthropic_…` names still reach the window: reported, proposed grade Note (not a NO GO kind here).
 3. **R4 holds:** "Ready to start." is never shown under a blocked part; a Plan part's own refusal keeps its words; nothing starts in a blocked row. Side effect: a refused start's text now ends with "Nothing can be started until the parts above are ready."
 4. Suite from a clean clone green (57 / 86 / 0; README block 56 / 85 / 0); all six mutants red on their own assertions; no new sentence false. Notes only: one ambiguous doc parenthesis, one run-on refusal text, a test-hygiene point.
-5. **(R), the one real launch, has NOT been run: it waits for an addendum.** The lane does not land before one real launch is observed at the head that lands.
+5. **(R) was run once.** The lane does not land before one real launch is observed at the head that lands with R7's graded hashes unchanged (or the coordinator re-rules the graded set).
 
 ## Section 0 facts (all as the brief gives them)
 - `ls-remote origin launch main`: `2f27833b…` (= H), `3266ab97…` (= M).
@@ -107,8 +108,16 @@ Swept: the 148 added lines of `git diff -U0 H0 H` and the three messages (14 lin
 - 134 needles on the command line only (owner and account names, user and host names, home path, drive and workspace parts, every folder name under `!CODING` and one level below, the WO records' PC user names); forms plain/any case, URL, backslash, JSON `\u`, UTF-16LE; over the added lines and messages; output 12-hex hashes.
 - 159 hits, all generic words that are also folder names (Claude, coagent, tests, Agent, and, main, …). No personal, account, machine or path name. Controls (through a pipe, no file): a planted surname line and its `\u`-escaped form, both found. Card ids: 0.
 
-## (R) The one real launch
-**PENDING.** Nothing of it is set up and nothing is running (STATUS records `pgrep`). It waits for `<bd>/<date>_coagent_QA-LAUNCH-3_ADDENDUM-<n>*.md` stating that the owner was told on the board that day and is at the Mac.
+## (R) The one real launch — TESTED; NO GO N15 (one reason)
+Released by `<bd>/2026-12-08_coagent_QA-LAUNCH-3_ADDENDUM-1_owner-at-the-mac.md` (line in pane 11:04:29; read 11:04:36). Conditions held (1 min; `Q/tr/debug` and the harness binary present). R2 11:05:40; `LAUNCH NOW: Tue  8 Dec 2026 11:05:48 AEDT`; R7 11:06:16 (28 s). Records: hashes, sizes, names and pids only (`L/` in the evidence folder).
+- **R1:** home `Q/L/h` 0700; `Q/L/h/.local/bin/claude` a link to the owner's canonical program `~/.local/share/claude/versions/2.1.339` (mode 0755); work folder `Q/L/ws` 0700; add-on rendered with `Q/tr/debug` (`Ok(Written)`); settings by main's writer (`Ok(())`); Service `Running`, daemon pid 5910; check READY. Claude part: "Version: 2.1.339 (Claude Code)" and "This Claude Code version is newer than the versions CoAgent was tested with. …"; Plan "Ready to start.".
+- **R4:** one start, production opener `/usr/bin/open`: `Ok("A Terminal window was opened for /private/tmp/ql3-2f27833/L/ws. The first time, Claude Code asks whether you trust this folder.")` in 0.134 s. `F(Q/L/h)` sha256 `b15158b7…`, 1063 bytes, mode 0700, byte-equal to the plan. Service Quit `Exit`; harness `1 passed`, exit 0.
+- **R5:** exactly ONE new `--plugin-dir` pid (5992), the same 3 s later. argv = the plan's program + `--plugin-dir /private/tmp/ql3-2f27833/L/h/Library/Application Support/CoAgent/plugin`; cwd = `/private/tmp/ql3-2f27833/L/ws` = the plan. 27 variable names, none of `CLAUDE_CONFIG_DIR`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `ANTHROPIC_*`. Parent chain: claude ← `-zsh` ← `login` ← `/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal`.
+- **R6:** SIGTERM once at about 20 s; gone in 0.67 s; no `--plugin-dir` process left. No typing; no dialog reported.
+- **R7** against R2: `settings.local.json` absent (same); LaunchAgents same (= record 0); real CoAgent folder absent (same); `~/.claude` top-level names same (no new name); plugins entry count 1090 (same). **Changed: `~/.claude/settings.json`** (`1a518679…`, 2228 bytes, last written 2026-11-03 → `54a6bcd1…`, 2925 bytes, written 11:06:05, LAUNCH NOW + 17.1 s); **changed: the `~/.claude/plugins` listing** (`synced/<id>/.marketplaces.json` 392 → 661 bytes and `synced/<id>/.last-complete-round` 37 → 37 bytes, both at + 7 s). `~/.claude.json` changed at + 20.0 s, the SIGTERM (not graded).
+- **Attribution NOT proven.** For the launch: `settings.json` had not changed for 35 days while the same five other `claude` sessions ran, and both changes fall in the launched process's 20-second life. Against: those sessions shared `~/.claude` the whole time, and no per-process write record was possible (`fs_usage` needs root). No file content was read.
+- Daemon stopped through its Service; `pgrep -fl coagentd` and `pgrep -fl '/private/tmp/ql3-2f27833'`: nothing of mine.
+- **Grade:** N15's "a changed hash of R7's graded files" is met (two files, one reason). Its other clauses (argv, folder, listed names, a second window or process): not met.
 
 ## Weighing the AFTER-BLIND's points
 **(a) The shell.** Every row ran under this Mac's `/bin/sh` = bash 3.2. Here the refusal is what keeps the promise: at `H0` bash passed `ANTHROPIC_NL<LF>X` to the program (x2 at H0), at `H` the file refuses. On a Mac whose `/bin/sh` drops non-identifier names (dash, zsh as sh, by the second reader's run, not mine), nothing would reach the window, so the promise would still hold, but the newline row would see exit 0 and FAIL there. It would fail loudly, not pass for another reason. Not checked by me (RULED 5).
@@ -120,7 +129,12 @@ Swept: the 148 added lines of `git diff -U0 H0 H` and the three messages (14 lin
 **(d) R4's side effects.** Exactly as the order lists: every refused start whose Plan part was OK now ends with the waits sentence (b2-b15, g1-g5); the Plan part's own refusals show whatever the other parts are (pl1, pl2); `check`'s fallback unchanged (READ). One more, seen in b15, g3, g4: main's not-ours line has no final full stop, so the joined text reads "… until it is gone Nothing can be started until the parts above are ready." A run-on sentence the new join makes visible: Note.
 
 ## Findings against the lane
-**NO GO reasons:** none.
+**NO GO reasons:** one. **N15** (cell (R)): `~/.claude/settings.json` and the `~/.claude/plugins` listing changed during the real launch (above). Attribution to the launched process probable, not proven.
+
+**CLOSED fix list (the only things that lift this NO GO):**
+1. **Attribute the change.** One real launch at the head that lands, with no other Claude Code session running on the Mac (or with a per-process write record), and R2/R7 as here. If the graded hashes stay the same, N15 is lifted without a code change. If they change, go to 2.
+2. **If the launched Claude Code writes them:** the coordinator rules, with the owner, ONE of: (a) a change to the launch so the user's settings and plugin state are not written (any such change re-checked by a delta check with cells (A), (PL) and (R)); or (b) the graded set of R7 re-ruled to exclude what the owner's own Claude Code writes by itself at start (e.g. marketplace sync state, settings it updates), with that written into the lane's words for the owner ("CoAgent starts your own Claude Code with your own settings; Claude Code itself may update them").
+Nothing else is on this list; every other cell is GO WITH NOTES as written.
 **Major:** none.
 **Minor:** none.
 **Notes:**
@@ -132,6 +146,8 @@ Swept: the 148 added lines of `git diff -U0 H0 H` and the three messages (14 lin
 - QA-LAUNCH-2's Minors L-m2, L-m3, L-m4 and Notes N-1 to N-11 are carried, not re-graded (AFTER-BLIND RULED 2); no row of mine shows one of them changed.
 
 ## Findings against the coordinator
+- **This brief, (R)/R7:** the graded hashes cover files that every running Claude Code session on the Mac may write (five other sessions shared `~/.claude` during the launch), and the cell has no way to attribute a write. A changed hash can therefore not be pinned on the product; the closed fix list asks for the attribution.
+- **My process fault in (R):** the harness was given its cwd `Q/L` by `( cd … && … )` in a subshell; the brief says never `cd` (inside `Q` only).
 - **This brief, (T):** the README block as written ends with the `cargo deny` licence loop, which the same cell forbids. I cut that loop (one correction) and ran the rest; the block was therefore not run fully "as written".
 - **This brief, harness list:** `silent.py` is needed by the carried rows b3 and g5 but was not in the list of carried scripts; I copied it unchanged (sha256 equal).
 - **This brief, (PL) pl2:** "the same" as pl1 cannot reuse pl1's link target (l4's setup refuses an existing folder); pl2 links to `Q/out/l2`.
@@ -142,10 +158,10 @@ Swept: the 148 added lines of `git diff -U0 H0 H` and the three messages (14 lin
 - **What changed since the last check:** three small commits. The launch file now refuses a variable it cannot remove; the "Start" line no longer says "Ready to start." while something else is not ready; three comments now say what the code does.
 - **What the launch file does with a variable it cannot remove:** if your shell holds a variable whose name begins `ANTHROPIC_` and contains a line break (only a program could set such a name), the Terminal window prints "CoAgent did not start Claude Code: a variable whose name begins ANTHROPIC_ holds a line break, which CoAgent cannot remove." and stops; Claude Code is not started. CoAgent itself will still say it opened a window. Every ordinary `ANTHROPIC_…` variable is removed as before. Names in lower case (`anthropic_…`) are not removed; whether that matters is your call (proposed: a note).
 - Nothing was written outside CoAgent's own launch folder in any row.
-- The one real launch with your own Claude Code has not been made yet; it needs you at the Mac.
+- The one real launch with your own Claude Code was made at 11:05:48: one Terminal window, your own Claude Code in a test folder, stopped after about 20 seconds. It started exactly as planned. But your `~/.claude/settings.json` and two plugin-sync files changed while it ran (and nothing else that was checked). I did not read them; most likely your Claude Code updated them itself as it started, but another of your open Claude Code sessions could have. If you know of a change you made to your settings around 11:06, please say so.
 
 ## What was NOT checked
-- **The one real launch (R): PENDING** (verdict so far). Not observed: a real Terminal window, the refusal line in a real window, a real `claude`'s argv, folder and variable names.
+- (R): which process wrote `settings.json` and the plugins `synced/` files (NOT proven); what changed inside them (not read, by rule); the window itself (no screenshot; the owner closed it); the trust question's answer (none given); the refusal line in a REAL window (no hostile variable in the owner's shell; refusal shown only by (A)).
 - Every QA-LAUNCH-2 cell not re-run, standing for unchanged code: (H) beyond (D)'s checks, (F), (V), (B) beyond the rows named in (PL), (S), (PG) beyond g1/g3/g4/g5, (Y), (Q), (E) beyond e1-e1f, (L), (P), (K), (C) beyond the listings of my rows, (S7), (G7), (X).
 - A `/bin/sh` other than this Mac's bash 3.2 (dash, zsh as sh).
 - The installed, unsigned app; the PC (any run or type-check); Windows quoting; the trust question, `/mcp`, a gated tool call; a real `coagent-app` window and the tray.
