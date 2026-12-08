@@ -1,0 +1,20 @@
+# COMMISSION B2805 (Tuesday s482, Tue 2026-12-08, written after the 11:39 note line): ONE records-kit drafter in session, seat R442 (OXPd records). Drafter only.
+
+Commission B2799 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2799_RECORDS-OXPD-R441_COMMISSION.md`, read whole) and through it B2782, B2766 and B2749 bind you for form, scanner, sidecar, report and limits, with B2805 in place of B2799, R442 in place of R441, scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s482/d2805/`, kit `2026-12-08_B2805R_SEAT-R442_oxpd2-records-prs-236-238.md`, report `2026-12-08_B2805R_DRAFTER-REPORT.md`. Form: the newest OXPd records kit `2026-12-08_B2799R_SEAT-R441_oxpd2-records-prs-233-237.md` and R441's STATUS (`<OXPd_2>/1_Project_Definition/Briefs/2026-12-08_B2799R_R441_STATUS.md`, READY 06:55: items 415 to 418 new, 396 ticked): next C-number and BACKLOG number are read at source by the seat. Do not duplicate R441's records.
+
+## The PR set by program
+Every OXPd_2 PR merged after 235 up to main at drafting (GET; list, count, control). Tuesday expects 236 -> 257208a8, 237 -> edf85d1e, 238 -> 94f0dd29. Note in each landing record what is unusual: 236 and 237 heads are EMPTY commits made by seat X346 to restart a stuck CodeQL (trees equal to the gated heads b07e86a8 and 142a12a4; X346 STATUS in Briefs); 237 was re-triggered onto 257208a8 and a cancelled older windows run was accepted as superseded; 238's windows push job failed once (DA15) and passed on a re-run (X345 STATUS, ANSWER-1).
+
+## Owed (each from the source named; check at source first; already filed = recorded as such)
+1. Landing records for 236, 237, 238 (R441's form).
+2. Gate verdict `tuesday/briefs/2026-12-08_B2802_verify/VERDICT-X345.md` F1 (Minor, Lab Oxpd1 README.md:352) as an addition under item 376.
+3. A new BACKLOG item: hosted windows DA15 (Adapters.Oxpd2 DeviceAuthCellTests.cs:335) red once (run 47945391289 attempt 1: closed port gave TlsFailed, not TransportFailed), green on attempt 2, the change touched 0 Oxpd2 files.
+4. New BACKLOG items from the M577 phone test (X332 STATUS findings and `Briefs/2026-12-08_B2758B_X332_ANSWER-2.md`): (a) access refused for the phone account, cause DERIVED (seat X348 STATUS FINDINGS: account not found in tenant ec01829b; F1 re-test with the lab test user); (b) the waiting page flicker (fix in flight, seat X347: name the lane, no tick); (c) the QR link to login.microsoft.com/device ended in AADSTS165000 while typing microsoft.com/devicelogin worked (design B2804 section 0: Microsoft documents no link carrying the code).
+5. A tool-wording item: X346's cqwait judged the CodeQL check 'neutral' as RED before Analyze (csharp) finished.
+6. CLARIFICATIONS entries, the product owner's words verbatim with times (from the live board via Tuesday's daily note `/Volumes/Datasec_DEV/TUESDAY/0_Brain/daily_tuesday/2026-12-08.md`, and his email): the phone v2 design approval (card datasec-oxpd-phone-signin-v2-design-1207 = a, note "the printer images look great", 06:54); 10:52 the flicker report; 11:01:13 "try to fix the refresh on the printer so it does not flicker.  Also, the code should be much shorter - 6 digits if possible"; 11:26 the six-digit card = a; his 11:30 email "Rather than any code, could we have the info in the QR code. And then follow the Microsoft path"; 11:26 the access-reads card = a. No card ids in the project's files (describe each as 'the product owner's decision of <time>').
+7. One history entry.
+
+## Partition (STOP-class)
+R442 edits records files only (BACKLOG, history, CLARIFICATIONS). Print by program the overlap with live seat X347's owned list (`<OXPd_2>/.tools/b2801-x347/gate/owned_x347.txt`, or the kit's 8 rows if absent) with a planted control; any overlap: stop. Seat name `Datasec/OXPd2-R442`; X347 beside it is allowed by X347's stamp S3.
+
+No Jira write; no C-entry for anything the product owner did not say. Reply under 80 words: kit path and bytes, the PR set found, the overlap count and control, anything not read.
