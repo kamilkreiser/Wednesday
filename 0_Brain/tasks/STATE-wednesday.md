@@ -1,27 +1,27 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 16:47:27 AEDT
-block_bytes: 5958
-block_sha256: 32eed02b9a022ac144300fc011e4fd0a843d0741138063f2621bf330a44b4043
+written: 2026-12-08 16:49:26 AEDT
+block_bytes: 6064
+block_sha256: c67b73afacee5a4ea27c32a0ae1ba3c95c7570179d449ebb9c342234ed9e8211
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS: live board 8 Dec 16:29:33 secuura-ks843-both-boxes-no-erasure-calls-switch-on-1208 = a "Switch on both, Kintsugi first" (ruled in the store 16:29:57, same action). Card detail: the setting rides the next Kintsugi round, then demo's, each on its own deploy card. MINE TO ROUTE: the KS-843 switch goes into the next Kintsugi deploy card, then demo's. Panel told (bf-2f82386fd78d), incl. that his /model saved Opus 5.5 as his global default. KS-412 B1 text told to him (bf-d24aa579494d).
 - PANES: %543 S 174th (Opus): KS-412 B1. STOPPED at step 3 (harness 10 of 15: S 172nd licensed its filing tool in place at 03:45Z); my answer: stub KS-9999 row MOVED from S 172nd's writes_s172.tsv (copy kept in S 174th evidence, file restored to 424 bytes sha abfb543f...), re-proof in a scratch COPY (15 of 15, S 172nd's 51-file sha list unchanged), then licence its copy, dry run, plan QUESTION; the real post ONLY on my written yes (B1 sha b9d45561...eb319). B1 is dated: post before 13:00Z or STATUS by 12:30Z. %546 D 109th (see below). C 74th and C 75th WRAPPED, panes closed.
-- PR 2318: head e4229f29, body B patched (10445 bytes, sha 4d9ee10d..., C 75th read back equal), mergeable/unstable, 4 red checks failing by name on develop too (names only). GATE 452 commission being drafted by an in-session Opus drafter: 2_Project_Files/qa-checks/gate452-pr2318-production-gateway-delta/COMMISSION.md + DRAFTER-REPORT.md (incl. how gate 450 was launched). Read whole, stamp, launch (Opus). Then a CARD TO KAM on the gateway-line effect before any merge; then merge seat K 115th. The merge must NOT close KS-2049. To route: wider versioned-path hypothesis, Python fixture behind a production gateway, mcp-server SECUURA_API_URL, extranet hook.
+- PR 2318: head e4229f29, body B patched (10445 bytes, sha 4d9ee10d...), mergeable/unstable, 4 red checks failing by name on develop too. GATE 452 RUNNING in pane %549 (Opus, G1), commission qa-checks/gate452-pr2318-production-gateway-delta/COMMISSION.md (stamped, read whole by me). At its verdict: read verdict.md whole; then a CARD TO KAM on THE NEW EFFECT (the one gateway line: every /api/v1/documents caller on that mount now reaches originate unversioned; the gate's census table) before any merge; then merge seat K 115th with the squash message the gate names (Refs KS-2049, no closing word). The merge must NOT close KS-2049. To route: wider versioned-path hypothesis, Python fixture behind a production gateway, mcp-server SECUURA_API_URL, extranet hook.
 - %546 D 109th (Opus, C6): demo-pk BATCH 0 (R1 to R8, Phase 0 tags, source DRY). Its first QUESTION carries its R6/R7 SQL: check it before the counts go to Kam (R7 corrected by the drafter: VARCHAR external id join, owner AND issuer null, create or create:connector; docs > 0 control under row security). Its DRY QUESTION: MOUNT CHECK result first; a running bind mount the send would change = no real send. Real send only on my written yes; then the two counts card to Kam before the document service batch.
 - PR 2317 MERGED 87f83d77. MINE TO ROUTE: follow-up ticket (G451-2317-1 test, two title fixes); 4 red jobs and 2 red shell suites.
 - KS-843: demo REVISION d4ffc830 vs image label e02e15811b82 MINE TO ROUTE.
 - BEFORE any later deploy of tenant-provisioning: a real provisioning key's JWT scopes; whether Platform S sends tenantSlug.
-- NEXT ORDINALS: K 115th, C 76th, U 41st, S 175th, D 109th; gate 452.
+- NEXT ORDINALS: K 115th, C 76th, U 41st, S 175th, D 110th; gate 453.
 - Usage 81 (7d). GitHub reads: GH_CONFIG_DIR of the Blockchain project's 4_Credentials/.gh-config, repo Secuura/Distributed_Secuura, login kksecura.
 - CONTEXT TRAPS: as in archive block 2026-12-08 14:53:51; never cd (refused again this seat); send subjects avoid stop/hold words; 'read-only' trips the panel absence guard; a typed clock with an x digit refuses the handover.
 
 ## FIRST WORK
 - kam_rulings_today.sh; newmail.sh to a file then READ; tmux panes.
 - S 174th (answered: it is S 174th) plan QUESTION: check the dry run and B1 sha, then the written yes; B1 is dated, post before local midnight.
-- Gate 452: read the drafter's commission and report whole, stamp, launch.
+- Gate 452 verdict (pane %549): read whole, then the new-effect card to Kam.
 - C 75th READY -> gate 452 commission.
 - D 109th: its first QUESTION (R6/R7 SQL) and its DRY QUESTION.
 
