@@ -1,24 +1,23 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 00:57:31 AEDT
-block_bytes: 3815
-block_sha256: bf7da894d13141f5d7443b338955362724bea873d1c536b45d56eb39681fc65b
+written: 2026-12-09 01:07:19 AEDT
+block_bytes: 3867
+block_sha256: 4ac6f50dcf92632fc358d4c4a19e89c7b8ac3a64334eb84e9fe39eacf06d24b8
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS (Wednesday terminal, 8 Dec evening): "stop using fable" / "please continue with opus"; "yes carry on with alpine. friday is off at the moment. keep working through the secuura tickets please". Newest live board row 8 Dec 16:29:33 (kam_rulings_today.sh 23:14:54).
 - MODEL: Opus; date-gated fable line in Launch_Wednesday.command DISABLED (backup .pre-1208-wed-opus). Friday off.
-- demo-pk: batches 1-4 DONE and verified at source (batch 4 swapped GREEN by D 117th, 57 hashes equal; running wallet-connector 6fdb255dd7bf, staking e8b9206f0780, analytics 5774ab479896). D 118th (pane %579, Opus 5.5) launched 00:57 on briefs_staged/2026-12-09_seatD118_demo_pk_batch5_build.md: batch 5 BUILD (referral, governance, billing, tag d17b5), plan-first QUESTION, no swap.
-- HOW TO ANSWER a build QUESTION (done twice this seat): read it whole; recompute the kit sha256s and the predecessor sources (REC116 tools: batch_build_d116 205c698d, buildlaunch_d116 0ef31694, b4_d116 92872043); diff, every change must be a name, path, seat dir, pin, IDS equal to its STEP 1 ids, or the declared d17b5 line; check its own-files read (governance package.json lines named). Answer form: briefs_staged/2026-12-08_seatD116_ANSWER_batch4_build_yes.md. Send: send_brief.sh --to "Secuura/Blockchain-D" --subject "ANSWER: <its topic> (Seat D 118th)" --body-file <f> --kind answer.
-- Then: D 118th STATUS -> verify (shasum -c, FILES list may be hash-first), wrap, pane_close.sh, swap seat D 119th from briefs_staged/2026-12-09_seatD117_demo_pk_batch4_swaps.md form; then batch 6 (nft-certificate, timestamping, mcp-server; PLAN line 132). Batch 7 is security alone (KS-535 reads).
-- Rule kept across batches: build and swap are separate seats; env NAMES compared before each swap; no secret value printed.
+- demo-pk: batches 1-4 DONE and verified at source (running wallet-connector 6fdb255dd7bf, staking e8b9206f0780, analytics 5774ab479896). D 118th (pane %579, Opus 5.5, REC 2026-12-09_seatD-118th) has my YES of 01:07 AEDT (answer briefs_staged/2026-12-09_seatD118_ANSWER_batch5_build_yes.md; kit b5_d118 e8150b84, batch_build 67863b96, buildlaunch c532d2ed): batch 5 BUILD running (referral, governance, billing, tag d17b5); STEP 1 ids referral 2c7f2600338e, governance 84c9eb189c00, billing 1aa41263ce17. billing carries KS-1701 (replay route to shared platform-role check): the swap seat must read that route after its swap.
+- NEXT: D 118th STATUS -> verify (shasum -c over its FILES list, which may be hash-first; BATCH_RUN_END failed=[]; K.out stops=0; new ids in W*.out), wrap, pane_close.sh, then swap seat D 119th from briefs_staged/2026-12-09_seatD117_demo_pk_batch4_swaps.md form (REC118 build, REC117 kit) adding the billing replay-route read; answer form briefs_staged/2026-12-09_seatD117_ANSWER_batch4_swap_yes.md. Then batch 6 (nft-certificate, timestamping, mcp-server; PLAN line 132) build from briefs_staged/2026-12-09_seatD118_demo_pk_batch5_build.md. Batch 7 = security alone (KS-535 reads).
+- Rule kept across batches: build and swap are separate seats; env NAMES compared before each swap; no secret value printed. send_brief.sh takes --to --subject --body-file [--kind answer]. Never cd (hook); paths absolute.
 - NEXT ORDINALS: K 115th, C 76th, U 42nd, S 175th, D 119th; gate 453.
 - USAGE: weekly 85%. Wake watch alive. Today's note 2026-12-09.md.
 
 ## FIRST WORK
 - kam_rulings_today.sh; inbox_digest.sh --inbound; tmux panes.
-- D 118th build QUESTION -> check and answer as above.
+- D 118th build STATUS -> verify, wrap, close, D 119th swap brief + launch.
 - Kam's answers on the four open cards below -> act.
 
 ## OWED
