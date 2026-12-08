@@ -70,10 +70,10 @@ STATUS `## READY`: BASE, commit, parent, `git log --format='%h %ae | %ce'` (conf
 - Q-3 Sequence: default start only on a main holding the previous B2853 lane's merge (the counts file); else STOP.
 
 ## Stamp
-- STAMP (Tuesday, time, what Tuesday read, Q-ANSWERS Q-1 to Q-3): ____
-- HEADS AT LAUNCH (main, both blobs, refs/heads/b2853a, open PRs, NexusAI panes): ____
-- LAUNCH WINDOW (load1, seats beside you, latest start): ____
-- HARD STOP (absolute AEDT): ____
+- STAMP (Tuesday, time, what Tuesday read, Q-ANSWERS Q-1 to Q-3): Tuesday s505 at 09:05: kit read whole (Read tool, 80 lines). Read this session: NexusAI CLAUDE.md:273 (Tuesday can authorise merges) and CLARIFICATIONS.md:2067 (never squash, never rebase), both say what the kit says. Q-1 a: Opus C3, G1 round 1 of 2. Q-2 a: in-process if the one-cell trial loads jose, else a spawned plain node per case; jest.config.js stays OUT. Q-3 SATISFIED: main holds lane D (PR #308, 5891b7e0) and lane B (PR #309, abea680b) merges (compare c80d9b33...main by GET: ahead 4, behind 0), so A is next in the proposed order D, B, A, C.
+- HEADS AT LAUNCH (main, both blobs, refs/heads/b2853a, open PRs, NexusAI panes): main abea680b7d285390d77687b6132cb97bfab71bfb (GET; MAIN GREEN 8 of 8 per s503's main_checks_wait). Since the kit's c80d9b33 the files changed are data-dir-selection-bookkeeping.test.js, rd1024-refused-caller-reads-nothing.test.js, backend/services/accessAudit.js and scripts/verify-expected-counts.json: both blobs UNCHANGED (marketplaceJwt.js 8583d059c9b6, rd445 43b10b5b752b, contents GET at abea680b) and T1 absent (404). Counts file at abea680b: tests 7084, suites 462 (the kit's 7078/461 is the drafting base; Step 5 reads BASE's pair itself). refs/heads/b2853a by matching-refs: 0 (b2853b and b2853d present, control). Open PRs 0. NexusAI panes 0 (tmux list-panes -a). .tools/b2853a absent (control b2831a 1).
+- LAUNCH WINDOW (load1, seats beside you, latest start): load1 2.00 at stamp; seats beside: OXPd X388 (pane %2001, OXPd_2 only, its own heavy slot; no NexusAI file or lock); latest start 10:05 AEDT.
+- HARD STOP (absolute AEDT): 2026-12-09 13:05 AEDT (write the HANDOVER by then if not READY).
 Launch: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N229 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2853A_SEAT-N229_nexusai-rd1018-real-jose-cell.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
