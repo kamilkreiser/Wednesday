@@ -1,0 +1,22 @@
+82e2fade | sha256 of <project>/.tools/ca-ceremony-20261201/public/root.crt (shasum -a 256, 14:10:29) -> 650c9e060a5d6d9e8d985531c598ae39bd537ae170c150bff88da13ca43b177c (= X332 S8); dig @1.1.1.1/@8.8.8.8/@192.168.20.1/@ns1.crazydomains.com printsuite.mock.datasec-rd.com A (14:09:09-14:09:18) -> 192.168.20.220 each, aa flag at ns1, TTL 300
+48c10ad2 | ifconfig | /usr/bin/grep -c 'inet ' (14:13:05) -> 2; addresses 127.0.0.1 192.168.20.220
+47f0040e | same run as 48c10ad2 -> exactly 127.0.0.1 and 192.168.20.220
+3e51e3dc | same run as 48c10ad2 -> 127.0.0.1 and 192.168.20.220 (2 lines)
+ccc40ffe | RELAYED X332: its azb-1/azb-2 output files exist at .tools/b2758b-x332/logs/azb-1.azb.out (9696 B), azb-2.azb.out (3045 B) (ls 14:10)
+704bbf9c | grep -c -F LocalForwardListenerStart .tools/b2758b-x332/logs/azb-2.azb.out -> 1 (X332's real run)
+2aefe8a9 | grep -c -F Exception azb-2.azb.out -> 1 after one connection close (TaskCanceledException close line 1); X332 STATUS: Exception 0 before the first connection. The seat checks at start, before any connection.
+a33111c5 | grep -c -F 'kill -INT' X332 STATUS -> 2 (azb-1 10:08:06, azb-2 11:01:09, each rc 0)
+7ae5f3e3 | X332 STATUS: kill -INT ended each pid (ps -p rc 1); -9 never used (grep -c -F 'kill -9' X332 STATUS -> 0, 14:13; control kill -INT -> 2)
+bdd2e2d9 | grep -c -F 'ps -p' X332 STATUS -> 2, each `ps -p` rc 1
+37bb7017 | grep -c -F 'lsof 443 LISTEN nothing' X332 STATUS -> 1; 'pgrep azbridge nothing' -> 1; live now: lsof -nP -iTCP:443 -sTCP:LISTEN rc 1 (14:13:05)
+36c87a45 | grep -c -F 'find after: 0' X332 STATUS -> 1; 'mode 700' -> 4
+d3f364ac | grep -c -i -F X351 over history.md 0, BACKLOG.md 0, CLARIFICATIONS.md 0 (14:13:05); control OXPd 199 / 770 / 492
+caeb9ce5 | grep -c -i -F B2809 over history.md 0, BACKLOG.md 0, CLARIFICATIONS.md 0 (14:13:05); control OXPd 199 / 770 / 492
+f4f5f226 | grep -c -i -F 'sleep 180; date' in X332 kit -> 1 (the form copied); not run by the drafter
+80b23e79 | X332 watch.txt (.tools/b2758b-x332/logs/watch.txt) holds 'START base' 1, 'L conn' 1, 'GONE L' 1: the line forms the watcher prints in a real run
+15959f4e | grep -c -F 'GONE L' X332 watch.txt -> 1 (control 'START base' -> 1)
+d92d7e4c | label form from X332 kit (grep -c -F azb-2 -> 2); in this kit azb-2 is the spare, as X332's azb-3
+bc68a3e2 | ls Briefs | grep -c -F B2809_X351 -> 0 (14:13:05): none exists yet
+46ea98f8 | ls <project>/.tools/b2809-x351 rc 1 (14:13:05): lane absent
+c44cf733 | /usr/bin/pgrep -fl zsh >/dev/null; rc 0 (14:13:05)
+ff76121b | lsof -nP -iTCP:443 -sTCP:LISTEN rc 1, prints nothing (14:13:05); azbridge pgrep rc 1 (14:10)

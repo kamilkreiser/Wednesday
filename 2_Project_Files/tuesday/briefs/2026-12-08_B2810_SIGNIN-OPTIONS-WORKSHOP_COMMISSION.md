@@ -1,0 +1,17 @@
+# COMMISSION B2810 (Tuesday s482, Tue 2026-12-08, written after Kam's 14:06:28 note): ONE research drafter (read-only): a one-page comparison of the ways an OXPd printer user can sign in from the phone, for the product owner to mark up in a workshop. Output: one note.
+
+Read-only everywhere; write only `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2810_SIGNIN-OPTIONS.md` and scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s482/d2810/`. No `cd`; absolute paths; no credentials; Datasec only; no names of people; claim marks (MEASURED = read at a cited source in this pass, with URL and date read; DERIVED; UNMEASURED).
+
+## His words (verbatim, live board 14:06:28, a note on card datasec-oxpd-qr-carries-signin-1208)
+"could we use the QR code to open up the authentication app on the phone? or something similar.  this step will be scrutinised most and we need 1)something that does not comprimise security in any way.  6 digit code that we create is not ideal but acceptable as its hosted in their environment 2) the process must be as frictionless as possible.  The entire solution will be judged on this step and I would like to workshop the lowest friction and highest secuiryt option with you.  3)I can test anything you need now"
+
+## Inputs (read whole)
+- `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2804_SIX-DIGIT-CODE-DESIGN.md` (Microsoft documents no device-code link carrying the code; Route Q; Route F; reachability).
+- `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2801_PHONE-SIGNIN-PLAN.md` (the M577 browser: ES5, no fetch; CSP; access findings).
+- Kam's rulings that bind: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/decision_queue.sh show <id>` for `datasec-oxpd-token-custody-1204`, `datasec-oxpd-p4-confirm-1127`, `datasec-oxpd-m577-user-signin-route-1207`, `datasec-oxpd-passkey-route-1125`, `datasec-oxpd-older-printer-signin-step-1123`.
+- Microsoft's documentation (fetch and cite each page with its date): device-code flow; authorization-code flow with PKCE on a phone browser; brokered sign-in / SSO with Microsoft Authenticator on iOS and Android (what a phone browser gets for free); number matching; passkeys and cross-device (hybrid, QR-based) sign-in and what the REQUESTING device must run (can the M577's browser be the requesting device? from the plan's ES5 facts); any Microsoft-documented way for a QR to open Authenticator to approve a sign-in for another device.
+
+## The page
+One table, 4 to 6 options (at least: today's device code typed; Route Q (QR to our page, copy code, Microsoft's page); QR to our one-time link then Microsoft's normal sign-in on the phone with a number match (Tuesday's position); our own 6-digit code (Route F); passkey cross-device if the printer could request it). Columns: user steps (count the taps and typing), what it needs (phone reaches the client server? Authenticator? a printer browser feature?), security (who can misuse it and how: forwarded link or code, phishing shape, guessing; what Microsoft documents as recommended or discouraged, e.g. device code flow), what our server holds (against the 1204 token-custody ruling), build size, and UNMEASURED items. Then a 5-line recommendation with the one measurement that decides it. Plain words; the product owner reads it.
+
+Reply under 120 words: the note's path, the recommendation, and any option ruled out by documentation (with the cited line).
