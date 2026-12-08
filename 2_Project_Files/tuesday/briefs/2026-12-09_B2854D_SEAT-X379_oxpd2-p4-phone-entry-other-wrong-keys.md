@@ -43,14 +43,14 @@ Use ONE OXPd slot via `heavy.py`, with a new label per job. A wait is not a refu
 Q1 rows: (a) no-, empty- and duplicate-panelkey, plus C20's form at the longer count; (b) also a malformed row (43 characters, one not base64url: `PanelSignIn.cs:288`'s other branch); (c) the three without C20's form. | Q2 wrong posts per row: (a) `2 * StartsPerCaller + 1`; (b) `StartsPerCaller + 1`, as C20. | Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s494, Wed 2026-12-09 01:46:40 AEDT. Checklist run: read whole (Read tool); who-decided grep 1 hit (line 11, "the S4 ruling" = Tuesday's own ruling, below); by GET at 6c27f4ea: PanelPhoneSignIn.cs :456 ProvesDevice, :461-463 StoreFailed (mutant OLD block count 1), :467 the 400, :481 TryTake printed and hold; EntryAsync (:427-467) has NO other limiter before ProvesDevice; PanelSignIn.cs ProvesDevice (:284-312) keeps NO wrong-key counter (length/charset check, then a store compare), so 2 x StartsPerCaller + 1 wrong posts trip nothing else; PanelKeyLength = 43 (PanelSignIn.cs:211); `phone`, `held`, `form` and static `Starts` are in scope at the mutant's switch; CT:23 holds "C01 to C19" once; C21_ free (regex 0, control C20_ at :650); main not moved since drafting.
+- (S2) BASE (and hosted total and rules count if main moved): 6c27f4ea28d0411f552fae1ad0cb5fedfd42a2b3 (GET at stamp); hosted total 5909, rules 1172 RELAYED from drafter B2854 (push run 48078520732, PASS). With S4's FIVE rows: Step 2 Total = Step 1 + 5; Step 6 --total 5914. Main WILL move while you run (Tuesday lands PRs 253 and 256, then X376/X378; none touches CT or SV): handle it at Step 6 exactly as written.
+- (S3) PANES AND SLOT: OXPd2 panes allowed: Datasec/OXPd2-X374 (%1950), X375 (%1953), X376 (%1956), X378 (%1959), and any of X377, X380-X383 Tuesday launches later (disjoint by partition; X377 shares the Server test PROJECT, not a file). NexusAI-N232 (%1962) is another project. One OXPd heavy slot via heavy.py, shared: a wait is not a refuse; the clocks below allow for the queue.
+- (S4) Q-ANSWERS (Tuesday's rulings, not Kam's): Q1 (b): the four default rows PLUS `malformed-panelkey`, form `"device=" + PhoneValues.Serial(0) + "&panelkey=" + new string('A', 42) + "*"` (43 characters, one not base64url: the other half of PanelSignIn.cs:288's condition); five rows, so Total = Step 1 + 5. Under mSpendShapeless the malformed row stays GREEN like wrong-panelkey (the mutant spends only on missing, empty or doubled keys): expected red set unchanged (no-, empty-, duplicate-panelkey). Q2 (a) 2 * StartsPerCaller + 1. Q3 (a) STOP question.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C3 and OXPd CLAUDE.md:7 agree).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum by s494 at 01:37).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 05:46; READY by 06:46; stop (HANDOVER) by 07:46 AEDT.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X379 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2854D_SEAT-X379_oxpd2-p4-phone-entry-other-wrong-keys.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
