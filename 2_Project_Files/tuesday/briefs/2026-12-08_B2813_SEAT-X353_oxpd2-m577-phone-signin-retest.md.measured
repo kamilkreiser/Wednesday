@@ -1,0 +1,22 @@
+96f8da2e | grep -c -F '/panel/hub/phone/state' HubPaths.cs (gh GET at a6245b774fd7) -> 1; grep -c -F 'state route 200 png 67' B2807_X349_STATUS.md -> 2
+29b2017d | label, not an output: grep -c -F 'azb-3' kit B2758B -> 2; same in X332 STATUS -> 2 (the label form X332 ran)
+396b7f13 | path form, not an output: grep -c -F '<lane>/logs/<label>.azb.out' kit B2758B -> 1 (X332 ran it: logs azb-1.azb.out, azb-2.azb.out in its STATUS)
+d34ec0d9 | a line the seat WRITES, not a tool output: grep -c -F 'STOPPED: NEEDS TUESDAY azbridge did not start' kit B2758B -> 1
+e0811f5d | grep -c -F '`ps -p` rc 1' B2758B_X332_STATUS.md -> 2 (DOWN of azb-1 and azb-2 at 10:08 and 11:01)
+f4f5f226 | a command the seat runs: grep -c -F 'sleep 180; date' kit B2758B -> 1; X332 STATUS -> 0 (it wrote "four background waits"; form only)
+be59a7b9 | label, not an output: as 29b2017d (kit B2758B -> 2)
+d5846b97 | placeholder: ls -d '<project>/1_Project_Definition/Briefs' -> 1 line; files there matching b2813 (ls | grep -c -i) -> 0 at 18:10
+b48ad07a | placeholder: ls -d '<project>/.tools/b2813-x353' -> 0 lines (absent); control ls -d '<project>/.tools/b2758b-x332' -> 1
+EXTRA-1 | tail -n 1 B2807_X349_STATUS.md | grep -c -F 'READY B2807-X349: datasec-suite-server:a6245b774fd7' -> 1 (18:10)
+EXTRA-2 | grep -c -F 'BUTTONS-CHECK: PASS' B2758B_X332_STATUS.md -> 1 (RELAYED, printer not read by the drafter)
+EXTRA-3 | python3 -I -B <d>/seat-tools/probe_x353.py --selftest -> rc 0, last line 'SELFTEST: 36 of 36 PASS' (log <d>/selftest-probe_x353.out; 36 PASS lines, 0 FAIL)
+EXTRA-4 | python3 -I -B <d>/seat-tools/m577_x332.py --selftest | tail -1 -> 'SELFTEST: 58 of 58 PASS'
+EXTRA-5 | mutants of probe_x353 (scratchpad copies, one change each): 7 of 8 killed; survivor = N2 without its status test (no stand-in fault answers non-200 with a 67-byte png)
+EXTRA-6 | probe_x353 SCRIPT vs PhoneSignInPage.cs lines 66-87 at a6245b77 (literals joined by program, HubPaths substituted) -> 563 bytes each, equal True; control (+1 char) differs True
+EXTRA-7 | base64 StatePng of PanelPhoneSignIn.cs:399 decoded -> 67 bytes
+EXTRA-8 | awk NR==56 status_watch.sh | grep -c -F '"READY B"[0-9]*' -> 1
+EXTRA-9 | sed -n 113,116p PhoneSignInPage.cs | grep -c -E 'before|RefreshMeta|PhoneScript' -> 3; awk NR==545 PanelPhoneSignIn.cs -> 'internal static async Task StateAsync(...)'
+EXTRA-10 | awk NR==7 OXPd CLAUDE.md | grep -c -i 'newest Opus' -> 1; models_latest.json line 17 -> "model_id": "claude-opus-5-5"
+EXTRA-11 | grep -c -F 'http 200 | verify 0 | remote 192.168.20.220:443' X332 STATUS -> 2 (health-1, health-2)
+EXTRA-12 | shasum -a 256 at 18:07: m577_x332 0f0a6f6a... (= X332 S8), probe_x353 267290bd0eb867f5a6d5220d8094d781d9fdd12d1073f87d42630434969e9c00, panelkey_x308 77286381..., watch_x315 8a3a1346..., envsecret 53174619..., azbridge be57da39..., root.crt 650c9e06... (the last five = X332 S8)
+EXTRA-13 | tmux list-panes -a (18:10): 6 panes, 1 holding OXPd2: %1878 Datasec/OXPd2-X352 (a build seat, kit B2811; its kit counts 0 of M577|button|azbridge); no X353 file in Briefs
