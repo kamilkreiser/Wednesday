@@ -1,0 +1,21 @@
+8e268a3c | gh api -X GET repos/datasecau/OXPd_2/pulls/244 --jq .merged (drafter 21:44:51, OXPd GH_CONFIG_DIR) -> true; merge_commit_sha 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f, merged_at 2026-12-08T10:41:00Z; main by GET 36cfa7e3 (at 21:37:25 the same read printed false, main 082de15a: the check fires both ways)
+6e2fb18d | same read as 8e268a3c -> prints true (control: 21:37:25 printed false before the landing)
+5c71083e | git grep -c -F 'MobileNotFinished' 293ad1a8 -- src/Datasec.Suite.Panel/Hub/HubStrings.cs (fleet/state/s487/d2829/clone) -> 2 (enum line and its text "Sign-in did not finish. Start again at the printer.", printed by grep -n at HubStrings.cs:272)
+5c1ebee5 | git grep -c -F 'Assert.Equal(65, keys.Length)' 293ad1a8 -- tests/Datasec.Suite.Panel.Hub.Tests/HubPageTests.cs -> 1 (line 298; summary line 293 says "41 keys")
+e88405df | git grep -c -F 'PanelStyle.PhoneSignIn' 293ad1a8 -- src tests -> no output, rc 1 (a NEW name; control PanelStyle.Shell at 29b3bcbf prints 4 files)
+fc304ed2 | git grep -c -i -E 'PanelStyle\.PhoneSignIn|ps-num|ph-btn' 29b3bcbf -- src tests (fleet/state/s487/d2829/clone, ref pr/242) -> no output, rc 1
+09d597f0 | git grep -c -F 'PanelStyle.Shell' 29b3bcbf -- src tests -> PanelAssets.cs:2, src/Datasec.Suite.Panel/README.md:1, OneDriveV2Tests.cs:1, ShellFrameTests.cs:2 (control fires)
+4215af20 | git grep -n -E '\.(ps|ph)([^A-Za-z0-9_]|-[a-z])' 36cfa7e3 -- src/Datasec.Suite.Panel/PanelStyle.cs -> no output, rc 1; also at trial tree 293ad1a8 -> rc 1
+fd49841a | git grep -c -E '\.(pad|card)[^A-Za-z0-9_-]' 36cfa7e3 -- src/Datasec.Suite.Panel/PanelStyle.cs -> 6 (control fires)
+70da7713 | git grep -n -F 'PageScan.All(html.Replace(PhoneSignInPage.ReturnLine' 293ad1a8 -- HT/PhoneSignInPageTests.cs -> lines 217 and 270 (P04's form at 270); P09 at line 417 holds PageScan.All(html) (grep -n at 293ad1a8)
+ed32bf48 | same as 70da7713: PageScan.All in P09 at PhoneSignInPageTests.cs:417 (the line P09 changes); ReturnLine once on an ended page: P04 line 269 asserts Count(html, PhoneSignInPage.ReturnLine) == 1
+eec4fc63 | git grep -c -E 'class=\"([^"]* )?(ps|ph)(-[a-z0-9]+)?[ \]' 36cfa7e3 -- src -> no output, rc 1 (control same pattern with pad -> AppGuidePage.cs:1, InformationPage.cs:1, fires)
+8384ab2c | swift d2823/tools/qrread.swift d2823/png/p1-waiting-cmp.png (B2823 mock AFTER) -> https://printsuite.mock.datasec-rd.com/p/q7Lm2xR9vT4kPz0aBc8dEf (drafter run 21:44); qrread.swift sha256 d5904118... equal (cmp) to kit-tools copy
+d339a366 | swift d2823/tools/qrread.swift d2823/before/p1-waiting-cmp.png -> NO QR FOUND (drafter run 21:44)
+5a770128 | python3 -I kit-tools/words.py --control -> CONTROL FIRED: 13 of 13 | a harmless line ... counts 0
+3317f7fb | same run as 5a770128 -> CONTROL FIRED: 13 of 13
+2053120c | a prohibition, not a count: kit forbids GIT_AUTHOR_* (form of DRAFTER_RULES "Git identity is never overridden")
+b4490772 | a prohibition, not a count: kit forbids GIT_COMMITTER_* (same rule)
+35c3dc63 | ls -d '<project>/.tools/b2829-x366' (drafter 21:45) -> No such file or directory (REFUSE item: exists)
+482e8d1c | /usr/bin/grep -c -F 'Datasec.Suite.Server.Tests' tuesday/DRAFTER_RULES.md -> 1 (class 247 text RELAYED from DRAFTER_RULES; seat records, never STOPs)
+090ae3da | /usr/bin/grep -c -F 'ContextTests.N08' tuesday/DRAFTER_RULES.md -> 1 (class 204 text RELAYED)
