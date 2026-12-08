@@ -77,6 +77,7 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 
 **🔴🔴🔴 DELTA 2308 — s489 ROTATION-READY (ctx 78%). READ FIRST: WINS over 2307 (its items 1-5 and 7 stand). BOOT TIP: lines 12 to 36, then 2308, 2307, 2306 only.**
 1. **DRAFTER B2836 DONE** (`tuesday/briefs/2026-12-08_B2836_DRAFTER-REPORT.md`): kits B2836A-D (OXPd O1-O4, seats from X371) STARTABLE after the Stamp (stamp_check passes; partition 0 shared, control fired; each 0.5-1.0 KB over the 10 KB guide: Tuesday's to accept or trim). **FIRST WORK for the successor: read each whole, stamp, launch in waves (one waiter at a time, O2/O3 on Opus as G1, O1/O4 Sonnet).** C1 (B2836E Composer) is NOT startable: Kam's 2026-11-16 ruling C-151 forbids the 0022 words; C-144 requires approved wording for the line-169 grammar fix, so C1 is cut to line 169 behind a WORDS-169 slot: a card for Kam (default: leave PCOMP-128's line 169 as is) or drop it; never launch it on a default.
+1b. **X361 GATE B2838 = GO** (`2026-12-08_B2838_verify/VERDICT-X361.md`); pane %1914 CLOSED. X361 lands after X366 with X359 (head-pinned squash, OXPd --min-checks 8). Its watcher is no longer needed.
 2. Ledger row s489 written (commission write + its gate launch sent in one message; the write was refused). X361's gate agent was told by SendMessage to start over on the now-existing commission.
 
 **🔴🔴🔴 DELTA 2307 — s489 75% (after 23:00). READ FIRST: WINS over 2306, 2305, 2304. BOOT TIP: lines 12 to 36, then 2307, 2306, 2305 only.**
