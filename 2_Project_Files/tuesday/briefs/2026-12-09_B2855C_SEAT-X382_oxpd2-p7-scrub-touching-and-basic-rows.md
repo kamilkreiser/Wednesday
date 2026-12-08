@@ -43,14 +43,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 an O02 (executed register) row with the Basic form overlapping: (a) no (the point names the scrub's shapes; O01 calls the scrub with the client's order); (b) yes. Q2 the touching row's values: (a) `Inner` then `Elsewhere` (two different values); (b) one value repeated touching itself (`Inner + Inner`), as a third row. Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s498, Wed 2026-12-09 04:35:42 AEDT (printed by the stamp command). Read whole by the Read tool. MEASURED at S2 by GET: SO:16,:18,:27-:28,:51-:58,:63-:69 and AD/Oxpd1Soap.cs:34,:458 (`<`),:460 print as the WHY says; BACKLOG.md:1890 item 245 (local file). compare 6c27f4ea...S2: neither SO nor AD/Oxpd1Soap.cs changed (13 files; ClientTests.cs changed by PR 253, which has LANDED: it is no longer a live neighbour, but the OWNED PATHS STOP on it stands for your commit). Tuesday's python model of :452-:462 (a re-implementation, NOT the product: PREDICTED) agrees: both rows pass on today's code; mTouchJoined reds `touching` only, mLaterEndDropped reds `basic-overlap` only; base64 of admin:Inner is 32 chars ending MDI=. Outside the frame (named limits, not built): three values touching in a row; the Basic form touching (not overlapping) the network value; the network value wholly inside the Basic form; BACKLOG 245 points (1),(2),(4) stay open. Who-decided grep: 0 hits. Prior-work counts at S2 by the seat (Step 1).
+- (S2) BASE (and hosted total and rules count if main moved): OXPd main `de5f5c8f92434d215e67282f0044b7a2881fad55` (GET by s498 just before the S1 stamp clock; moved from the drafting base 6c27f4ea by 8 commits). Hosted total at S2 = **5927** (MEASURED from the push-run logs of its parent 4e573982; de5f5c8f changes a doc comment and a README only, adds no cell: DERIVED) and rules **1172** (MEASURED at 4e573982; de5f5c8f adds no tracked file: DERIVED). So Step 6 runs `--total 5929`; Step 4's rules count must print 1172. A hosted total other than 5929: STOP, never re-run.
+- (S3) PANES AND SLOT: `cockpit.sh status` at the stamp lists only the Tuesday seat (%0): no OXPd2 seat pane is live; you are the ONLY OXPd build seat. A Tuesday in-session drafter (B2860) reads the repo read-only and holds no slot. Take the slot through heavy.py as written.
+- (S4) Q-ANSWERS: Q1 (a) no O02 row; Q2 (a) Inner then Elsewhere; Q3 (a) a mutant compile error is a STOP question. All three are the kit's defaults, approved by Tuesday (not Kam's ruling).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (newest Opus in models_latest.json read at the stamp; `<project>/CLAUDE.md:7` newest Opus; model-routing row C3), BRIEF_SEAT_LEVEL=opus.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 · heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 · hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce · mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 · words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 at the stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start 04:35; push-by 07:05; READY-by 07:35; stop 08:05 with the HANDOVER (AEDT, from the stamp clock).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X382 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2855C_SEAT-X382_oxpd2-p7-scrub-touching-and-basic-rows.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
