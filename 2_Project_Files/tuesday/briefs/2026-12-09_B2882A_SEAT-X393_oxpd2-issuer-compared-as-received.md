@@ -74,12 +74,12 @@ ONE OXPd slot via `<lane>/gate/heavy.py`, a new label per job; never move anothe
 Q1 `upper` upper-cases the WHOLE issuer: (a) yes (rows split cleanly per mutant); (b) host only. Q2 `:18` names E29: (a) yes; (b) no. Q3 a mutant compile error: (a) STOP question; (b) nearest equivalent. Q4 PR 269 still open at launch: (a) REFUSE; (b) base on `26c7230c`.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main with X391; hosted total; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s507, 10:49. Kit read whole (Read tool, 85 lines). Who-decided: no product-owner or Kam ruling is cited; the kit's reason is gate B2880 F1 (verdict read whole by Tuesday). Re-printed at main bc33a0fb by GET: EntraTests.cs:18 (Rule 1 OLD 'issuer cells E26 to E28'), :653 '}' then :654 '/// <summary>' (Rule 2), :698 '}' :699 blank :700 '[Fact]' of E20 (Rule 3 place); E names in the file are E01 to E28 (E29 free); IdTokenReader.cs:81 holds both mutant OLD strings ('+ "/v2.0", StringComparison.Ordinal))' and 'string.Equals(issuer, "https://"'). Diff shape ET '30 1' = Rule 1 (+1 -1) + Rule 2 (+1) + Rule 3 (+28): DERIVED by Tuesday from the kit text, the seat measures it. OUTSIDE THE FRAME (item 11): an issuer with a trailing slash, surrounding whitespace, or percent-encoded host is not a tested shape here; each is a named LIMIT of this kit, not a STOP. The drafter ran no check (item 12): every STOP-severity check is never run on a real output, so a failure traceable to the kit's own wording is a STOPPED: NEEDS TUESDAY question, not the seat's to amend. A mutant compile error (e.g. a name clash for 'given' in mIssuerMapped) is Q3 a. Sidecar 11 of 11 (stamp_check).
+- (S2) BASE (main with X391; hosted total; rules count): main bc33a0fb5c27ff5744dc1c5ca3d07c7fcd708ab1 (GET by Tuesday s507; PR 269 merged, squash of X391). Its tree 464bf343b979ef8f32f159b831272e00ce417fac equals X391's head 26c7230c's tree (GET), whose hosted run 48183919210 read total 5945 linux and windows, RULES clean (1172 files) (gate B2880 verdict section 5). So hosted3 --total 5949 (5945 + 4), --rules 1172 unless Step 5 prints otherwise. ET Total at BASE RELAYED 147.
+- (S3) PANES AND SLOT: tmux list-panes by Tuesday s507: tuesday %0 and NexusAI N229 %2004 (NexusAI, its own lock, not OXPd); plain shells fleet:9 (%1519), :10 (%1520), :13 (%2005), :14 (%2006), title the host name: allowed. No OXPd seat live (X391 %2007 closed after PR 269 landed). Kit X394 (B2882B) may launch beside this one: disjoint paths per OWNED PATHS; one OXPd heavy slot via heavy.py. load1 3.15.
+- (S4) Q-ANSWERS: Q1 a. Q2 a. Q3 a (a mutant compile error is a STOP question). Q4: moot, PR 269 merged (GET); BASE is S2.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, level opus (row C3, as in X391's stamp of 2026-12-09 by s506).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 by Tuesday s507 at the stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push within 75 minutes of launch; READY within 105 minutes; stop at 150 minutes (HANDOVER per Step 8 if not READY).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
