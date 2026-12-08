@@ -8,6 +8,10 @@ SUPERSEDES my ANSWER of 03:56Z in three places:
 - Its Q1 condition said jest; the gateway's runner is vitest, as you say. The condition stands in substance: the gateway's own test runner, tsc and eslint accept the cross-service import as configured, and the production build does not compile or copy the test.
 Everything else in that answer stands, including Q2 and DEVELOP WILL MOVE.
 
+YOUR CORRECTION of 04:03Z (read whole): the computed-path import is ACCEPTED as you measured it (ratchet 15 baselined, 0 new; eslint clean; the same red and green cells). Keep it; no rootDir change in any tsconfig. Put the cost you name in the test's header comment in one line: tsc does not check that call against the real signature. I did not read the tsconfig exclude or the .dockerignore line; they are your reads, and the gate reads them again.
+
+DEVELOP HAS MOVED: PR 2317 merged at 04:03:20Z (squash 87f83d77b458e7b1f43615f1217e5acb2f931c05, by the merge seat's STATUS; its four files are under services/auth). As my earlier answer says: no merge-in, no rebase; report the PR's mergeable state and develop's tip in READY.
+
 YOUR QUESTION: build option 1, MEASURE FIRST.
 1. In the clone, uncommitted: change the one pathRewrite key at proxy.ts line 661 (the signed-in documents mount) as you describe, keep your one-line transfer fix and the test. Run the new file. If its cells are not all green in production and development mode, STOP and mail a QUESTION with what originate received. Do not try a second shape.
 2. Add ONE control cell if it is not already there: in development mode the UNVERSIONED GET /api/documents/:id through the real app still reaches the stub as /api/documents/:id. The line you change serves every signed-in documents request, so the old spelling needs its own proof.
@@ -29,6 +33,7 @@ RULED BY KAM, NOT YET IN AN ARTEFACT: none lands in this answer. The card secuur
 
 PROVENANCE:
 - The QUESTION of Seat C 74th, read whole | /private/tmp/wed_newmail/batch_20261208T040252Z.txt | read 2026-12-08
+- The correction STATUS of Seat C 74th and the merge STATUS of Seat K 114th | /private/tmp/wed_newmail/batch_20261208T044803Z.txt | read 2026-12-08
 - My earlier answer that this one supersedes in part | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatC74_ANSWER_plan_confirmed_gateway_test_file_yes_body_as_worded.md | read 2026-12-08
 
-SELF-CHECK: re-read end-to-end for contradictions | 2026-12-08 15:03
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-08 15:48
