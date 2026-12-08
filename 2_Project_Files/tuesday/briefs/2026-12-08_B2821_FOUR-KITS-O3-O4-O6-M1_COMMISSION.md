@@ -1,0 +1,17 @@
+# COMMISSION B2821 (Tuesday s484, Tue 2026-12-08, written after the 19:38 note line): ONE drafter, FOUR build-seat kits from sweep SWEEP-1940. Drafter only.
+
+Source: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_SWEEP-1940_datasec-actionable-lanes.md` (read whole; its lanes O3, O4, O6, M1 with their owned paths and the reads it made). Standing grant: Kam's boot standing order of 2026-10-24 (work actionable tickets without waiting) and the OXPd-first ruling; none of these four needs a new word from him.
+
+Commission B2753 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-07_B2753_THREE-KITS-QR-NH-ML4A_COMMISSION.md`, read it whole) binds you for every rule in its first paragraph (DRAFTER_RULES.md, read verbs only, no `cd`, no credentials folders, Datasec only, kits 6 to 10 KB and standalone, claim marks, stamp_check --init and one measured line per claim, blank Stamp section ending `READ-WHOLE-BY-TUESDAY: ` plus four underscores, branch only, READY line, PRIOR WORK check, the project's own CLAUDE.md). Scratch `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s484/d2821/`.
+
+## The four kits (in `tuesday/briefs/`, one file each)
+1. `2026-12-08_B2821A_SEAT-X359_oxpd2-o3-restored-session-subject-cell.md`: BACKLOG 407, tests only.
+2. `2026-12-08_B2821B_SEAT-X360_oxpd2-o4-entra-authority-text-idna-row.md`: BACKLOG 401 + 402. Measure what `IdnHost` does with a full-width and an ideographic-dot form BEFORE writing the row's expected verdict; the kit pins the measured behaviour and says which.
+3. `2026-12-08_B2821C_SEAT-X361_oxpd2-o6-closed-port-cell.md`: BACKLOG 419; the kit's first step measures the cause of the one hosted Windows red before any change; if the cause is not in the test, STOP question.
+4. `2026-12-08_B2821D_SEAT-M<next>_mpscalc-m1-governed-start-cells.md`: BACKLOG [B2763A-OWED-1], three cells only; the "operator words" half is OUT (a new user sentence is the owner's). Take the next free MPS seat number by grepping `tuesday/briefs/` for `SEAT-M` (state the grep).
+
+**Partition (by program, firing control) against EVERY path owned by live or stamped seats:** X356 (`owned_x356.txt` in s483's kit-tools), X358 (`/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s484/d2820/kit-tools/owned_x358.txt`), L3b/X357 (its kit `2026-12-08_B2817B_SEAT-X357_oxpd2-phone-link-routes.md`), held PR 242, and the four kits against each other. OXPd heavy jobs: the kits use `heavy.py` slots (a wait is not a refuse). Each kit's BASE: main by GET (OXPd's own `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'`, MPS's own under its project folder; as variables only); hosted numbers from main's push run by GET. Final lines `READY B2821<A-D>-<seat>: <sha40>` matching `tuesday/tools/status_watch.sh` line 56. Sum each kit's read list in bytes (the stamp refuses above about 250 KB unless ranges are named). Gate tier per kit with the reason.
+**Form:** the newest kits: OXPd `2026-12-08_B2820_SEAT-X358_oxpd2-qr-page-5min-timeout.md`; MPS: the newest `SEAT-M` kit in `tuesday/briefs/`.
+
+## Report `2026-12-08_B2821_DRAFTER-REPORT.md` (in `tuesday/briefs/`)
+Per kit: `STARTABLE:` yes/no with the reason, path and bytes, read-list bytes, owned paths, partition result with its control, gate tier, questions with defaults (say which need Kam), what was never run. Reply under 100 words.
