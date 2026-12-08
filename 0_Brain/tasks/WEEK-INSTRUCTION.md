@@ -1,7 +1,8 @@
 ---
 date: 2026-09-27
 type: week-instruction
-status: lapsed
+status: retired
+retired: 2026-12-08 (Kam, live board 14:14, card wed-week-instruction-lapsed-retire-the-check-1208 = a "Retire it". The file is kept for the record and is no longer read at the Wednesday seat's boot; the status line above read lapsed from 2026-10-12 until today. If Kam travels again, his instruction is given on the board and goes in the grants register with its end date.)
 lapsed: 2026-10-12 00:07 AEDT (valid_until 2026-10-11 passed; card wed-week-instruction-lapses-1011 unruled, default lapse; Kam told on the panel)
 valid_until: 2026-10-11 (Kam ruled card wed-week-instruction-lapses-1004 = a, 2026-10-04 21:05:38 "Renew the same instruction to Sunday 11 Oct"; Wednesday's reading, told to him 21:0x: his 19:4x words are the content)
 given: "new account logged in.  1)with secuura work - this week, focus on you working on tasks with local models.  Use the spark as much as possible and only use cloud Opus 5.5 agents only when absolutely necessary." — Kam, terminal (typed right after /login, Login successful), 2026-09-27 ~13:15 AEST

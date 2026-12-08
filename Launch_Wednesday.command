@@ -107,6 +107,29 @@ else
   WEEK_INSTRUCTION_FILE="$BRAIN_DIR/tasks/WEEK-INSTRUCTION.md"
   WEEK_FIRST_ACT="your first act is to brief the next K candidates from night/candidates.md and keep Ornith running"
 fi
+# WEEK INSTRUCTION READ, per seat (2026-12-08). The Wednesday seat's read is RETIRED by Kam's card
+# wed-week-instruction-lapsed-retire-the-check-1208 = a ("Retire it"; option detail: "I mark the file
+# retired and take the read out of my boot steps (a change to my own launcher, in my own folder). If you
+# travel again, you give the instruction on the board and it goes in the grants register with its end
+# date."). The card is Wednesday's alone: the Tuesday and Friday seats keep their read unchanged.
+# The step keeps its number so the later steps do not move (the 10c SPARK: RETIRED pattern).
+WEEK_READ_STEP="Read ${WEEK_INSTRUCTION_FILE} (your seat's week instruction): if its status is live and
+   valid_until is today or later, Kam is AWAY and its words are the week's standing instruction —
+   ${WEEK_FIRST_ACT}; if it is lapsed or not live, do not act on it — card Kam
+   (2026-09-16 unattended-week design, piece a)."
+WEEK_LEGACY_ALSO="ALSO read
+   ${BRAIN_DIR}/tasks/WEEK-INSTRUCTION.md — **your seat's copy is
+   ${WEEK_INSTRUCTION_FILE}**: if its status is live and valid_until is
+   today or later, Kam is AWAY and its words are the week's standing instruction —
+   ${WEEK_FIRST_ACT}; if it is lapsed or not live, do not act on it — card Kam
+   (2026-09-16 unattended-week design, piece a)."
+if [ "$AGENT" != "tuesday" ] && [ "$AGENT" != "friday" ]; then
+  WEEK_READ_STEP="WEEK INSTRUCTION: RETIRED 2026-12-08 (Kam's card wed-week-instruction-lapsed-retire-the-check-1208 = a,
+   'Retire it'). No read and no card about it. If Kam travels again, his instruction is given on the
+   board and goes in the grants register (EXPIRING-GRANTS.md) with its end date."
+  WEEK_LEGACY_ALSO="(The week instruction is RETIRED for this seat, 2026-12-08, Kam's card
+   wed-week-instruction-lapsed-retire-the-check-1208 = a: no read and no card about it.)"
+fi
 
 # DevMASTER workspace (read-only context) — may or may not be mounted.
 # WED_WORKSPACE (2026-09-23, Friday): the laptop's workspace is wherever Kam keeps it; Launch_Friday.command
@@ -742,12 +765,7 @@ FIRST ACTIONS (token cost is accepted — do the full reads, don't skim):
    session, ahead of anything you would otherwise choose; a grant past its date in
    EXPIRING-GRANTS is DEAD and is re-asked, never assumed.
    Then ${BRAIN_DIR}/tasks/TASKS.md and ${BRAIN_DIR}/projects_index/INDEX.md
-   (+ every file in projects_index/entries/ if it exists). ALSO read
-   ${BRAIN_DIR}/tasks/WEEK-INSTRUCTION.md — **your seat's copy is
-   ${WEEK_INSTRUCTION_FILE}**: if its status is live and valid_until is
-   today or later, Kam is AWAY and its words are the week's standing instruction —
-   ${WEEK_FIRST_ACT}; if it is lapsed or not live, do not act on it — card Kam
-   (2026-09-16 unattended-week design, piece a).
+   (+ every file in projects_index/entries/ if it exists). ${WEEK_LEGACY_ALSO}
 5. Read yesterday's and today's notes in THIS SEAT'S OWN note directory. Resolve it,
    never hardcode it: \`bash 2_Project_Files/tools/note_entry.sh --where\` prints today's
    path and writes nothing (Wednesday -> 0_Brain/daily/, Tuesday -> 0_Brain/daily_tuesday/;
@@ -966,10 +984,7 @@ if [ "$AGENT" = "wednesday" ] || [ "$AGENT" = "friday" ]; then
    Report your statusline after this read in the boot note, so the pack is measured, not assumed.
 3. Run 2_Project_Files/tools/kam_rulings_today.sh and read EVERY line (his words for the day,
    verbatim) before any card, brief or ruling.
-4. Read ${WEEK_INSTRUCTION_FILE} (your seat's week instruction): if its status is live and
-   valid_until is today or later, Kam is AWAY and its words are the week's standing instruction —
-   ${WEEK_FIRST_ACT}; if it is lapsed or not live, do not act on it — card Kam
-   (2026-09-16 unattended-week design, piece a).${WAKE_STEP5}${WAKE_M2}${WAKE_TAIL}"
+4. ${WEEK_READ_STEP}${WAKE_STEP5}${WAKE_M2}${WAKE_TAIL}"
     echo "boot prompt: wake pack read list (steps 1 to 4 replaced; the rest is the legacy text)"
   else
     WAKE_PACK_OK=0
