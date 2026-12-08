@@ -1,0 +1,56 @@
+From Tuesday, Datasec / OXPd_2. **STATUS is the channel**; a question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **Seat X387 (kit B2867B): the Onboarding README's K6 says what holds for the two NotWritten ends, in the words the enrolment verb already prints (BACKLOG 429, its README half; the PR 252 gate's F1, Minor; sweep 0620 lane OX2).** One commit, one line of one Markdown file, no code. Gate **G2** (docs). Model `claude-opus-5-5` by the project's rule `<project>/CLAUDE.md:7` (row C2 `fleet/specs/model-routing.md:92` would give Sonnet; the project file wins: Q1). Marks: MEASURED, DERIVED, RELAYED, PREDICTED. **The line is frozen; the drafter ran nothing in this project; no STOP check ran on a real output (a failure traceable to this wording is a `STOPPED: NEEDS TUESDAY` question).**
+
+## WHY (lines MEASURED at main 9514b96a, GET tarball, `awk NR==n` / `git grep --no-index -n`; `RM` = `src/Datasec.Suite.Onboarding/README.md`, 170 lines, ASCII, LF; `EV` = `src/Datasec.Suite.Server/Oxpd1/Oxpd1EnrolPanelKeyVerb.cs`; `PK` = `src/Datasec.Suite.Onboarding/Oxpd1PanelKeyEnrolment.cs`)
+- `RM:117` K5 ends "The key's bytes are zeroed after the register." `RM:118` K6: "`Unknown`, or a throw: the record is kept as it was put (`StoppedUnknown`): the device may hold either key, so both prove it until a press with the new key settles it."
+- `PK:273` the `No` arm; `PK:282` (the delete throws) and `PK:294` (the put back throws) both `return UnknownEnd(PanelKeyButtonState.NotWritten, current);`; `PK:254` zeroes the key; `PK:269` a throw of the record's write after `Yes` is `UnknownEnd(PanelKeyButtonState.Written, current)`; `PK:249` a register that throws is `DeviceApplied.Unknown`.
+- `EV:174-176` (landed by #261) already prints, for `NotWritten`: ": owed: the device refused the new key and the key was not kept; the record still holds its hash, which no key can match, until the record is put right", else ": owed: the button may hold the new key or the old one; both stay valid until a press with the new key settles it".
+- So K6's "both prove it" clause is untrue for the two NotWritten ends (RELAYED from the gate, DERIVED from K5 by the records pass, BACKLOG 429 re-read: "the K6 clause to the next change of the Onboarding README"). BACKLOG 429 is FILED (project-root `BACKLOG.md:3383`, MEASURED): the sweep's start condition is met.
+- No test or rule reads `RM` (MEASURED: `git grep -n -E 'Onboarding.{0,3}README'` over `tests` and `build` prints nothing but `build/tests/test_repo_rules.py:65,232`, which make their own README files; no `*.csproj` names a README).
+
+## THE RULE TO BUILD (CLOSED; else a STOP question)
+1. `RM:118`, the one line, becomes exactly this one line (ASCII only, one line, no wrap, as K1 to K7 are written):
+```
+- K6: `Yes`: the record becomes the new key's hash only. `No`: the record is put back byte for byte, or deleted when there was none (`StoppedRefused`); when that put back or delete throws, the run ends `StoppedUnknown` with the button `NotWritten` and the record kept as it was put: the device refused the new key and the key was not kept, so the new key's hash in the record is one no key can match, until the record is put right. `Unknown`, or a throw of the register or of the record's write after `Yes`: the record is kept as it was put (`StoppedUnknown`): the device may hold either key, so both prove it until a press with the new key settles it.
+```
+2. Nothing else changes: no other line of `RM`, no `.cs` file, no comment (the `PK:257` comment is not this lane's), no new operator word (every new phrase is the verb's own at `EV:175`, or the code's names).
+
+## PLACES
+**BASE** = S2's main. `<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<lane>` = `<project>/.tools/b2867b-x387`; `<clone>` = `<lane>/clone`; `<src>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a` (READ-ONLY; copy exactly `clone.py`, `heavy.py`, `hosted3.py`, `words.py`); `<briefs>` = `<project>/1_Project_Definition/Briefs`. Branch `b2867b/x387-onboarding-readme-k6`, push only it; Tuesday squash-lands (`<project>/CLAUDE.md:82`: "Tuesday lands a pull request by SQUASH, pinned to the reviewed head"). Never `cd`.
+
+## OWNED PATHS
+Property: `git diff --name-status --no-renames <BASE>` lists exactly `RM`, `M`. Write it to `<lane>/gate/owned_x387.txt`. Any other path in the commit: STOP.
+
+## REFUSE AT ONCE (Step 0, before `<lane>` exists)
+A Stamp slot unfilled or the last line not `READ-WHOLE-BY-TUESDAY: DONE` | a `<src>` sha256 not as S6 | `<lane>` exists | `matching-refs/heads/b2867b` by GET not 0 (control `heads/b2860a`: 1 at drafting) | an OXPd2 pane S3 does not allow | an `x387` name in `<briefs>` (your STATUS and kit copy excepted) | BACKLOG item 429 absent from `<project>/BACKLOG.md` (`grep -n -E '^429\. '` prints one line; control `^428\. `: one line).
+
+## THE WORK (budget: Steps 1-5 in one window; no heavy .NET job: the change compiles nothing, so the local chain is the Python checks and the hosted run judges the rest)
+0. FIRST line of `<briefs>/2026-12-09_B2867B_X387_STATUS.md`: `PROGRESS B2867B-X387: PENDING`, within 5 minutes. REFUSE AT ONCE; `cp -n` this kit into `<briefs>`, `cmp`. Each step APPENDS `WORKING: Step <n> <what> <clock>` (`date`, same command).
+1. **Setup, PRIOR WORK, BASE.** Make `<lane>/{logs,scratch,keep,_quarantine/locks,gate}`; `cp` the four tools. Write `owned_x387.txt` and `commit-message-x387.txt` whole (subject `Onboarding README: K6 says what holds when the device refused the new key and the record could not be put back`), sha256 in STATUS. `clone.py '<clone>' seat`; `switch -c` at S2. PRIOR WORK: `git grep -c -F 'no key can match' -- RM` prints nothing (control: the same on `EV` prints 1); an open PR or branch holding `RM` (GET): STOP. Re-print every WHY line by `grep -n` at BASE (`RM:118` must start `- K6: `; else STOP question).
+2. **The line.** Rule 1, by a program that replaces line 118 only (read bytes, check line 118 equals BASE's, write the whole new content to a temp file beside `RM`, `os.replace`). `RM` stays ASCII with LF endings and its line count stays 170.
+3. **Chain.** `git add` `RM` by name; OWNED PATHS. `repo_rules.py .` = S2's rules count (no new file: DERIVED); `unittest` 162. NOT RUN locally: restore, build, tests and publishes (no compiled file changed: DERIVED); the hosted run is their check.
+4. **CHECKS:** OWNED PATHS by program (plant `EV`: fires; quarantine). `git diff -U0 <BASE> -- RM`: count lines starting `-` or `+` other than the two file headers (`--- a/`, `+++ b/`), never by `^-[^-]` (the K6 line starts `- `, so its removed form starts `--` and that pattern misses it): removed 1, added 1 (MEASURED on the drafter's scratch build). No changed line names `K5:` or `K7:` (the drafter's run: 0 each; control `K6:`: 2, the removed and the added line). The added line holds `no key can match` once and `both prove it` once. `gitleaks git --staged` clean (a planted `ghp_` finds 1). `words.py` on the added line and the message (`CONTROL FIRED: 13 of 13`; the drafter's run on Rule 1's line and the subject: `WORDS: clean`). Non-ASCII bytes ADDED 0 (a planted `\xc3\xbc` counts 1). CodeQL NOT RUN.
+5. **Commit, MOVED-MAIN, push, hosted.** ONE commit `-F '<lane>/gate/commit-message-x387.txt'`, the configured identity only (never `git -c user.*`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`); print `git log --format='%h %ae | %ce' -1`. GET main. Moved with `RM` changed: STOP. Moved otherwise: rebase (conflict: abort, STOP), redo Steps 3 and 4, then `STOPPED: NEEDS TUESDAY main moved to <sha40>: hosted numbers?`. Push by sha, no force. `hosted3.py <sha40> '<lane>/logs/hosted' --wait --total <S2 total> --rules <Step 3's count> --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --hardened-scan --guard-linux 48 --guard-windows 49` (no test added: total unchanged, DERIVED; drafter's read of 9514b96a, push run 48141204665: success, `total: 5932` on linux and windows, `RULES: clean (1172 files)`, `Ran 162 tests`, skipped 4 / 21, GUARD clean 48 / 49). Red: STOP, never re-run.
+6. **CONTEXT:** at about 70% start no new step; at about 75% stop safely and write `<briefs>/2026-12-09_B2867B_X387_HANDOVER.md`, last line `HANDOVER B2867B-X387: next <step> | done <steps>`.
+7. **STATUS:** a section per step, plus PRIOR WORK, READ LIST, DEVIATIONS, NOT RUN and FOR RECORDS (429's README half closes on landing; 429 stays open for its other halves: the PE12 cell with `current` non-null, and the named limit of a record never read back after a throw). **LAST LINE** is one of: `READY B2867B-X387: <sha40>` (`tuesday/tools/status_watch.sh:56` matches `"READY B"[0-9]*`), `STOPPED: NEEDS TUESDAY <q>`, `BLOCKED: <reason>`, or the HANDOVER line.
+
+## READ LIST (lines at 9514b96a)
+`<project>/CLAUDE.md`; `RM` 103-121; `EV` 160-181; `PK` 225-330; `gate/heavy.py` 1-30 (not used; read so a later step that needs a slot knows the form). 23990 bytes (MEASURED by program over the files at 9514b96a) plus this kit.
+
+## PARTITION, HOLDS
+**Partition** (drafter's `partition2867.py`, planted `PanelPhoneSignInCellTests.cs` FIRED): `RM` prints SHARED with X383's kit (B2855D) only, and that is a mention: X383 carries the K6 point as its finding N6 and filed it as BACKLOG 429 (READY B2855D-X383 in its STATUS, MEASURED); X383's own paths are `BACKLOG.md` and the Server README and verb summary (landed in #262). No other live kit (X384, X385, X380, N229-N231), no other lane of this commission (B2867A, C, D) and no open PR (0 at drafting) holds `RM`. No heavy slot taken; no printer, Azure, deploy or relay. | A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; no BACKLOG.md write (records are another seat's); never skip a failure; never delete (quarantine); no B-number, seat id or name in the repo. STATUS and HANDOVER whole to a temp file, then `os.replace`. **No history.md entry, even at wrap: STATUS only.**
+
+## Questions with defaults
+Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 the `Yes`-arm write that throws (`PK:269`, button `Written`): (a) named in the last sentence as written (its "both prove it" stands: the device took the new key); (b) left out, K6 naming only the register's `Unknown` and throw. | Q3 the old slot of a rotation in the NotWritten ends: (a) not named (the verb's line does not name it either); (b) a clause that the current slot's key still proves the device (needs a read of the proof code first: a STOP question).
+
+## Stamp
+- (S1) STAMP: ____
+- (S2) BASE (and hosted total and rules count if main moved): ____
+- (S3) PANES AND SLOT: ____
+- (S4) Q-ANSWERS: ____
+- (S5) MODEL-AND-LEVEL: ____
+- (S6) TOOLS-SHA (`<src>` files): ____
+- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X387 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2867B_SEAT-X387_oxpd2-onboarding-readme-k6-notwritten-ends.md'"`
+
+READ-WHOLE-BY-TUESDAY: ____
