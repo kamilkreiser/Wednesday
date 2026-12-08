@@ -113102,5 +113102,70 @@
    "CARD secuura-ks1148-github-checks-red-fix-or-switch-off-1207",
    "CARD secuura-ks843-kintsugi-has-no-erasure-calls-what-now-1208"
   ]
+ },
+ {
+  "id": "secuura-pr2318-gateway-line-reaches-every-versioned-documents-call-1208",
+  "client_project": "Secuura/Blockchain",
+  "title": "Inheritance fix part 1 (PR 2318) passed its check, but one gateway line also changes every versioned documents call. Accept it and merge?",
+  "bluf": "Check 452 says GO WITH NOTES on PR 2318 at head e4229f29 (no major or medium finding; I read the verdict whole). One gateway line in it does more than the ownership check. Any read or approve sent to /api/v1/documents (list, one document, history, approve) now reaches the documents service as /api/documents. Before, it arrived still versioned, and the documents service routes only /api/documents, so it answered not found (the check read this in code). On a production-mode gateway a plain /api/documents call is redirected to /api/v1/documents, so a client that follows the redirect, the Python SDK for example, got not found and would now get its answer. The check searched the code: no web app, mobile app, connector or test relies on the old not found; readers of the public docs are unknown. Create, edit and delete are answered before this line and do not change. Measured through the real gateway app in production and development mode against a stand-in documents service, not on a live box. Separately, older than this PR: the public signature envelope (sig-json) has no working address behind a production gateway; I would ticket it. The merge says Refs KS-2049 and does not close the ticket. Your 14:13 ruling accepted two other effects of this PR; this one was not on that card. Prior-rulings check: the board printed 34 earlier items (14 panel messages, 20 cards); I read each, and only that 14:13 card is about PR 2318; none covers this line.",
+  "default_action": "Unanswered: nothing merges on PR 2318.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Accept it and merge",
+    "detail": "The PR merges with the squash text the check names. A ticket is filed for the sig-json address. Kintsugi gets it in a later deploy round, carded as usual."
+   },
+   {
+    "key": "b",
+    "label": "Narrow the line first",
+    "detail": "The rewrite is limited to the ownership read only, then a new build round and a new check before any merge."
+   },
+   {
+    "key": "c",
+    "label": "Hold the merge",
+    "detail": "The PR waits unmerged until you have looked at it."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-08T18:14:51.531619+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-08-21 20:06",
+   "2026-08-27 19:43",
+   "2026-09-01 17:25",
+   "2026-09-04 08:30",
+   "2026-09-07 18:58",
+   "2026-09-08 07:10",
+   "2026-09-10 08:59",
+   "2026-09-10 09:01",
+   "2026-09-10 09:08",
+   "2026-09-10 09:08",
+   "2026-09-10 09:17",
+   "2026-09-10 10:29",
+   "2026-09-16 19:41",
+   "2026-09-18 09:15",
+   "CARD launcher-turn-end-line",
+   "CARD secuura-934-blocks-every-push-needs-one-approval",
+   "CARD secuura-ks1084-gateway-originate-no-tenant-header-p0",
+   "CARD secuura-launcher-boot-fetch-vs-parallel-seat-top-line",
+   "CARD secuura-ks1369-gateway-proxy-crash-guard-shape",
+   "CARD secuura-five-new-advisories-block-every-push-0929",
+   "CARD secuura-five-new-advisories-freeze-every-push-1006",
+   "CARD secuura-hono-advisory-blocks-every-push-1029",
+   "CARD secuura-docs-section-collision-dirties-every-pr-1030",
+   "CARD secuura-pr1970-gateway-failopen-1103",
+   "CARD secuura-pr1994-nft-routes-money-line-1104",
+   "CARD secuura-ks1372-gateway-lockout-wire-or-retire-1109",
+   "CARD secuura-ks1855-gateway-standin-routes-1110",
+   "CARD secuura-gateway-redis-password-in-log-1117",
+   "CARD secuura-demo-round-gateway-redis-1119",
+   "CARD secuura-ks1688-stuart-line-merge-edge-1201",
+   "CARD general-c2c-services-fifth-nogo-line-1207",
+   "CARD secuura-ks1882-kyc-issue-route-who-may-call-1207",
+   "CARD secuura-pr2318-ownership-check-through-gateway-two-effects-1208",
+   "CARD secuura-ks412-comment-also-reaches-stuart-1208"
+  ]
  }
 ]
