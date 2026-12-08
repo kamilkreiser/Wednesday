@@ -25,3 +25,6 @@ At 08:06 Kam ruled "Opus until Fable is back". The ruling went into EXPIRING-GRA
 
 ## Exception
 None standing. Friday's own launcher line (`friday -> fable`) is her seat and Kam's separate 2026-11-16 ruling; it is raised with him, not changed on this word.
+
+## Reinforced 2026-12-08 (now covers the WEDNESDAY seat too)
+Kam, Wednesday terminal, after his own `/model` to Opus 5.5, verbatim: *"stop using fable"* then *"please continue with opus"*. The 30 Nov line that returned this seat to Fable on 6 Dec 13:00 is disabled (`Launch_Wednesday.command`, backup `.pre-1208-wed-opus`); Wednesday boots on the `opus` alias. A time-boxed switch to Opus must never re-arm Fable by date: Opus is the default on Wednesday and Tuesday, and Fable comes only after a flagged card that Kam rules on. The Friday line (`friday -> fable`) is still live and is raised with him, not changed on this word.

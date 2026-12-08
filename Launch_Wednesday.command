@@ -1133,7 +1133,10 @@ SEAT_MODEL_ARGS=(--model opus)
 # 2026-11-30 (Kam, live board 06:54:32 view=wednesday, card wed-seat-fable-allowance-80pct-boot-on-opus-1130 = a, the option he chose is labelled "Yes: Opus from the next rotation until Sun 6 Dec"):
 # this account's Fable allowance read 80% used at the 06:16 boot and renews Sun 6 Dec at 1pm Sydney (Claude Code's own start-up line). Until that moment the WEDNESDAY seat boots on the default above (the `opus` alias);
 # from 2026-12-06 13:00 by this machine's clock the line below puts it back on fable by itself, so the change cannot outlive its date. Sooner on his word: delete the date test. REVERT = restore the one line from backup Launch_Wednesday.command.pre-1130-wed-opus-until-1206.
-[ "$AGENT" = "wednesday" ] && [ "$(date +%Y%m%d%H%M)" -ge 202612061300 ] && SEAT_MODEL_ARGS=(--model fable --fallback-model opus)
+# 2026-12-08 (Kam, Wednesday terminal, after his own /model to Opus 5.5: "stop using fable" then "please continue with opus"): the date-gated
+# return to fable below is DISABLED; the WEDNESDAY seat stays on the `opus` alias. It had put this seat back on Fable at the 08 Dec launch.
+# REVERT = uncomment the line; backup Launch_Wednesday.command.pre-1208-wed-opus.
+# [ "$AGENT" = "wednesday" ] && [ "$(date +%Y%m%d%H%M)" -ge 202612061300 ] && SEAT_MODEL_ARGS=(--model fable --fallback-model opus)
 # 2026-11-19 (Kam, Tuesday terminal: "i would like you to switch to latest fable and use fable agents when working on this project"): the TUESDAY seat boots on the `fable` ALIAS with opus as the availability fallback, the same shape as Friday. REVERT = delete the tuesday line; backup Launch_Wednesday.command.pre-1119-tuesdayfable.
 # 2026-11-21 (Kam, Tuesday terminal, after /model to Opus 5.5: "the fable limits are killing the flow and causing problems.  Do not use fable any more unless you flag it is necessary.  Continue this project using the latest opus model"):
 # the 2026-11-19 tuesday->fable line is REMOVED; Tuesday boots on the `opus` alias (newest Opus) like Wednesday. Fable only on a flagged, Kam-approved per-task need.

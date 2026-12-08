@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-08 18:44 from 303 lesson files (1,265,954 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-08 18:55 from 303 lesson files (1,266,584 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8241,7 +8241,7 @@ sections (open the file for these): The rule · Why · Exception and failure dir
 
 **Kam's words, verbatim:** *"the fable limits are killing the flow and causing problems.  Do not use fable any more unless you flag it is necessary.  Continue this project using the latest opus model"*
 
-sections (open the file for these): The rule · Why · The failure behind it (ledger row 2026-11-21) · Exception
+sections (open the file for these): The rule · Why · The failure behind it (ledger row 2026-11-21) · Exception · Reinforced 2026-12-08 (now covers the WEDNESDAY seat too)
 
 ## The rule
 - **The Tuesday seat boots on the newest Opus.** `Launch_Wednesday.command`: the 2026-11-19 `tuesday -> --model fable --fallback-model opus` line is removed; Tuesday takes the shared `--model opus` line, and `ANTHROPIC_DEFAULT_OPUS_MODEL` (set from `models_latest.json`, `claude-opus-5-5` today) makes that alias the newest Opus. Backup `.pre-1121-tuesdayopus`. Checked by arms: tuesday opus, wednesday opus, friday unchanged.

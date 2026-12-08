@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-08 18:44 from 303 lesson files (1,266,164 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-08 18:55 from 303 lesson files (1,266,794 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (11) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md
 
@@ -8153,7 +8153,7 @@ sections (open the file for these): The rule · Why · Exception and failure dir
 
 **Kam's words, verbatim:** *"the fable limits are killing the flow and causing problems.  Do not use fable any more unless you flag it is necessary.  Continue this project using the latest opus model"*
 
-sections (open the file for these): The rule · Why · The failure behind it (ledger row 2026-11-21) · Exception
+sections (open the file for these): The rule · Why · The failure behind it (ledger row 2026-11-21) · Exception · Reinforced 2026-12-08 (now covers the WEDNESDAY seat too)
 
 ## The rule
 - **The Tuesday seat boots on the newest Opus.** `Launch_Wednesday.command`: the 2026-11-19 `tuesday -> --model fable --fallback-model opus` line is removed; Tuesday takes the shared `--model opus` line, and `ANTHROPIC_DEFAULT_OPUS_MODEL` (set from `models_latest.json`, `claude-opus-5-5` today) makes that alias the newest Opus. Backup `.pre-1121-tuesdayopus`. Checked by arms: tuesday opus, wednesday opus, friday unchanged.
