@@ -47,14 +47,14 @@ Use ONE OXPd slot via `heavy.py`, with a new label per job. A wait is not a refu
 Q1 WORDS: (a) `the device refused the new key and the key was not kept; the record still holds its hash, which no key can match, until the record is put right`; (b) Tuesday's own line in S4. | Q2 the Written end (EK07) keeps today's line: (a) yes, out of scope; (b) a third wording. | Q3 if an outcome value must be added: (a) STOP (the sweep's rule).
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS (and the WORDS, quoted whole): ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-09 02:05:49 AEDT by Tuesday s495. Checklist run: kit read whole (Read tool); who-decided grep 0 hits (control Tuesday 8); WHY lines re-read by GET at main dfd8c489: VB:174 is the owed line, VB:12-13 summary, NotWritten in VB 0 (control run.Outcome 2), ON:241 puts the new hash (alone or after current) BEFORE the register and :254 zeroes the key, ON:282/:294 the two NotWritten UnknownEnd returns, :329 Set vs TwoSlots; VT:279 and :338 the only both-stay-valid hits; EK09_ free (python \b regex: none; control EK08_ at :352); VT:500 the Delete line. Census: GitHub code search for Oxpd1EnrolPanelKeyVerb (default branch) = 4 files, the only test file VT (control: the verb file itself listed), so the Server suite whole is the kill census as Step 3 says. Read list 38206 B of ranges + kit, under the line; heavy steps 4. Main moved since drafting by PR 253 only (tests/Datasec.Suite.Adapters.Oxpd1.Tests/ClientTests.cs): no owned path; no frozen text names 253 as open except the partition note, which stays true. Rules checked against each other: no shape ban conflicts Rule 2 (the Delete line keeps its existing public).
+- (S2) BASE (and hosted total and rules count if main moved): main dfd8c4897bd21b27acbf1eccf91aaf9b56c4585b (GET 02:02, PR 253 landed). Hosted total at it 5910 DERIVED (5909 at 6c27f4ea + 1 added by PR 253, both runs of its head judged 5910 by its seat); rules 1172 (no file added by 253). So Step 6 --total 5912. PR 256 (4 files, disjoint) may land first: if main moves again, Step 6 STOPs as written and Tuesday answers the numbers.
+- (S3) PANES AND SLOT: OXPd2 panes allowed: Datasec/OXPd2-X375 (%1953, PR 256 landing), X376 (%1956), X378 (%1959), X379 (%1965, shares the Server test PROJECT: heavy neighbour, not a conflict), and any of X380-X383 Tuesday launches later. One OXPd heavy slot via heavy.py: a wait is not a refuse.
+- (S4) Q-ANSWERS (and the WORDS, quoted whole): Q1 (a), the WORDS, one line, printable ASCII, no double quote or backslash (words.py clean, CONTROL FIRED 13 of 13), checked true at ON:241/:254/:282/:294 for both rows: the device refused the new key and the key was not kept; the record still holds its hash, which no key can match, until the record is put right | Q2 (a) | Q3 (a). These are Tuesday's rulings on the drafter's defaults, not anyone else's.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, level opus (row C3 model-routing.md:93; OXPd CLAUDE.md:7).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum at the stamp). dotnet 10.0.404; heads/b2854b 0 (control b2846a 1); x377 names in briefs 0; lane absent.
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start on launch (queued behind the heavy slot); push by 06:30, READY by 07:30, stop 08:00 AEDT 2026-12-09 (HANDOVER if not READY).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X377 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2854B_SEAT-X377_oxpd2-p2-owed-line-not-written.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
