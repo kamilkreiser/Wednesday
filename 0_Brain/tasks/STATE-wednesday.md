@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 11:04:18 AEDT
-block_bytes: 9916
-block_sha256: 4e5e6edb52f13516cacd9e72670cd197f975769acafe0072d5d6da665da28ce8
+written: 2026-12-08 11:05:38 AEDT
+block_bytes: 9889
+block_sha256: c43001d1bf5baeaec9ca3c683c0d3e9b5c84c46d26fd58848b31ee9dbf162c1e
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -18,7 +18,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - DEVELOP: tip 4525dd2183c5 (PR 2315). Kintsugi RUNS k49 (a884cf7f3765). PR 2311, 2313, 2314, 2312, 2315 (five commits beyond the pin by my compare read) are on the card secuura-kintsugi-next-round-five-merges-1208. BEFORE any deploy of tenant-provisioning: a real provisioning key's JWT must carry scopes, and whether Platform S sends tenantSlug.
 - NEXT ORDINALS: K 112th, C 71st, U 40th, S 171st, D 106th (D 105th is spoken for); next gate 446.
 - KS-1536 merged, not closed. KS-2051 holder-only: my reading, not briefed. Card D (admin cancel of a false handover) held. KS-1937, KS-2071, KS-1205, KS-2396 stay open (Kam's word to Platform S).
-- Usage 62%. Seat on Fable 5.2 (RULED). BOOT COST: ctx 39% after the pack. 8 Dec note: read the entries from 11:01 on; earlier on demand.
+- Usage 62%. Seat on Fable 5.2 (RULED). BOOT COST: ctx 39% after the pack. 8 Dec note: read the entries from 11:03 on; earlier on demand.
 - CONTEXT TRAPS: decision_queue.sh and safe_push.sh live in 2_Project_Files/tools (safe_push takes the message, then paths; restore the two boot digests first when only their stamp changed); decision_queue prints a long prior-rulings list on a refusal (output to a file); with add --json the override is the key _override_prior INSIDE the object, and the plain add comes first; note_entry refuses a receipt verb without --receipt of a file under 120 s old; the voice and panel guards refuse counts without COUNT_SOURCE and absence words without CHAT_ALLOW_ABSENCE; a hook refuses an unquoted run of equals signs, cd, a git write with the tree in a shell variable (write the path out), and a raw read of chat_log.json (use kam_msgs.sh); a zsh glob with no match ends the command. NO at-sign in a brief or answer. A PROVENANCE block takes only 'fact | absolute path | read date' lines, and EVERY brief body needs the line RULED BY KAM, NOT YET IN AN ARTEFACT. The send gate refuses on an untracked file in my tree: commit first, with literal paths. FORMS: answer or GO = bash 2_Project_Files/fleet/send_brief.sh --to 'Secuura/Blockchain-X' --subject 'ANSWER: <topic mirrored>' --body-file <abs> --kind answer, then bash 2_Project_Files/fleet/cockpit/cockpit.sh say 'Secuura/Blockchain-X' "<pointer>" --mail "<subject part>"; launch = SEAT_MODEL_ENV=<id from models_latest.json> bash 2_Project_Files/fleet/brief_and_launch.sh --to ... --subject "BRIEF: ..." --body-file <abs>; panel = COUNT_SOURCE='...' CHAT_ALLOW_ABSENCE='...' bash 2_Project_Files/tools/chat_reply.sh --project Secuura "..."; GitHub as kksecura: export GH_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.gh-config', env -u GH_TOKEN gh api repos/Secuura/Distributed_Secuura/... ; pane close = cockpit/pane_prompt_check.sh %N, then cockpit/pane_close.sh %N; delivered mark = tools/decision_queue.sh --delivered <card id> <artefact abs path>.
 
 ## FIRST WORK
@@ -28,8 +28,8 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - MINE TO ROUTE: launcher warning F-02. Held drafts: S 168th C2 (KS-1727), C3 (KS-1148); S 169th C4 (KS-1148). No team update to Stuart or Peter went out for PR 2314 or PR 2312: Kam's.
 
 ## OWED
-- THE NEW LESSON is NOT yet in _rules_index.tsv (fold it into the 23 Oct fleet-activity rule line), the card and both boot digests are not regenerated, and it has no ledger row: do all four at the next boundary.
-- LEDGER: the rows of the 08:08 and 08:46 seats are WRITTEN. The 09:29 seat's row is WRITTEN. The 10:00 seat's row is WRITTEN (34 rows). The 10:24 seat's row is WRITTEN (35 rows). OWED: the 10:48 seat's own (faults in its 10:54, 10:57, 11:01 note entries). The clerk's 13 flagged sentences weighed at the consolidation; the retro block of the 7 Dec note.
+- THE NEW LESSON is NOT yet in _rules_index.tsv (fold it into the 23 Oct fleet-activity rule line), and the card and both boot digests are not regenerated: do all three at the next boundary (its ledger row IS written).
+- LEDGER: the rows of the 08:08 and 08:46 seats are WRITTEN. The 09:29 seat's row is WRITTEN. The 10:00 seat's row is WRITTEN (34 rows). The 10:24 seat's row is WRITTEN (35 rows). The 10:48 seat's row is WRITTEN (36 rows). The clerk's 13 flagged sentences weighed at the consolidation; the retro block of the 7 Dec note.
 - Scoreboard rows STILL OWED: D 101st, S 169th, C 67th, K 110th (0.96), C 66th (0.90), six drafters of this morning plus the D 102nd, C 68th, gate 445, D 103rd (0.97), and U 38th (0.97) drafters, the C 70th drafter (0.95), the gate 446 drafter (0.97), the S 170th drafter (0.96), U 38th the seat (0.97), C 69th (0.96), D 103rd the seat (0.97), D 102nd, U 37th, and the older ones: the S 165th drafter, D 98th, U 32nd, U 33rd, C 60th, C 61st, S 162nd, the D 99th drafter, the drafters for U 32nd and C 60th; each needs the seat's own mail read first.
 - MINE TO ROUTE (seventeen-odd items): the list VERBATIM in the OWED part of the archive block written 2026-12-08 00:47:49.
 - LINEAR (WED) at the 10:00 boot by board_count.sh: started 6, unstarted 22, backlog 109; the lesson label holds no issue (control: two other labels do). Past due, five: WED-177, WED-156 (the KS-843 erasure window ended 5 Dec: a card to Kam is owed), WED-154, WED-147, WED-48.
