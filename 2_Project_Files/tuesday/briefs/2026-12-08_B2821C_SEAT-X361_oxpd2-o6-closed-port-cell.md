@@ -41,14 +41,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 the fix: (a) the fixed list (this kit); (b) a retry when the port proves taken (racier). Q2 DA15 keeps asserting `TransportFailed` only: (a) yes (never widened to `TlsFailed`).
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s487, date read 21:56:07 AEDT 2026-12-08. Read whole by the Read tool, all 55 lines. Who decided: no product-owner claim; Q1, Q2 are Tuesday's. Cited lines re-read by Tuesday at 36cfa7e3 by GET: DeviceAuthCellTests.cs 331-335 (DA15 closed half, asserts TransportFailed), 603-610 (ClosedPort: port-0 listener started, port read, stopped, returned); DeviceTokenClient.cs 297-299 (SecureConnectionError -> TlsFailed); DA18_ 1, DA19_ 0; BACKLOG 3291 item 419. OUTSIDE THE FRAME (named, not new behaviour): a runner whose dynamic port range is configured below 32768, a port in the list reserved by the OS (Windows excluded ranges) and a non-test process on a listed port: the "binds just now" probe covers the last two at pick time; the first is what DA19 measures on each hosted leg (a red there is a STOP, as written).
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (PR 244 landed 21:41; none of this kit's files changed). Hosted at 36cfa7e3, MEASURED by Tuesday (hosted3.py PASS): total 5858, rules 1169. So Step 7's --total is 5859 and --rules is Step 5's count (predicted 1169). Tuesday holds main still until seat X366 pushes.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905, -X359 %1908, -X360 live (disjoint). Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse; the probe too).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a (Tuesday's).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62  clone.py; 3223332cf5c76c1c41eec52ac8ff6f904b3bdb4b0a700ba69368288821ddd264  commit-message-x361.txt; 9fbb68632aa91453bc8791b5d109953d2e4f75476d137353ded3eefad7c52afe  da15_red_windows_excerpt.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28  heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce  hosted3.py; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27  mutants_c3.py; f218b16d101f1d24043fed36796e4d3f18f3b001db5da0b987e618b1da35c100  owned_x361.txt; 60a2d299f17be25da2f16f3d734963f26238c756a1a17ad4b48678ade0ea2321  port_probe.csproj; 6454fbf6d4582dd67aeb6b23069936e5a6905280e7d1b7475672700a1597b2f5  port_probe_Program.cs; 78bc2838b285ebcad7d6b1b00b4f4be1c11f62dad400b9906d406037d257fb55  port_probe_out.txt; 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea  words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (about 22:05 AEDT 2026-12-08); push by 01:00; READY by 01:30; hard stop 02:15 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X361 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2821C_SEAT-X361_oxpd2-o6-closed-port-cell.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s487, by the Read tool, all 55 lines)
