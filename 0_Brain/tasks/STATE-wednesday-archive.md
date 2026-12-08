@@ -4,6 +4,50 @@ seat: wednesday
 source: entries are added ONLY by 2_Project_Files/wake/handover.sh, newest first, each the previous block verbatim. Nothing here is edited or deleted.
 ---
 
+# ARCHIVED 2026-12-08 12:58:31 AEDT | block written 2026-12-08 12:42:38 AEDT | 9561 bytes | sha256 e6b825159af7e43d
+
+## FLOOR
+- KAM'S LAST WORDS: live board 8 Dec 11:03:12. His last card answer: 10:40:03. Rulings last read 12:16:24.
+- THREE PANES: 486 D 105th (after-swap checks), 495 gate 448, 498 U 40th (pushing through the hook).
+- WALLET COUNT (S 170th's figures, told to Kam): 0 wallet accounts on Kintsugi and 0 on demo.
+- GATE 447: verdict READ WHOLE: NO GO on PR 2317 (KS-1831 wallet fix, head 2430a17fb8ef9aa5cac66dc58bb284d7f8bc7cfc) for ONE Major in the tests (two mutants of the key comparison survive; the fix is the gate's own near-miss cell, no source change) and two Medium body sentences. Pane closed, Kam told, the wallet card amended (two more refused forms). SEAT U 40TH (pane 498, Opus, row C3): plan ANSWERED yes 12:34 (body edits as diffed, push licensed); it committed 6170c1f2dd71 and is pushing through the hook. NEXT its READY (or a QUESTION if the hook's verdict is not 13 of 16). After its READY: a short re-gate, gate 449 (drafter first; the verdict says only the new test cells and the body). MINE TO ROUTE: U 39th's four open items (the 11:46 note entry); the gate's Notes 4 to 9.
+- PR 2318 (KS-2049 PR 1), head a8fe467136192e14c335977e946b4d4b90ac1e07, 16 files: GATE 448 (pane 495, Opus, row G1) LAUNCHED 12:20 on qa-checks/gate448-ks2049-pr1-ordinary-opening-owner-only/COMMISSION.md. NEXT its STATUS.md, then verdict.md WHOLE, prompt check, close the pane, tell Kam; on a GO a K 113th merge seat (drafter first), else a fix round. MINE TO ROUTE to a board seat: the silent e2e skip cells and two stale lines (the 11:46 note entry). PR 2 and PR 3 need fresh seats and drafters from C 69th's HANDOVER.md. MINE for Kam with the PR 2 deploy card: rows opened before the change cannot complete after a restart. MINE TO ROUTE: a completed transfer never moves the owner on record.
+- S 171ST DONE, wrapped, pane closed: KS-843 count on Kintsugi: NO ERASURE CALLS AT ALL (the 11:55 note entry). CARD POSTED (below): a = a demo read seat (S 172nd; licence form in 2026-12-08_seatS170_ANSWER_plan_and_demo_licence.md); b = a deploy card later; c nothing.
+- K 112TH DONE, wrapped, pane closed: PR 2316 (KS-1148) merged as squash 2ce4a5aaac9681ca3d771ad9d8691255e8bc41d3, verified by my GitHub read. KS-1148 stays open. MINE TO ROUTE as tickets: develop's reds after the merge (its 01:34Z mail: three shell suites; Akto, k6, Playwright logs unread); the suite's self-loop link in node_modules; the ks1560 SIGPIPE flake; the wrong refusal code with no coreutils; the tsx pin; the KS-1078 note ranges; the docker-guard and clean-up cells (findings 3, 6).
+- D 105TH (pane 486, Opus, row C6): BOTH SWAPS DONE on Kintsugi and proven by ITS reads (none mine): originate k50o image bf31240e665e, tenant-provisioning k50t image 65206214f73f at 12:38 on my word (the card's default a; the card is amended to say it ran; b or c from Kam now means a rollback, carded first). Rollbacks tagged pre-20261208k50. Kam told on the panel. NEXT: its after-swap steps (bphase6, sweep, watch15, brev, bphase7), then STATUS B: read WHOLE, tell Kam the round's result, delivered mark for secuura-kintsugi-next-round-five-merges-1208, its wrap. Its pane read 69: at 78 it stops and a D 106th finishes from its HANDOVER.md (drafter first). THEN the demo-pk clear-out seat on lane D (ruled a; it lists the October images, I check the list; never volumes or D 100th's protected sets). D 104th's kitwork folder: mine to route.
+- DEVELOP: tip 2ce4a5aaac9681ca3d771ad9d8691255e8bc41d3 (PR 2316's squash). Kintsugi RUNS k50 for originate and tenant-provisioning (pin 4525dd2183c5), the rest k49; the round closes at STATUS B. BEFORE any deploy of tenant-provisioning: a real provisioning key's JWT must carry scopes, and whether Platform S sends tenantSlug.
+- NEXT ORDINALS: K 113th, C 72nd, U 41st, S 172nd, D 106th; gate 449.
+- KS-1536 merged, not closed. KS-2051 holder-only: my reading, not briefed. Card D (admin cancel of a false handover) held. KS-1937, KS-2071, KS-1205, KS-2396 stay open (Kam's word to Platform S).
+- Usage 70%. BOOT COST: ctx 39% after the pack. 8 Dec note: read the entries from 12:39 on; earlier on demand.
+- CONTEXT TRAPS: decision_queue.sh and safe_push.sh live in 2_Project_Files/tools (safe_push takes the message, then paths; restore the two boot digests first when only their stamp changed); decision_queue prints a long prior-rulings list on a refusal (output to a file); with add --json the override is the key _override_prior INSIDE the object, and the plain add comes first; note_entry refuses a receipt verb without --receipt of a file under 120 s old; the voice and panel guards refuse counts without COUNT_SOURCE and absence words without CHAT_ALLOW_ABSENCE; a hook refuses an unquoted run of equals signs, cd, a git write with the tree in a shell variable (write the path out), and a raw read of chat_log.json (use kam_msgs.sh); a zsh glob with no match ends the command. NO at-sign in a brief or answer, and no routing word (STOP, GO, WRAP) inside a subject unless it leads. A PROVENANCE block takes only 'fact | absolute path | read date' lines, and EVERY brief body needs the line RULED BY KAM, NOT YET IN AN ARTEFACT. The send gate refuses on an untracked file in my tree: commit first, with literal paths. FORMS: answer or GO = bash 2_Project_Files/fleet/send_brief.sh --to 'Secuura/Blockchain-X' --subject 'ANSWER: <topic mirrored>' --body-file <abs> --kind answer, then bash 2_Project_Files/fleet/cockpit/cockpit.sh say 'Secuura/Blockchain-X' "<pointer>" --mail "<subject part>"; launch = SEAT_MODEL_ENV=<id from models_latest.json> bash 2_Project_Files/fleet/brief_and_launch.sh --to ... --subject "BRIEF: ..." --body-file <abs>; panel = COUNT_SOURCE='...' CHAT_ALLOW_ABSENCE='...' bash 2_Project_Files/tools/chat_reply.sh --project Secuura "..."; GitHub as kksecura: export GH_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.gh-config', env -u GH_TOKEN gh api repos/Secuura/Distributed_Secuura/... ; pane close = cockpit/pane_prompt_check.sh %N, then cockpit/pane_close.sh %N; delivered mark = tools/decision_queue.sh --delivered <card id> <artefact abs path>.
+
+## FIRST WORK
+- kam_rulings_today.sh, newmail.sh (to a file, then READ it), tmux panes. Then, as they land: U 40th's READY, then the gate 449 drafter; D 105th's STATUS B (or its 78 stop); gate 448's verdict.
+- SIX CARDS ARE OPEN WITH KAM (below): act on each as he answers; none blocks a seat. No offers inside panel messages; a card id is written in FULL in a brief and never goes into a PR body.
+- EVERY NEW BUILD BRIEF adds: npm --prefix services/originate run generate before the first push; ServerAliveInterval=30 on the push; list every call site before gating a service by role; a commit order that leaves a pushable state at 78. Load: ROOM under load1 24.
+- MINE TO ROUTE: launcher warning F-02. Held drafts: S 168th C2 (KS-1727), C3 (KS-1148); S 169th C4 (KS-1148). No team update to Stuart or Peter went out for PR 2314 or PR 2312: Kam's.
+
+## OWED
+- LEDGER: every seat's row up to the seat booted 12:14 is WRITTEN (40 rows); the next seat's row is its own. The clerk's 13 flagged sentences weighed at the consolidation; the retro block of the 7 Dec note.
+- Scoreboard rows STILL OWED: the list VERBATIM in the OWED part of the archive block written 2026-12-08 11:48:32, plus gate 446, the gate 447 drafter, S 171st, the K 112th and gate 448 drafters, gate 447 and K 112th (0.97); each needs the seat's own mail read first.
+- MINE TO ROUTE (seventeen-odd items): the list VERBATIM in the OWED part of the archive block written 2026-12-08 00:47:49.
+- LINEAR (WED) at the 11:27 boot by board_count.sh: started 6, unstarted 22, backlog 109; no open lesson issue. Past due, five: WED-177, WED-156 (S 171st has it), WED-154, WED-147, WED-48.
+- NOT DONE: the weekly consolidation and its AUDIT NOTE (due 7 Dec); WED-179's last piece; the week instruction file reads lapsed since 12 Oct (not acted on, not re-carded).
+- Stuart's briefing: read review.md whole before any ticket; wait for Kam's word on which.
+- Carried (eleven older items): VERBATIM in the last OWED line of the archive block written 2026-12-07 18:08:26.
+
+## OPEN CARDS
+- secuura-wallet-fix-what-it-newly-refuses-1208 (rec and default a: build as planned; b, accept mixed capitals, means a mail to the U lane; c hold).
+- secuura-demo-pk-nod-for-the-full-round-1208 (rec b: I write him three lines for Stuart; default c: clear-out only, no round).
+- secuura-premerge-ack-check-not-enforced-1208 (rec and default a: leave it, Peter's KS-412).
+- wed-week-instruction-lapsed-retire-the-check-1208 (rec a: retire the file and the boot read; default nothing changes).
+- secuura-k50-tenant-provisioning-swap-is-a-month-of-changes-1208 (rec a, default a at the step: swap as ruled; b originate only; c hold).
+- secuura-ks843-kintsugi-has-no-erasure-calls-what-now-1208 (rec a: count on demo first, read-only; b switch on for Kintsugi only; c leave; default nothing changes).
+- STILL OWED a delivered mark: secuura-kintsugi-next-round-five-merges-1208 (with the D 105th GO), the two ruled demo-pk cards, the Stuart meeting items.
+
+## GRANTS IN PLAY
+- TESTED merge row, open-ended. Close, merge, archive and board clearing to END OF SUNDAY 2026-12-13. CLOSE ON MERGE to END OF MONDAY 2026-12-14. Deploy: k49 is SPENT; the k50 round (all five merges, pin 4525dd2183c5) is RULED b on 8 Dec and is the ONLY licensed deploy; every other is carded first. Docker: I may open the app for a Secuura lane. demo-pk: the clear-out is ruled a; the round waits for Stuart's or Peter's nod (carded).
+
 # ARCHIVED 2026-12-08 12:42:38 AEDT | block written 2026-12-08 12:39:38 AEDT | 9596 bytes | sha256 204f951f509a317a
 
 ## FLOOR
