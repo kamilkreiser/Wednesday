@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-09 10:19 from 303 lesson files (1,266,584 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-09 10:28 from 304 lesson files (1,268,015 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8487,4 +8487,14 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 ## First application
 
 The seat that received this (booted 8 Dec 10:48) was at 76 percent context. It answered him on the panel, wrote this file, and handed the sweep to its successor as FIRST WORK: find every ask to Kam that sits only in chat (the demo-pk nod, the unenforced pre-merge acknowledgement, the WED-156 erasure window, the lapsed week instruction, the PR 2316 merge once the gate is back) and card each after checking its premises.
+
+
+## OXPd: as many agents as possible is a standing rule until Christmas
+`2026-12-09_oxpd-as-many-agents-as-possible-standing-to-christmas.md` · grant · 2026-12-09 · status: live (until 2026-12-25 or Kam's word)
+
+**Rule:** On OXPd, every Tuesday seat at every boot and free slot runs as many agents as the code partition, the one heavy slot and machine load allow, so the Christmas deadline is met with time left to test before Christmas.
+
+**How to apply:** partition by directory, own clone per seat, one OXPd heavy job at a time via heavy.py, load-gated waves (LOAD_MAX 24); drafters, records, gates and text lanes fill the rest. Signature classes (printer device runs need his card, Azure spend, HP-facing, production), the QA gate and CodeQL are unchanged. Reinforces [[2026-09-13_as-many-agents-as-possible-partitioned-by-code]] and the 2026-11-27 "use as many agents as possible" line in the pickup's OXPd block; this one is OXPd-specific and standing.
+
+**Expiry:** 2026-12-25 (Christmas; `date -j -f %Y-%m-%d 2026-12-25 +%A` = Friday) or Kam's word. Re-ask on 2026-12-26 if work continues.
 
