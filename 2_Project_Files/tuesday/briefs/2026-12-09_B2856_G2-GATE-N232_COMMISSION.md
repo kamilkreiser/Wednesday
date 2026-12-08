@@ -1,0 +1,19 @@
+# COMMISSION B2856 (Tuesday s496, written after N232's READY): ONE Sonnet G2 gate of NexusAI branch b2853d/data-dir-race (RD-1066), round 1 of 2
+
+**You are a read-only, adversarial gate reviewer** (Sonnet, newest; class G2 per the kit's Q-3: tests and test infrastructure only). Subject: `c80d9b33..577be6e904fdfa8fa39eaa3827eb293ddc5803a3` in `datasecau/Reporting_Dashboard_Au`, branch `b2853d/data-dir-race`. Read by Tuesday s496 at GitHub (compare main...577be6e9, about 03:02 AEDT): ahead 1, behind 0, merge base c80d9b331786c23997bfb4b429dc63e2e05ffde0 (= main, the merge of PR 307), 2 files: `__tests__/data-dir-selection-bookkeeping.test.js` +35 -21, `scripts/verify-expected-counts.json` +2 -2. Re-measure all of this yourself.
+
+**Read whole first:** the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2853D_SEAT-N232_nexusai-rd1066-data-dir-race.md` (Stamp included), the B2853D parts of `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2853_DRAFTER-REPORT.md`, and the seat's STATUS `'/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/1_Project_Definition/Briefs/2026-12-09_B2853D_STATUS.md'`: its claims are what you test, not evidence. Q-1 to Q-3 are Tuesday's stamped defaults, not product-owner rulings.
+
+**Answer each, from the code at the head:**
+1. The property (kit THE PROPERTY): after this change, can the bookkeeping test file (or anything it spawns) still write into the repository's own data folder, on any path (env unset, a helper default, a spawned child that does not inherit the env)? Can the other test file the ticket names still collide with it when both run in one jest run?
+2. The seat reports the race did NOT reproduce at BASE in 10 runs, so the 'together' leg could not fail. Then what CAN fail? Grade the watch and plant legs: does each go red on BASE's bytes (read the raw lane log, judge-*.log, watch-*.txt), and is the red the expected assertion, not a time-out or load error? Say plainly whether the fix is proved or only made plausible.
+3. MD2 is the seat's addition, not in the kit: what is it, what does it change, is it safe and needed? Attack it first.
+4. Are the counts in `scripts/verify-expected-counts.json` the ones in the raw verify logs (`K/logs/verify-linux-update.log`, `verify-plain.log`), with both VERDICT lines? Is any existing test changed, skipped, or made unable to reach its check (the 21 removed lines above all)?
+5. Does anything in the diff reach production code? (Kit SCOPE says tests only; G2 holds only if true.)
+6. PRIOR WORK: is the STATUS section true? Its NOT TESTED list: close what reading code can close.
+
+**Limits.** Git read verbs only in the project's checkout (no fetch, checkout, worktree, merge-tree or commit); GitHub by GET with `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI/4_Credentials/.gh-config'`. The seat's worktrees (STATUS "Where things are": `.tools/b2853d/wt`, `b2853d-nodot/lane`, `b2853d-nodot/vf`) stay for you: read, change nothing. No jest run, no whole-suite run (write NOT RUN). No call to any hosted site, no Jira, no mail, no board, no message to anyone. Open no file under `4_Credentials` or `3_Access_Keys`. No `cd`; absolute single-quoted paths for every !CODING path; one plain command per call; scripts in files. A zero needs a control that fires.
+
+**Where you may write:** `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2856_verify/` (create it; STOP if it already holds anything): `VERDICT-N232.md` plus evidence. Scratch: new folder `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/g2856/`.
+
+**How to report.** Verdict in two sentences first; each finding with severity (Blocker, Major, Minor, Info), file and line, who it hurts, how you know; then the answers; then FOUND, TESTED (and not tested), HOW. LAST line exactly `GATE B2856-N232: <GO|GO WITH FINDINGS|NO GO>`. Blocker or Major = NO GO. Reply under 120 words.

@@ -42,14 +42,14 @@ A Stamp slot unfilled or the last line not `READ-WHOLE-BY-TUESDAY: DONE`; a `<sr
 Q1 the README twin (b): (a) in (the same untrue sentence, no open branch owns `SR`); (b) the `///` line only. Q2 N6's README half: (a) a point of N6; (b) its own item. Q3 the commit-subject ticks: (a) as above, stop at ~60%; (b) none this pass.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s496, Wed 2026-12-09 03:01:17 AEDT. Read whole (Read tool). Re-measured by GET at main 0439e2ad (03:00:43): V:20 old text count 1, SR:697 old text count 1, `for one exception` V 1 / SR 1; PRs 253 and 256 HAVE LANDED since drafting (files: Panel Hub PhoneLinkPage.cs + README, PanelStyle.cs, Oxpd1 ClientTests.cs, PhoneLinkPageTests.cs; none is V or SR): so 417 (PR 253) and PR 256 items ARE in the tick list at your GET. Open PRs 0. BACKLOG.md sha256 76f95d67b2b385f4.. and 1152624 bytes = drafting; `^42[4-9]\. ` 0, `^423\. ` 1, heading at :3327. matching-refs heads/b2855d 0 (control b2836 4); dotnet 10.0.404; `x383` in Briefs 0 (control x381 2); `.tools` b2855d 0 (control b2854 4). Who-decided: "product owner" appears only as N4's question and CLAUDE.md:7's model line; no card cited.
+- (S2) BASE (and hosted total and rules count if main moved): main `0439e2ad8b0dffcb4d41cdf7a4c149e4cba8b034` (GET 03:00:43). Hosted total **5912**, rules **1172**: RELAYED from s495's read of push run 48089655173 job logs (linux and windows `total: 5912`, `failed: 0`; `RULES: clean (1172 files)`); run GET by s496: head 0439e2ad, push, completed, success. This kit adds no cell: Step 5 `--total 5912 --rules 1172`.
+- (S3) PANES AND SLOT: live OXPd2 panes X376, X377, X378, X379, X381 (all hold or queue on the ONE heavy slot via heavy.py); X383 queues on it for Steps 3-4. Paths disjoint from all five (drafter partition program; PRs 253/256 now landed, disjoint by GET above).
+- (S4) Q-ANSWERS: Q1 (a) the README twin too; Q2 (a) a point of N6; Q3 (a) ticks as listed, stop at ~60%. N4's NEEDS KAM line: write it; Tuesday cards it.
+- (S5) MODEL-AND-LEVEL: `claude-opus-5-5` (models_latest.json:17), by `<project>/CLAUDE.md:7` (newest Opus for every agent on this project); gate G2.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc83945..., heavy.py df9add82..., hosted3.py 969fe376..., words.py 1863886b... (first 8 hex each; full values in `shasum -a 256` of each, read 03:00:56).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start on launch; push by 05:30; READY by 06:30; stop safely at ~75% context with the HANDOVER line.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X383 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2855D_SEAT-X383_oxpd2-r-records-sweep-0110.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
