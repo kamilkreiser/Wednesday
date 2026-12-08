@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-08 18:16 from 303 lesson files (1,265,461 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-08 18:44 from 303 lesson files (1,266,164 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (11) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md
 
@@ -7533,6 +7533,8 @@ sections (open the file for these): How to apply
 - (b) The morning starts with a summary-and-plan card.
 - (c) Agents work the tickets, in project priority order.
 - (d) After 48 hours, email Kam.
+
+sections (open the file for these): Reinforced by Kam, 2026-12-08 18:23:28 (live board, verbatim)
 
 **How to apply:**
 1. **Composer Jira:** a Composer agent creates the project under its own identity, with Kam's permission. The earlier hold on key `PCOMP` (C-71) is lifted by this message. If the token refuses, Tuesday posts a card with literal steps for Kam.

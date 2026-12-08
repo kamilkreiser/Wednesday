@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-08 18:16 from 303 lesson files (1,265,251 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-08 18:44 from 303 lesson files (1,265,954 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -7605,6 +7605,8 @@ sections (open the file for these): How to apply
 - (b) The morning starts with a summary-and-plan card.
 - (c) Agents work the tickets, in project priority order.
 - (d) After 48 hours, email Kam.
+
+sections (open the file for these): Reinforced by Kam, 2026-12-08 18:23:28 (live board, verbatim)
 
 **How to apply:**
 1. **Composer Jira:** a Composer agent creates the project under its own identity, with Kam's permission. The earlier hold on key `PCOMP` (C-71) is lifted by this message. If the token refuses, Tuesday posts a card with literal steps for Kam.
