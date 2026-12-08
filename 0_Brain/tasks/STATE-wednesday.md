@@ -1,15 +1,15 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 16:42:24 AEDT
-block_bytes: 5616
-block_sha256: c5aeb466ba14a9dc079b1afc7cb40730c0e4d6e3e2d4227b94bfe599be662452
+written: 2026-12-08 16:47:27 AEDT
+block_bytes: 5958
+block_sha256: 32eed02b9a022ac144300fc011e4fd0a843d0741138063f2621bf330a44b4043
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS: live board 8 Dec 16:29:33 secuura-ks843-both-boxes-no-erasure-calls-switch-on-1208 = a "Switch on both, Kintsugi first" (ruled in the store 16:29:57, same action). Card detail: the setting rides the next Kintsugi round, then demo's, each on its own deploy card. MINE TO ROUTE: the KS-843 switch goes into the next Kintsugi deploy card, then demo's. Panel told (bf-2f82386fd78d), incl. that his /model saved Opus 5.5 as his global default. KS-412 B1 text told to him (bf-d24aa579494d).
-- PANES: %540 C 75th (Sonnet, C2): PATCH PR 2318 body, VARIANT B (10445 bytes, sha 4d9ee10d...), read back, READY FOR GATE. %543 S 174th (Opus): KS-412 B1 comment: read KS-412, licence its own copy, harness, DRY RUN, ONE plan QUESTION; the real post ONLY on my written yes (check B1 sha b9d45561...eb319 and that nothing new from Kam on KS-412 first). C 74th WRAPPED 05:34Z, pane closed.
-- PR 2318: head e4229f29, MERGEABLE, develop 87f83d77 (my read 05:34:21Z). At C 75th READY: commission gate 452 (delta 82a2f2c0..e4229f29 incl. ONE gateway source line proxy.ts pathRewrite ^/api/(v1/)?documents; a production-mode gateway cell AND the path originate receives; Opus; drafter first); then a CARD TO KAM on the gateway-line effect before any merge; then merge seat K 115th. The merge must NOT close KS-2049. C 74th's to-route list (wrap 05:34Z): wider versioned-path hypothesis, Python fixture behind a production gateway, mcp-server SECUURA_API_URL, extranet hook; launcher warnings F-02 and KS-907.
+- PANES: %543 S 174th (Opus): KS-412 B1. STOPPED at step 3 (harness 10 of 15: S 172nd licensed its filing tool in place at 03:45Z); my answer: stub KS-9999 row MOVED from S 172nd's writes_s172.tsv (copy kept in S 174th evidence, file restored to 424 bytes sha abfb543f...), re-proof in a scratch COPY (15 of 15, S 172nd's 51-file sha list unchanged), then licence its copy, dry run, plan QUESTION; the real post ONLY on my written yes (B1 sha b9d45561...eb319). B1 is dated: post before 13:00Z or STATUS by 12:30Z. %546 D 109th (see below). C 74th and C 75th WRAPPED, panes closed.
+- PR 2318: head e4229f29, body B patched (10445 bytes, sha 4d9ee10d..., C 75th read back equal), mergeable/unstable, 4 red checks failing by name on develop too (names only). GATE 452 commission being drafted by an in-session Opus drafter: 2_Project_Files/qa-checks/gate452-pr2318-production-gateway-delta/COMMISSION.md + DRAFTER-REPORT.md (incl. how gate 450 was launched). Read whole, stamp, launch (Opus). Then a CARD TO KAM on the gateway-line effect before any merge; then merge seat K 115th. The merge must NOT close KS-2049. To route: wider versioned-path hypothesis, Python fixture behind a production gateway, mcp-server SECUURA_API_URL, extranet hook.
 - %546 D 109th (Opus, C6): demo-pk BATCH 0 (R1 to R8, Phase 0 tags, source DRY). Its first QUESTION carries its R6/R7 SQL: check it before the counts go to Kam (R7 corrected by the drafter: VARCHAR external id join, owner AND issuer null, create or create:connector; docs > 0 control under row security). Its DRY QUESTION: MOUNT CHECK result first; a running bind mount the send would change = no real send. Real send only on my written yes; then the two counts card to Kam before the document service batch.
 - PR 2317 MERGED 87f83d77. MINE TO ROUTE: follow-up ticket (G451-2317-1 test, two title fixes); 4 red jobs and 2 red shell suites.
 - KS-843: demo REVISION d4ffc830 vs image label e02e15811b82 MINE TO ROUTE.
@@ -21,12 +21,12 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 ## FIRST WORK
 - kam_rulings_today.sh; newmail.sh to a file then READ; tmux panes.
 - S 174th (answered: it is S 174th) plan QUESTION: check the dry run and B1 sha, then the written yes; B1 is dated, post before local midnight.
-- C 75th: answered B (variant 4d9ee10d..., approved body plus two edits); its READY -> gate 452.
+- Gate 452: read the drafter's commission and report whole, stamp, launch.
 - C 75th READY -> gate 452 commission.
 - D 109th: its first QUESTION (R6/R7 SQL) and its DRY QUESTION.
 
 ## OWED
-- LEDGER: row for this seat (booted on the pack generated 15:59:07): C 75th and S 174th launched 90 s apart against the two-minute rule (S 174th asked which brief was its own); a cd refused; a subject routing word refused; two SELF-CHECK clocks typed ahead of date and corrected; a panel message refused twice by the absence guard; a handover refused for an x clock. Plus the earlier seat's late fault (15:46 taps ruled at 15:56) per the archived block.
+- LEDGER: this seat's row is written and pushed (the 67 checkpoint); ADD to it: my S 174th stamp carried the drafter's unread harness claim (a stub row reached S 172nd's ledger). Older text: C 75th and S 174th launched 90 s apart against the two-minute rule (S 174th asked which brief was its own); a cd refused; a subject routing word refused; two SELF-CHECK clocks typed ahead of date and corrected; a panel message refused twice by the absence guard; a handover refused for an x clock. Plus the earlier seat's late fault (15:46 taps ruled at 15:56) per the archived block.
 - Scoreboard rows STILL OWED: lists in archive blocks 2026-12-08 11:48:32 and 14:37:58; add S 172nd, K 113th, D 108th, K 114th, C 74th (caught my wrong fix; stopped at 70 cleanly), six drafters.
 - MINE TO ROUTE (seventeen-odd items): VERBATIM in the OWED part of archive block 2026-12-08 00:47:49; plus the K 112th list in archive block 12:58:31; G450-2318-2 and -3.
 - NOT DONE: weekly consolidation and AUDIT NOTE (due 7 Dec); WED-179's last piece; the 7 Dec retro block; the clerk's 13 flagged sentences; INDEX.md and history skim unread at six boots running; coagent inbox not read this boot. Linear WED by board_count.sh this seat: started 6, unstarted 22, backlog 109; the lesson-label query and its any-state control both gave the zero banner.
