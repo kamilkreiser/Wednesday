@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-08 07:54 from 302 lesson files (1,262,874 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 10 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-08 11:07 from 303 lesson files (1,265,461 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 238. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (10) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md
+**UNTAGGED (11) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8361,4 +8361,31 @@ Verbatim: "also, create a workflow where in the middle of the night (you decide 
 - Tell every seat: no memory note but the one named; long outputs to files; Wednesday reads the statusline.
 - A push, a merge or any step that must not be cut gets a seat with room: ask 'push now?' before it and read the statusline before answering.
 - Two Sonnet seats running out of context on one item is a brief fault first; shorten the brief before escalating the model.
+
+
+## Kam is at his Mac but stretched: every decision or reply I need from him goes on fleet activity as a card, because he will miss it in chat
+`2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md` · learning · 2026-12-08 · status: live · tier: UNTAGGED
+
+(no rules-shaped section — file included WHOLE)
+
+# Kam is at his Mac but stretched: every decision or reply I need from him goes on fleet activity as a card, because he will miss it in chat
+
+**His words, verbatim:** *"I am at my Mac.  if you need decisions or responses from me please put it on the fleet activity.  I am currently managing multiple sessions / agents and lots of people meetings so I am likely to miss things"*
+
+## What it means
+
+- A panel message is something he HEARS in passing. It is not a place where an ask can wait. He has said he is likely to miss things there.
+- This repeats his 23 October rule (anything that needs Kam is its own card on fleet activity, never only in chat). He had to say it again, so the old rule was not holding in practice.
+- Where it was not holding (Wednesday's own reading of her morning, not his words): offers written into panel messages. "With a hold offer", "with a correction offer", "unless you say otherwise" are each a question to him that lives only in chat. On 8 Dec the handover carried at least three of these: the hold offer on U 37th, the demo-pk nod marked "still open with him", and readings told "with a correction offer".
+
+## RULES
+
+1. Before a panel message goes out, ask: does any sentence in it need him to answer, choose or object? If yes, that part is a CARD on fleet activity (decision_queue.sh add) with a default, and the panel message only points at it.
+2. A reading of mine that he may want to correct, where a wrong reading would cost real work or touch a ruling, is a card with the reading as the recommended option and "carry on" as the default. Small build details inside a reading he already has stay in the note and the PR body.
+3. "Still open with Kam" in a handover block must name a card id. An open item with no card is not open with him; it is lost.
+4. Never wait on him: every card has a default that lets the agents keep working, and blockers are re-raised on the board, not in chat.
+
+## First application
+
+The seat that received this (booted 8 Dec 10:48) was at 76 percent context. It answered him on the panel, wrote this file, and handed the sweep to its successor as FIRST WORK: find every ask to Kam that sits only in chat (the demo-pk nod, the unenforced pre-merge acknowledgement, the WED-156 erasure window, the lapsed week instruction, the PR 2316 merge once the gate is back) and card each after checking its premises.
 
