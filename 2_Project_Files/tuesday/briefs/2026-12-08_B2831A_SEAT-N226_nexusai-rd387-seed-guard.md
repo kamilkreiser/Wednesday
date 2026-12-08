@@ -73,11 +73,11 @@ STATUS `## READY`: BASE, commit, parent, `git log --format='%h %ae | %ce'` (conf
 - Q-4 Text: default the ticket's words (ASCII hyphen).
 
 ## Stamp
-- STAMPED: ____
-- HEADS AT LAUNCH: ____
-- Q-ANSWERS: ____
-- LAUNCH WINDOW: ____
-- HARD STOP: ____
+- STAMPED: Tuesday s489, 22:47 AEDT 2026-12-08. Read whole by the Read tool (84 lines). Who decided: the Q answers below and the lock budget are Tuesday's (not the product owner's); the merge authority is NexusAI CLAUDE.md:273 (RELAYED by the drafter, not re-read by s489). The SWEEP-1940 partition worry against B2832A is closed: N228 (B2832A) has ended READY and wrote only CLARIFICATIONS.md, HISTORY.md (branch records/b2832a-history) and Jira; this kit owns neither file. **CORRECTION: Tuesday will land N228's history branch (one HISTORY.md commit, merge commit) while you run, so main may move off 2370e3b4 by that merge and one open PR may exist (records/b2832a-history): neither is a STOP; Step 1's 'if moved' rule applies (both product blobs unchanged and T1 absent).** Any other open PR or a main moved by a code change IS a STOP.
+- HEADS AT LAUNCH: NexusAI main 2370e3b4d995aca58cdeb1847482ab33485fcf22 by GET at 22:47 AEDT 2026-12-08; open PRs 0; heads/b2831a 0; .tools/b2831a absent; Datasec/NexusAI-* panes 0 (control: Datasec/* panes 8); N228's pane closed by Tuesday (pane_close rc 0).
+- Q-ANSWERS: Q-1 Sonnet C2, G1 round 1 of 2 (default). Q-2 F-4, F-5, F-6 OUT (default). Q-3 retry every 100 ms, at most 50 times, then {seeded:false, reason:'database busy'}; never a busy timeout on the shared connection (default). Q-4 the ticket's words, ASCII hyphen (default).
+- LAUNCH WINDOW: launch now through the waiter (it holds while load1 is high); latest start 00:30 AEDT 2026-12-09.
+- HARD STOP: push by 02:30; READY by 03:00; hard stop 03:30 AEDT 2026-12-09 (HANDOVER line).
 Launch: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N226 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2831A_SEAT-N226_nexusai-rd387-seed-guard.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s489, 22:47 AEDT 2026-12-08)
