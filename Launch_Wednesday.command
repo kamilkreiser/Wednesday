@@ -1141,6 +1141,10 @@ SEAT_MODEL_ARGS=(--model opus)
 # 2026-11-21 (Kam, Tuesday terminal, after /model to Opus 5.5: "the fable limits are killing the flow and causing problems.  Do not use fable any more unless you flag it is necessary.  Continue this project using the latest opus model"):
 # the 2026-11-19 tuesday->fable line is REMOVED; Tuesday boots on the `opus` alias (newest Opus) like Wednesday. Fable only on a flagged, Kam-approved per-task need.
 # Lesson 2026-11-21_no-fable-unless-flagged-opus-is-the-default.md. REVERT = restore the 11-19 line from backup Launch_Wednesday.command.pre-1121-tuesdayopus.
+# 2026-12-09 (Kam, live board 08:25:16 view=tuesday: "can you navigate a webpage? I can log in so you can view what's there"; his /chrome screen read
+# "Claude in Chrome is off in this session ... Exit, then run claude --chrome"): the TUESDAY seat boots WITH the Claude in Chrome tools.
+# Tuesday only; Wednesday and Friday unchanged. REVERT = delete the tuesday --chrome line; backup Launch_Wednesday.command.pre-1209-tuesday-chrome.
+[ "$AGENT" = "tuesday" ] && SEAT_MODEL_ARGS+=(--chrome)
 echo "[launcher] seat $AGENT boots with: ${SEAT_MODEL_ARGS[*]}"
 claude --dangerously-skip-permissions "${SEAT_MODEL_ARGS[@]}" "$INITIAL_PROMPT"
 SEAT_RC=$?
