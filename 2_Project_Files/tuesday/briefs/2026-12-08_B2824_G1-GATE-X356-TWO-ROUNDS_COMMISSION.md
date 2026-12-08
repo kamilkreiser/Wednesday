@@ -1,0 +1,24 @@
+# COMMISSION B2824 (Tuesday s485, Tue 2026-12-08, written after the X356 READY read and a GitHub GET of its head): G1 gate on seat X356's one commit, lane L3a of the phone sign-in by link (row 3): the LINK itself (PhoneLink.cs), in memory, served by no route. The kit orders G1 WITH A SECOND INDEPENDENT ROUND (security-shaped lane), so TWO readers run in parallel, each blind to the other: **lane A** (whole lane: design, cells, mutants, scope, hosted proof) and **lane B** (adversarial security reader). Read only: one verdict file per lane.
+
+- Repo datasecau/OXPd_2, `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'` (pass it as an env var only), GitHub GET only (`gh api -X GET ...`; quote URLs holding `?`), or read-only git verbs in the seat's clone `'/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools/b2817-x356/clone'` (never fetch, checkout, worktree or commit there). No PR exists yet.
+- HEAD `b1370dbf94c4b47228e4125930607286a46d2a64` on branch `b2817/x356-phone-link-table`, one commit on main `f0daf6364d1875f34ad496c4165d104d343b619b`. Tuesday's GET (s485): branch head = that sha; compare main...head ahead 1 behind 0; files `src/Datasec.Suite.Server/Oxpd1/PhoneLink.cs`, `tests/Datasec.Suite.Server.Tests/PhoneLinkCellTests.cs`; check runs secret-scan, rules, windows, linux all success. Re-read all of it yourself. If the seat's STATUS last line is not `READY B2817A-X356: b1370dbf...`, say so first.
+- Read whole: the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2817A_SEAT-X356_oxpd2-phone-link-table.md` (its Stamp holds Tuesday's rulings), the design note `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2811_ROW3-SIGNIN-DESIGN.md` sections 1.1, 1.2 and 3 (if the name differs, `ls` that folder for `B2811`), X356's STATUS `'/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-08_B2817A_X356_STATUS.md'` (DEVIATIONS and FOR RECORDS are claims to attack), and the diff of head against main whole.
+
+## Lane A questions (answer from the code, file:line)
+1. Does PhoneLink.cs do what the design note's 1.1/1.2/3 say: link entropy (16 bytes from RandomNumberGenerator), encoding, lifetime, single use, key binding, number-match order, retry and deadline rules? Any divergence named with both lines.
+2. Can each of the 14 new cells fail? Do the kit's 9 mutants red the cells it names (by the code's logic; the seat reported 9 of 9 MATCH)? Any property the design states that no cell pins?
+3. Any change beyond the two owned paths; secret-shaped literals; any B-number, seat id or person name in repository text; public surface added beyond what L3b needs.
+4. Hosted proof on this head by GET (the totals the seat recorded: whole solution 5851, rules 1169, Server 1121 -> 1149).
+
+## Lane B questions (adversarial; assume an attacker on the same network as the printer and a phone, and a second user at the printer)
+1. Guessing/enumeration: can a link or the match number be guessed, brute-forced or enumerated within its lifetime? Is any comparison of secret material constant-time where it needs to be? Is a lookup by prefix or partial value possible?
+2. Replay and race: can one link be spent twice (concurrency: two simultaneous spends), revived after expiry or after a failed match, or used for a different printer/session than it was minted for?
+3. Clock and lifetime: does every expiry use the injected clock; can a wrong or skewed clock extend a link? Is cleanup bounded (memory growth from many minted links: a denial-of-service by minting)?
+4. Number match: can the phone side learn the right number from anything other than the printer screen (ordering, a leaky error, timing, retries)? Is the retry cap enforced per link, not per request?
+5. Leakage: link, number, subject or tenant in any exception message, ToString, log or test output.
+6. Anything else a security reviewer of a sign-in step would flag. "Who else can call this with a value they choose?" for every input.
+
+## Output
+- Lane A: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2824_verify/VERDICT-X356-A.md`; lane B: `.../2026-12-08_B2824_verify/VERDICT-X356-B.md` (create the folder if absent; STOP if YOUR file already exists). Sections FOUND (severity Blocker/Major/Minor/Info, file:line, instrument), TESTED and NOT TESTED, HOW. The LAST LINE is exactly `GATE B2824-X356-<A|B>: GO | GO WITH FINDINGS | NO GO`. Blocker or Major = NO GO.
+- No writes anywhere else; no `cd`; absolute single-quoted paths (they hold `!`); no build, no test run, no push, no comment on GitHub, no message to any person, no file under `4_Credentials` or `3_Access_Keys` opened. Reply under 60 words.
+- Model: claude-opus-5-5, routing row G1 security (`fleet/specs/model-routing.md`). Gauge 7d 4% on the new account (statusline read s485).
