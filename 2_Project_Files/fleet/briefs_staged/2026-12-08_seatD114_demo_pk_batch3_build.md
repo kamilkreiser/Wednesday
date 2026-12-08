@@ -52,3 +52,4 @@ PROVENANCE:
 - Form | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatD112_demo_pk_batch2.md | read 2026-12-08
 
 COORDINATOR'S STAMP. Wednesday wrote this brief herself from D 113th's STATUS (read whole) and the batch 2 record. Unread by Wednesday: the box, the three Dockerfiles. Model: Opus, routing row C6.
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-08 22:21
