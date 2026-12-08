@@ -43,14 +43,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 the cell pins the restored session's idle clock from its record (step 4): (a) yes. Q2 the mutant suite's cell list is the restart census: (a) yes.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s487, date read 21:50:55 AEDT 2026-12-08. Read whole by the Read tool, all 57 lines. Who-decided grep (product owner, ruling, ruled, Kam, decided, agreed): 0 hits; Q1, Q2 are Tuesday's. Owned list (1 row) and commit message read whole. Cited lines re-read by Tuesday at 36cfa7e3 by GET: TokenBroker.cs 192 TryGetSubject, 654 IdlePassed, 837 RegisterRestoredLocked, 842-843 activity clocks from the record, 849 `_byHandle[...] = state;`; Support.cs 83 Idle 30 min, 261 Restart(); TokenBrokerOptions.cs 15 RestartWindow 10 min; BACKLOG.md 3207 item 407; `restor` 0 lines in SessionSubjectsTests.cs (control SJ08_ 1).
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (PR 244 landed 21:41; it changed none of this kit's files; the line numbers above hold there). Hosted at 36cfa7e3, MEASURED by Tuesday (hosted3.py PASS): total 5858, rules 1169. So Step 6's --total is 5859 and --rules is Step 4's count (predicted 1169). Main is held still by Tuesday until seat X366 pushes; a moved main is still a STOP as written.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905 live (PR 242 Hub/Panel files; disjoint); Datasec/OXPd2-X360 and -X361 allowed beside. Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a (Tuesday's).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62  clone.py; d356b452dfd30459926f7c7cf63568eefa1ad0fe9c72e659e1aa37dcbcd316c3  commit-message-x359.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28  heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce  hosted3.py; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27  mutants_c3.py; b8c875f5ce565326bfa48821c858d21fb044ee1ee1c5f50718672eda6f1eb40b  owned_x359.txt; 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea  words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (about 21:55 AEDT 2026-12-08); push by 00:30; READY by 01:00; hard stop 01:45 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X359 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2821A_SEAT-X359_oxpd2-o3-restored-session-subject-cell.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s487, by the Read tool, all 57 lines)
