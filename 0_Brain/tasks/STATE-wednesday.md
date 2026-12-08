@@ -1,23 +1,23 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-08 18:42:29 AEDT
-block_bytes: 4561
-block_sha256: a596bb9aaf5531922afd469f91d461a5acc1bcce58ae85a56e4b983ff7379402
+written: 2026-12-08 18:46:24 AEDT
+block_bytes: 4850
+block_sha256: d01f264da2ca6309a09fc2cfc609b02eeba2f4e0f1223cab70213e244798c233
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM'S LAST WORDS: live board 8 Dec 16:29:33 secuura-ks843-both-boxes-no-erasure-calls-switch-on-1208 = a "Switch on both, Kintsugi first". kam_rulings_today read 18:09:58: nothing newer.
 - demo-pk BATCH 0 DONE: reads (D 109th), 31 rollback tags pre-20261208d17 (D 109th), source at pin 2ce4a5aa sent ONCE by D 110th at 07:35Z (329 files, real output byte-equal to DRY sha 34aff606, mounts M1=M2, no STOP; STATUS 07:37Z). Card secuura-demo-pk-full-round-plan-report-1208 marked delivered 18:38. Box REVISION file still names d4ffc8308249 (not in git, not sent); docs/openapi/secuura-api.yaml stays at d16 (excluded): the api-gateway batch must carry it.
 - NEXT ON demo-pk (my licence, one batch at a time): BATCH 1 needs a basecheck row first (R4: node:24-alpine and nginx:1.30-alpine absent on demo). Batch plan: REC108 PLAN_demo_pk_full_round.md. Batch 11 (originate) waits on card secuura-demo-pk-ks1695-counts-before-originate-1208.
-- PANES: none. D 110th WRAPPED 07:38Z, pane %552 closed. A background drafter (in-session Agent) is writing briefs_staged/2026-12-08_seatD111_demo_pk_basecheck_batch1_DRAFT.md and _DRAFTER-REPORT.md: read the draft WHOLE before any stamp; if this seat rotated before it landed, the files are on disk.
+- PANES: %555 D 111th (Opus 5.5, launched 18:46, brief briefs_staged/2026-12-08_seatD111_demo_pk_basecheck_batch1.md, mail verified 07:46:07Z). It sends TWO QUESTIONs: (1) BASECHECK (node:24-alpine digests box and Mac, disk, memory, file hashes) -> answer; (2) batch 1 PLAN-FIRST (kit diffs and sha256s) -> rule on: the compose migrations service builds from services/originate/Dockerfile, not the PLAN's deployment/azure/migrate/Dockerfile; a keep-tag for dev-migrations:latest f5f80bfd71af (else untagged by the build); whether a card to Kam (demo slow during the build; telling Stuart's team is Kam's, PLAN line 35) goes first. Written yes names the kit sha256s. No swap in batch 1.
 - OPEN WITH KAM: secuura-pr2318-gateway-line-reaches-every-versioned-documents-call-1208 (rec a: merge; K 115th merge seat, title "Refs KS-2049: only the owner on the document's record may open a simple, sale or corporate transfer (#2318)", body "Refs KS-2049"; replace the repo default squash text; KS-2049 must NOT close). secuura-demo-pk-ks1695-counts-before-originate-1208 (rec a; Kintsugi count, and whether Kintsugi runs the fix, UNCHECKED: check before the next Kintsugi card).
 - NEXT ORDINALS: K 115th, C 76th, U 41st, S 175th, D 111th; gate 453.
 - CONTEXT TRAPS: never cd; never a path in a variable in a git write; separators never start with =; COUNT_SOURCE on any voice/panel line with a number word; recursive greps bounded with --include; a brief needs the RULED BY KAM, NOT YET IN AN ARTEFACT heading; the card store refuses a write before safe_pull (commit the regenerated rules card by pathspec first).
 
 ## FIRST WORK
 - kam_rulings_today.sh; newmail.sh to a file then READ; tmux panes.
-- D 111th draft (basecheck first, then batch 1): read whole, stamp, send, launch; batch 1 build and any swap each on a separate written yes; anything users see -> card to Kam first.
+- D 111th QUESTIONs (basecheck, then plan-first): answer each as the PANES line says.
 - Kam's answers: PR 2318 -> K 115th merge brief; counts card -> record for batch 11.
 
 ## OWED
