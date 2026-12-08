@@ -42,14 +42,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 rows at the START of the address (`\u007Fhttps://...`): (a) no (the scheme parse refuses a leading non-letter before the rule can be told apart: DERIVED, not run); (b) yes, two rows. Q2 a character AFTER the `&action=default` cut (not checked, by `TM`'s own summary): (a) no row (not in 264's words); (b) one taken row. Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 2026-12-09 02:11:24 AEDT by Tuesday s495. Checklist run: kit read whole (Read tool); who-decided grep 0; WHY lines re-read by GET at main 0439e2ad: TT:127 M05, :321 M14, :336 M15, :342 AddressWith, :357 AssertAddressRule; TM:220 the ActionDefault cut, :223 and :241 the two OLD texts (count 1 each); M16_, M17_ and AddressAt free (python \b regex; control M15_ :336); u0090 on 0 lines of TT (control u0085: 1); BACKLOG 264 point (2) phrase present (count 1). Main moved since drafting by PRs 253 (Adapters ClientTests.cs) and 256 (Panel Hub files): no Teams path, so the drafter's GET at 6c27f4ea holds; the partition sentence naming 253 and 256 stays true (both landed, disjoint); open PRs 0. Read list about 42 KB; heavy steps 4 (base, cells, mutants+census, chain). Mutant census by csproj program (drafter): Teams tests and Server tests, both in Step 3.
+- (S2) BASE (and hosted total and rules count if main moved): main 0439e2ad8b0dffcb4d41cdf7a4c149e4cba8b034 (PR 256 landed 02:07). Hosted total 5912 DERIVED (5909 at 6c27f4ea + 1 from PR 253 + 2 from PR 256; its own PR run read 5911 = 5909 + 2), rules 1172 (5 files modified since 6c27f4ea, none added). So Step 6 --total 5918. If main moves again, Step 6 STOPs as written.
+- (S3) PANES AND SLOT: OXPd2 panes allowed: Datasec/OXPd2-X376 (%1956), X377 (%1968), X378 (%1959), X379 (%1965, the Server test PROJECT is shared for the census: one slot), and any of X380, X382, X383 Tuesday launches later. One OXPd heavy slot via heavy.py: a wait is not a refuse.
+- (S4) Q-ANSWERS: Q1 (a) | Q2 (a) | Q3 (a). Tuesday's rulings on the drafter's defaults.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, level opus (OXPd CLAUDE.md:7 over row C2).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum by s495 this session). dotnet 10.0.404; heads/b2855b 0 (control heads/b2836 4); x381 names 0; lane absent.
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start on launch (queued behind the heavy slot); push by 08:00, READY by 09:00, stop 09:30 AEDT 2026-12-09 (HANDOVER if not READY).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X381 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2855B_SEAT-X381_oxpd2-p6-teams-address-ends-host-c1.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
