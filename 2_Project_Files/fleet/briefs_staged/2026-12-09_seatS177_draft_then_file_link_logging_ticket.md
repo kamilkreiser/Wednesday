@@ -36,7 +36,7 @@ Kam's ruling above and my approval of the draft, nothing wider. NOT covered: the
 PROVENANCE:
 - the card | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh | read 2026-12-09 (show, whole)
 - auth.ts lines and the demo settings | /Volumes/DevMASTER/WEDNESDAY/0_Brain/daily/2026-12-09.md | read 2026-12-09 (the 09:13 entry, whole)
-- develop tip 22134757e923 | GitHub API under kksecura, branches/develop | read 2026-12-09
+- develop tip 22134757e923 | https://api.github.com/repos/Secuura/Distributed_Secuura/branches/develop (as kksecura) | read 2026-12-09
 - form | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-09_seatS176_file_five_tickets_from_s175.md | read 2026-12-09 (whole)
 
 COORDINATOR'S STAMP. Wednesday wrote this brief herself. Unread by Wednesday today: auth.ts itself (the 09:13 seat read it), the KS board, S 176th's tools. Model: Sonnet, routing row C7.
