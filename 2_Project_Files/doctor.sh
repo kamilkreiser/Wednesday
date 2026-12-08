@@ -324,6 +324,16 @@ else
     fail "usage gate wired in $UG_W of 2 launch paths" "brief_and_launch.sh + cockpit.sh add must both call fleet/usage_gate.sh"
   fi
 fi
+# --- Launch spacing + held-name guard (2026-12-09; ledger rows 8 Dec 16:31 and 9 Dec 07:56: two launches on one
+# project inside two minutes, twice in an hour by hand). Mechanism: brief_and_launch.sh STEP 0b reads its own log
+# (fleet/state/launch_spacing.log) and refuses under BAL_MIN_GAP; it also refuses a launch cockpit.sh skipped
+# ("already present"). NOT covered: a bare cockpit.sh launch, which neither checks nor writes the log.
+BAL_F="$PROJECT_DIR/2_Project_Files/fleet/brief_and_launch.sh"
+if grep -q 'STEP 0b: LAUNCH SPACING' "$BAL_F" 2>/dev/null && grep -q 'already present' "$BAL_F" 2>/dev/null; then
+  ok "launch spacing + held-name guard in brief_and_launch.sh"
+else
+  warn "launch spacing guard missing" "brief_and_launch.sh lacks STEP 0b or the held-name check (2026-12-09)"
+fi
 # --- Laptop sleep guard (Friday ledger w=2, 2026-09-25 + 09-29): the laptop slept with seats live three times because
 # "arm caffeinate at launch" was a rule a seat had to remember. Mechanism: cockpit.sh add_pane -> fleet/cockpit/ensure_caffeinate.sh.
 # A missing script or wiring is a FAIL; on a laptop, the current state is printed (a no-op elsewhere).

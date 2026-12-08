@@ -58,6 +58,29 @@ if [ -z "${BAL_SEND_CMD:-}" ]; then   # test hooks bypass it (all-or-none guard 
   if [ "$urc" -ne 0 ]; then echo "REFUSED — usage_gate rc=$urc (see above); nothing sent, nothing launched." >&2; exit 1; fi
 fi
 
+# ── STEP 0b: LAUNCH SPACING (2026-12-09; ledger rows of 8 Dec 16:31 and 9 Dec 07:56) ──
+# Two launches on one project inside ~2 minutes leave a seat with two BRIEFs in its boot
+# window, and it stops to ask which is its own. A rule kept by hand failed twice in one
+# hour, so the gap is read HERE, from this script's own log, before the send.
+# Project key = the --to value with any -<seat letter> tag dropped (Secuura/Blockchain-S
+# -> Secuura/Blockchain). Gap from `date +%s`, never a typed clock.
+# BAL_MIN_GAP (default 135 s). BAL_SPACING_LOG overrides the log path (tests).
+SPACING_LOG="${BAL_SPACING_LOG:-$SELF_DIR/state/launch_spacing.log}"
+MIN_GAP="${BAL_MIN_GAP:-135}"
+PROJ_KEY="$(printf '%s' "$TO" | sed -E 's/-[A-Z]$//')"
+NOW_S="$(date +%s)"
+if [ -f "$SPACING_LOG" ]; then
+  LAST_S="$(awk -F'|' -v k="$PROJ_KEY" '$2==k {t=$1} END {print t}' "$SPACING_LOG")"
+  if [ -n "$LAST_S" ]; then
+    GAP=$((NOW_S - LAST_S))
+    if [ "$GAP" -lt "$MIN_GAP" ]; then
+      echo "REFUSED — launch spacing: last launch on $PROJ_KEY was ${GAP}s ago (< ${MIN_GAP}s, log $SPACING_LOG). Nothing sent, nothing launched. Wait $((MIN_GAP - GAP))s and re-run." >&2
+      exit 1
+    fi
+    echo "spacing: last launch on $PROJ_KEY ${GAP}s ago (>= ${MIN_GAP}s) — ok"
+  fi
+fi
+
 # ── STEP 1: SEND (may refuse) ─────────────────────────────────────────────
 if [ -n "${BAL_SEND_CMD:-}" ]; then
   $BAL_SEND_CMD --to "$TO" --subject "$SUBJECT" --body-file "$BODY_FILE"; rc=$?
@@ -103,7 +126,17 @@ echo "verified at destination: $INBOX @ $found"
 # lesson rules whose first trigger is this action, from the rules index. Advisory, on
 # stderr, never changes the exit code; silent for a seat that has no rules card yet.
 python3 "$PROJECT_DIR/2_Project_Files/tools/rules_card.py" --at launch --primary --if-card --top 8 >&2 || true
-if [ -n "${BAL_LAUNCH_CMD:-}" ]; then $BAL_LAUNCH_CMD "$TO"; rc=$?
-else bash "$SELF_DIR/cockpit/cockpit.sh" launch "$TO"; rc=$?; fi
-[ "$rc" -eq 0 ] || { echo "launch step exited $rc (brief IS at destination — launch by hand: cockpit.sh launch '$TO')" >&2; exit 1; }
+LAUNCH_OUT="$(mktemp -t bal_launch.XXXXXX)"
+if [ -n "${BAL_LAUNCH_CMD:-}" ]; then $BAL_LAUNCH_CMD "$TO" 2>&1 | tee "$LAUNCH_OUT"; rc=${PIPESTATUS[0]}
+else bash "$SELF_DIR/cockpit/cockpit.sh" launch "$TO" 2>&1 | tee "$LAUNCH_OUT"; rc=${PIPESTATUS[0]}; fi
+[ "$rc" -eq 0 ] || { rm -f "$LAUNCH_OUT"; echo "launch step exited $rc (brief IS at destination — launch by hand: cockpit.sh launch '$TO')" >&2; exit 1; }
+# HELD NAME (2026-12-09 08:23): cockpit.sh launch returns 0 with "already present — skip" when a
+# pane already holds the name, and this line used to print "launched:" anyway: a false receipt.
+if grep -qi 'already present' "$LAUNCH_OUT"; then
+  rm -f "$LAUNCH_OUT"
+  echo "NOT LAUNCHED — a pane already holds the name '$TO' (cockpit skipped). The brief IS at destination. Close the old seat's pane (pane_close.sh), then: cockpit.sh launch '$TO'" >&2
+  exit 1
+fi
+rm -f "$LAUNCH_OUT"
+mkdir -p "$(dirname "$SPACING_LOG")" && printf '%s|%s|%s\n' "$(date +%s)" "$PROJ_KEY" "$TO" >> "$SPACING_LOG"
 echo "launched: $TO"
