@@ -47,14 +47,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 the authorize address (`EN/EntraSignIn.cs:117`) also in ASCII form: (a) no, the ruling names the comparison; filed FOR RECORDS; (b) yes. Q2 map the token's issuer too: (a) no, compared as given; (b) yes. Q3 E26 also on E25's second row: (a) no; (b) a Theory of both. Q4 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s506, 09:57. Kit read whole (Read tool, 61 lines). Main moved ebfddddb -> e1fca7a8 (X386, X388 landed): compare GET lists ONLY three Server test files (Oxpd1OnboardAgentVerbTests.cs, SignInCellTests.cs, SignInFakes.cs), so every EN/ and ET/ WHY line holds; re-printed at e1fca7a8 by GET: IdTokenReader.cs:9 and :81 as WHY, EntraTests.cs:18 as Rule 2's OLD, :645 E25, :652 brace, :654 [Fact] of E20. RULING (decision_queue.sh show datasec-oxpd-unicode-authority-issuer-1209, ruled a 07:26:06): option a detail verbatim 'OXPd converts both addresses to the standard ASCII form before comparing them, so a correctly configured address signs in. Small change with tests; anything that does not match still fails safely.' Rule 1 converts the configured authority; the token's issuer is compared as received (Q2 a, Tuesday's design decision, told to the product owner on the board): an issuer not already in exact ASCII form is refused, so the change only fails safe. MUTANT RED SETS are a CENSUS over the whole Entra tests project at e1fca7a8 (6 .cs files by tree GET): issuer-mismatch rows are E06 'iss' (other.example.test, same tenant) and DeviceCodeUserTests 'other-issuer' (same host, other tenant: refused under mIssuerTail too); E24/E25 build options and read no token; so mRevert {E26}, mIssuerTail {E27, E06 iss}, mIssuerOriginal {E26, E28 row 2}. Server test cells use ASCII https://login.example.test/ (SignInFakes.cs:41): S28 (now on main) is reached by Step 5's whole run, expected green. Sidecar written by Tuesday from the drafter report's 15 lines (2026-12-09_B2875A_...md.measured).
+- (S2) BASE (and hosted total and rules count if main moved): main e1fca7a8a1c74120e03b0662b4fbe64591360dc4 (GET 09:54). Its tree 5fe62bb849abc9bae5758312b3a135fb8b7ce420 equals X388's pushed head 5d85535f's tree (GET), whose hosted3.py read PASS total 5941 linux and windows, RULES: clean (1172 files) (X388 STATUS Step 7). So hosted3 --total 5945 (5941 + 4), --rules 1172 unless Step 5 prints otherwise.
+- (S3) PANES AND SLOT: cockpit.sh status at 09:56: tuesday %0 and Datasec/NexusAI-N229 %2004 (NexusAI; its own lock, not OXPd). Plain shells fleet:9, :10, :11 (%2002), :12 (%2003), :13 (%2005), :14 (%2006), title the host name: allowed. No OXPd seat live (X388 %2001 closed after PR 268 landed). load1 3.57.
+- (S4) Q-ANSWERS: Q1 a. Q2 a (the token's issuer compared as given; see S1). Q3 a. Q4 a (a compile error is a STOP question). Extra reds beyond S1's census sets: STOP question (DIFFER), as the kit says.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, level opus (row C3, fleet/specs/model-routing.md:93; models_latest.json:37 per the drafter).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 by Tuesday at the stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start on launch (about 10:00); push by 11:15; READY by 11:45; stop 12:30 (HANDOVER per Step 8 if not READY).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X391 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2875A_SEAT-X391_oxpd2-unicode-authority-ascii-compare.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
