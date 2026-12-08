@@ -39,14 +39,14 @@ Use ONE OXPd slot via `<lane>/gate/heavy.py`, with a new label per job. A wait i
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 the cell: (a) one PE14 theory with two rows; (b) two rows added to PE12 (that changes PE12's `rotate` line and its expected-record lines). | Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s494, Wed 2026-12-09 01:37:48 AEDT. Checklist run: read whole (Read tool); who-decided grep 0 hits (control "tuesday" 7); cited lines ON:222,265,269,278-282,294,329 and PT:277-282,306 printed by GET at 6c27f4ea and hold; mutant OLD block count 1, Written return count 1, NotWritten return count 2 (python on the GET copy); names used by Rule 1 present in PT (DeleteThrows 3, PutThrowsAt 3, Rotating( 8, Two( 8, KeyOf( 10, configured: param at PT:357); PE14_ free (python regex 0, control PE13_ 1); main not moved since drafting.
+- (S2) BASE (and hosted total and rules count if main moved): 6c27f4ea28d0411f552fae1ad0cb5fedfd42a2b3 (GET at stamp); hosted total 5909, rules 1172 RELAYED from drafter B2854 (push run 48078520732, PASS). So Step 6 --total 5911. Main WILL move while you run (Tuesday lands PRs 253 and 256 when CodeQL reads; neither touches PT or ON): handle it at Step 6 exactly as written (rebase, Steps 2 and 4, STOPPED question for hosted numbers).
+- (S3) PANES AND SLOT: OXPd2 panes allowed: Datasec/OXPd2-X374 (%1950) and Datasec/OXPd2-X375 (%1953), both re-pushing PRs 253/256 (disjoint files, drafter partition checked); and any of X377-X383 Tuesday launches later (disjoint by partition2854.py / B2855). One OXPd heavy slot via heavy.py: a wait is not a refuse.
+- (S4) Q-ANSWERS: Q1 (a) Opus by OXPd CLAUDE.md:7 (read at stamp). Q2 (a) one PE14 theory, two rows. Q3 (a) STOP question.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (OXPd CLAUDE.md:7 wins over routing row C2).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum at stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 04:37; READY by 05:37; stop (HANDOVER) by 06:37 AEDT.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X376 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2854A_SEAT-X376_oxpd2-p1-unknown-end-cells.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

@@ -43,14 +43,14 @@ Use ONE OXPd slot via `heavy.py`, with a new label per job. A wait is not a refu
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 R12 reds in the loaded run: (a) STOP question (the sweep's rule); (b) RECORD and go on. | Q3 `Assert.Equal(0, atReturn)` against `Assert.True(atReturn < 1, ...)`: (a) Equal, as written; (b) True with a message.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s494, Wed 2026-12-09 01:39:16 AEDT. Checklist run: read whole (Read tool); who-decided grep 0 (control "tuesday" 8); by GET at 6c27f4ea: PT:196 is the one WriteLine of stub.Seen.Count, PT:194 the 12 s planted delay, PT:22 the 10 s Args bound, PS:137-139 the delay, PC:233 SendTimeout = options.Timeout (OLD count 1); the only other timeout in PC is ConnectTimeout (:230), so the mutant moves the return time; PT already has `using System.Globalization` and uses TestContext.Current once; `atReturn` count 0; main not moved since drafting; open PRs 253 and 256 only (partition checked by the drafter with a planted control).
+- (S2) BASE (and hosted total and rules count if main moved): 6c27f4ea28d0411f552fae1ad0cb5fedfd42a2b3 (GET at stamp); hosted total 5909, rules 1172 RELAYED from drafter B2854 (push run 48078520732, PASS). Step 6 --total 5909. Main WILL move while you run (Tuesday lands PRs 253 and 256, then possibly X376; none touches PT, PS or PC): handle it at Step 6 exactly as written.
+- (S3) PANES AND SLOT: OXPd2 panes allowed: Datasec/OXPd2-X374 (%1950), Datasec/OXPd2-X375 (%1953), Datasec/OXPd2-X376 (%1956, Onboarding tests), and any of X377, X379-X383 Tuesday launches later (disjoint by partition). One OXPd heavy slot via heavy.py, shared by these seats: a wait is not a refuse, and the hard-stop clocks below allow for the queue.
+- (S4) Q-ANSWERS: Q1 (a) Opus by OXPd CLAUDE.md:7. Q2 (a) STOP question (an R12 red under load is Tuesday's to rule). Q3 (a) Assert.Equal, as written.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (OXPd CLAUDE.md:7 wins over routing row C2).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum by s494 at 01:37, same files as kit B2854A).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 05:39; READY by 06:39; stop (HANDOVER) by 07:39 AEDT.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X378 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2854C_SEAT-X378_oxpd2-p3-r12-asserts-its-premise.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

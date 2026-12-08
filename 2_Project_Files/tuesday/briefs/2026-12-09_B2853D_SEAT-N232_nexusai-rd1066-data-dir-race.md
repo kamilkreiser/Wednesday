@@ -71,10 +71,10 @@ STATUS `## READY`: BASE, commit, parent, `git log --format='%h %ae | %ce'` (conf
 - Q-3 Level: default Sonnet C2, G2 round 1 of 2.
 
 ## Stamp
-- STAMP (Tuesday, time, what Tuesday read, Q-ANSWERS Q-1 to Q-3): ____
-- HEADS AT LAUNCH (main, both test blobs, refs/heads/b2853d, open PRs, NexusAI panes): ____
-- LAUNCH WINDOW (load1, seats beside you, latest start): ____
-- HARD STOP (absolute AEDT): ____
+- STAMP (Tuesday, time, what Tuesday read, Q-ANSWERS Q-1 to Q-3): Tuesday s494, Wed 2026-12-09 01:41:32 AEDT. Read whole (Read tool); by GET at c80d9b33: bookkeeping :42, :48-53, :73, :76-79; rd421 :105, :107; jsonStorage.js :1009-1026 printed and hold; NexusAI CLAUDE.md:273 (Tuesday authorises merges) and CLARIFICATIONS.md:2067 (never squash, never rebase) read. Model: routing row C2 Sonnet stands (lesson 2026-11-21 line 16: Opus or lower by the table; NexusAI CLAUDE.md names no model rule). Q-1 (a), with (b) under DEVIATIONS if Step 3 shows the spawned load fails. Q-2 (a): this is the FIRST B2853 lane, so it starts on main as it stands. Q-3 (a) Sonnet C2, G2 round 1 of 2.
+- HEADS AT LAUNCH (main, both test blobs, refs/heads/b2853d, open PRs, NexusAI panes): main c80d9b331786c23997bfb4b429dc63e2e05ffde0; bookkeeping blob 69992dc12fe8, rd421 blob 4fad267c8b9e, jsonStorage.js 84052ae02c1a (GET at 01:41:13); matching-refs heads/b2853d 0 (control b2831a 1); open PRs 0; NexusAI panes 0 (cockpit.sh status, Datasec/NexusAI rows 0; the same listing holds OXPd2 rows).
+- LAUNCH WINDOW (load1, seats beside you, latest start): load averages at stamp 9.55 9.29 6.01; beside you: OXPd seats only (X374, X375, X376, X378: another project, another lock); latest start 02:41 AEDT.
+- HARD STOP (absolute AEDT): 2026-12-09 07:41.
 Launch: `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/NexusAI-N232 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/NexusAI' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2853D_SEAT-N232_nexusai-rd1066-data-dir-race.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
