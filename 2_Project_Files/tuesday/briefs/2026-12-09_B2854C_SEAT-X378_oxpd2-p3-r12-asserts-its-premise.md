@@ -1,0 +1,56 @@
+From Tuesday, Datasec / OXPd_2. **STATUS is the channel**; a question is a last line `STOPPED: NEEDS TUESDAY <one question>`. **Seat X378 (kit B2854C): Lab print cell R12 asserts the premise it relies on, that no record is counted at the command's return (sweep 0110 lane P3; the X369 review's item 5, Minor).** One commit, one test file, no product change. Gate **G2** (tests; a load-sensitive class, see 204 and 247 below). Model `claude-opus-5-5` by `<project>/CLAUDE.md:7` (row C2, `fleet/specs/model-routing.md:92`, would give Sonnet; the project wins: Q1). Marks: MEASURED, DERIVED, RELAYED, PREDICTED. **The edit and the mutant are frozen; the drafter compiled and ran nothing in this project; no STOP check ran on a real output (a failure traceable to this wording is a `STOPPED: NEEDS TUESDAY` question).**
+
+## WHY (lines MEASURED at main 6c27f4ea by GET; `PT` = `tests/Datasec.Suite.Lab.Tests/Print/PrintTests.cs`, `PS` = `tests/Datasec.Suite.Lab.Tests/Print/PrintStub.cs`, `PC` = `src/Datasec.Suite.Lab/Commands/Print/PrintCommand.cs`)
+- `PT:189` R12. `PT:194` starts the stub `Silent` with `plantedRecordDelay: TimeSpan.FromSeconds(12)`. `PT:196` only WRITES `stub.Seen.Count` at the return. `PT:197-199` assert the exit code, `failed: ResponseTimedOut` and one record after a 30 s wait. The bound is 10 s (`PT:22`, `Args`).
+- `PS:137-139`: the stub waits the planted delay after reading the request, then records it. `PC:233` `SendTimeout = options.Timeout` (count 1).
+- So the "late record" rests on 12 s against 10 s, not on an assertion. A command that outlasts 12 s leaves R12 green without testing its shape (RELAYED from the review, re-read).
+
+## THE RULES TO BUILD (CLOSED; else a STOP question)
+1. `PT:196`, the one line, becomes these three (frozen, indent 8):
+   `int atReturn = stub.Seen.Count;`
+   `TestContext.Current.TestOutputHelper?.WriteLine("R12 records at the command's return: " + atReturn.ToString(CultureInfo.InvariantCulture));`
+   `Assert.Equal(0, atReturn);`
+   The count is read ONCE, right after the command returns and before any other await.
+2. Nothing else changes: no other cell, the stub, `Args` or the 12 s. `git diff -U0 <BASE>`: removed 1, added 3.
+
+## PLACES
+**BASE** = S2's main. `<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<lane>` = `<project>/.tools/b2854c-x378`; `<clone>` = `<lane>/clone`; `<src>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a` (READ-ONLY; copy exactly `clone.py`, `heavy.py`, `hosted3.py`, `mutants_c3.py`, `words.py`); `<briefs>` = `<project>/1_Project_Definition/Briefs`. Branch `b2854c/x378-r12-asserts-its-premise`, push only it; Tuesday squash-lands (`<project>/CLAUDE.md:82`). Never `cd`.
+
+## OWNED PATHS
+Property: `git diff --name-status --no-renames <BASE>` lists exactly `PT`, `M`. Write it to `<lane>/gate/owned_x378.txt`. `PS` or `PC` changed in the commit: STOP.
+
+## REFUSE AT ONCE (Step 0, before `<lane>` exists)
+A Stamp slot is unfilled, or the last line is not `READ-WHOLE-BY-TUESDAY: DONE`. | A `<src>` sha256 differs from S6. | `<lane>` exists. | `matching-refs/heads/b2854c` by GET is not 0 (control `heads/b2846a`: 1). | `<project>/.tools/dotnet/dotnet --version` is not 10.0.404. | An OXPd2 pane is open that S3 does not allow. | An `x378` name is in `<briefs>` (your STATUS and kit copy excepted).
+
+## THE WORK (budget: Steps 1-6 in one window; READ LIST about 38 KB with this kit, DERIVED by summing the ranges' bytes)
+0. FIRST line of `<briefs>/2026-12-09_B2854C_X378_STATUS.md`: `PROGRESS B2854C-X378: PENDING`, within 5 minutes. Then REFUSE AT ONCE, then `cp -n` this kit into `<briefs>` and `cmp` it. Each step APPENDS `WORKING: Step <n> <what> <clock>` (`date`, same command).
+1. **Setup, PRIOR WORK, BASE.** Make `<lane>/{logs,scratch,_quarantine/locks,dotnet-home,gate,keep}` and `cp` the five tools. Write `owned_x378.txt` and `commit-message-x378.txt` whole, with their sha256 in STATUS. The subject is `Lab print: R12 asserts that no record is counted at the command's return`. Run `clone.py '<clone>' seat`, then `switch -c` at S2. PRIOR WORK: `git grep -n -F 'atReturn' -- tests/Datasec.Suite.Lab.Tests` prints nothing (control `git grep -n -F 'plantedRecordDelay: TimeSpan' -- tests/Datasec.Suite.Lab.Tests` prints `PT:194`). An open PR or branch on `PT`: STOP. Re-print every WHY line by `grep -n`. Read the READ LIST. BASE (HEAVY): locked restore, build, then the Lab test executable whole. Print its Total (0: STOP).
+2. **The assertion.** Rule 1. Build `0 Warning(s)`; an analyzer warning on the `Assert.Equal(0, ...)` line is a STOP question. Filtered run of `PrintTests`: print the class line, R12's name and the Total (0: STOP). R12 is green, and its output line reads `R12 records at the command's return: 0`. The Lab executable whole: Total = Step 1's, Failed 0 (no cell is added: DERIVED).
+3. **Mutant** (the new assertion must be able to fail). Write `<lane>/scratch/mutants_x378.json` in the `mutants_c3.py` form. Suite `lab`: project `tests/Datasec.Suite.Lab.Tests/Datasec.Suite.Lab.Tests.csproj`, exe `tests/Datasec.Suite.Lab.Tests/bin/Release/net10.0/Datasec.Suite.Lab.Tests`, prefix `src/Datasec.Suite.Lab/`. **mSendOutlastsRecord** in `PC`: OLD `SendTimeout = options.Timeout }` (count 1 at 6c27f4ea), NEW `SendTimeout = options.Timeout + TimeSpan.FromSeconds(5) }`. The command then returns at about 15 s, after the 12 s record. Expected red: `PrintTests.R12`, its first failure the new `Assert.Equal` (PREDICTED; print it from `logs/mt-mSendOutlastsRecord.log`). The same mutant at BASE leaves R12 green: that is the gap. Run it once at BASE, with `apply` / heavy build / heavy run / `undo` into `<lane>/keep`, and print R12 PASS. If R12 is red at BASE, that is a STOP question. Kill census: `git grep -l -E 'PrintCommand|CommandRegistry' -- tests` prints `PT` and `tests/Datasec.Suite.Lab.Tests/ProbeTests.cs` (MEASURED at f4748798), both in the Lab suite. The Jobs tests name `PrintJobSender`, not `PC`, so they cannot reach the line. The suite's whole run is the census. R07 (`Silent`, no delay) also reaches the line and stays green, still `ResponseTimedOut` (PREDICTED). A red outside R12, other than 204's V04, is a STOP question. Put the JSON's sha256 in STATUS first. Compile the NEW text once (error: STOP question). ONE `run`, owner `'B2854C seat X378'`; MATCH, undone equal True.
+4. **Chain** (every restore/build/publish `CI=true`, `-p:NuGetAudit=false`; restore `--locked-mode`). `git add` the 1 file by name. Check OWNED PATHS and that the lock files equal BASE. Whole solution `failed: 0` (`TIMEOUT=1800`). **The whole solution run is the loaded run**: R12 must be green in it, and its output line is printed. Run the four `ci.yml` publishes with `release_guard.py`, `unittest` 162, and `repo_rules.py .` = S2's count.
+5. **CHECKS:** OWNED PATHS by program (plant `PC`: it fires). `git diff -U0 <BASE>`: removed 1, added 3 (count `^-[^-]` and `^\+[^+]`). R01-R11 unchanged and green. `gitleaks git --staged` clean (a planted `ghp_` finds 1). `words.py` on the added lines and the message (`CONTROL FIRED: 13 of 13`). Non-ASCII bytes ADDED 0 (a planted `\xc3\xbc` counts 1). CodeQL NOT RUN.
+6. **Commit, MOVED-MAIN, push, hosted.** ONE commit `-F`, with the configured identity only (never `git -c user.*`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`). Print `git log --format='%h %ae | %ce' -1`. GET main. If it moved with an owned path changed: STOP. If it moved otherwise: rebase (conflict: abort, STOP), redo Steps 2 and 4, then `STOPPED: NEEDS TUESDAY main moved to <sha40>: hosted numbers?`. Push by sha, no force. `hosted3.py <sha40> '<lane>/logs/hosted' --wait --total <S2 total> --rules <Step 4's count> --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --hardened-scan --guard-linux 48 --guard-windows 49` (drafter's run at 6c27f4ea, push run 48078520732: PASS, total 5909, rules 1172). **An R12 red on either hosted leg is a STOP that names the load class; never a re-run.**
+7. **CONTEXT:** at about 70%, start no new step. At about 75%, stop safely and write `<briefs>/2026-12-09_B2854C_X378_HANDOVER.md`, last line `HANDOVER B2854C-X378: next <step> | done <steps>`.
+8. **STATUS:** a section per step, plus PRIOR WORK, READ LIST, 247, 204, LOAD (R12's line in every run, with the load1 of each heavy job), DEVIATIONS, NOT RUN and FOR RECORDS (the review's item 5 closes on landing; its item 7, StopAsync waiting on the 12 s handler, stays open). **LAST LINE** is one of: `READY B2854C-X378: <sha40>` (`status_watch.sh:56` matches `"READY B"[0-9]*`), `STOPPED: NEEDS TUESDAY <q>`, `BLOCKED: <reason>`, or the HANDOVER line.
+
+## READ LIST (lines at 6c27f4ea)
+`<project>/CLAUDE.md`; `PT` 1-30, 115-135, 185-210; `PS` 55-150; `PC` 220-240; `gate/mutants_c3.py` 1-40; `gate/heavy.py` 1-30. 26924 bytes of ranges plus this kit (MEASURED byte sum).
+
+## HEAVY, PARTITION, HOLDS
+Use ONE OXPd slot via `heavy.py`, with a new label per job. A wait is not a refuse; never move another lane's lock. A restore error other than NU1900: STOP. | RECORDED locally (never a STOP): 247: a `Datasec.Suite.Server.Tests` cell at its 120 s bound, CELL-WATCH `step start`. 204: a lone red of `ContextTests.N08`, `.N14`, `ScanTests.S08`, `.S11`, `WriteTests.W05` or Lab `Oxpd1WriteTests.V04`, with `Assert.Single() Failure: The collection was empty` or a `TimedOut`/`Answered` mismatch. **An R12 red is never RECORDED: it is a STOP question.** The sweep's rule: if the new assertion reds under load, Tuesday rules. Any hosted red is a STOP. | **Partition** (`partition2854.py`, control FIRED): shares no path with PRs 253 and 256, B2854A/B/D, or the sweep's P5-P7 and R paths (B2855's lanes; its kits did not exist at drafting). It is the only lane in the Lab test project. No printer (the stub is on 127.0.0.1), Azure, deploy or relay. | A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; never skip a failure; never delete (quarantine); no B-number, seat id or name in the repo. | Write STATUS and HANDOVER whole to a temp file, then `os.replace`. **No history.md entry, even at wrap: STATUS only.**
+
+## Questions with defaults
+Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 R12 reds in the loaded run: (a) STOP question (the sweep's rule); (b) RECORD and go on. | Q3 `Assert.Equal(0, atReturn)` against `Assert.True(atReturn < 1, ...)`: (a) Equal, as written; (b) True with a message.
+
+## Stamp
+- (S1) STAMP: ____
+- (S2) BASE (and hosted total and rules count if main moved): ____
+- (S3) PANES AND SLOT: ____
+- (S4) Q-ANSWERS: ____
+- (S5) MODEL-AND-LEVEL: ____
+- (S6) TOOLS-SHA (`<src>` files): ____
+- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X378 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2854C_SEAT-X378_oxpd2-p3-r12-asserts-its-premise.md'"`
+
+READ-WHOLE-BY-TUESDAY: ____
