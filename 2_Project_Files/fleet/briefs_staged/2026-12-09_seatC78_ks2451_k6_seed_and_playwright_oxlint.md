@@ -1,0 +1,96 @@
+# BRIEF: Seat C 78th, Secuura/Blockchain. BUILD seat. KS-2451: two missing setup steps in two jobs of one workflow file (k6 smoke: the seed accounts; Playwright: the shared lint package). PLAN QUESTION FIRST, ONE commit, ONE PR into develop, READY FOR GATE, then WAIT.
+
+READ THIS FIRST:
+1. The change is CI-ONLY. The seed settings below are for CI's throwaway stack and for nothing else. You do NOT touch `Blockchain/Dev/env.example`, `Blockchain/Dev/.env.example`, any `docker-compose*.yml`, `bootstrap-env.sh`, any Dockerfile, `deployment/`, or any default that ships to Kintsugi, the demo box or production. Any of those is a STOP.
+2. You change `.github/workflows/pr-platform-suites.yml` and, only if the coordinator's answer allows it, `.github/actions/boot-platform-stack/action.yml`. If the push or the PR is refused for touching `.github/workflows` or `.github/actions`: STOP at once, retry nothing, use NO other credential, key or account, and mail the EXACT refusal text.
+3. You build NOTHING before the coordinator's answer to your plan QUESTION.
+
+CONTEXT: Kam ruled the card below choice a. Two jobs stop before their tests run because the job leaves out a setup step. You add the missing steps, nothing else, and prove on GitHub what a PR can. You do not merge: a tier 1 QA gate runs first. No deploy, nothing posted on Linear.
+
+Marks: [R] read by the drafter 2026-12-09 at develop's tip `22134757e9233fba802a531337a2f93b86106732` (PR 2323), saved files in PROVENANCE. [T] the ticket's claim, not the drafter's read. [H] hypothesis. [C] the coordinator's decision. Line numbers are counted at that tip (the ticket was read at `84fb5513b6fa`).
+
+## CONTEXT RULES
+- Read your pane statusline at boot, before each mail and before the push. 70 percent: HANDOVER.md written and current, and your next mail says so. 85 percent: STOP, mail, WAIT. Never start the push hook above 70 percent.
+- NO `cd` (absolute paths); zsh rules (no shell word starting with an equals sign); never `rm` (use `mv -n`); never `--no-verify`, no force push, no `--admin`, never `git commit --amend`; keys only inside python; no clock typed by hand; no at-sign in text you write; a zero from a search needs a positive control; never pass a count through `head` or `cut`. Read `uptime` before heavy runs; wait while load1 is 24 or more.
+
+## model: claude-opus-5-5
+Routing row C3 (a build on a CI surface that boots a stack with demo accounts). If your pane's model field does not read Opus 5.5, say so first.
+
+## IDENTITY
+Seat C 78th. Record folder `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/<machine date>_seatC-78th/`. Mail Wednesday only: `[<your pane> -> Wednesday] <KIND> ... (Seat C 78th)`, body line 1 your seat name. Every launcher warning goes VERBATIM into your first mail.
+
+## AUTHORITY
+Grant row, `/Volumes/DevMASTER/WEDNESDAY/0_Brain/tasks/EXPIRING-GRANTS.md` line 15 (card `secuura-grants-reask-after-stop-1206`). EXPIRES: "END OF SUNDAY 2026-12-13". Build-lane words: "build lanes on tickets with real work left, each behind its QA gate". Same row: "NOT RENEWED: the DEPLOY grant (given 2026-11-23) stays DEAD." NOT covered: any deploy; any message to a person; merge; any Linear state change or comment.
+
+RULED BY KAM, NOT YET IN AN ARTEFACT: card `secuura-develop-four-red-ci-jobs-fix-1208` = a, ruled 2026-12-09 07:54:19. Label: "File the tickets and fix". Detail verbatim: "A board seat files three tickets (the two gate suites; Akto pin; k6 and Playwright wiring) plus one for the ks1560 flake. Build lanes fix each behind its QA gate, and they merge under the standing grant." [R: the card shows it as delivered to the board seat's brief; this section is the build lane's copy.] The card says the lanes merge under the standing grant. [C] THIS BRIEF HOLDS THE MERGE BACK: you do not merge; the QA gate runs first and Wednesday gives the word. Re-read the card at boot, to a file: `bash /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh show secuura-develop-four-red-ci-jobs-fix-1208`; reading differently is a STOP and a mail. The card is a summary: where it differs from the ticket or files, they rule.
+
+## READ ORDER
+1. The ticket, WHOLE with all comments, to files: `python3 -I /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatC-65th/tools/ticket.py KS-2451 <your evidence folder>` (read-only). Report any difference from the drafter's saved copy.
+2. THE TWO JOBS below, then the workflow and the boot action at the tip in your own worktree.
+3. `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/CLAUDE.md`, the PR-flow section.
+4. Seat U 41st's diagnosis, `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatU-41st/HANDOVER.md`, findings 3 (k6) and 4 (Playwright).
+KIT (copy, edit your copies only): send.py, inbox.py, await_answer.py, poll_jobs.py from `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatU-37th/tools/` (re-key to Seat C 78th; a job log needs `gh api --allow-escape-sequences`); the push tool `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatC-66th/tools/c65_push.py`, re-keyed to your clone, branch and commit, ServerAliveInterval=30.
+
+## THE TWO JOBS [R]
+Workflow `pr`, file `.github/workflows/pr-platform-suites.yml` (823 lines); triggers `pull_request`, `push` to develop, dispatch (lines 39 to 46). Latest develop run 48177563684: failure; Schemathesis success; k6, Playwright and Akto failure.
+
+JOB 1 (k6): job id `performance`, name `Performance suite (k6 smoke)`, lines 337 to 420; job `env:` lines 342 to 354 (project `pr-perf`, gateway 7082); boot action 366 to 375; `Bootstrap config/secrets.yml` 376 to 379 (its `local` block: issuer@secuura.com / issuer123, verifier@secuura.com / verifier123); `Run k6 smoke scenario` 393 to 397 (`continue-on-error: true`); `Enforce Performance result` 400 to 409 fails the job. Job 147874213454, log line 9867: `KS-955 precondition: 2 run account(s) cannot log in, so k6 was NOT started`; lines 9868 and 9869: both accounts HTTP 401, "ALLOW_DEFAULT_SEED_PASSWORDS=true (and ENABLE_DEMO_SEED=true) is not set in Blockchain/Dev/.env ... auth seeds only at boot, so set them BEFORE the stack is built".
+Mechanism: `Blockchain/Dev/docker-compose.yml` passes both flags as `${...:-}` (empty default): originate lines 626 and 633, auth line 791 (its comment, 780 to 790: set before the stack is built, auth seeds once at boot). `Blockchain/Dev/env.example` lines 525 and 526 declare both blank. The boot action runs `bootstrap-env.sh` (action.yml 86 to 88), which copies that template into `.env` and has no seed handling (a search for `seed` finds 0; control: `DEMO_SERVICE_ENABLED` finds 1). Neither flag occurs in `pr-platform-suites.yml` or `action.yml` (0 and 0; control: `LOCAL_LOGIN_LIMITER_DISABLED` finds 1, action.yml line 123). So CI sets neither.
+Which path gets them in [H, not run]: `bootstrap-env.sh` lines 153 to 165 say compose reads the SHELL value before `.env` (stated for the port variables). If that holds here, a job-level `env:` entry in the `performance` job reaches `docker compose up` (action.yml 112 to 131) because composite steps inherit the job env [H: GitHub behaviour, untested]. That stays in ONE job of ONE file. Writing the two lines into `.env` inside `action.yml` would change an action the Schemathesis, Playwright and Akto jobs share, and turn the flags on for their stacks: not without the coordinator's word. You choose in the plan QUESTION; the run's own log (no `precondition` line) is the proof.
+SCHEMATHESIS CHECK (the ticket asks for it) [R]: job id `schemathesis` (126 to 237) gets NO accounts from CI. `Configure Schemathesis .env` (175 to 190) writes literal logins into `systemTest/schemathesis/.env` and never sets either flag. Its gate `Spec-auth conformance sweep` (193 to 199) sends requests with NO credentials (`spec-auth-conformance.mjs`: "UNAUTHENTICATED request"), so it is green with no login working. Its `auth-rate-limited` sweep (206 to 211, `continue-on-error: true`) does log in and, at the tip, `login for persona=super_admin (admin@secuura.com) was refused with 401` (job 147874213342, log line 9142). So Schemathesis is no working model: the same missing seed shows there as an informational failure. Your PR must NOT change that job; say so in the PR body.
+ALSO IN THE k6 LOG [R]: line 9863 `DEGRADED ... BOOTSTRAP_ADMIN_PASSWORD is unset`; the suite then runs on the seeded accounts. A separate gap, NOT yours; name it in your report if it remains.
+
+JOB 2 (Playwright): job id `playwright`, name `Playwright suite`, lines 242 to 332: setup-node `current` 266 to 269 (the runner took `v27.0.0-alpha.0.2.0`, log line 200); `Install dependencies` = `npm ci` in `systemTest/playwright` 270 to 272; `Quality gate - static` 285 to 287; `Quality gate - unit` 288 to 290; boot 291 to 300. Job 147874213594, step 6; log lines 257 to 259: `systemTest/oxlint is not installed ... Run once: (cd ../oxlint && npm ci)`. Cause: `systemTest/playwright/package.json` line 16, `lint`, runs `node ../oxlint/scripts/check-installed.mjs` first; it exits 1 unless `systemTest/oxlint/node_modules/@oxlint/plugins/package.json` exists. `systemTest/oxlint/package.json` has a lock file and no install or prepare script; engines `node >=26.14.0`, `npm >=11.21.3`. No step installs there: `oxlint` occurs once in the workflow, in the name of the step at line 285, and the four `npm ci` commands (197, 272, 382, 515) name other folders [R; count it yourself with a control].
+After the fix `quality:static` goes on to `tsc`, `oxlint --type-aware`, `knip` and `npm audit` (package.json line 23) [R]; [H] one may now fail for a new reason: report it, fix nothing. [H] The Playwright tests after it may need the seeded accounts too: do NOT add the flags to this job.
+
+## A. FIRST ACTS (read-only) AND THE PLAN QUESTION [C]
+1. Pane model; card re-read; the ticket read WHOLE to files.
+2. `git ls-remote origin refs/heads/develop` to a file. The drafter read `22134757e9233fba802a531337a2f93b86106732`; a different tip is no fault: branch from the tip you read and say both. If a newer develop already sets the flags or installs oxlint, STOP and mail.
+3. A FRESH worktree of your own from that tip under `/Volumes/DevMASTER/!CODING/Secuura/Blockchain/worktrees/`. Record HEAD by `git rev-parse` and `git status --short`.
+4. ONE SHORT QUESTION, topic `plan confirmation`: the two jobs (file, job id, line numbers in YOUR checkout); the EXACT lines you add and where; for k6 the path chosen (job `env:` or the action), why, and how you checked that compose reads a shell value before `.env` for these two names; for Playwright whether `npm ci` runs with `--ignore-scripts` and why (the step at 270 to 272 has none); what each new line could reach; EVERY check that will STAY red with its owner ticket or "no ticket found" (exact-match board search with a control: U 37th's `board_exact.py` passed its control, `board_search.py` is fuzzy and failed it), KS-2450 (Akto) named; clone HEAD; develop's tip; statusline; launcher warnings VERBATIM.
+5. While the ANSWER is out do read-only work only. Re-check the inbox every 3 minutes. NO edit, commit, push or PR before the coordinator's word.
+
+## B. SCOPE [C]
+Two setup steps in two jobs of `pr-platform-suites.yml` (plus `action.yml` only with the coordinator's word). Each of these is a STOP and a QUESTION: the files and defaults named in READ THIS FIRST item 1; setting the flags anywhere but the `performance` job's stack; a change to the Schemathesis, Akto or `build` jobs; `BOOTSTRAP_ADMIN_PASSWORD`; the node version; `continue-on-error`; any test, script or product file; branch protection, rulesets or settings; any other file under `.github/`.
+
+## C. THE CHANGE, LOCAL CHECKS, THE COMMIT [C]
+After the ANSWER: ONE commit on ONE new branch from the tip you read; message `Refs KS-2451: ...`; author and `core.hooksPath=.githooks` per command as earlier seats did; never an amend. Local checks on your Mac (name node and bash versions): in `systemTest/oxlint` `npm ci`, then in `systemTest/playwright` `npm ci` and `node ../oxlint/scripts/check-installed.mjs` (rc to a file); a YAML parse of each edited file (name the parser); `git diff --stat`. Do NOT start Docker: the k6 half CANNOT be proven before the PR's run, and you say so.
+
+## D. PUSH [C]
+1. From `<your worktree>/Blockchain/Dev`: `npm --prefix services/originate run generate`, rc to a file (a fresh clone lacks originate's client; the pre-push hook fails without it). The hook fires only when a push changes `Blockchain/Dev` [R: U 37th's brief]; quote what it prints.
+2. Mail QUESTION `push now? (Seat C 78th)`: commit (40-hex) and branch; develop's tip read now and whether it equals your base; branch not on origin; the stat; local results and what they do not prove; generate rc; statusline. WAIT for YES. Push with `ServerAliveInterval=30`, statusline under 70; `git ls-remote origin refs/heads/develop` before the push and after the hook: moved is a QUESTION, never a rebase. `git ls-remote origin <branch>` in the same action before saying it landed.
+3. IF REFUSED (workflow file or any reason): STOP. No retry; no change of remote, key or account; no `--no-verify`. Mail QUESTION `push refused (Seat C 78th)` with the exact text. WAIT.
+
+## E. THE PR [C]
+ONE PR into develop. Title begins `Refs KS-2451`. NO closing keyword in title or body (fix, fixes, fixed, close, closes, closed, resolve, resolves, resolved), and do NOT paste the card's option label: write "card id, choice a, the file-and-repair option". Body to a file in your record folder first: Test Evidence block (touched / ran / NOT run / migrations+config); the two jobs by file and job id; the exact lines added; the card id and choice a; one plain sentence that the seed flags are set for the `performance` job's throwaway stack only and no default, template or compose file changed; the Schemathesis finding; checks expected to stay red with owners (expected until the runs say otherwise). After it opens read KS-2451's state (the `Refs` title may move it): report any move, do not undo it.
+
+## F. EVIDENCE AND READY FOR GATE [C]
+Poll about every 3 minutes with read-only GETs as the project's gh identity (`export GH_CONFIG_DIR='/Volumes/DevMASTER/!CODING/Secuura/Blockchain/4_Credentials/.gh-config'`, `env -u GH_TOKEN gh api ...`; `gh auth status` first). For EACH job, by file and job id: conclusion, run URL, and the log line that proves the step took effect. k6: no `KS-955 precondition` line, and the smoke result or the new failing line. Playwright: no `oxlint is not installed` line, and `quality:static` passed or the new failing line. A NEW failure is reported with its log line: you fix nothing and push no second commit without the coordinator's word.
+Then mail `[<your pane> -> Wednesday] READY FOR GATE: KS-2451 k6 seed and Playwright lint setup (Seat C 78th)`: PR number; head sha (40 hex, read from origin in the same action); each job's conclusion and run URL; checks still red with owner or "no ticket found"; local results; what was NOT proven; the hook verdict verbatim. NOT ESTABLISHED: the result on a push to develop after a merge. Then HANDOVER.md in your record folder and WAIT. You do NOT merge. Wrap on Wednesday's word.
+
+## STOP (mail a QUESTION, do not decide)
+Any item in B or READ THIS FIRST item 1; the token or credential refusal; develop moved at a push read; a card reading differently; the k6 login still 401 after the flags reach the stack (name which container's env you read, read-only, in the run's log); a job needing more than the two steps; any deploy. A HOLD mail stops you at the next step.
+
+## NOT YOURS
+KS-2450 (Akto: it edits the same two files, so it FOLLOWS AFTER this PR merges and is not briefed now); `BOOTSTRAP_ADMIN_PASSWORD`; KS-1076 (Playwright dying at this gate, does not name oxlint [T]) and KS-969 (what supplies a test stack's credentials [T]); the Code Security Gates job (KS-2449); the other red suites; the "Actions retired" wording in comments (the runs contradict it [R]); any Linear write.
+
+PROVENANCE:
+- Develop tip 22134757e9233fba802a531337a2f93b86106732, PR 2323; latest develop run 48177563684 and its jobs | GET repos/Secuura/Distributed_Secuura/commits/develop and actions/runs/48177563684/jobs | read 2026-12-09
+- Workflow lines (schemathesis, playwright, performance, akto) at the tip | /private/tmp/claude-501/s/201108108546/scratchpad/wf2/pr-platform-suites.yml | read 2026-12-09
+- Boot action lines 86 to 88, 112 to 131, 123 | /private/tmp/claude-501/s/201108108546/scratchpad/wf2/action.yml | read 2026-12-09
+- Seed flags in compose lines 626, 633, 791; blank template lines 525 to 526 | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/Blockchain_Dev_docker-compose.yml and /private/tmp/claude-501/s/201108108546/scratchpad/wf3/Blockchain_Dev_env.example | read 2026-12-09
+- bootstrap-env.sh: no seed handling, shell-first comment lines 153 to 165 | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/bootstrap-env.sh | read 2026-12-09
+- k6 job log (precondition 9867, DEGRADED 9863) | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/log_147874213454.txt | read 2026-12-09
+- Schemathesis job log (401 at 9142) and spec-auth script | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/log_147874213342.txt and /private/tmp/claude-501/s/201108108546/scratchpad/wf3/spec-auth.mjs | read 2026-12-09
+- Playwright job log (oxlint 257 to 259, node line 200) | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/log_147874213594.txt | read 2026-12-09
+- Playwright scripts, oxlint package.json, check-installed.mjs | /private/tmp/claude-501/s/201108108546/scratchpad/wf3/pw_pkg.json and /private/tmp/claude-501/s/201108108546/scratchpad/wf3/oxlint_pkg.json and /private/tmp/claude-501/s/201108108546/scratchpad/wf3/check-installed.mjs | read 2026-12-09
+- KS-2449, KS-2450, KS-2451 (read at 84fb5513b6fa) | /private/tmp/claude-501/s/201108108546/scratchpad/ks/out.json | read 2026-12-09
+- U 41st diagnosis findings 3 and 4 | /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatU-41st/HANDOVER.md | read 2026-12-09
+- U 37th: PR 2316 pushed without refusal; kit tools | /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatU-37th/HANDOVER.md | read 2026-12-09
+- Card ruling choice a | bash /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh show secuura-develop-four-red-ci-jobs-fix-1208 | read 2026-12-09
+- Grant row line 15 | /Volumes/DevMASTER/WEDNESDAY/0_Brain/tasks/EXPIRING-GRANTS.md | read 2026-12-09
+- Form of the model brief | /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/fleet/briefs_staged/2026-12-08_seatU37_ks1148_ci_job_setup_fix.md | read 2026-12-09
+- Ticket reader and push tool | /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatC-65th/tools/ticket.py and /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-08_seatC-66th/tools/c65_push.py | read 2026-12-09
+- PR flow, Test Evidence, QA gate | /Volumes/DevMASTER/!CODING/Secuura/Blockchain/CLAUDE.md | read 2026-12-09
+
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-09 10:15
