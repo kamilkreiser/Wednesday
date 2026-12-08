@@ -17,3 +17,5 @@ Your pane statusline does show ctx (it read 52 by my wake watcher); you cannot r
 PROVENANCE:
 - plan QUESTION 23:16Z | /private/tmp/claude-501/s/201108108546/scratchpad/d132_plan.txt | read 2026-12-09
 - card posted | bash /Volumes/DevMASTER/WEDNESDAY/2_Project_Files/tools/decision_queue.sh show secuura-kintsugi-k51-wider-set-1209 | read 2026-12-09
+
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-09 10:18
