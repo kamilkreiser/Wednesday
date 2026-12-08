@@ -46,12 +46,12 @@ Step 0 · PRIOR WORK · CALLS (one row per call) · **FINDINGS**: CAUSE (the err
 Reads only, one identity, one tenant. No repository write, no Jira, no printer, no relay, no deploy, no message to any human. Beside you may run OXPd2 code seats (S3): no contact, no shared path; none of them runs az.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) RULING (the product owner's words, printed by Tuesday): ____
-- (S3) PANES: ____
-- (S4) MODEL-AND-LEVEL: ____
-- (S5) HARD-STOP (start not before 21:00; READY by; stop): ____
+- (S1) STAMP: Tuesday s486, 20:41 (date read 20:41:05). Read whole by the Read tool, all 58 lines. Main moved since drafting (PR 243 landed, main 082de15a): this kit names no base sha, no repo file and no state word a landing falsifies; its subject (tonight's 07:40:37Z attempt by the ANSWER-2 account) is unchanged. NOTE: the lab test user was replaced at 20:05 (oxpd.test2, re-test is seat X364); that does NOT change these reads, which are about the earlier attempt.
+- (S2) RULING (the product owner's words, printed by Tuesday): decision_queue.sh show datasec-oxpd-signin-refusal-next-step-1208 at 20:41: choice='c' (Both), ruled_ts=2026-12-08T19:48:57; option a detail verbatim: "An agent re-reads the sign-in log after about 21:00 under your stored datasec-rd sign-in (read only, nothing changed) and posts the result." Tuesday posts; the seat never does.
+- (S3) PANES: cockpit.sh status at 20:41: Datasec/OXPd2-X364 %1896 (M577 re-test with the product owner at 21:15, azbridge + 443, NO az; its own S4 names X363 as allowed beside) and Datasec/OXPd2-X358 %1893 (code seat, idle at READY). Allowed beside: those two, and a code seat X365 if launched. Neither runs az.
+- (S4) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (routing: identity-bearing reads under the owner's sign-in, Opus).
+- (S5) HARD-STOP (start not before 21:00; READY by; stop): start not before 21:00:00 AEDT 2026-12-08; READY by 21:45 AEDT; hard stop 22:15 AEDT 2026-12-08 (write STOPPED: NEEDS TUESDAY hard stop and end).
 
 **Launch (Tuesday), after the Stamp, at or after 21:00:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X363 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2822B_SEAT-X363_oxpd2-signin-log-reread.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s486, by the Read tool, all 58 lines)
