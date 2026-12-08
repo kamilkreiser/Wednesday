@@ -42,14 +42,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 the model for a comments-only seat: (a) Opus per the project's own rule (`<project>/CLAUDE.md:7`); a Sonnet seat would break it. Q2 the words: (a) the seat's, inside Rules 1-2; the gate reads them against the code lines named.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s488, date 22:05 AEDT 2026-12-08. Read whole by the Read tool, all 55 lines. Who decided: no product-owner claim; Q1, Q2 are Tuesday's. Cited lines re-read by Tuesday at 36cfa7e3 by GET: SharePointFiles.cs 208-218 (LeavesUnknown summary; 210 holds 'a session gone (404 on a piece)' on one line; 213 '(404, 408 and 429 apart)'); GraphClient.cs 220-244 (readStatus branch GET 220-224, piece PUT otherwise; the 404 test at 241-244 runs after BOTH branches -> UploadSessionGone, so rule 1's 'or on the status read' is what the code does); ScanRoutes.cs 162-176 (CauseOf summary; 164-165 hold 'that ends the upload once its retries are spent is NotConfirmed' on one line; arm 176 takes every HttpStatus 408/416 as NotConfirmed). No correction needed: both PRIOR WORK phrases each sit on ONE line (git grep -F finds them). Rule 2's 'a status thrown by a call other than the pieces has no retry' is RELAYED from the gate, not re-read by Tuesday: the seat writes it only if its read of GraphClient.cs 148-156 shows it, else drops that clause and says so under DEVIATIONS. OUTSIDE THE FRAME: README wording on the same subjects (not owned; a records pass's).
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (GET by Tuesday at the stamp). Hosted at 36cfa7e3 MEASURED by Tuesday s487 (hosted3.py PASS): total 5858, rules 1169. So Step 6's --total is 5858 and --rules is Step 4's count (predicted 1169). Tuesday holds main still until seat X366 pushes; any main move is Step 6's STOP.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905, -X359 %1908, -X360 %1911, -X361 %1914, -X367 %1917, -X368 %1920 live, -X369 launching (all disjoint by the drafter's partition run). Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a (Tuesday's).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2; the project's own rule).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 clone.py; 609987fd9870aab6f33fe34a046088f0383f9661239d1fa29ef74d9242aaeb79 commit-message-x370.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce hosted3.py; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 mutants_c3.py; c2ea4924b090373b486e6315017a404c1de412c5e1e56e269c884d23b46e316c owned_x370.txt; 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (the waiter holds it while load1 is high); push by 01:30; READY by 02:00; hard stop 02:45 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X370 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2830D_SEAT-X370_oxpd2-o7-summary-wording.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s488, by the Read tool, all 55 lines)

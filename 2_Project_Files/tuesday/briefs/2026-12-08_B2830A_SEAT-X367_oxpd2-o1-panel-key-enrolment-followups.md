@@ -46,14 +46,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 end: (a) `StoppedUnknown` + existing owed line; (b) a new outcome and sentence. Q2 Yes-then-promote-failed button: (a) `Written`; (b) `MayBeWritten`. Q3 `nodelete` leaves a hash no device holds, so the table key stops proving the device (412's shape): (a) FOR RECORDS; (b) STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s488, date 22:00 AEDT 2026-12-08. Read whole by the Read tool, all 60 lines. Who decided: no product-owner claim; Q1-Q3 are Tuesday's. Cited lines re-read by Tuesday at 36cfa7e3 by GET: Oxpd1PanelKeyEnrolment.cs 67 (StoppedUnknown summary), 221 (current = rotate ? record ?? configuredHash : null), 256-273 (K6: Put 260, Delete 265, Put 269, default arm 272); Oxpd1EnrolPanelKeyVerb.cs 154-159 (catch-all -> failed), 172-174 (StoppedUnknown -> owed line, WriteUnknown), 35 (WriteUnknown = 16), 185-190 (ProductionPorts: internal static, adds the client to owned, no record file); Oxpd1Client.cs 68 (_recorder null without a record file); PE04 110, PE08 162, PE11 246, EK05 278, EK06 298; PRIOR WORK grep PE12/PE13/EK07/EK08 0 in both test files, control PE11_ 1. **CORRECTION (rule 7, a REFUSE a correct tree trips): the verb file src/Datasec.Suite.Server/Oxpd1/Oxpd1EnrolPanelKeyVerb.cs is NOT owned. Rule 1 says the verb is unchanged and EK08 reads the client from ProductionPorts' owned list (internal, no seam), so OWNED PATHS reads 3 rows, each M (owned_x367.txt re-written by Tuesday, sha in S6); Step 5 adds those 3 by name; a needed change to the verb file is a STOPPED: NEEDS TUESDAY question. A mutant applied to the verb file and undone does not change the diff.** OUTSIDE THE FRAME (named limits, no new behaviour): a store Put that writes and then throws (the record state reported is the pre-register one, as rule 1 says, not read back); a throw from List or the register itself (existing paths, unchanged).
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (GET by Tuesday at the stamp). Hosted at 36cfa7e3 MEASURED by Tuesday s487 (hosted3.py PASS): total 5858, rules 1169. So Step 7's --total is 5864 and --rules is Step 5's count (predicted 1169). Tuesday holds main still until seat X366 pushes; any main move is Step 7's STOP.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905, -X359 %1908, -X360 %1911, -X361 %1914 live (disjoint by the drafter's partition run); -X368, -X369, -X370 may launch beside (partition 0). Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a, Q3 = a (Tuesday's; G1 gate reads Q3's nodelete shape from FOR RECORDS).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 clone.py; 171857a20393b6d3a6cef09c6b563ed362b3f86eeb90381e9613239debb1815e commit-message-x367.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce hosted3.py; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 mutants_c3.py; 22ae8853224554176a36046e2bc3273ca5ab7a61eee6e3da58e9c53cd3ae1027 owned_x367.txt (3 rows, Tuesday's correction); 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (the waiter holds it while load1 is high); push by 01:30; READY by 02:00; hard stop 02:45 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X367 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2830A_SEAT-X367_oxpd2-o1-panel-key-enrolment-followups.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s488, by the Read tool, all 60 lines)

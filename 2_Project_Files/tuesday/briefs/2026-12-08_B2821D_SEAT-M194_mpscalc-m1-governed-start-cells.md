@@ -63,11 +63,11 @@ READY section: branch, S2, main now, sha40 with its identity line, cells, MU1-MU
 **Launch (Tuesday, after the Stamp):** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M194 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2821D_SEAT-M194_mpscalc-m1-governed-start-cells.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S3) PANES: ____
-- (S5) Q-ANSWERS: ____
-- (S7) MODEL RECEIPT: ____
-- (S8) HARD STOP: ____
+- (S1) STAMP: Tuesday s488, date 22:06 AEDT 2026-12-08. Read whole by the Read tool, all 73 lines. Who decided: 'the product owner's standing order of 2026-10-24' is Kam's Tuesday-terminal order of that date (pickup line 9, verbatim: check tickets that can be actioned and always start working through them); the owed item's 'operator words' half stays OUT (his). Cited lines re-read by Tuesday at 7b6240b5 by GET (the Datasec org identity of the OXPd project's gh config, the one the drafter used; read verbs only): SourceLifecycle.cs 253 (Open), 361-364 (Parse then EngineRead, else 'Start refused: the file {ReferencePathKey} names does not read as a reference store document the engine accepts, so it cannot be registered as a source version. Nothing was registered.' followed by a re-import hint: the cells assert the message HOLDS FACT 2's sentence, not equals it); SourceDocumentChecks.cs 471 (`if (set.Reference.TierModel != TierModel.ThreeTier)`, MU1/MU2's line); ReferenceData.cs 28 (`if (deviceSource.TierModel != optionSource.TierModel)`, MU3's line); GateB41Start.cs 14 StoreSnapshot, 36 StartRefusal; TwoTierStoreRefusalTests.cs 130 Of(suffix); tree: TwoTierStoreGovernedStartTests.cs absent (0), TwoTierStoreRefusalTests.cs present (1); MPSCALC_442_A in it 5, MPSCALC_442_G 0. No correction needed. OUTSIDE THE FRAME: a document whose tierModel property is missing (not one of G2's rows; not pinned here).
+- (S2) BASE: 7b6240b55df91e3ddfe546cb501908b416e7dfde (MPS main by GET at the stamp, equal to FACT 1; open PRs 0). Hosted Api Total 3904 at that main (FACT 1, the drafter's GET; not re-read by Tuesday).
+- (S3) PANES: No MPS pane is live at the stamp (pane titles listed: MPS 0). Your pane is Datasec/MPS-M194; any other MPS pane = REFUSE. The OXPd panes are another repository and do not count.
+- (S5) Q-ANSWERS: Q-1 = G2 (tests only; the refusal itself was gated at #243), Q-2 = keep the number row, Q-3 = Sonnet (row C2). Tuesday's.
+- (S7) MODEL RECEIPT: model: claude-sonnet-5-5 (models_latest.json) -- row C2 (fleet/specs/model-routing.md:92) -- gate G2 -- weekly gauge 7% (statusline).
+- (S8) HARD STOP: start at launch (the waiter holds it while load1 is high); push by 01:00; READY by 01:30; hard stop 02:15 AEDT 2026-12-09 (HANDOVER line).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s488, by the Read tool, all 73 lines)

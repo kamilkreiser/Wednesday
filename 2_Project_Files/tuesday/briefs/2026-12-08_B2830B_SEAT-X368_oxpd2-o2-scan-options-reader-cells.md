@@ -46,14 +46,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 a new file: (a) yes. Q2 vs part 2: (a) this lands first; part 2 reads this file only.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s488, date 22:03 AEDT 2026-12-08. Read whole by the Read tool, all 59 lines. Who decided: no product-owner claim; Q1, Q2 are Tuesday's. Cited lines re-read by Tuesday at 36cfa7e3 by GET: PanelDeviceOptions.cs 89-93 (fixed message), 107 (class), 143 (TryGet -> refuse), 153 (Outcome != Answered || take(result) is not T), 160-168 (catch PanelDeviceOptionsException -> throw; catch (Exception) -> new refusal); Oxpd1Scan.cs 338, 341 (FileType/ColorMode via .First()); Server csproj 24 (InternalsVisibleTo Datasec.Suite.Server.Tests); PanelScanStartDeviceTests.cs 291 (ScanStartDevice). **CORRECTION 1 (rule 6, a frozen mutant row that cannot MATCH): DROP mOutcomeIgnored.** At source the adapter sets Profile and BasicOptions to null whenever Outcome is not Answered (Oxpd1Scan.cs:720 and :725), so with the outcome test removed take(result) is still null and the reader still refuses: through a device stub it is an EQUIVALENT mutant and DO03 stays green. Step 3 runs TWO rows (mCatchPassesOn: DO05; mNoRecordReads: DO02); list mOutcomeIgnored under NOT RUN with this reason and under FOR RECORDS (the outcome test is a second guard that no device-level cell can pin). **CORRECTION 2 (labels only, no row change):** wrongpin and malformed reach the reader as Outcomes (PinRefused, MalformedAnswer: Oxpd1Scan.cs:707, :796-822), not exceptions, so they refuse through line 153, not the catch; keep both rows in DO05 as written. mCatchPassesOn is killed by nofiletype/nocolormode (the .First() throw). OUTSIDE THE FRAME (named limits): a real device's answers to these two reads (UNMEASURED, as the class summary says); a cancellation token fired mid-call (an OperationCanceledException is caught and refused, not cell-pinned here).
+- (S2) BASE (and hosted total and rules count if main moved): main = 36cfa7e3cb2cbde91e35959dae5dc8c9e288d62f (GET by Tuesday at the stamp). Hosted at 36cfa7e3 MEASURED by Tuesday s487 (hosted3.py PASS): total 5858, rules 1169. So Step 6's --total is 5858 + Step 2's added count (predicted 11 = 5869) and --rules is Step 4's count (predicted 1169). Tuesday holds main still until seat X366 pushes; any main move is Step 6's STOP.
+- (S3) PANES AND SLOT: Datasec/OXPd2-X366 %1905, -X359 %1908, -X360 %1911, -X361 %1914, -X367 %1917 live (disjoint by the drafter's partition run); -X369, -X370 may launch beside. Any other OXPd2 pane = REFUSE. Heavy: one slot via heavy.py (a wait is not a refuse).
+- (S4) Q-ANSWERS: Q1 = a, Q2 = a (Tuesday's).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C2).
+- (S6) TOOLS-SHA (`<src>` files): re-hashed by Tuesday at the stamp (shasum -a 256): 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 clone.py; f18fe6b9a44be9eded84b66f24fa8b8d386f07472902891aab02fe390e2c0c6c commit-message-x368.txt; df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 heavy.py; 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce hosted3.py; 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 mutants_c3.py; d387b592b96fbbdf34b5bcfd5dd9b12abaef31e454f4160d742046617f718c08 owned_x368.txt; 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea words.py
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch (the waiter holds it while load1 is high); push by 01:30; READY by 02:00; hard stop 02:45 AEDT 2026-12-09 (HANDOVER line).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X368 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2830B_SEAT-X368_oxpd2-o2-scan-options-reader-cells.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s488, by the Read tool, all 59 lines)
