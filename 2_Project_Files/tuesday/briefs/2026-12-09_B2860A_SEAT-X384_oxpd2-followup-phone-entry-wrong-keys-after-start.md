@@ -46,14 +46,14 @@ ONE OXPd slot via `heavy.py`, a new label per job; a wait is not a refuse; never
 Q1 C22 rows: (a) three contexts, each cycling all six shapes; (b) 18 rows, one per shape and context. | Q2 the short key: (a) 42 characters; (b) also a 44-character row. | Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s499, 05:34 AEDT 2026-12-09 (stamp_brief.py clock). 16-item checklist run: kit read whole with the Read tool; who-decided grep 0 hits; behaviour lines re-printed by GET at 2f709cf7 (CT:23,39,58,674-679,693,708,817,857; SV:419,456,461-463,467,473,481,643,728; PanelSignIn.cs:211,288): all as WHY says; main moved de5f5c8f -> 2f709cf7 by PR 263 only (compare GET: 1 file, tests/Datasec.Suite.Adapters.Oxpd1.Tests/ScrubOrderTests.cs), so no CT or SV line moved; X382 (named under Partition) is LANDED, not live; open PRs 0. Step-0 preconditions read: lane folder absent, matching-refs heads/b2860a 0 (control heads/b2854d 1), dotnet 10.0.404, no x384 name in <briefs> (control x382: 2), mutants_x379.json sha256 39574a16...2e5c62 equal to Step 3. Drafter's checks NEVER RUN on a real output (line 1 stands). PREDICTED red sets are PREDICTED-MINIMUM: an extra red on a C13/C20/C21/C22 row of PanelPhoneSignInCellTests is a STOP question as Step 3 says; a red on any other class is a STOP question too.
+- (S2) BASE (and hosted total and rules count if main moved): OXPd main 2f709cf71e36761e24b3f69e08be841ab4aea78c (GET by Tuesday at this stamp). Hosted total 5929 and RULES clean (1172 files), MEASURED by s498 from that sha's push-run job logs (linux and windows `total: 5929`). So Step 2's whole-executable figure is Step 1 + 4, and Step 6 is `--total 5933 --rules 1172` (5929 + 4, DERIVED; Step 4's count must read 1172, no new file).
+- (S3) PANES AND SLOT: Tuesday's census at this stamp: no OXPd seat pane is live. Allowed beside you: ONE seat X385 (kit B2860B, owns only tests/Datasec.Suite.Teams.Tests/TeamsMessageTests.cs) if Tuesday launches it; it is not yours and its STATUS/briefs are not yours. Heavy jobs share ONE OXPd slot via heavy.py: a wait is not a refuse. Any other OXPd seat pane: STOP question.
+- (S4) Q-ANSWERS: Q1 (a) three contexts, each cycling all six shapes. Q2 (a) 42 characters only. Q3 (a) a mutant compile error is a STOPPED: NEEDS TUESDAY question. (The drafter's defaults, approved by Tuesday; nothing here is Kam's.)
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus.model_id), BRIEF_SEAT_LEVEL=opus, row C3 fleet/specs/model-routing.md:93 (G1, security-shaped tests); weekly gauge 7d:17% at boot.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 · heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 · hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce · mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 · words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 by Tuesday at this stamp; equal to kit B2855C's S6).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 08:33 AEDT, READY by 09:33 AEDT, stop by 10:33 AEDT (date -v at the stamp: +3 h, +4 h, +5 h); context per Step 7 wins over any clock.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X384 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2860A_SEAT-X384_oxpd2-followup-phone-entry-wrong-keys-after-start.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

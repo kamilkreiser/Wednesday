@@ -43,14 +43,14 @@ A READY without `## PRIOR WORK` is returned. No message to a human; no Jira; nev
 Q1 rows: (a) accent, Cyrillic and digit hosts; (b) also a full-width letter host. | Q2 the gate's FOUND 2 (Info, "no action required"): (a) not in this lane; (b) an M19 fact for all 32 C1 controls at the END. | Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s499, 05:34 AEDT 2026-12-09 (stamp_brief.py clock). 16-item checklist run: kit read whole with the Read tool; behaviour lines re-printed by GET at 2f709cf7 (TM:220,223-226,241; TT:119,126,349-350,352,362,372,394,401,446,453; PanelAppRouteCellTests.cs:989): all as WHY says; X381 artefacts re-hashed: mutants_x381.json 62406ed2...9795 and hu-test.log 5e050107...b9ba as WHY and Step 3 say; hu-test.log reads Total 191, Failed 1. Main moved de5f5c8f -> 2f709cf7 by PR 263 only (compare GET: 1 file, ScrubOrderTests.cs), so no TT, TM or PanelAppRouteCellTests line moved; X382 (named under Partition) is LANDED, not live; open PRs 0. Step-0 preconditions read: lane folder absent, matching-refs heads/b2860b 0 (control heads/b2855b 1), dotnet 10.0.404, no x385 name in <briefs>. Drafter's checks NEVER RUN on a real output (line 1 stands). M18's reds stay PREDICTED; the IDN premise is the kit's own STOP in Step 3.
+- (S2) BASE (and hosted total and rules count if main moved): OXPd main 2f709cf71e36761e24b3f69e08be841ab4aea78c (GET by Tuesday at this stamp). Hosted total 5929 and RULES clean (1172 files), MEASURED by s498 from that sha's push-run job logs. So Step 2's whole Teams figure is Step 1 + 3, and Step 6 is `--total 5932 --rules 1172` (5929 + 3, DERIVED; Step 4's count must read 1172, no new file). If seat X384 lands first, main moves: that is the MOVED-MAIN STOP of Step 6, as written.
+- (S3) PANES AND SLOT: Live beside you: seat X384 (kit B2860A, cockpit pane Datasec/OXPd2-X384, owns only tests/Datasec.Suite.Server.Tests/PanelPhoneSignInCellTests.cs), launched by Tuesday at 05:34:34 (launch waiter output). Its STATUS, kit and branch b2860a/... are not yours. Your Step 3 census builds and runs the Server test project it also builds: heavy jobs take the ONE OXPd slot via heavy.py, a wait is not a refuse, never move its lock. Any other OXPd seat pane: STOP question.
+- (S4) Q-ANSWERS: Q1 (a) accent, Cyrillic and digit hosts. Q2 (a) FOUND 2 is not in this lane. Q3 (a) a mutant compile error is a STOPPED: NEEDS TUESDAY question. (The drafter's defaults, approved by Tuesday; nothing here is Kam's.)
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus.model_id), BRIEF_SEAT_LEVEL=opus, by OXPd_2/CLAUDE.md:7 over row C2 fleet/specs/model-routing.md:92; weekly gauge 7d:17% at boot.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62 · heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28 · hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce · mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27 · words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 by Tuesday in this stamp pass; equal to kit B2860A's S6).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 08:34 AEDT, READY by 09:34 AEDT, stop by 10:34 AEDT (date -v at the stamp: +3 h, +4 h, +5 h); context per Step 7 wins over any clock.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X385 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2860B_SEAT-X385_oxpd2-followup-teams-host-printable-rule.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
