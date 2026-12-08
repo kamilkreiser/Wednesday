@@ -27,3 +27,9 @@ tier: W
 7. Unchanged: the v1.3 signature classes, the QA gate before every merge, CodeQL, client isolation, and the routing table (Sonnet first on this seat).
 
 **Family:** [[2026-09-24_decisions-go-on-the-fleet-activity-panel]] · [[2026-10-12_secuura-done-when-tested-works-deployed-and-never-idle]] (Wednesday's twin) · [[2026-09-02_coo-actionable-tickets-never-wait-for-kam]] · [[2026-09-15_never-idle-the-gatekeeper-widens-the-harness-when-the-pool-runs-dry]] · [[2026-08-16_an-ask-without-a-default-is-an-indefinite-hold]] · [[2026-09-11_a-number-left-for-kam-in-a-handover-reaches-no-surface-he-reads]] · [[2026-08-03_go-slow-earn-autonomy]] (rule 5: every grant recorded).
+
+
+## Reinforced by Kam, 2026-12-08 18:23:28 (live board, verbatim)
+"please don't forget to always post questions, actions and things I need to know on the fleet activity.  At the moment I am skipping between a lot of projects and I do not want to miss anything that you need"
+
+Why it fired: Tuesday s482 asked him three things in chat only during a fast live exchange (the printer-side number match, the test user's secrets, a test time). Rule as he gives it: **every question, action or thing he needs to know goes on fleet activity as a card in the same action; chat only points at the card.** He moves between many projects and reads fleet activity, not each seat's chat. Ledger row s482 2026-12-08.
