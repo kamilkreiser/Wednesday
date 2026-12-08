@@ -59,6 +59,9 @@ RULED BY KAM (as `decision_queue.sh show` prints them, read 2026-12-08):
 - Card `secuura-demo-pk-nod-for-the-full-round-1208`, status ruled, choice='a', ruled 2026-12-08. Label: "I have the nod: run the round". No note: whose nod is not recorded.
 - Wednesday's ruling to D 109th: B0.4 done as 31 tags (option C: 30 running dev containers plus migrations; none on demo-service or demo-overlay); B0.5 and B0.6 to a fresh seat (D 110th).
 
+RULED BY KAM, NOT YET IN AN ARTEFACT
+- secuura-demo-pk-full-round-plan-report-1208: "a — Start: the read-only step first" -> must land in your STATUS mail (the source sent, or why not); its delivered mark is Wednesday's after that STATUS.
+
 The drafter read today each PROVENANCE file whole, except send_d109.py, docker-compose.yml and history.md (by grep only, as marked) and run_M_d109.sh (lines 18 to 30 only). The drafter ran read-only checks on CLONE (HEAD, status, shallow, promisor) and hashed REC109's tools. Unread by the drafter: `git ls-remote` of develop (not run); the box itself; `rekey_d109.py`'s code; the compose override files.
 
 PROVENANCE:
