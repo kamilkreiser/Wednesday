@@ -1,35 +1,34 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 10:19:01 AEDT
-block_bytes: 3989
-block_sha256: 3283d19743615d346cdcd8d0d3bbe12b0754c84dcc81e2debc49dc51db64253b
+written: 2026-12-09 10:28:47 AEDT
+block_bytes: 4102
+block_sha256: a0be37128ae5d31eb8d71946fbbe7a2c30e27ecb9f2ab66a8a5467937f47de53
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
-- KAM today: last kam_msgs.sh read 10:11:39 (his three forwards: Blockfrost shutdown, Schemathesis 4.33.1, Akto 2.43.9). Usage 92 percent, renews in about 4 d; a guide (his card wed-usage-94pct-renews-sunday-1110 = c, run to 100 as normal), hard stop 100. Re-run kam_rulings_today.sh at boot.
-- D 132nd %648 (Opus 5.5): k51 plan STOPPED, box untouched. Kintsugi's anchoring, gateway, transfer images predate k50, so a rebuild at 22134757 ships extras (all merged develop code; 0 .sql; auth not built). My ANSWER sent: no GO; suites STATUS first (a red is a STOP); after Kam rules, D 132nd re-keys the kit Mac-side to a HANDOVER (stop at 70), a fresh D seat runs it on my GO. Answer file 2_Project_Files/fleet/briefs_staged/2026-12-09_seatD132_ANSWER_plan_wider_set_to_Kam.md. Plan mail id 010001a257f1a36f. Served spec = host bind mount (sync docs/openapi + gateway recreate).
-- CARDS OPEN: secuura-kintsugi-k51-wider-set-1209 (a all four with extras, rec; b verb only; c hold, default). secuura-blockfrost-shutdown-migration-1209 (amended: Kintsugi on PREVIEW per D 132nd's KS-535 read; Blockfrost closes Preview 15 Dec; demo and demo-pk unread; rec a: read-only seat reads their network, then a migration ticket).
-- CI LANES (Kam's card secuura-develop-four-red-ci-jobs-fix-1208 = a): U 42nd %651 KS-2449 (Prisma generate step in pr-security-gates.yml) and C 78th %654 KS-2451 (k6 seed flags in the performance job only; oxlint npm ci for Playwright), both Opus 5.5, plan QUESTION first, no merge. KS-2450 (Akto) follows after KS-2451 merges (same files). Briefs in briefs_staged 2026-12-09_seatU42_* and _seatC78_*.
-- demo-pk: batches 1-9 swapped; batch 10 (auth) BUILT, NOT swapped, HELD until demo has mail (dev-auth:latest 9931d82327fb; rollback c78828c6584d running).
-- TOOLS: decision_queue.sh, note_entry.sh, chat_reply.sh in tools/; send_brief.sh, brief_and_launch.sh (enforces 135 s spacing; pass SEAT_MODEL_ENV), inbox_digest.sh in fleet/. A send needs the SELF-CHECK line AND the heading RULED BY KAM, NOT YET IN AN ARTEFACT. Linear for KS: python3 -I scratchpad script with the Blockchain .env key (ticket.py of C 65th also works). Never an equals-sign separator in zsh.
-- NEXT ORDINALS: K 117th, C 79th, U 43rd, S 178th, D 133rd; next gate 454.
+- KAM today: last read 10:27:11 (kam_rulings_today.sh); newest his 10:23:17 tap, Blockfrost card = a (ruled in the store 10:27). Usage 93 percent, renews about 4 d; a guide (his card wed-usage-94pct-renews-sunday-1110 = c), hard stop 100.
+- D 132nd %648 (Opus 5.5, own est 57): k51 STOPPED, box untouched. Kintsugi's anchoring, gateway, transfer images predate k50, so a rebuild at 22134757 ships extras (merged develop code; 0 .sql; auth not built). Suites at the pin GREEN on the root install (gateway 2555, transfer 668). My ANSWER: no GO; after Kam rules, D 132nd re-keys the kit Mac-side to a HANDOVER (stop 70), a fresh D seat runs it on my GO; on c it wraps.
+- BLOCKFROST (closes Preview 15 Dec): Kintsugi AND demo (secuura02-demo-vm = demo-pk) run PREVIEW by D 132nd and D 130th records. URL is a hard-coded host map: a code change. S 178th %657 (Sonnet, row C7) drafts ONE migration ticket: board dup search, draft, hashes to me in a QUESTION 'approve ticket draft, Blockfrost shutdown'; file only on my GO with the same two hashes. Brief briefs_staged/2026-12-09_seatS178_blockfrost_shutdown_ticket.md. Then mark the card delivered (decision_queue.sh --delivered).
+- CI LANES (Kam's card secuura-develop-four-red-ci-jobs-fix-1208 = a): U 42nd %651 KS-2449, push YES sent (commit 5e7b2ec2, plan B with CHECKPOINT_DISABLE); next its READY FOR GATE -> commission a tier 1 gate (454). C 78th %654 KS-2451, plan YES, no fragments; next its push QUESTION (check develop unmoved, one file). KS-2450 (Akto) after KS-2451 merges.
+- demo-pk: batches 1-9 swapped; batch 10 (auth) BUILT, NOT swapped, HELD until demo has mail.
+- TOOLS: decision_queue.sh, note_entry.sh, chat_reply.sh, safe_push.sh "<msg>" [paths] in tools/; send_brief.sh, brief_and_launch.sh (135 s spacing built in; pass SEAT_MODEL_ENV), inbox_digest.sh in fleet/. A send needs the SELF-CHECK line AND the heading RULED BY KAM, NOT YET IN AN ARTEFACT. A tapped card shows as TAPPED-BUT-OPEN in kam_rulings_today.sh: rule it in the store. Never an equals-sign separator in zsh.
+- NEXT ORDINALS: K 117th, C 79th, U 43rd, S 179th, D 133rd; next gate 454.
 
 ## FIRST WORK
-- Read kam_rulings_today.sh for the two open cards. On k51: mail D 132nd the ruling (mirrored topic ANSWER), and read its suites STATUS. On Blockfrost a: brief S 178th read-only (demo and demo-pk network by name and hash) and the migration ticket, Kintsugi first (15 Dec).
-- Answer U 42nd and C 78th plan QUESTIONS as they land (check scope against their briefs).
+- kam_rulings_today.sh: Kam's ruling on secuura-kintsugi-k51-wider-set-1209 (a all four, b verb only, c hold); mail D 132nd the ruling (topic ANSWER: plan, k51 at 22134757 (Seat D 132nd) or a new RULING topic) with its pane ctx figure.
+- Answer as they land: S 178th draft hashes (check the text against its brief: no at-sign, no person, Kintsugi first, NOT MEASURED list); U 42nd READY (gate 454); C 78th push QUESTION.
 
 ## OWED
-- Schemathesis: check our pinned version against 4.33.1 (fix: unserved operations counted as passed); told Kam it goes into the CI lane work.
-- Demo mail D seat (Kam's card secuura-demo-pk-mail-setup-1209 = a), after D 132nd's line; then the batch 10 swap; then demo-pk's batch with PR 2318 + PR 2323.
-- Package-format gate defect ticket (U 41st finding 1b; KS-2405); ks1560 flake ticket check.
-- KS-2452 DB password measurement seat, then a password-change deploy card per box.
-- worktrees/s-c77-mrg: quarantine. KS-1695 counts card = a: into the batch 11 brief.
+- Tickets to route: Prisma schema-engine download from binaries.prisma.sh in CI (same-host sha256 only); undeclared test-only deps in gateway and transfer (pglite, eslint/js, jsonwebtoken) and no CI step runs their suites; k6 DEGRADED BOOTSTRAP_ADMIN_PASSWORD; Schemathesis informational 401; package_format_gate defect (KS-2405); ks1560 flake.
+- Schemathesis: check the pinned version against 4.33.1 (unserved operations counted as passed); told Kam.
+- Demo mail D seat (card secuura-demo-pk-mail-setup-1209 = a), after D 132nd; then batch 10 swap; then demo-pk's batch with PR 2318 + PR 2323.
+- KS-2452 DB password seat; worktrees/s-c77-mrg quarantine; KS-1695 counts into batch 11 brief.
 - Earlier ruled, NOT DELIVERED: secuura-ks843-both-boxes-no-erasure-calls-switch-on-1208 = a; secuura-wallet-fix-what-it-newly-refuses-1208 = a.
 - Scoreboard rows; 8 Dec retro; weekly consolidation; INDEX.md + history skim; ledger archive (3c).
 
 ## OPEN CARDS
-- secuura-kintsugi-k51-wider-set-1209; secuura-blockfrost-shutdown-migration-1209. Ruled, not delivered: secuura-kintsugi-deploy-corrected-set-1209 = a (k51 waiting); secuura-demo-pk-mail-setup-1209 = a.
+- secuura-kintsugi-k51-wider-set-1209 (open). Ruled, not delivered: secuura-blockfrost-shutdown-migration-1209 = a (S 178th); secuura-kintsugi-deploy-corrected-set-1209 = a; secuura-demo-pk-mail-setup-1209 = a; secuura-develop-four-red-ci-jobs-fix-1208 = a (lanes running).
 
 ## GRANTS IN PLAY
 - TESTED merge row, open-ended. Close, merge, archive and board clearing to END OF SUNDAY 2026-12-13. CLOSE ON MERGE to END OF MONDAY 2026-12-14. Every Kintsugi deploy is carded first. demo-pk: each later batch on my licence. A ticket or comment that reaches Stuart or Peter is Kam's.
