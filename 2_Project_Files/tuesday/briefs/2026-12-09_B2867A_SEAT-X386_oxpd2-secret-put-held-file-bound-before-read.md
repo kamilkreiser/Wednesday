@@ -76,14 +76,14 @@ ONE OXPd slot via `heavy.py`, a new label per job; a wait is not a refuse; never
 Q1 the `VB:185` bound: (a) recorded as a named limit by Step 4's survivor, the lane goes on to READY; (b) the lane STOPs with that finding before any commit (the sweep's wording "STOPs with the answer"). | Q2 the nonascii kill: (a) mutant only (no new row); (b) also a row of one byte 0x80. | Q3 a mutant compile error: (a) STOP question; (b) the seat's nearest equivalent.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s502, 07:55. Read whole by the Read tool (90 lines). Who-decided grep: no product-owner or ruling claim in the kit (the gate's F2/F3 are RELAYED from BACKLOG 425). Main moved since drafting 9514b96a -> ebfddddb (compare GET: ahead 2, files src/Datasec.Suite.Onboarding/README.md and tests/Datasec.Suite.Server.Tests/PanelPhoneSignInCellTests.cs only): neither is OV or VB; every WHY line re-printed by Tuesday at ebfddddb by GET contents and equal (VB:63, 160, 161, 168, 176, 178, 185, 373; OV:10, 18, 241-245, 268, 277, 327, 355, 363-366). Kit B2855A (X380) named in the partition is HELD (not launched); its replacement B2875A will touch src/Datasec.Suite.Identity.Entra/ and tests/Datasec.Suite.Identity.Entra.Tests/, neither OV nor VB. stamp_check 34 of 34. Open PRs 0; matching-refs heads/b2867a 0 (control heads/b2860a 1).
+- (S2) BASE (and hosted total and rules count if main moved): ebfddddbb59211f76aa3a82f510be23cbcb1ec4b (GET by Tuesday s502; MAIN GREEN 7 of 7 by main_checks_wait). Hosted total at BASE 5936 and rules 1172: MEASURED by Tuesday s501 at 73d3dd68; ebfddddb adds only a README line (PR 266), so 5936 and 1172 carry (DERIVED). Step 7's --total is therefore 5938 (5936 + 2 rows).
+- (S3) PANES AND SLOT: tmux list-panes read by Tuesday s502: only the coordinator pane %0 and two non-seat panes; no OXPd2 seat pane is live. Allowed beside later: Datasec/OXPd2-X388 and -X389 and a B2875A seat X391 (each takes the ONE OXPd heavy slot in turn), and NexusAI seats (another project).
+- (S4) Q-ANSWERS: Q1 (a): VB:185's bound is recorded as a named limit by Step 4's survivor and the lane goes on to READY. Q2 (a): mutant only, no new row. Q3 (a): a mutant compile error is a STOP question. These are the kit's defaults, approved by Tuesday.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (row C3, secret handling).
+- (S6) TOOLS-SHA (`<src>` files): printed by Tuesday s502 with shasum -a 256: clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea.
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push by 150 minutes after the seat's own Step 0 clock; READY by 180 minutes after it; hard stop 210 minutes after it (write the HANDOVER or STOPPED: NEEDS TUESDAY hard stop and end).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X386 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2867A_SEAT-X386_oxpd2-secret-put-held-file-bound-before-read.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s502, by the Read tool, all 90 lines)
