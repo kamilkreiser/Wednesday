@@ -112741,5 +112741,50 @@
    "CARD wed-nas-backup-third-nogo-end-or-fix-four-1127",
    "CARD general-c2c-services-third-nogo-1206"
   ]
+ },
+ {
+  "id": "secuura-pr2318-ownership-check-through-gateway-two-effects-1208",
+  "client_project": "Secuura/Blockchain",
+  "title": "Inheritance handover fix, part 1 (PR 2318): the ownership check will go through the gateway. Two side effects to accept before any merge?",
+  "bluf": "PR 2318 (ticket KS-2049, part 1 - only the owner may open an ordinary transfer) got a no from its check this morning and is being rebuilt. To know who really owns a document, the transfer service will now ask through the platform's front door, the API gateway, using the caller's own sign-in. That is the safer route, and it has two side effects. (1) A connected app signed in with an OAuth token that has no documents permission is refused (403) when it tries to open a transfer. The gateway's permission check I read myself; that such an app can open a transfer today is the build seat's read, not mine. (2) Every ownership check, from every user, counts against ONE shared request budget at the gateway, because the gateway counts by sender address and the sender is always the transfer service. The limiter code I read myself (no per-caller key); that the transfer service sends no forwarding header is the seat's read. The budget per minute is 2000 where the compose default applies (the seat reads that the demo box inherits it) and 300 by the code's production default. Past it, openings are refused until the minute passes - it fails safe, never a wrong allow - but it is one cap for the whole platform. Nothing is merged or deployed. Not urgent - the rebuild and its check run on either way. (The board matched 14 of your earlier messages to this card by shared words such as ownership and gateway - the ones I read are all on other tickets, none on this route for PR 2318.)",
+  "default_action": "Unanswered: the rebuild and its check go on. Nothing merges on this PR until you answer here.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Accept both, ticket the budget",
+    "detail": "The fix merges with both effects once its check says yes. A follow-up ticket gives the ownership check its own budget at the gateway. The PR text states both effects."
+   },
+   {
+    "key": "b",
+    "label": "Fix the budget first",
+    "detail": "Accept the app refusal, but the shared budget is fixed in the gateway before this merges. That widens the work into the gateway and needs its own check round."
+   },
+   {
+    "key": "c",
+    "label": "Hold the merge",
+    "detail": "The rebuild and its check finish, and the PR waits unmerged until you have looked at it."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-08T13:21:22.930823+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "2026-09-08 07:09",
+   "2026-09-08 08:09",
+   "2026-09-09 17:52",
+   "2026-09-10 09:00",
+   "2026-09-14 21:52",
+   "CARD secuura-ks578-ks643-ownership",
+   "CARD secuura-ks1116-presentation-credential-ownership-model",
+   "CARD secuura-ks1084-gateway-originate-no-tenant-header-p0",
+   "CARD secuura-ks1369-gateway-proxy-crash-guard-shape",
+   "CARD secuura-pr1970-gateway-failopen-1103",
+   "CARD secuura-ks1372-gateway-lockout-wire-or-retire-1109",
+   "CARD secuura-ks1855-gateway-standin-routes-1110",
+   "CARD secuura-gateway-redis-password-in-log-1117",
+   "CARD secuura-demo-round-gateway-redis-1119"
+  ]
  }
 ]
