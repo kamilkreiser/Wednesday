@@ -1,0 +1,30 @@
+STARTABLE: YES, once Tuesday rules Q-1 (the commission's "No Azure call" against a deploy that needs three Azure writes) and accepts D2 (the state route's after answer is 200, not 404).
+
+# B2807 DRAFTER REPORT (Tuesday s482, 2026-12-08, one kit: seat X349)
+
+## BLUF
+- Kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-08_B2807_SEAT-X349_oxpd2-test-server-a6245b77.md`, **10212 bytes** (inside 6 to 10 KB), stamp slots blank (7 slots and READ-WHOLE, `____` count 8), `stamp_check.py` exit 0: 17 claims, 17 measured (sidecar `.measured` beside the kit).
+- Tool: `vm2807.py`, cut from X331's `vm2758.py` by `<d>/mk2807.py` (36 counted replacements), re-pinned by `<d>/pins2807.py`. `SELFTEST: 348 of 348 PASS` (X331's tool: 336); `LIST` unchanged; `PLAN: 48 az commands (3 writes), nothing sent; NEVER RUN ON AZURE`; 3 mutants of the new state rules, 3 killed (343, 347, 344 of 348). `<d>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s482/d2807`.
+- **Rollback line (kit Step 8):** `back` (puts back the `boot.env` that `upd` saved to `/var/lib/datasec-suite/backups/x349/`) and `restart-back`, once, only on `BOOT: FAILED`, no `BOOT: DONE` after 8 reads, or `SERVICES: FAIL` twice. That returns `datasec-suite-server:afe5ebfa6e71`, whose blob `suite-images-afe5ebfa6e71.tar` stays.
+- READY line: `READY B2807-X349: datasec-suite-server:<sha12> | health ok | state route 200 png 67 | previous image datasec-suite-server:afe5ebfa6e71 kept for rollback`. It matches `"READY B"[0-9]*` in `status_watch.sh` line 56 (quoted in the kit, Step 10).
+
+## What changed from X331's kit, and why
+1. **The commit:** before = afe5ebfa (X331's after values: blob sha256 5d140167..., 278092800 bytes); new = BASE (S2; main was a6245b774fd71b61faf06645264841cccc2a8730 at 12:02:32 AEDT by `gh api -X GET commits/main`). Backup folder x349. X331 added to never-beside; the fake account also holds the f25abc4c blob and an x331 backup.
+2. **D1: the deploy carries 15 commits, not PR 239 alone.** Measured with `compare afe5ebfa...a6245b77`: ahead 15, behind 0, 95 files, PRs 225 to 239 (3 commits have no PR number in the title). The commission names only the diff 94f0dd29..a6245b77. Build inputs: 1 file, `src/Datasec.Suite.Server/Datasec.Suite.Server.csproj` (+4, `<Version>0.1.0</Version>`). Nothing changed under packaging/, deploy/, .github/ or the root, and no patch was missing. boot.sh at a6245b77 has sha256 dcaece3c... (= BOOT_PIN). The two stamp texts are on 1 line each. Added lines that read configuration: 8 by regex, all docs or the new operator verb (`Oxpd1EnrolPanelKeyVerb`, not run at start). EntraOptions now refuses an authority host that is not on its list, which holds `login.microsoftonline.com` (the server's 302 host in X331's PAGES). The panel key check reads the store first (`oxpd1/panel-key-hashes/`; none of the 3 records) and then the device table. That is DERIVED and never pressed live.
+3. **D2: the commission's expected state answer is wrong for this read.** At a6245b77, `StateAsync` (PanelPhoneSignIn.cs 545-564) and cell C14 pin these answers: no binder or a wrong binder gets **200 image/png, 67 bytes** (sha256 ad104ca8..., which I decoded and hashed myself). A binder whose sign-in is still waiting gets 404 with no body. Plain http gets 403. Getting a waiting binder needs a real device-code start, so it is out of scope. The **old** image has no such route (ServerHost @afe5ebfa), and its PREDICTED answer is 404. A 404 therefore cannot tell the old image from the new one. The kit judges **before: not 200** and **after: 200 | image/png | 67**, read on the VM over HTTPS by the existing `jp` run-command (curl `--resolve ...:443:127.0.0.1`). It is never read against a hosted host.
+4. Dropped: `dllprobe.py` / V-QR-1 and V-QR-2 (X332 measured the QR live). Added: an in-clone `sed -n 36p HubPaths.cs` check for the route constant.
+5. **Recipe beyond the commit (the commission asks):** one more read path in `jp` and its judging, and the RESULT line now carries `state route 200 png 67`. The three writes and all az lines are unchanged apart from the backup folder and the before values (the jf, upd-template and back-template pins moved for those reasons only; the jp-template pin moved for the new path).
+
+## Q-questions for Tuesday (default in kit)
+- Q-1 (STOP-class): the commission says "No Azure call", but the VM's image changes only through blob upload, upd and restart. Default: those three writes and the reads, through T only. The VM's own azbridge listener comes back with the restart (it was listening before X331 too). The Mac-side forwarder and port 443 stay closed, and a REFUSE item checks `lsof` on 443.
+- Q-2: a new blob, about A$0.01 a month, recurring (X331's precedent, S3). The environment is about A$116.32 before it. The tool's EXISTING value was raised from 116.30 to 116.32.
+- Q-3: the seat runs the way back itself, only on Step 8's conditions.
+
+## Chain inputs (rule 4)
+Step 2 needs the five tools (in `<d>/seat-tools/` and X307's gate). Step 3 needs the clone (clone.py), HubPaths.cs at BASE, and release_guard.py in the clone (RELAYED: X331 ran it). Step 4 needs the tool's prep record (Step 3). Steps 5 and 6 need the before records (Step 4). Step 8 needs the x349 backup written by `upd` (Step 5).
+
+## UNMEASURED / never run
+Every az line (NEVER RUN ON AZURE). The old image's actual answer on the state route (PREDICTED 404). The publish, docker build and image tar (nothing built). The live page at the M577. Whether the `windows` check on a6245b77 finished: check-runs show `windows:null`, the other six succeeded. The commission's gate B2806 is RELAYED, not read.
+
+## Outside-the-fences disclosure
+I read and ran only these: GitHub GETs under OXPd's own GH_CONFIG_DIR, reads of OXPd's Briefs, CLAUDE.md and records, and local `lsof`, `pgrep` and `tmux list-panes` (no OXPd2 pane was open). The tool's selftest, list, plan and mutants ran with TMPDIR in the session scratchpad and `<d>/lane-tmp`. They wrote nothing to the project and made no az, docker or HTTP call to any host. I wrote only to `<d>/` and these three files. No project lane was made.
