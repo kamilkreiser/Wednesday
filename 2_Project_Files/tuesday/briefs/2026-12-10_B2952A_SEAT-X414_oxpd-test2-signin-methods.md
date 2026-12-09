@@ -55,11 +55,11 @@ Q1 which identity: (a) the OXPd agent login only; never the owner's stored sign-
 `WED_USAGE_STOP=100 bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/cockpit/cockpit.sh add Datasec/OXPd2-X414 "BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-10_B2952A_SEAT-X414_oxpd-test2-signin-methods.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) Q-ANSWERS (Q1 to Q4): ____
-- (S3) PANES: ____
-- (S4) TOOLS-SHA (dep2339.py, x324.py): ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) HARD-STOP: ____
+- (S1) STAMP: Tuesday s526, 2026-12-10 09:3x AEDT. Read whole with the Read tool (kit + .measured). Who decided: `decision_queue.sh show datasec-oxpd-test2-passkey-only-1209` -> ruled choice a, ruled_ts 2026-12-09T20:03:53+11:00, option a's detail matches WHY line 1 verbatim. Refuse conditions read against the state at the stamp: `<lane>` absent (ls: No such file); no `az` process (pgrep rc 1); X413 STATUS last line `READY B2951A-X413: number seen | ...` (his passkey test is over, X413 pane closed 09:3x). The 16-item stamp checklist lesson was not reopened at this stamp (seat at its 53% checkpoint); items covered: read whole, who-decided, measured lines (.measured), refuse conditions against the measured state, no repo so no base drift.
+- (S2) Q-ANSWERS (Q1 to Q4): Q1 (a); Q2 (a); Q3 (a); Q4 (a).
+- (S3) PANES: allowed: %0 (Tuesday), %1519 and %1520 (unnamed shells), this seat's own pane, and any pane named `Datasec/OXPd2-*` launched by Tuesday after this stamp PROVIDED no `az` process runs (the pgrep check in Step 0 still applies). Any other named pane: refuse.
+- (S4) TOOLS-SHA (dep2339.py, x324.py): dep2339.py d6b09c23fa1fef67ad180ae355ef1367a418074d0c78b4326b1e28a4a5ad4c40 ; x324.py 3fd505bd5bd5f286ce5eff7452ce2b74a69e0c15227b5b99d5f1555a07d41e5b (shasum -a 256 at the stamp, equal to .measured lines 3-4).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus row, checked 2026-12-10 09:33:56), BRIEF_SEAT_LEVEL=opus (identity and tenant-policy work, model-routing.md security row; Kam's 11-21 Opus rule).
+- (S6) HARD-STOP: 12:00 AEDT 2026-12-10: at 12:00 whatever the step, `logout`, and last line `BLOCKED: hard stop 12:00 at Step <n>`. No PATCH starts after 11:45.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
