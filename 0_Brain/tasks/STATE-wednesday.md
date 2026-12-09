@@ -1,9 +1,9 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 13:37:25 AEDT
-block_bytes: 5049
-block_sha256: 8c71ecf7c4d7a54545518baa897799334f3002b3266c01f79e01e171ca2d45d4
+written: 2026-12-09 13:39:42 AEDT
+block_bytes: 4720
+block_sha256: bc961e8a0cbcd7a99cd91db5eaf4c59bfddcd5d8fccfc61e7f8c1644a72aa4b7
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
@@ -16,12 +16,12 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - NEXT ORDINALS: K 119th, C 79th, U 43rd, S 180th, D 133rd; next gate 455.
 
 ## FIRST WORK
-- D 132nd wrap: read, close %648. Then read its HANDOVER WHOLE and kit_handedits_k51.md; rule D1-D7 and the envcmp question (each from the file, not the mail); brief D 133rd as a KIT-FINISHING seat (D 104th-sized: the 65 S edits, local-build predictions, read-only host-base read, controls re-run; no box write), Opus; the Kintsugi round is a later seat on my GO.
+- D 132nd WRAPPED, pane %648 closed (no Secuura seat open). Read its HANDOVER WHOLE and kit_handedits_k51.md; rule D1-D7 and the envcmp question (each from the file, not the mail); brief D 133rd as a KIT-FINISHING seat (D 104th-sized: the 65 S edits, local-build predictions, read-only host-base read, controls re-run; no box write), Opus; the Kintsugi round is a later seat on my GO.
 - Fix lanes for the CI card: KS-2457 (smallest: clear CI in a beforeEach, gate 454's proposal) and KS-2456 (k6 log owner/mode, NOT TESTED first); one build seat each, file-disjoint, then a gate.
 
 ## OWED
 - Further tickets (a later board seat): Prisma engine same-host fetch (G454-2324-1); undeclared test-only deps in gateway and transfer; k6 DEGRADED BOOTSTRAP_ADMIN_PASSWORD; Schemathesis informational 401; pr-security-gates.yml no permissions block (G454-2324-4).
-- Ledger row: the 10:27 S 178th brief named the card as the source of dates it does not carry; typed SELF-CHECK clocks; a cd at boot; a fleet folder listed whole. This seat (11:29): one = separator refused by the hook; two chat messages refused for absence words; safe_push called without its message; a git -C with a variable path refused; my S 179th brief named KS-983 and two slot cells from a seat's summary (the seat corrected both from source).
+- Ledger: the 11:29 seat's row is WRITTEN (top of _ledger.md, pushed a0c1a7cd); digests regenerated.
 - Schemathesis: check the pinned version against 4.33.1 (unserved operations counted as passed); told Kam.
 - Demo mail D seat (card secuura-demo-pk-mail-setup-1209 = a), after D 132nd; then batch 10 swap; then demo-pk's batch with PR 2318 + PR 2323.
 - KS-2452 DB password seat; worktrees/s-c77-mrg quarantine; KS-1695 counts into batch 11 brief.
