@@ -1,0 +1,19 @@
+d06e0117 | drafter B2955 07:17-07:24 2026-12-10, gh api raw at d2abf624: HubPaths.cs:41 'public const string PhoneMatch = "/panel/hub/phone/match";' (grep -n -F 1 hit); ServerHost.cs grep -c PhoneMatch -> 0 (control grep -c HubPaths.Phone -> 4): the route is NEW, the seat's Rule 6 adds it
+fc6d5a80 | raw PanelPhoneSignIn.cs at d2abf624: grep -c -F 'record struct Look(' -> 1 (PS:323, fields State, Device, Profile, Link, StartedAt); the choices field is NEW (Rule 1)
+15493859 | same fetch: grep -c -F '_sync' -> 13 (PS:47 'private readonly Lock _sync'; TryLook takes it at PS:119)
+92848020 | same fetch: grep -c -F 'TryPick' -> 0; grep -c -i pick -> 0 (control PhoneLink.cs:276 'internal PhoneLinkState Pick(' 1 hit): a NEW method the seat writes
+44a875f8 | same as 15493859: _sync 13 hits in PS (the lock Rule 3's one hold uses)
+dbef238c | same fetch: grep -c -F 'NoEntry' -> 0: a NEW result name the seat defines (Rule 3); not a literal any tool prints
+58b41d91 | raw HubPaths.cs at d2abf624: line 14 'public const string Prompt = "/panel/hub/sign-in";' (grep -n -F); ServerHost.cs grep -c -F 'HubPaths.Prompt' -> 1 (SH:209 MapGet, so the 303 target is served)
+822bef97 | raw PS at d2abf624: grep -c -F 'no-store' -> 6 (ToPage PS:653, OpenAsync PS:644, QrAsync, StateAsync, ScriptAsync): the existing header form Rule 5 copies
+1f81d8b4 | raw PS at d2abf624: grep -c -F 'BinderCleared' -> 5 (const PS:411 'BinderCookie + "=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"')
+4c4c78f2 | raw PanelPhoneSignInCellTests.cs at d2abf624: sed -n 1002p -> 'internal sealed class PhoneEntra : HttpMessageHandler'; grep -c -F 'internal sealed class PhoneEntra' -> 1
+aaa9379e | same fetch: sed -n 1066p contains 'DeviceCodeSignIn.GrantType' (grep -c -F on that line -> 1): the grant filter the seat widens
+d072bd21 | same fetch: grep -c -F 'authorization_code' -> 0 in PT (PhoneEntra answers none today); SignInFakes.cs grep -c -F 'authorization_code' -> 4 (the pattern)
+f5df0781 | raw SignInFakes.cs at d2abf624 (blob bd615f3740): sed -n 96p -> 'if (grant == "authorization_code" && Held is HeldAnswers held)'; sed -n 113p -> 'answer["id_token"] = IdToken(Nonce ?? string.Empty, RefreshObjectId);'
+be54ca20 | ls -d <project>/.tools/b2955a-x415 at 07:24:05 -> 'No such file or directory' (absent, as REFUSE needs); ls .tools | grep -c -i x415 -> 0; ls <briefs> | grep -c -i x415 -> 0 (control x405 -> 2); matching-refs/heads/b2955a by GET -> 0 (control heads/b2927a -> 1)
+5c669ca4 | superseded wording (claim text replaced by d94ac3af); X395K:34 reads '`git grep -n -w -e FindLink -e WaitEnd -- SV ST` empty' (grep -n -o -i); FindLink at PS:151, WaitEnd at PS:605 at d2abf624, so the check would fire and is omitted
+d94ac3af | X395K (19046 B) /usr/bin/grep -n -o -i '.{60}WaitEnd.{40}' -> line 34 holds '`git grep -n -w -e FindLink -e WaitEnd -- SV ST` empty'; at d2abf624 PS:151 'internal PhoneLink? FindLink(' and PS:605 'private static DateTimeOffset WaitEnd(' (both present: the omitted check would STOP the seat)
+ccab00d4 | the seat's own re-print (Step 1); drafter re-printed every WHY citation from raw GET at d2abf624: PS:129, :298-305, :536, :608; PL:276, :301-311; SH:106, :211-216; HP:41,47; RM:333-334 (sed -n each, text matched)
+3b59d4c2 | superseded wording (Q1 text shortened; same literal as 58b41d91): HubPaths.cs:14 Prompt = "/panel/hub/sign-in"
+2d9d1cbe | raw EntraOptions.cs at d2abf624: sed -n 94p -> 'public TimeSpan PendingLifetime { get; init; } = TimeSpan.FromMinutes(10);'; PhoneLink.cs:73 AwayLife 10 min, :76 MatchLife 2 min
