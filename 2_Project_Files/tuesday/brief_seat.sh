@@ -22,8 +22,19 @@ case "$DIR" in */!CODING/Datasec/*) ;; *) echo "brief_seat: REFUSED — $DIR is 
 # 2026-11-13 or later must have every literal it tells a seat to match measured in its .measured sidecar.
 KDATE=$(basename "$BRIEF" | /usr/bin/grep -o -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}')
 if [ -n "$KDATE" ] && [ ! "$KDATE" \< "2026-11-13" ]; then
-  python3 -I -B "$(dirname "$0")/tools/stamp_check.py" "$BRIEF" > /dev/null 2>&1 \
-    || { echo "brief_seat: REFUSED — stamp_check.py fails on $BRIEF (a literal the kit tells the seat to match is not measured in its .measured sidecar); run it and fill the sidecar" >&2; exit 2; }
+  # B2946 2026-12-09: the refusal names its real cause by stamp_check's rc (it used to call every refusal a sidecar problem).
+  python3 -I -B "$(dirname "$0")/tools/stamp_check.py" "$BRIEF" > /dev/null 2>&1; SC_RC=$?
+  if [ "$SC_RC" -ne 0 ]; then
+    case "$SC_RC" in
+      1) if [ -f "$BRIEF.measured" ]; then SC_WHY="a literal the kit tells the seat to match is not measured in its .measured sidecar (rc 1); fill the sidecar"
+         else SC_WHY="its .measured sidecar is missing (rc 1): $BRIEF.measured; write it (stamp_check.py <kit> --init) and measure each line"; fi ;;
+      3) SC_WHY="the kit is empty (rc 3)" ;;
+      4) SC_WHY="its read list is refused (rc 4: over the 153600 B cap, or a file it cannot size; STAMP_CHECK_REPO was set to '${STAMP_CHECK_REPO:-}'); range the large files or name the HANDOVER step and a resume kit in S7" ;;
+      5) SC_WHY="BOTH the claims (a literal not measured in the .measured sidecar) AND the read list (rc 5); fix the sidecar and the read list" ;;
+      *) SC_WHY="stamp_check.py exited rc $SC_RC (not a known refusal code)" ;;
+    esac
+    echo "brief_seat: REFUSED — stamp_check.py fails on $BRIEF: $SC_WHY. Run: python3 $(dirname "$0")/tools/stamp_check.py '$BRIEF' to see each line" >&2; exit 2
+  fi
 fi
 # LEVEL (2026-10-19, s119): routing v1.0 (Kam-approved 2026-10-18) puts tier-2 gates on Sonnet, and a /model switch
 # after launch leaves the seat's FIRST turn on Opus. BRIEF_SEAT_LEVEL=sonnet|opus (default opus) picks the level;
