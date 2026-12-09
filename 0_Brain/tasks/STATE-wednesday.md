@@ -1,14 +1,14 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 13:09:27 AEDT
-block_bytes: 4396
-block_sha256: f3b79836a9e28a9333a4cfe81708775a2c7d4d99c3d5084c18b4ddc1ff67297e
+written: 2026-12-09 13:37:25 AEDT
+block_bytes: 5049
+block_sha256: 8c71ecf7c4d7a54545518baa897799334f3002b3266c01f79e01e171ca2d45d4
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM today: last read 13:07:52 (kam_msgs.sh 1); newest his 13:07:52, k51 card = a. TAPPED-BUT-OPEN none. Usage 94 percent, renews about 4 d; a guide (his card wed-usage-94pct-renews-sunday-1110 = c), hard stop 100.
-- K51 RULED a by Kam 13:07:52 ("Ship all four, extras included"; detail: originate, gateway, transfer, anchoring at develop with the extras; anchoring last and alone; auth stays); ruled in the store 13:08:25. D 132nd %648 (Opus 5.5, ctx 60) told at 02:08:50Z (briefs_staged/2026-12-09_seatD132_ANSWER_k51_ruled_a.md): build and test the kit on the Mac, no box contact, stop 70 with HANDOVER, one STATUS, WAIT. Next: brief D 133rd from that HANDOVER (develop now 8442581e: name what moved since D 132nd's plan); GO per step.
+- K51 RULED a by Kam 13:07:52 ("Ship all four, extras included"; anchoring last and alone; auth stays); in the store 13:08:25. D 132nd STATUS 02:35:39Z: KIT NOT COMPLETE. HANDOVER <Blockchain>/5_Project_History/2026-12-09_seatD-132nd/HANDOVER.md sha256 e9303ab23d20a945402be681974262064873e09bd30860807c7147c127dd0043 (10692 B), NOT YET READ BY ME. Pin 8442581e; 65 S edits mapped, not made; mechanical half Mac-proven. It asks me to rule D1-D7 (kit_handedits_k51.md: D1 api-gateway-LAST vs anchoring last; D2 H2 gate wants issuer-frontend on 6007e9c2b02d before a gateway swap; D3 compose sync moves CFG16; D4 spec bind mount: test served spec between rsync and recreate; D5 reuse .rebuild-seatD104; D6 tenant-provisioning out; D7 migrations gates stay) and envcmp clearance (rorun_d104 refuses compose config --format json). D 132nd told to wrap after its 02:35:39Z STATUS; close %648 after its wrap.
 - CI CARD secuura-develop-four-red-ci-jobs-fix-1208 = a: BOTH MERGES DONE (verified by me at GitHub): PR 2324 S1 040e68e3; PR 2325 S2 8442581e69de45b1968aaf9a06cff3dfed122bd2 (parent S1, tree ec3175cc); develop = S2. TICKETS DONE: S 179th filed KS-2456 (k6 report upload EACCES) and KS-2457 (slot-required first cell runs with CI set), Backlog p3 (its strict read-back; not re-read by me on Linear). Already ticketed: ks1560 flake in KS-2405, limiter cells in KS-2211 (p4 Low while it keeps Playwright red: a priority question for later), Akto in KS-2450. NOT DELIVERED: the fixes (build lanes, each behind a QA gate). KS-2449, KS-2451 unmoved: read each ticket's scope before any close under CLOSE ON MERGE.
 - S 179th wrapped, pane closed. Playwright API tests were skipped at S2: more failures may sit behind the unit cells.
 - BLOCKFROST: KS-2455 filed (Backlog p2). demo-pk: batch 10 (auth) BUILT, NOT swapped, HELD until demo has mail.
@@ -16,7 +16,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - NEXT ORDINALS: K 119th, C 79th, U 43rd, S 180th, D 133rd; next gate 455.
 
 ## FIRST WORK
-- D 132nd STATUS: read its HANDOVER and kit hashes; brief D 133rd (Kintsugi round, Opus).
+- D 132nd wrap: read, close %648. Then read its HANDOVER WHOLE and kit_handedits_k51.md; rule D1-D7 and the envcmp question (each from the file, not the mail); brief D 133rd as a KIT-FINISHING seat (D 104th-sized: the 65 S edits, local-build predictions, read-only host-base read, controls re-run; no box write), Opus; the Kintsugi round is a later seat on my GO.
 - Fix lanes for the CI card: KS-2457 (smallest: clear CI in a beforeEach, gate 454's proposal) and KS-2456 (k6 log owner/mode, NOT TESTED first); one build seat each, file-disjoint, then a gate.
 
 ## OWED
