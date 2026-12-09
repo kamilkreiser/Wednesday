@@ -38,12 +38,12 @@ At BASE: `<project>/CLAUDE.md`; `AN`, `SN`; each WHY file at its cited lines; `S
 Q1 Security: (a) K01, K02 and the limit recorded; (b) add K03: `AN`'s three header names equal `SN`'s (a repo drift guard; `--total` 6160). Q2 gate: (a) G2 tests only; (b) G1.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: STAMPED 08:06 AEDT 2026-12-10 by Tuesday s524. Read whole by Tuesday: this kit. Drafter report B2958 not read whole (reply only). LAUNCH CONFIG: default account.
+- (S2) BASE (main sha40; hosted Total; rules count): d2abf624824373f78c0ea4bd754028caf242bd19 (main by GET at the stamp); hosted Total 6150 linux and windows, failed 0; RULES 1208. matching-refs heads/b2958a 0 (control heads/b2836 4); AR and SR absent at BASE (tarball tree); 4 contracts/oxpd1/hp folders named 2025_01_29 present; <lane> absent; x416 names in <briefs> 0; <project>/.tools/dotnet/dotnet 10.0.404. EXPECTED MOVE: X415 (commit 66a9bbfd, in its G1 gate) may land first: Step 6's rebase path applies.
+- (S3) PANES AND SLOT: Allowed beside: %0 Tuesday, %2087 (title 'OXPd_2 passkey test window build' = X413), and panes titled Datasec/OXPd2-X414 or Datasec/OXPd2-X417 if they appear. The heavy slot is FREE at the stamp (X415 READY, pane closed); X416 takes it via heavy.py.
+- (S4) Q-ANSWERS: Q1 a; Q2 a (G2 tests only). Tuesday's choices, the kit's defaults.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, BRIEF_SEAT_LEVEL=opus (OXPd CLAUDE.md line 7, C-56).
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (read by Tuesday this session, equal to kit B2927A's S6).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): Start by 2026-12-10 10:00 AEDT; push by 13:00; READY by 14:00; hard stop 15:00.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s524, 08:06)
