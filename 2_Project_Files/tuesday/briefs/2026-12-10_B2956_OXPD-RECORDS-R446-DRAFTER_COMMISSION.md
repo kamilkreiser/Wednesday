@@ -1,0 +1,21 @@
+# COMMISSION B2956 (Tuesday s524, Thu 2026-12-10): drafter for records kit R446 (Datasec / OXPd_2 only). Read only except the output files.
+
+You draft a kit; you do not run it, stamp it, launch it or write in any project folder. Output: the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-10_B2956A_SEAT-R446_oxpd-records-x405-x412-and-owed.md` (6 to 10 KB, standalone, Stamp section with `____` slots in the template's labelled shape, last line `READ-WHOLE-BY-TUESDAY: ____`), its `.measured` sidecar (`python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, rc 0), and a report `..._B2956_DRAFTER-REPORT.md` whose last line is `DRAFTER B2956: DONE` or `DRAFTER B2956: STOPPED <reason>`.
+
+## Template (read whole)
+- The last OXPd records kit, its drafter report and its STATUS: `.../tuesday/briefs/2026-12-09_B2943A_SEAT-R445_oxpd-records-x409-x410-and-owed.md`, `..._B2943_DRAFTER-REPORT.md`, and `<OXPd_2>/1_Project_Definition/Briefs/` R445 STATUS (find by `ls | grep -i -E 'B2943A|R445'`). Copy the shape: STATUS channel, REFUSE AT ONCE, owned paths, Jira through the project's own credentials by NAME only, no code edits, final line. Check what R445 already filed so nothing is filed twice.
+
+## Items owed (measure each at source before drafting its step; write the measurement into the kit)
+1. Kam's words VERBATIM into `CLARIFICATIONS.md` as C-entries, if no C-entry already holds them (grep first): (a) 2026-12-09 20:57:42, note on card datasec-oxpd-passkey-phone-test-1209 ruled a: "i wont be ale to do it tonight but can as early as tomorrow morning"; (b) his 20:02:57 words (R445 item 5: check whether R445 filed them); (c) 2026-12-09 15:36:51 scope ruling on card datasec-oxpd-m577-fs6-hp-question-1209: "HP support is closing on monday for Christmas.  There is almost 0 chance of getting a response from them.  Lets focus on 1.8 and 1.9.  if you can test yourself, lets do so after the initial 1.9 build" (R443 was told to file it: check). Source of every quote: `/Volumes/Datasec_DEV/TUESDAY/0_Brain/tasks/NEXT-PICKUP-TUESDAY.md` lines 1-200 (grep the clock) and the decision store via `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/decision_queue.sh show <card id>` (find the tool by `ls`; read its header first).
+2. Gate B2954 on X405 (PR 282 landed, OXPd main d2abf624): F1 Minor, `contracts/oxpd1/README.md:8-9` says the services are unchanged from 1.8.4.1, untrue of the 11 new 1.9-only files. Verdict `.../tuesday/briefs/2026-12-10_B2954_verify/VERDICT-X405.md`. BACKLOG line + one OXPD2 ticket (the text fix is a later docs lane, not R446: it is outside `1_Project_Definition`).
+3. The Action/Security read-back cells OWED (Tuesday ruled at the X405 stamp, default a): one BACKLOG item + ticket. Source: X405's STATUS `<OXPd_2>/1_Project_Definition/Briefs/2026-12-09_B2927A_X405_STATUS.md` and `.../tuesday/briefs/2026-12-10_B2953_X405-PREP-REFRESH_REPORT.md`.
+4. X412 FOR RECORDS (STATUS `<B>/2026-12-09_B2947A_X412_STATUS.md`) and gate B2950's Minor (02:502 runs on with no full stop; verdict `.../tuesday/briefs/2026-12-09_B2950_verify/VERDICT-X412.md`): BACKLOG line + ticket.
+5. Gate B2945 (X407, verdicts `.../2026-12-09_B2945_verify/VERDICT-X407-W.md` and `-A.md`): lane A Minor NA1 and both lanes' Info items as BACKLOG lines (ticket for the Minor).
+6. Gate B2949 Info (X402): `AgentHandlers.cs:82-85` assumes a 300 s device timeout while the lab M577 is now 180 s (X411 read it back): BACKLOG line.
+7. X405 FOR RECORDS from its STATUS (tick the BACKLOG items it closes, quoting the verdict line).
+Not records: X403 D3 (IssueResponseKey/Forget) is Tuesday's ruling, list it in the report only.
+
+## Partition
+Live or planned: X413 (lab forwarder window; its STATUS and lane only), X414 (tenant reads, no repo writes), X415 (S4 build: `src/Datasec.Suite.Server/**` panel phone sign-in files, tests, a README). R446 owns only `1_Project_Definition/**` files named above plus Jira writes; it must not touch `02_architecture` or `03_plan` text or anything outside `1_Project_Definition`. Say this in the kit with the foreseeable breach as a STOP.
+
+Model: Opus (records of a design Kam reads; Tuesday's choice). Never open `4_Credentials/` or `3_Access_Keys/` files; never `cd`. Reply under 60 words.
