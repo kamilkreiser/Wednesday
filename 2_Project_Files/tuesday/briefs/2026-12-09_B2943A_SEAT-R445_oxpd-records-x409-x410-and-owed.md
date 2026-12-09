@@ -1,0 +1,59 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2, commission B2943. **Your STATUS file is the channel and the wrap** (no mail, no board post). A question: last line `STOPPED: NEEDS TUESDAY <one question>`. **Anything the product owner must do is a line `NEEDS KAM: <one sentence>`; you never message him.** Your files and folders carry `R445` or `b2943a`. **MEASURED** = printed by the drafter 20:35-20:55 (main `3ab03792` by GET, 0 open PRs); **NEVER RUN** = every write and Jira request.
+
+# BRIEF B2943A | SEAT-R445 (records), OXPd 2: X409 + X410 FOR RECORDS and the owed records
+
+**Outcome.** In order: `CLARIFICATIONS.md` (1 entry), `BACKLOG.md` (ticks 140, 451; 6 new items), `<D>/05_readiness-to-build.md` (stale lines), Jira (slot JIRA). **NO CODE, TEST, README OR 02/03 BYTE, NO GIT VERB, no GitHub write, printer, server, Azure or history.md entry.** No pinned tool: per file, `cp -n` to `<lane>/before/`, build in `<lane>/work/`, prove (only named lines changed, old line a prefix of new, added bytes ASCII 32-126 + LF, 0 hits of `[XRT][0-9]{3}`, `B2[0-9]{3}`, names, weekdays, card ids, URLs), `os.replace`, `cmp`, sha256 before/after into STATUS.
+
+## PLACES
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<B>` = `<project>/1_Project_Definition/Briefs`; `<D>` = `<project>/1_Project_Definition/Design`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`; `<lane>` = `<project>/.tools/b2943a-r445` (`before work logs tmp _quarantine`). STATUS `<B>/2026-12-09_B2943A_R445_STATUS.md`. Sources (named ranges only): `<B>/2026-12-09_B2936A_X409_STATUS.md` :176-182, `..._B2940A_X410_STATUS.md` :276-282; `<T>/2026-12-09_B2942_verify/VERDICT-X409-X410.md` (whole); `<T>/2026-12-09_B2934_verify/VERDICT-X404.md` :14-16; `<T>/2026-12-09_B2935_X405-STAMP-PREP.md` :46, :57-58.
+
+## MEASURED AT DRAFTING (sha256 first 16; re-measure all; a move is not a STOP, say it)
+BACKLOG `c002a57b8ddaadd0` 3575 lines, top item 451 (:3552), item 140 at :1070; tick form `- [ ]` -> `- [x]` + a `    - Closed: ticked in place by the records pass of 2026-12-09: ...` sub-line (:3320). CLARIFICATIONS `01dd136cd5c8c94b`, last `## C-377` (:4366). His 15:01:12 firmware words are ALREADY C-356 (:4246): not refiled. Passkey route parked: C-86 (:1148). 02 md `fe98e3c876411a8e` (1541 lines), docx `7051fc60c8831eb0`, pdf `a78f5ecbf47cefb7`; 03 docx `a954647d4f6dd82b`, pdf `2dc174321d1fb28e`. 05 md `a4466175f37fffa4`, pdf `e36e94a4c2ed0a14`; `1.8.4.1` on lines 138, 139, 140, 259.
+
+## THE WORK
+Quote paths. No `cd`. `python3 -I -B`; `gh` only as `GH_CONFIG_DIR='<project>/4_Credentials/.gh-config' gh api -X GET`. Logs `<lane>/logs/<step>.log`.
+0. `date`; REFUSE AT ONCE; STATUS first line `RECORDS B2943A: PENDING` within 5 min; `cp -n` this kit to `<B>/2026-12-09_B2943A_R445_BRIEF.md`, `cmp`. After each step `WORKING: <step> <clock>`.
+1. **Read** `<project>/CLAUDE.md`, this kit, the source ranges; never CLARIFICATIONS or BACKLOG whole. Main by GET.
+2. **Partition (STOP-class).** `tmux list-panes -a -F '#{pane_id} #{pane_title}'` to the log. Live beside: X407 (`A` paths in `AG/Security/`, `AGT/Security/`), X402 (`src/Datasec.Suite.Server/Panel/PanelSessions.cs`, 2 Server test files). Another records/documents pane, or a target newer than Step 0: `STOPPED: NEEDS TUESDAY partition`.
+3. **C-378** (if next) after C-377, in its form: `The product owner's words on testing passkeys through the phone sign-in, on the live board on 2026-12-09 at 20:02:57, written by the records pass of 2026-12-09. His words, verbatim: "please test it as this would be a step back (doing it on phone not printer) but multiple steps forward (using passkeys).  so a big move forward".` blank, `The coordinator's reading, nothing wider: the passkey route parked by C-86 is taken up for a TEST only, a passkey sign-in on the phone through the phone sign-in by link; not a design change. Nothing is sent to any person.` **TWO spaces after `passkeys).`** (board `2026-12-09T20:02:57.562000+11:00`, chars=143). Verify: `WED_AGENT=tuesday bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/kam_msgs.sh' 80 > '<lane>/tmp/board.txt'` (rc 0); Python byte-compare the quote with the line under that header: equal, else STOP.
+4. **Ticks 140, 451.** Each closes on a documents rewrite AND the attach to OXPD2-55. Tick only when JIRA = WRITE and step 7(i) read back EQUAL. Closed line: quote `GATE B2942-X409-X410: GO WITH FINDINGS` and "The Major is fixed" (TESTED 3); name X409's section 12 and 03 passages, X410's 12.6 and 02:1541 correction, the attachment ids; 140's `Where` 03:466 is now 499. Else a `    - Note:` sub-line: attach owed.
+5. **New items (452-457 if next)**, item 451's sub-line form (Where, Symptom, Why deferred, Fix shape, Source, Jira, Discovered 2026-12-09); every `Where` re-grepped, code at main by GET, a moved line re-cited:
+   (a) 02:502/881/1466/1474 "not built" / "no card handler exists", corrected only by 02:1541, no pointer (B2942 F1). Jira none (Q-2).
+   (b) 02:366 row C3 "agent side ... is not built", but `AG/Accessories/Oxpd1CheckedAccessoriesEndpoint.cs:90` and `src/Datasec.Suite.Server/ServerHost.cs:202` are on main (B2942 F2). Jira none (Q-2).
+   (c) `AG/Action/README.md:35` overclaims (trigger name in `actionOperationId`, MessageID as RelatesTo: `Oxpd1ActionEndpoint.cs:181-182`, `:210`; cell N20) (B2934 F1). Ticket.
+   (d) A handler payload XmlWriter refuses throws outside the handler try: 400, not 500 Receiver (`Oxpd1ActionOperations.cs:29`; `Oxpd1ActionEndpoint.cs:166-174`; `ActionRoute.cs:80-85`) (B2934 F2). Ticket.
+   (e) No cell pins verify-before-parse (N13 `ActionEndpointTests.cs:427-443`) (B2934 F3). Ticket.
+   (f) Action/Security contract read-back cells owed, no lane owns them (prep B2935 :46, W5, W6). Ticket.
+6. **05.** Measure; 138-140 ask if anything newer than 1.8.4.1 exists (answered: 1.9 in hand, C-85, BACKLOG 140); 259 takes the library from SDK 1.8.4.1 (main `contracts/oxpd1/README.md` :5-14 by GET). `cp -n` md and pdf to `<D>/05_readiness-to-build.pre-1209.{md,pdf}`; append ` **Superseded 2026-12-09 (C-85):** <fact, source line>` to each stale line (as 02:15); one closing `Details of the update of 2026-12-09: ...` line; a line not stale is left, with why. PDF not re-rendered (Q-3).
+7. **Jira (JIRA = WRITE only).** Lane script modelled on `<project>/.tools/b2708a-r428/b2708a.py` (sha256 `258e012427c6da3b6a15af2f6f5e82e2d76a37cc20ed65d817ab30360d801604`, `env_login`, `post`): login read in-process BY NAME (`JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`) from `<project>/4_Credentials/.env`, never printed, logged or on argv; fake-Jira selftest first. (i) OXPD2-55: upload 02, 03 `.docx` + `.pdf` (older kept), 1 comment naming them latest with sha256; read back 4 ids, sizes and comment equal. (ii) Items (c)-(f): JQL search on label and each summary (a hit: STOP), then create ONCE each: Task, label `oxpd-gate-findings-2026-12` (Q-4), no assignee, parent, link, priority or due date; GET back EQUAL; key into the item's `Jira:` line. Failure: no more Jira, no retry; last line `HANDOVER B2943A: jira <keys> | records <files done>`.
+8. **STATUS** (temp file, `os.replace`): `## Questions`, `## BLUF`, `## Step 0`, `## PARTITION`, `## MEASURED`, `## RECORDS`, `## JIRA`, `## OWED` (documents pass: pointers at 02:366/502/881/1466/1474; 05 PDF re-render), `## NOT RUN`, `## DEVIATIONS`. **LAST LINE** one of: `READY B2943A-R445: C-<n> | ticked 140 451 <or held> | items <a> to <f> | 05 <k> lines | jira OXPD2-55 4 attachments + <keys> <or held> | 0 code bytes | 0 GitHub writes` | `STOPPED: NEEDS TUESDAY <q>` | `BLOCKED: <why>` | `HANDOVER B2943A: ...`.
+9. **Context** ~70%: no new step; ~75%: `<B>/2026-12-09_B2943A_R445_HANDOVER.md` (done, next, sha256s, keys), then HANDOVER.
+
+## REFUSE AT ONCE (before `<lane>` exists; `STOPPED: NEEDS TUESDAY <which>`)
+- `/usr/bin/grep -c -E '_''_''_''_'` over this kit not 0, or last line not beginning `READ-WHOLE-BY-TUESDAY: DONE`; S6 or S7 neither HOLD nor WRITE.
+- X409/X410 STATUS last lines not `READY B2936A-X409:` / `READY B2940A-X410:`; B2942's last line not `GATE B2942-X409-X410: GO WITH FINDINGS`.
+- `<lane>` exists; a `<B>` name with `B2943`/`R445` or a `.tools` name with `b2943` (case-blind; 0 and 0 at drafting).
+- Past S5's latest start; a pane S3 does not allow.
+
+## PARTITION AND HOLDS
+**Yours:** `<lane>/**`, `<B>/2026-12-09_B2943A_R445_*`, CLARIFICATIONS.md, BACKLOG.md, `<D>/05_readiness-to-build.md` + its `.pre-1209` copies; Jira (WRITE only): OXPD2-55 4 attachments + 1 comment, 4 Task creates. **Not yours:** every byte of `<D>/02_*` and `<D>/03_*` (**an edit there is the foreseeable breach: STOP**; a later documents seat fixes (a), (b)), `src/`, `tests/`, READMEs, `contracts/`, history.md, FIRMWARE-COMPATIBILITY.md, other lanes, X407's and X402's paths, GitHub writes, the board (read only), mail. `3_Access_Keys/` never opened. Never delete: `<lane>/_quarantine/`.
+
+## Questions with defaults
+- **Q-1 ticks:** a = after the attach reads back; b = on the gate alone.
+- **Q-2 tickets for (a), (b):** a = none (R444 filed gate findings as lines only); b = one Task each.
+- **Q-3 05 PDF:** a = not re-rendered, owed.
+- **Q-4 label:** a = `oxpd-gate-findings-2026-12`; b = no label.
+
+## Stamp
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole): STAMPED 20:38 AEDT 2026-12-09 by Tuesday s520. Read whole by Tuesday (Read tool): this kit (10188 B unstamped, 57 lines) and the drafter report B2943 (2345 B). PATHS the kit leaves unnamed (measured by s520): BACKLOG is `<project>/BACKLOG.md`; CLARIFICATIONS is `<project>/1_Project_Definition/CLARIFICATIONS.md`. WHO DECIDED: the 20:02:57 words are Kam's (board, verbatim, two spaces as the kit says); Q-1 to Q-4, the item list, the partition and every reading here are TUESDAY'S. The judgment calls in the report are taken as written: no pinned tool (the seat proves its own writes per kit line 5), no history.md entry, size accepted. Items (a) and (b) are lines only; Tuesday owns the later documents pass that fixes 02:366/502/881/1466/1474. LAUNCH CONFIG: the DEFAULT config (as X402), not the CLAUDE_CONFIG_DIR in the kit's launch line.
+- (S2) Q-ANSWERS (Q-1 to Q-4): Q-1 a, Q-2 a, Q-3 a, Q-4 a (Tuesday's).
+- (S3) PANES (live OXPd panes allowed beside): %0 Tuesday, Datasec/OXPd2-X407, Datasec/OXPd2-X402, and a device seat Datasec/OXPd2-X411 if it launches (printer only, no project file). Any other records or documents pane: STOP per Step 2.
+- (S4) MODEL (`<project>/CLAUDE.md` line 7, C-56; level opus): claude-opus-5-5, level opus (`<project>/CLAUDE.md` line 7 read by s520: newest Opus; C-56).
+- (S5) LATEST START AND HARD STOP (AEDT, absolute): latest start 20:53 AEDT 2026-12-09; hard stop 22:38 AEDT 2026-12-09.
+- (S6) RECORDS (HOLD or WRITE): WRITE.
+- (S7) JIRA (HOLD or WRITE): WRITE (OXPD2-55 4 attachments + 1 comment; 4 Task creates for items c-f; nothing else).
+- (S8) HASHES re-read at the stamp (MEASURED files, b2708a.py), main by GET: re-read by s520 (shasum, first 16): BACKLOG c002a57b8ddaadd0, CLARIFICATIONS 01dd136cd5c8c94b, 02 md fe98e3c876411a8e, docx 7051fc60c8831eb0, pdf a78f5ecbf47cefb7, 03 docx a954647d4f6dd82b, pdf 2dc174321d1fb28e, 05 md a4466175f37fffa4, pdf e36e94a4c2ed0a14, b2708a.py 258e012427c6da3b: all equal the kit's MEASURED. Main 3ab03792a5910d6c2497f4a7fd18379ebf4e8b90 by GET.
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-R445 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2943A_SEAT-R445_oxpd-records-x409-x410-and-owed.md'"`
+
+READ-WHOLE-BY-TUESDAY: DONE
