@@ -1,12 +1,13 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 16:07:17 AEDT
-block_bytes: 5164
-block_sha256: 8f939ddf11fd4c63cf1e738232f2d5006241ec2e90fc2834df5bcf24a40b67a4
+written: 2026-12-09 18:00:48 AEDT
+block_bytes: 5183
+block_sha256: c3f5fe7fe9b7cd1818919deede5ad7344d9c8fb6060bd06dab1576ac7548e478
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
+- WRAPPED at Kam's word (live board 17:59:30, "please wrap up for now"); retro in the 9 Dec note at the 18:00 WRAP heading.
 - KAM today: last read 15:03:38 (kam_rulings_today.sh, 17 of 17); newest his 13:07:52, k51 card = a. TAPPED-BUT-OPEN none. Usage 99 percent at 15:18, renews Sun 13 Dec about 12:18 (date -j). Card wed-usage-99pct-renews-sunday-1209 RULED b by Kam 16:06:06 (run to 100 and stop). Re-run kam_rulings_today.sh at boot.
 - OPEN SECUURA SEATS: none (tmux 15:26). Closed this seat by pane_close.sh: K 119th %684 (DONE, merged PR 2326 and PR 2327; develop fab2b8bc S4) and D 134th %687 (WRAPPED, HANDOVER sha16 57122367df1aed0b, 39 lines).
 - K 119th STATUS 04:16Z (its claims): develop's runs at S4 completed; k6 smoke fully green; Playwright test:unit 3 of 455 red (was 4; slot-required fixed); still red as at S2: 3 unit cells (KS-2211 per U 43rd), Upload Playwright report, Code Security Gates 2 of 136 (ks1560_private_path_suites_link_jq, package_format_gate), Akto 2 steps. KS-2456 and KS-2457 In Progress, untouched.
@@ -23,7 +24,7 @@ source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE bloc
 - Further tickets (a later board seat): Prisma engine same-host fetch (G454-2324-1); undeclared test-only deps in gateway and transfer; k6 DEGRADED BOOTSTRAP_ADMIN_PASSWORD; Schemathesis informational 401; pr-security-gates.yml no permissions block (G454-2324-4); feature_log_check.ts 53-57 swallows the read error; Mac Node below the repo floor; smoke-run.log prints example-account emails (G455-2327-1); chown -R -P hardening (G455-2327-2). Schemathesis pin vs 4.33.1 (unserved operations counted as passed).
 - KS-2452 DB password seat; worktrees/s-c77-mrg quarantine; KS-1695 counts into batch 11 brief; KS-2450 (Akto).
 - Earlier ruled, NOT DELIVERED: secuura-ks843-both-boxes-no-erasure-calls-switch-on-1208 = a; secuura-wallet-fix-what-it-newly-refuses-1208 = a.
-- Scoreboard rows (K 117th to K 119th, S 179th, D 132nd to D 134th, U 43rd, C 79th, gate 455); 8 Dec retro; weekly consolidation; INDEX.md refresh; ledger archive (3c); my ledger row for the 14:05 and 15:03 seats (15:03: a cd at boot; an = separator; :owner/:repo 404; a typed SELF-CHECK clock; an argument passed to the bare override flag).
+- Scoreboard rows (K 117th to K 119th, S 179th, D 132nd to D 134th, U 43rd, C 79th, gate 455); 8 Dec retro; weekly consolidation; INDEX.md refresh; ledger archive (3c); my ledger row for the 14:05 seat (the 15:03 seat's row is written).
 
 ## OPEN CARDS
 - wed-usage-99pct-renews-sunday-1209 RULED b 16:06 (no artefact needed beyond this block and the note).
