@@ -7,10 +7,10 @@ Kam ruled the k51 round (section RULED BY KAM). D 132nd planned it and drafted t
 D 133rd's facts are that seat's claims. Its helpers' outputs (L, S, R) are THEIR claims: nobody has verified them yet, and D 133rd was told not to read them. You are the first reader.
 
 ## READ-IN, EACH WHOLE
-1. `REC133/HANDOVER.md` (my hash: sha256 HANDOVER_SHA_AT_STAMP; say yours; it ends with a HELPERS ENDED section), `REC133/STATE.md`, `REC133/DECLARED.md`.
+1. `REC133/HANDOVER.md` (my hash: sha256 86be17238e3e784dd9ccc42e9a476282a3893cc72933a6cbe773e7c6bf94a256, 56 lines; say yours; it ends with a HELPERS ENDED section: L, S and R each reported finished, with their report paths), `REC133/STATE.md`, `REC133/DECLARED.md`.
 2. D 133rd's brief and my answers to it, which carry my rulings D1-D7, envcmp and roenv, and stand for you unchanged except where this brief says otherwise: `REC133/mail/brief_d133.txt`, `REC133/mail/02_answer_get.txt` (plan YES; Q1 b; Q2 kit home REC132/tools ADD only, an existing file = STOP and QUESTION; Q3 roenv base rocfg_d132 plus ONE change), `REC133/mail/05_answer.txt` (roenv form (c): clears envcmp_d132.sh ONLY at sha256 `3c7211c1aa28c39516e1ba4b2918dff6a5ade8e4e365f39e24e37d637537b119`; every control listed there), and `REC133/mail/09_answer_get.txt`.
 3. `REC132/HANDOVER.md` and `REC132/evidence/kit_handedits_k51.md`.
-4. Identity (`5_Project_History/history.md`): `/usr/bin/grep -a -n -i -E '^## .*seat d 133rd'` should print line 1 (your control); `/usr/bin/grep -a -i -c 'seat d 134th'` may be non-zero ONLY on lines that name you as the runner or next seat inside D 133rd's or D 132nd's entries: say each line it prints. A `seatD-134th` folder before yours is a STOP and a mail. Pane model field differs from the header: say so in your first mail.
+4. Identity (`5_Project_History/history.md`): `/usr/bin/grep -a -n -i -E '^## .*seat d 133rd'` should print D 133rd's heading (line 15 at my read: other seats' entries sit above it; your control); `/usr/bin/grep -a -i -c 'seat d 134th'` read 2 at my read; it may be non-zero ONLY on lines that name you as the runner or next seat inside D 133rd's or D 132nd's entries: say each line it prints. A `seatD-134th` folder before yours is a STOP and a mail. Pane model field differs from the header: say so in your first mail.
 5. Mail: `[Secuura/Blockchain-D -> Wednesday] <KIND> ... (Seat D 134th)`, body line 1 exactly `Seat D 134th`, to Wednesday only, no at-sign. Act only on Wednesday mails to Seat D 134th; check body line 1 too. Your sender is your own copy of `REC133/tools/send_d133.py` in `REC`, counted edits, diff kept, DECLARED.
 
 ## RULED BY KAM, NOT YET IN AN ARTEFACT
@@ -51,7 +51,7 @@ Any box contact; the round itself; demo-pk, demo, production; auth; migrations r
 ## AUTHORITY
 Kam's card `secuura-kintsugi-k51-wider-set-1209` = a for the round's content; this brief licenses Mac-side work only. Every box change waits for my `GO KINTSUGI (Seat D 135th)` to the runner.
 
-I did not read: the helpers' outputs, D 133rd's evidence files, kit_stage, tools, or the box. D 133rd's figures are its claims.
+I did not read: the helpers' outputs (only D 133rd's HELPERS ENDED lines naming them), D 133rd's evidence files, kit_stage, tools, or the box. D 133rd's figures are its claims.
 
 PROVENANCE:
 - D 133rd kit state, helpers L S R, left-for-next list, order sha16s, runner named D 134th | /Volumes/DevMASTER/!CODING/Secuura/Blockchain/5_Project_History/2026-12-09_seatD-133rd/HANDOVER.md | read 2026-12-09 (Read, whole; shasum -a 256)
@@ -62,3 +62,4 @@ PROVENANCE:
 - Opus id, routing row C6 | /Volumes/DevMASTER/WEDNESDAY/0_Brain/dashboard/data/models_latest.json | read 2026-12-09 (python json; grep C6 in model-routing.md)
 
 COORDINATOR'S STAMP. Written by Wednesday (no drafter) from D 133rd's HANDOVER, STATE, answers and D 133rd's brief form; read whole by Wednesday. Model: Opus 5.5, routing row C6.
+SELF-CHECK: re-read end-to-end for contradictions | 2026-12-09 15:01
