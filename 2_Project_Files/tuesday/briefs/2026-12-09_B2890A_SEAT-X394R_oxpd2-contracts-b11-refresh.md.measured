@@ -1,0 +1,11 @@
+ddc03726 | gh api contents contracts/oxpd2/generator/Oxpd2Unit.cs?ref=b17d6619 (blob f2a28184), sed -n 274,282p -> :274 `if (s.TryGetProperty("anyOf", out JsonElement arms) && arms.ValueKind == JsonValueKind.Array && arms.GetArrayLength() == 1)`, :276 `if (!IsWrapper(s))`, :278 `throw new NotSupportedException("an anyOf of one arm beside other schema keywords: " + name);`, :281 `return Resolve(doc, arms[0], name, key);`
+94dbffef | same file sed -n 472,477p -> :472 `private static bool Meaningful(JsonElement s)`, :474 `if (IsWrapper(s))`, :476 `return Meaningful(s.GetProperty("anyOf")[0]);`, :477 `}`
+e1007177 | gh api contents Oxpd2Generator.cs?ref=b17d6619 (blob dfea8475), sed -n 27p -> `public static IReadOnlyList<(string Path, string Text)> Generate(string contractsRoot)`
+7d465378 | B2898 scratch writer (Program.cs writes each (Path, Text) under args[1], UTF-8 no BOM) into an empty gen-out, 13:54:15 -> rc 0, 85 files under args[1]
+795f52a0 | B2898 scratch run of the b17d6619 generator over the 36 B11 inputs, 13:54:15 -> `WROTE 85`, rc 0; control over the 37 B10 inputs at b17d6619 13:56:44 -> `WROTE 85`, 85 files byte-equal to the committed Generated (blob sha), 0 differ
+3162525d | 13:58:53 ls -d <project>/.tools/b2890a-x394r -> `No such file or directory` rc 1; control ls -d <project>/.tools/b2886a-x397 -> present rc 0
+38c5793f | 13:55:31 ls -d <project>/.tools/b2886a-x397/scratch/b11-out-after -> present; find -type f | wc -l -> 85
+5fd01105 | 13:55:31 diff -rq <project>/.tools/b2886a-x397/scratch/b11-out-after <B2898 scratch gen-out> -> no output, rc 0 (identical, 85 files each)
+0b452f79 | instruction wording (configured identity only, `-F` the message file), carried from X394/X397; no literal output. RELAYED: X397 obeyed it (gate B2894 F6: author and committer the clone's configured @datasec.com.au address)
+9cd1648a | as 0b452f79
+c6248686 | as 0b452f79

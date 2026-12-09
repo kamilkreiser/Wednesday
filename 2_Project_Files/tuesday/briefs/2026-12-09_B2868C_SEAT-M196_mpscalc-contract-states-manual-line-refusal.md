@@ -60,11 +60,11 @@ READY section: branch, S2, main now, both sha40s with their identity lines, the 
 **Launch (Tuesday, after the Stamp):** `WED_USAGE_STOP=100 bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh' Datasec/MPS-M196 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=sonnet bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/Datasec MPS Commercial Calculator' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2868C_SEAT-M196_mpscalc-contract-states-manual-line-refusal.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE: ____
-- (S3) PANES: ____
-- (S5) Q-ANSWERS: ____
-- (S7) MODEL RECEIPT: ____
-- (S8) HARD STOP: ____
+- (S1) STAMP: Tuesday s510, 14:09. Kit read whole (Read tool, 71 lines). Stamp prep B2893 (read-only, 12:17-12:27, `tuesday/briefs/2026-12-09_B2893_STAMP-PREP-M196-M197-C120.md`): STAMPABLE WITH CORRECTIONS; these WIN over the frozen text above. (F1, STOP-class) Step 6's default subject A is 111 characters, over the 100 limit: use `Contract: fleetQuantity and sites state the 403 for a manual-line group (MPSCALC-434, MPSCALC-438)` (98, ASCII; measured by Tuesday s510 with python len). Subject B stands (66). (F3) Who decided: the refusal BEHAVIOUR is Kam's card datasec-mps-group-size-changes-manual-line-1204 = b (ruled 2026-12-04, delivered by MPS #240, B2893 read it in the store); THE WORDS are the drafter's, adopted by Tuesday at this stamp, and put to Kam on card datasec-mps-contract-manual-line-403-words-1209 (posted by Tuesday s510, HTTP 201, recommended and default a: use them). If Tuesday writes new words in your STATUS or by tap before Step 3, use those; after Step 3 they become a follow-up, never a reason to stop. (F4) docs/API.md:247 still says of fleetQuantity 'any caller who may edit the quote may set it, and it is not audited': NOT yours (docs/API.md is refused by You do NOT); record it in evidence as a follow-up. (F5) FACT 4's `:290`-`:311` reads as the method GroupOfManualLineChanged at `:296` (doc comment `:288`-`:294`, closing brace `:313`), per B2893 at 9ccb7bf4. The drafter ran no check (item 12): a failure traceable to this kit's wording is a STOPPED: NEEDS TUESDAY question, not the seat's to amend. Sidecar per stamp_check (below).
+- (S2) BASE: MPS main 9ccb7bf49db976e1e409806a0321f9c48594cb44 (GET by Tuesday s510 at 13:51:42; open PRs 0). Totals at base and head (no test added): Api 3908, Engine 767, Import 209, web 1759 in 151 files, 0 build warnings (hosted run 48053783648, MEASURED by B2893); the local numbers are yours. MANUAL_ITEM_FORBIDDEN lines in openapi.json: BASE 6, head 8.
+- (S3) PANES: tmux list-panes by Tuesday s510 at 14:08: %0 Tuesday seat; %2029 Datasec/MPS-M197 (MPS lane B2868D, one test file: ALLOWED, disjoint from you); %2032 Datasec/OXPd2-X394R (another project, allowed); %1519 %1520 %2030 %2031 %2033 %2034 plain shells titled KamilsMacStudio (allowed). M197 holds or will hold the MPS heavy lock: your builds QUEUE on `.heavy-lock-1`/`-2` as MOVED MAIN AND HEAVY says, never run beside a held lock. load1 7.57.
+- (S5) Q-ANSWERS: Q-1 G2 (docs and contract text; the refusal was gated at #240). Q-2 THE WORDS as frozen (Tuesday adopts them; Kam's card 1209 can still change them, see S1 F3). Q-3 Sonnet, C2.
+- (S7) MODEL RECEIPT: model: claude-sonnet-5-5 (models_latest.json sonnet.model_id) -- row C2 (model-routing.md:92) -- P1 to P4 all NO -- 7d gauge 26% (Tuesday statusline 13:49).
+- (S8) HARD STOP: start at launch; push within 120 minutes of launch; READY within 150 minutes; stop at 180 minutes (HANDOVER per HOLDS if not READY).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
