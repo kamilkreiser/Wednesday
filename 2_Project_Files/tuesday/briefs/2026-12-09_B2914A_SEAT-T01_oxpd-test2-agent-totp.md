@@ -57,9 +57,9 @@ Q-a sub-requests: (a) Rule 2's suffixes; (b) only the three hosts plus the two a
 `WED_USAGE_STOP=100 bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/cockpit/cockpit.sh add Datasec/OXPd-T01 "BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2914A_SEAT-T01_oxpd-test2-agent-totp.md'"`
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) Q-ANSWERS (Q-a to Q-e): ____
-- (S3) MODEL-AND-LEVEL: ____
-- (S4) HARD-STOP (ready-by 18:45, GO wait ends, stop): ____
+- (S1) STAMP: Tuesday s514 at 16:32 2026-12-09, kit read whole with the Read tool. Checks run by Tuesday in the stamp action: env check-ignore prints the path (.gitignore:3); run folder ignored (.gitignore:44) and absent; OXPD_TEST2_PASSWORD line count 1, OXPD_TEST2_TOTP_SECRET count 0 (control OXPD_M577_ADMIN_USER count 1); HPSM-POC playwright-core package.json 1.63.0, browsers.json chromium revision 1243, ~/Library/Caches/ms-playwright/chromium-1243 present; node v26.13.0; Rule 5 vectors run by Tuesday in node: 94287082, 07081804, 89005924 all match, planted control totp(k,60,8)=37359152 differs (FIRED). Who decided: cards datasec-oxpd-qr-selftest-browser-1209 (b, store ruled 15:56:38) and datasec-oxpd-test2-agent-code-time-1209 (b, store ruled 16:02:21), both client_project Datasec/OXPd, read by decision_queue.sh show. CORRECTION (wording, item 13): the driver is an ES module (.mjs) where require is not defined; replace ONLY the line const c=require("crypto") with import * as c from "node:crypto"; the two function bodies stay exactly as frozen (Tuesday ran them that way). FRAME (item 11): top-level hosts outside Rule 2's three (for example login.microsoft.com, account.live.com, aka.ms) are a STOP question, never widened by the seat; Tuesday decides on the STOP. Q-ANSWERS and the V08 fresh-profile check: Rule 1 already requires a NEW empty profile folder per sign-in (attack vector V08, B2913) - keep it.
+- (S2) Q-ANSWERS (Q-a to Q-e): Q-a (a). Q-b (a), sharpened by Tuesday: in prove mode choose 'Sign in another way' / 'Use a verification code' BEFORE anything that sends a push; if a push is sent anyway, append PROMPT SENT (second) and wait for GO2; Tuesday tells the product owner on the board to deny it; no GO2 within 15 min: SECOND SIGN-IN no. Q-c (a): STOP question, change nothing; Tuesday cards the tenant setting. Q-d (a). Q-e (a) the HPSM-POC copy, source untouched (a read of another project, not HPSM work).
+- (S3) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json levels.opus.model_id, read by Tuesday s514), level opus, row C3 (credential surface).
+- (S4) HARD-STOP (ready-by 18:45, GO wait ends, stop): ready-by 18:45; GO wait ends 19:45 (no GO: last line BLOCKED: no GO); hard stop 20:30 (close the browser, write the HANDOVER line).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
