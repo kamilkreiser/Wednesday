@@ -49,12 +49,12 @@ At BASE: `<project>/CLAUDE.md`; `AG/Callbacks/`; `AG/Oxpd1AuthenticationAgent.cs
 Q1 window: (a) 300 s each way; (b) 900 s (AWS SigV4). Q2 date forms: (a) both `yyyyMMddTHHmmssZ` and `yyyyMMddTHH:mm:ssZ`, UTC, signed verbatim; (b) HP's constant only. Q3 RSA: (a) 2048 (HP demo); (b) 3072. Q4 custody: (a) interface only, no csproj change, host binding a later Server lane; (b) reference `Datasec.Suite.Secrets` here (csproj + lock owned; re-stamp). Q5 replay memory: (a) none, LIMIT; (b) in-memory seen set. Q6 main moves: (a) rebase, redo Steps 5-7; (b) STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP:  Tuesday s515 17:07 2026-12-09. Kit read whole (Read tool, 60 lines, 12284 B unstamped). Stamp prep B2923 `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2923_X403-STAMP-PREP.md`: READ ITS SECTIONS 4, 5 AND 9 WHOLE AS PART OF THIS KIT; the Stamp lines there WIN over the frozen text. WHO DECIDED: christmas-plan b (board 15:56, ruled_ts 15:57:24), action-security a (board 16:21, ruled_ts 16:24:41); design and defaults TUESDAY'S. CORRECTIONS (wording, no new behaviour): F1 (rules = files added), F2 (Sign returns raw bytes, caller Base64-encodes), F4 (do NOT carry X395K Step 1's git grep), F5 (main moving is the expected path; rebase per Q6 a), F6 (V01 rows only where HP's sort and ordinal agree; M7 row in ordinal order), F8 and F9 (Rule 8's exact commands), F11 (REFUSE: last line BEGINS `READ-WHOLE-BY-TUESDAY: DONE`; S6 has FIVE files), F13 (citations), F14 (Step 9 headings only; FOR RECORDS is this kit's); section 5's KA1 line (two Python ports, never HP's code; a mismatch is STOPPED, never edit to agree). TUESDAY'S CALL: F3 = section 4's `Oxpd1SignedRequest` record line verbatim. LIMITS into STATUS SECURITY: F10, F20 and the kit's own. GATE: G2. The drafter ran nothing: a failure traceable to the kit's wording is a STOPPED: NEEDS TUESDAY question.
+- (S2) BASE (main sha40; hosted Total; rules count):  main 898bfb32fb0c1826d6925f38e12840791fc4ccec by GET (Tuesday 17:07; 0 open PRs); hosted Total 5981 (RELAYED, X398 STATUS) and RULES 1174 (B2923 tree GET); --total = 5981 + Step 3's printed case count; --rules = 1174 + files this commit adds (Step 5's printed count wins). If another lane lands first: F5's words.
+- (S3) PANES AND SLOT:  live OXPd panes at the stamp: Datasec/OXPd2-X399 (%2042), Datasec/OXPd2-X401 (%2048); allowed beside, plus X402, X404, R444 and T01 (disjoint by program, B2923 section 6). ONE OXPd heavy slot via heavy.py.
+- (S4) Q-ANSWERS:  Q1 (a) 300 s; Q2 (a) both forms; Q3 (a) 2048; Q4 (a) interface only, no csproj; Q5 (a) none, LIMIT; Q6 (a) with F5's words. Drafter's defaults, approved by Tuesday. Rules 3 and 6: B2923 section 4's record line (TUESDAY'S CALL).
+- (S5) MODEL-AND-LEVEL:  claude-opus-5-5 (newest Opus, models_latest.json; project CLAUDE.md line 7, C-56), level opus.
+- (S6) TOOLS-SHA (`<src>` files):  shasum -a 256 by Tuesday 17:07: clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; mutants_c3.py 08e43be70cb1e3e83c400c181500df3e44407759872ed6009d4236b8f6f4ec27; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea.
+- (S7) HARD-STOP (start, push-by, READY-by, stop):  latest start 17:22 AEDT 2026-12-09; push by 18:52; READY by 19:22; stop 20:07 (HANDOVER line).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s515 17:07 (kit + prep B2923 read whole with the Read tool).
