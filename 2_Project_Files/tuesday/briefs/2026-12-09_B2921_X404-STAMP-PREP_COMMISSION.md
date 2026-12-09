@@ -1,0 +1,9 @@
+# B2921: STAMP prep for kit X404 (B2920A, L13 Action agent route), Datasec / OXPd_2 only
+
+Commissioned by Tuesday s514, 2026-12-09. Read-only. Follow the "Common" section of `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2915-B2920_OXPD-STAMP-PREPS-AND-L12-L13-DRAFTERS_COMMISSION.md` (read it whole; same rules, same rulings list, same do-nots).
+
+Kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2920A_SEAT-X404_oxpd1-action-route.md` (read WHOLE). Report: `..._B2920_DRAFTER-REPORT.md`. Its dependency kit L12: `..._B2919A_SEAT-X403_oxpd1-security-core.md` (may still be being written by agent B2919; if present, check X404's signature seam matches its interface; if absent, say so). Shape to copy: `..._B2915_X399-STAMP-PREP.md` (sections 1-14).
+
+Do the stamp checklist's 16 items against main 898bfb32 (or the head you GET). Also: (1) the kit is 13760 B, over the 12 KB ceiling: list cuts that change no behaviour; (2) judge each Question Q1-Q9 default against source and the rulings (card-tap = 1.9 way only via this route, L16 later; action-security = prove both, no sign-in switch before Fri 18); (3) the drafter's two findings — signing client id not tied to a device; forged card event with a stolen device credential once L16 lands — say whether X404's kit handles them correctly (signing Off until L14 records the client id per device) and draft the FOR RECORDS lines; (4) the ServerHost.cs line: confirm by program no live lane (X399 stamped and launching now, X401, X402) touches ServerHost.cs; (5) if Q5 = a, the new `tests/Datasec.Suite.Server.Tests/Oxpd1ActionRouteCellTests.cs` against X402's test paths by program; (6) predicted +30-40 cells: give the exact count from the kit's CENSUS or say it cannot be counted.
+
+Output `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2921_X404-STAMP-PREP.md`, last line `B2921 DONE: <n> findings, <m> STOP-class`.
