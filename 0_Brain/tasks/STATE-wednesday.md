@@ -1,15 +1,15 @@
 ---
 type: seat-state
 seat: wednesday
-written: 2026-12-09 11:25:39 AEDT
-block_bytes: 4112
-block_sha256: df6968cc5e43855a0d904a0b893b3d94aea31fca257f25242688a51cdea1fc26
+written: 2026-12-09 11:28:47 AEDT
+block_bytes: 4215
+block_sha256: 0f4200299413fc5f1b285ef52bbd1b5388e8a678f0d171ff76d66dbab980eccf
 source: WRITTEN ONLY by 2_Project_Files/wake/handover.sh write --stdin. ONE block. The previous block is in STATE-wednesday-archive.md. Never hand-edit, never append.
 ---
 ## FLOOR
 - KAM today: last read 11:15:29 (kam_rulings_today.sh); newest his 10:23:17, Blockfrost card = a (delivered: KS-2455). TAPPED-BUT-OPEN none. Usage 94 percent, renews about 4 d; a guide (his card wed-usage-94pct-renews-sunday-1110 = c), hard stop 100.
 - D 132nd %648 (Opus 5.5, ctx 58, wake acked twice, STATUS 00:14Z holding): k51 STOPPED, box untouched; waits on Kam's card secuura-kintsugi-k51-wider-set-1209 (a all four, b verb only, c hold). On his ruling, D 132nd re-keys the kit to a HANDOVER (stop 70) and a fresh D seat runs it on my GO; on c it wraps.
-- MERGES IN FLIGHT: K 117th %663 (Sonnet 5.5, row C5) has my GO (sent 00:25Z, briefs_staged/2026-12-09_seatK117_GO_merge_pr2324_pr2325.md) to squash PR 2324 at 5e7b2ec2 then PR 2325 at 714add3f on develop 22134757; expected trees T1 8cc471b5, T2 ec3175cc; gate 454 GO WITH NOTES both; Kam's fix-1208 row quoted; CARD ID IN BODIES ACCEPTED. It was at 58 before its plan: it may stop at 70 between the merges (then a K 118th finishes from its kit). Next: its STATUS (S1, S2): check at GitHub (develop tip, each squash's parent and tree) before writing merged anywhere; tickets KS-2449, KS-2451 untouched by it (closing is my later decision under CLOSE ON MERGE only if nothing else is open: the k6 and Playwright jobs still fail past the fix, so KS-2451 likely stays open).
+- MERGES IN FLIGHT: K 117th %663 (Sonnet 5.5, row C5) has my GO (first sent 00:25Z, refused by its own gate on the row form; RESENT 00:26Z with the line choice='a' under Kam's row; briefs_staged/2026-12-09_seatK117_GO_merge_pr2324_pr2325.md) to squash PR 2324 at 5e7b2ec2 then PR 2325 at 714add3f on develop 22134757; expected trees T1 8cc471b5, T2 ec3175cc; gate 454 GO WITH NOTES both; Kam's fix-1208 row quoted; CARD ID IN BODIES ACCEPTED. It was at 58 before its plan: it may stop at 70 between the merges (then a K 118th finishes from its kit). Next: its STATUS (S1, S2): check at GitHub (develop tip, each squash's parent and tree) before writing merged anywhere; tickets KS-2449, KS-2451 untouched by it (closing is my later decision under CLOSE ON MERGE only if nothing else is open: the k6 and Playwright jobs still fail past the fix, so KS-2451 likely stays open).
 - BLOCKFROST: KS-2455 filed (Backlog p2); Kam told demo is on Preview too. Migration build is a later lane; provider choice is Kam's.
 - demo-pk: batches 1-9 swapped; batch 10 (auth) BUILT, NOT swapped, HELD until demo has mail.
 - TOOLS: decision_queue.sh, note_entry.sh, chat_reply.sh, safe_push.sh in tools/; send_brief.sh, brief_and_launch.sh, wed_build_seat.sh, inbox_digest.sh in fleet/; pane_close.sh, cockpit.sh, wake_ack.sh in fleet/cockpit/. Gate launch: cockpit.sh add "QA/gate<N>" "bash '<fleet>/wed_build_seat.sh' '<lane>' '<lane>/COMMISSION.md' <model id>". Paste every clock from date. Never cd.
