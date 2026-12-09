@@ -1,0 +1,19 @@
+# COMMISSION B2940 (Tuesday s519, Wed 2026-12-09, after gate B2938's NO GO): DRAFT the fix-round kit B2940A for a documents seat X410 (fix round 1 of X409's writes to OXPd 02 architecture). Draft only: you write two files, the kit and your report; you launch nothing, stamp nothing, edit nothing in the project.
+
+## Read whole first
+- Gate verdict `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2938_verify/VERDICT-X409.md` (Finding 1 Major and its fix shape; Finding 2 Minor).
+- X409's kit (stamped) `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2936A_SEAT-X409_oxpd1-docs-l8-l17.md`, its ANSWER-1 and STATUS (`'/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-09_B2936A_X409_ANSWER-1.md'`, `..._X409_STATUS.md`): the fix kit REUSES X409's lane recipe (build, check, render, write by sha256 before/after), its passage form (Rule 2: appended change-log passages; table rows stay byte-unchanged), and its lane folder as a read-only source of the tools.
+- `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/DRAFTER_RULES.md` whole (the kit format, Stamp slots, the 16-item stamp checklist expectations).
+- The lesson `/Volumes/Datasec_DEV/TUESDAY/0_Brain/learnings/2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md`: the kit is short (6 to 10 KB) and standalone.
+
+## What the fix must do (Tuesday's rulings, written as mine)
+1. In 02 (.md), append ONE corrective change-log passage (Rule 2 form) saying, from source: main 3ab03792 holds `src/Datasec.Suite.Adapters.Oxpd1.Agents/Accessories/` (name each file: the endpoint, the decoder, `Oxpd1CardReportHandler`, the events, the README), NOT wired into the host and with no device-side `HidOpen`/`HidStartReading` client (cite file:line by GET); under C-375 the planned card path is not taken further. The earlier passages that say "not built" / "no card handler exists" (02 lines named in the verdict: the 66 passage near :1466, :502, :881, the 408 passage near :1474) are SCOPED by it: "no card handler" applies to the Action route only. Prefer appending over editing the earlier passages; if a changed line is unavoidable, name it and why.
+2. Section 12.2 / FOR RECORDS: add the `AG/Accessories/` slices and that their fate under C-375 (BACKLOG 451) is for a records pass to decide.
+3. Re-render Word and PDF of 02 (03 only if it changed), check every passage is in both renders, write by sha256 before/after exactly as X409 did. No Jira, no git, no records write.
+4. Census rule for the kit's WHY (from today's ledger row): any sentence the kit freezes that says code is absent is backed by a WHOLE-TREE name search on main (recursive git tree by GET, grep the nouns Card, Handler, Accessories, Hid), with a positive control, printed in the kit's WHY with counts.
+
+## Output
+- The kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2940A_SEAT-X410_oxpd1-docs-accessories-fix1.md`, with empty Stamp slots and last line `READ-WHOLE-BY-TUESDAY: ____`, plus a `.measured` sidecar for every literal it tells the seat to match (stamp_check format: `<id> | <what was run> -> <what it printed>`; run `python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py <kit> --init` then fill it).
+- A report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2940_DRAFTER-REPORT.md`: what you measured (GET, file:line), the checklist items you ran, open questions with a default each. LAST LINE exactly `B2940: DONE`.
+Rules: GitHub GET only, `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config' gh api -X GET repos/datasecau/OXPd_2/...` (name the repo). No `cd`. No writes outside the three files above. Never open files under `4_Credentials` or `3_Access_Keys`. No message to anyone. Reply under 60 words.
+Model: Opus (routing: a kit for a design record Kam reads; Tuesday's choice).
