@@ -78,6 +78,7 @@ supersedes: the 2026-09-14 pickup; replaced wholesale 2026-11-18 by s287 (older 
 
 **🔴🔴🔴 DELTA 2377 — s511 ~73%. READ FIRST: WINS over 2375 item 1 (X394R DONE); 2376 stands.**
 1. **X394R LANDED: PR 275 squash pinned 6245848f -> OXPd main `23369c110b648b4bf2f86bbfc705066863edc576`** (one parent b17d6619, merged 03:52:43Z; 8 gated checks success, CodeQL open 0 on refs/pull/275/merge). Pane %2032 closed (listener gone = its own Claude 2.1.340). Kam told bf-c5b571dcb382 (also PR 247). main_checks_wait 7 on 23369c11 runs in s511 (DIES: GET its check-runs). TO RECORDS: gate B2900 F1 (inbound json-only; kit X400 drafting as B2903) and F2 (ClientTests.cs:286 comment classification unmeasured).
+3. **B2903 DONE: kit `tuesday/briefs/2026-12-09_B2903A_SEAT-X400_oxpd2-inbound-vendor-json.md` + report** (drafted vs 6245848f stand-in; counts PREDICTED). **IN-SESSION (DIES WITH s511: RE-COMMISSION if output lacks `B2904 DONE:`): stamp prep B2904** (`tuesday/briefs/2026-12-09_B2904_X400-STAMP-PREP_COMMISSION.md` -> `..._B2904_X400-STAMP-PREP.md`). On DONE: stamp X400 from it in FRESH context (sidecar from its section 4), launch `Datasec/OXPd2-X400` level opus if disjoint from X398 (adapter vs Server) and the heavy slot allows. Next free B **B2905**; next OXPd seat **X401**.
 2. X398 (%2038) will meet 'main moved' (23369c11) at its push: expected, answer rebase (stamp S1 says so).
 
 **🔴🔴🔴 DELTA 2376 — s511 ~70% CHECKPOINT. READ FIRST: WINS over 2375 items 3-5; 2375 items 1, 2, 6 stand.**
