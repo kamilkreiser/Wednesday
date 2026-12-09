@@ -1,0 +1,23 @@
+ee13e0f4 | B2887: gh api SV/Oxpd1/PanelPhoneSignIn.cs @f810c296, sed -n 90,91p -> "        DeviceCodeUserSignIn signIn = _signIn();" / "        DeviceCodePrompt prompt = await signIn.StartAsync(cancellationToken).ConfigureAwait(false);"
+de08f21f | B2887: grep -rn 'class PanelSignInFull' SV @f810c296 -> SV/Oxpd1/PanelSignIn.cs:16 "internal sealed class PanelSignInFull : Exception"; thrown at PanelPhoneSignIn.cs:106, :208
+4587df9c | B2887: PhoneLink.cs @f810c296 sed -n 163p -> "    internal static PhoneLink Create(TimeProvider time)"; PanelPhoneSignIn.cs:38 "private readonly TimeProvider _time;" (design literal: the seat's call)
+28646fda | B2887: grep -c -F '        string caller = "device:" + device.Serial;' PanelPhoneSignIn.cs @f810c296 -> 1 (line 479)
+f16325d2 | B2887: PanelPhoneSignIn.cs @f810c296 sed -n 471p -> "    internal static async Task StartAsync(HttpContext context, PanelPhoneSignIn phone, PanelDevice device)"
+d5083c0e | B2887: same file sed -n 473p -> "        if (phone.Resumes(device.Serial, BinderOf(context)))"; :485 closes the TryTake block (:481-485)
+d6c0d043 | B2887: grep -n -F 'Assert.Equal(0, rig.Entra.Starts)' ST/PanelPhoneSignInCellTests.cs @f810c296 -> 98, 480, 661, 700, 836 (C02 C13 C20 C21 PD04); design: the seat's AMEND text for the rest
+bc4fc6a2 | design literal (C11 rewrite); FindLink in 0 of 95 SV/ST files @f810c296; nothing to print before the seat writes it
+5d2e6fb8 | B2887: ST/PanelPhoneSignInCellTests.cs @f810c296 grep -n 'internal int Polls' -> 1098
+9908521d | design (C26 assertion); PhoneLink.cs @f810c296 sed -n 306,308p -> "if (_state is PhoneLinkState.Linked or PhoneLinkState.Away or PhoneLinkState.Matching)" ... "_ = EndAs(PhoneLinkState.Refused);"
+fc69ad3f | B2887 11:55:03: ls -d <project>/.tools/b2883a-x395 -> "No such file or directory"
+32dc0774 | instruction to the seat (re-print by grep -n); WHY lines re-printed by B2887 at f810c296 (report section 4, lines above)
+b4e05a3b | B2887: grep -rl -w LinkOf over the 95 SV/ST .cs @f810c296 -> tests/Datasec.Suite.Server.Tests/CellWatch.cs only (Step 2 names the seam the seat adds)
+55b9b320 | B2887: grep -rl -w FindLink over the 95 .cs @f810c296 -> 0 files; control -w TrySpend -> ST/PhoneLinkCellTests.cs, SV/Oxpd1/PhoneLink.cs
+0dbd89ce | B2887: grep -c -w Start PanelPhoneSignIn.cs @f810c296 -> 0 (control -w StartAsync -> 6)
+d4303e10 | B2887: grep -rn -F 'started + PhoneLink.LinkLife' over the 95 .cs @f810c296 -> 0 (the seat writes it once, in A3)
+b5225e46 | template wording from X391/X393 Step 7 (identity rule); no literal output
+393d8b0e | as b5225e46
+362d1c39 | as b5225e46
+203c1aca | design (FOR RECORDS to S2): PhoneLink.cs @f810c296 :173-192 Find returns the last equal link, no state check
+c4381e2b | B2887: HB/PhoneLinkPage.cs @f810c296 sed -n 80p -> "    public const string PathPrefix = "/p/";"; request-path logging UNMEASURED (B2885 F13)
+d94994b6 | B2887: grep -c -i TrySpend SV/Oxpd1/PhoneLink.cs @f810c296 -> 2 (definition :198)
+# s509 note: SV/ST/HB unchanged in these lines from f810c296 to main 326ff883 except HB line numbers (B2889 F3: 247->250, 313->316); PR 271 HB only, PR 272 contracts only (compare GETs by B2889 and Tuesday s509).

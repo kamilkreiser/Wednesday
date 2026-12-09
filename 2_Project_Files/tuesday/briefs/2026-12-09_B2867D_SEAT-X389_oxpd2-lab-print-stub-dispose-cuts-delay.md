@@ -75,14 +75,14 @@ ONE OXPd slot via `heavy.py`, a new label per job; a wait is not a refuse; never
 Q1 model: (a) Opus by the project's rule; (b) Sonnet by row C2. | Q2 the bound: (a) 1000 ms on R99 (the in-flight case the gate named); (b) on R98 only (R12 as written). | Q3 a committed timing cell beside R12: (a) none (load-sensitive; the figure is a STATUS record); (b) a cell asserting the dispose under a bound.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (and hosted total and rules count if main moved): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s509, 12:36. Kit read whole (Read tool, 88 lines). Who decided: no Kam ruling in the kit (B2892 item 2 grep: 0 hits; control fired on the NexusAI kits); the project rule CLAUDE.md:7 (Opus) and :82 (squash, Tuesday's decision as coordinator) are cited; Q1-Q3 are the drafter's defaults, approved by Tuesday at this stamp. Source lines re-printed at 586ff295 by stamp-prep B2892 (tuesday/briefs/2026-12-09_B2892_STAMP-PREP-N233-N234-X389.md, X389 section): every WHY and RULE line true at main; PrintStub.cs and PrintTests.cs byte-identical to 9514b96a; PR 272 (X397) since then touched only contracts/oxpd2/generator/Oxpd2Unit.cs and tests/Datasec.Suite.Contracts.Tests/GeneratorShapeTests.cs. Item 16: no frozen state word falsified (B2892). CORRECTIONS (wording, no new behaviour): (1) NUMBERS: the drafter's 5932 at 9514b96a is superseded by S2. (2) FOR RECORDS: 428 point 2 'closes on landing' reads 'is recorded by a records lane after landing, with the R98/R99 figures before and after' (BACKLOG.md is not yours). (3) PARTITION: X395 (kit B2887A, Server dirs: SV/Oxpd1/PanelPhoneSignIn.cs, SV/ServerHost.cs, SV/README.md, tests/Datasec.Suite.Server.Tests/PanelPhoneSignInCellTests.cs) is LIVE beside you, disjoint; you share ONE OXPd heavy slot via heavy.py (a wait is not a refuse). Its landing moves main: Step 6's MOVED-MAIN STOP question is then the expected path. STOP checks: B2892 ran Step 5's diff-count, _stopping, words and R9x checks on a scratch copy of Rule 2 (PASS, controls fired; build NOT run): the build and the R98/R99 timings were never run on a real output; a failure traceable to the kit's wording is a STOPPED: NEEDS TUESDAY question.
+- (S2) BASE (and hosted total and rules count if main moved): main 326ff88310d96797489f077bdf83844d1c301ac9 (PR 272 squash, parent 586ff295; GET by Tuesday s509 12:34:21). Hosted --total 5958 (DERIVED: 586ff295 hosted 5950 MEASURED by B2892 from the hosted logs + X397's +8; no test added here) and --rules 1173 (X397 STATUS RULES clean 1173 files; X389 adds no file). Not measured on 326ff883: if Step 1's BASE or Step 4's rules count differ, use the measured figures and record the difference.
+- (S3) PANES AND SLOT: tmux list-panes -s -t fleet by Tuesday s509 at 12:36: %0 Tuesday seat; %2022 Datasec/OXPd2-X395 (live, disjoint, see S1 (3)); %1519, %1520 plain shells titled the host name (allowed). One OXPd heavy slot via heavy.py, shared with X395.
+- (S4) Q-ANSWERS: Q1 a (Opus by CLAUDE.md:7). Q2 a (1000 ms on R99). Q3 a (no committed timing cell; the figures are a STATUS record).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5, level opus (project rule CLAUDE.md:7 over row C2); gate G2.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum -a 256 by Tuesday s509 at 12:34:44, equal to B2892's).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start at launch; push within 90 minutes of launch; READY within 120 minutes; stop at 165 minutes (HANDOVER per Step 7 if not READY).
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-X389 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2867D_SEAT-X389_oxpd2-lab-print-stub-dispose-cuts-delay.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
