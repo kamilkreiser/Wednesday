@@ -22,3 +22,5 @@ fallback — do NOT maintain parallel task lists here.
 - [x] Linear: account "Wednesday" (kreiser.org+wednesday@me.com), workspace
       `wednesday-agent`, team WED, API key stored, task board migrated
       (WED-5…WED-15), onboarding samples archived
+
+- [ ] **Datasec/OXPd: full security review after Christmas** (Kam live board 2026-12-09 15:58:39, verbatim: "After Christmas, we will need to do a full security review of the OXPd solution and identify any attack vectors"). Start Mon 2027-01-04 (Tuesday's date). Include AI-browser hijacking of the agent self-test browser (his 15:58:46 video).
