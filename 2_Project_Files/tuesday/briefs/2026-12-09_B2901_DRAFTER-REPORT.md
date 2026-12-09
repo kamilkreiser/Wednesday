@@ -1,0 +1,21 @@
+# B2901 drafter report: kit B2901A, seat X399, cross-site POST refusal on `/p/{link}` (Datasec / OXPd_2 only)
+
+Kit: `tuesday/briefs/2026-12-09_B2901A_SEAT-X399_oxpd2-phone-link-xsite-post.md`, 69 lines, 10881 B (wc, 14:46:26 AEDT; 0.9 KB over the 6-10 KB target, Stamp unfilled), ASCII only (grep for non-printable: 0), sha256 96830c7ebdcec3102e1a0d753f1cf9f9fb6e4d42145597062ff479daf3e36146 before this report was written.
+
+## Sidecar
+- FOUND: X398 is NOT built yet: GET `matching-refs/heads/b2891a` = 0 and no PR for `b2891a/x398-phone-link-routes` (14:42:32); main = b17d6619474eef5b3a782f92af78e9b5eacb094c. So `SV/Oxpd1/PhoneLinkRoutes.cs` has no lines to cite: the kit drafts from X398's Rules 7 and 9 and makes BASE "S2's main holding X398's squash" (REFUSE AT ONCE otherwise). All counts are PREDICTED from X398's S2 (5981 / 1175): +11 cases = 5992, +1 file = 1176.
+- FOUND (decides Q-b, RELAYED, not measured): X398 Rule 7 sets `Referrer-Policy: no-referrer` on EVERY `/p/` answer. Per the Fetch standard ("append a request Origin header"), a non-GET request under `no-referrer` sends `Origin: null`. So the page's own Sign in POST may arrive as `Origin: null` + `Sec-Fetch-Site: same-origin`. The commission's starting idea (refuse `Origin: null`) would then refuse the real button. Default Q-b (a): `null` passes the Origin check and `Sec-Fetch-Site` decides. Option (b): refuse `null` and change the GET answer's policy to `same-origin`.
+- FOUND at b17d6619: the form posts to itself with no action (`HB/PhoneLinkPage.cs:123`), CSP form-action 'self' (`:85`, `:124`): HB needs nothing (Q-c). The warning is at `HB/HubStrings.cs:271`. `Suite:HostName` must be lowercase with no port (`SV/Composition/SuiteHostOptions.cs:161`, `:129-134`). The QR link uses the default port on HostName (`PPS:419`). No host name means no link (`PPS:343-347`). The rig's request Host (`127.0.0.1:<port>`, `T:1194`) is not the HostName (`ST/CompositionRig.cs:20`), so the cells also prove that HostName, not the Host header, is what gets compared (Q-e). No existing Origin or Sec-Fetch handling in the fetched SV files (grep: 0).
+- TESTED: nothing run (drafter). Desk-checked: 11 cases (3+3+2+2+1). The two mutant OLD texts occur once each in the frozen anchors as written (each appears twice in the kit: in Rule 3 and in Step 4). Mutant red lists DERIVED: mSiteOpen reds XS01 and XS03 (its cross-site row); mOriginOpen reds XS02 only; the controls XS04 and XS05 stay green under both.
+- NOT TESTED: whether `headers.Origin` / `StringValues` compile as written in PLR's usings (the seat writes the usings; Step 2/3 catch it). Whether Kestrel joins duplicate header lines. The Fetch-standard `Origin: null` behaviour in a real phone browser (UNMEASURED: this is the main open risk, and Q-b covers it). Whether the PL cells of X398 as landed send neither header (re-check at BASE, `grep -c -i` on its test file).
+- HOW: commission and Common read whole. X398 kit read whole (Read). B2897 sections 5, 7 and 13 by sed. Code at b17d6619 by `gh api .../contents?ref=` into the scratchpad (PhoneLinkPage.cs, HubStrings.cs, PanelRoutes.cs, PanelPathGuard.cs, ServerHost.cs, PanelSignIn.cs, PanelPhoneSignIn.cs, README.md, PanelPhoneSignInCellTests.cs, SuiteHostOptions.cs, CompositionRig.cs). No git write verb, no `cd`, nothing launched or sent. No file opened under 4_Credentials or 3_Access_Keys.
+
+## Launch line (for Tuesday, after the stamp; NOT run)
+Seat X399, launch name `Datasec/OXPd2-X399`, model claude-opus-5-5, level opus, lane `<project>/.tools/b2901a-x399`, branch `b2901a/x399-phone-link-xsite-post`. Launch only after X398's PR is merged and S2 is filled from that main.
+
+## Open Questions (defaults in the kit)
+- Q-a refusal answer: default (a) 404 `RenderEnded`, byte-equal to PL02. Alternatives: 403 `RenderNotFinished`, or 303 to the GET page.
+- Q-b `Origin: null`: default (a) allowed by the Origin check, Sec-Fetch-Site decides. Tuesday should weigh option (b) (refuse null plus a `same-origin` referrer policy on the GET answer), which also closes the old-browser sandboxed-frame LIMIT.
+- Q-c GET form: (a) nothing. Q-d Referer fallback: (a) none. Q-e host: (a) Suite:HostName, ordinal; with a null host, any Origin except `null` is refused. Q-f mutant compile error: (a) STOP question.
+
+DRAFTER B2901: DONE
