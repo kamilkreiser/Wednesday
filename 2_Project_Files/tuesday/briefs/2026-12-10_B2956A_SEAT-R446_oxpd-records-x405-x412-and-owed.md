@@ -1,0 +1,57 @@
+From Tuesday (Datasec coordinator seat), Datasec / OXPd_2, commission B2956. **Your STATUS file is the channel and wrap** (no mail, no board). **Anything the product owner must do is a line `NEEDS KAM: <one sentence>`; you never message him.** Your names carry `R446`/`b2956a`. **MEASURED** = printed by the drafter 07:00-07:35 AEDT 2026-12-10 (0 open PRs); **NEVER RUN** = every write and Jira request.
+
+# BRIEF B2956A | SEAT-R446 (records), OXPd 2: X405 + X412 FOR RECORDS and the owed records
+
+**Outcome.** In order: `CLARIFICATIONS.md` (1 entry), `BACKLOG.md` (1 note on 457; 5 new items), Jira (slot JIRA). **NO CODE, TEST, README, CONTRACT OR 02/03/05 BYTE, NO GIT VERB, no GitHub write, printer, Azure or history.md entry.** Per file: `cp -n` to `<lane>/before/`, build in `<lane>/work/`, prove (inserted lines only, none changed; added bytes ASCII 32-126 + LF; 0 hits of `[XRT][0-9]{3}`, `B2[0-9]{3}`, names, weekdays, card ids, URLs), `os.replace`, `cmp`, sha256 before/after to STATUS (may adapt `r445_prove.py`).
+
+## PLACES
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<B>` = `<project>/1_Project_Definition/Briefs`; `<D>` = `<project>/1_Project_Definition/Design`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`; `<lane>` = `<project>/.tools/b2956a-r446` (`before work logs tmp _quarantine`). CLARIFICATIONS = `<project>/1_Project_Definition/CLARIFICATIONS.md`; BACKLOG = `<project>/BACKLOG.md`. STATUS `<B>/2026-12-10_B2956A_R446_STATUS.md`. Sources (ranges only): `<B>/2026-12-09_B2927A_X405_STATUS.md` :95-104; `<B>/2026-12-09_B2947A_X412_STATUS.md` :273-293; in `<T>`: `2026-12-10_B2954_verify/VERDICT-X405.md` :8-17, :40; `2026-12-09_B2950_verify/VERDICT-X412.md` :7-8; `2026-12-09_B2945_verify/VERDICT-X407-A.md` :10-26, `-W.md` :10-15; `2026-12-09_B2949_verify/VERDICT-X402.md` :11.
+
+## MEASURED AT DRAFTING (sha256 first 16; re-measure all; a move is not a STOP, say it)
+CLARIFICATIONS `f922fce759494884` 4376 lines, last C-378 (:4372). NOT refiled: 20:02:57 words = C-378 (:4374); 15:36:51 HP words = C-358 (:4258). BACKLOG `73469a7a70bfab6c` 3627 lines, top item 457 (:3603) = the Action/Security read-back cells, Jira OXPD2-111 (last records pass): NOT refiled. 452, 453 ticked by the documents pass. 0 BACKLOG lines on ResponseSigner or inactivity timeout. Main `d2abf624` = PR 282 merged (X405). At main by GET: `contracts/oxpd1/README.md` lines 8-9 "unchanged from 1.8.4.1 apart from line endings"; under `contracts/oxpd1/hp/` the 3 folders `..._service_{action,actionagent,security}_2025_01_29`; `AG/Action/Oxpd1ActionNames.cs` line 6 "No contract file of the action agent is in this repository yet" (`AG` = `src/Datasec.Suite.Adapters.Oxpd1.Agents`); `src/Datasec.Suite.Server/Oxpd1/AgentHandlers.cs` 82-85 (300 s; 330 s at 85); in `AG/Security/`: Oxpd1SoapBodyNormaliser.cs 72, 91, 129-138, 154; README.md 40-43; Oxpd1ResponseSigner.cs 61-63. 02 md `2a7cb403a32f36a1`. `r445_prove.py` `d930ee38674759b7`, `r445_jira.py` `0ce903005ceac7d3` (in `.tools/b2943a-r445/`), `x412_jira.py` `23765d400d0cc85f` (`.tools/b2947a-x412/`). Board, kam_msgs 120 (rc 0): header 2026-12-09T20:57:42.997000+11:00, view=tuesday, chars=206; an equal row at 20:57:45 (double send: record 20:57:42).
+
+## THE WORK
+Quote paths. No `cd`. `python3 -I -B`; `gh` only as `GH_CONFIG_DIR='<project>/4_Credentials/.gh-config' gh api -X GET`. Logs `<lane>/logs/<step>.log`.
+0. `date`; REFUSE AT ONCE; STATUS first line `RECORDS B2956A: PENDING` within 5 min; `cp -n` this kit to `<B>/2026-12-10_B2956A_R446_BRIEF.md`, `cmp`. After each step `WORKING: <step> <clock>`.
+1. **Read** `<project>/CLAUDE.md`, this kit, the source ranges (never CLARIFICATIONS or BACKLOG whole). Main by GET.
+2. **Partition (STOP-class).** `tmux list-panes -a -F '#{pane_id} #{pane_title}'` to the log. Beside: X413 (lab forwarder window; its STATUS and lane only), X414 (tenant reads), X415 (S4 build: Server panel phone sign-in files, tests, a README). Another records/documents pane, or a target newer than Step 0: `STOPPED: NEEDS TUESDAY partition`.
+3. **C-379** (if next) after C-378, in its form: `The product owner's note on the passkey test on the phone sign-in, on the live board on 2026-12-09 at 20:57:42, written by the records pass of 2026-12-10. He tapped a (the passkey proof first, the full test when the match step lands), with a note. His words, verbatim: "i wont be ale to do it tonight but can as early as tomorrow morning".` blank, `The coordinator's reading, nothing wider: the passkey proof on the phone moves from the evening of 2026-12-09 to the morning of 2026-12-10 at the earliest; nothing else in C-378 changes. Nothing is sent to any person.` His spelling kept. Verify: `WED_AGENT=tuesday bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/kam_msgs.sh' 120 > '<lane>/tmp/board.txt'` (rc 0); Python byte-compare the quote with the text after `note: ` under that header: equal, else STOP.
+4. **457 note (X405 FOR RECORDS; no tick).** X405 closes no item (its STATUS :101; 140 already ticked). Append to 457 a `    - Note:` sub-line: quote `GATE B2954-X405: GO WITH FINDINGS` (the ONE allowlisted id string); HP's 1.9 Action/Security descriptions on main via pull request 282: 457's first need met; cells and owner stay owed (the coordinator's ruling: a later records or test lane). 457 stays `- [ ]`.
+5. **New items (458-462 if next)**, 457's sub-line form (Where, Symptom, Why deferred, Fix shape, Source, Jira, Discovered); each `Where` re-read (main by GET), a moved line re-cited:
+   (458) README 8-9 (above) untrue of the 11 1.9-only files; `Oxpd1ActionNames.cs` line 6 now stale; observation: `TestServiceTests.cs:28` "seven committed bindings" (14 now) (B2954 F1, F2). Ticket.
+   (459) 02 line 502 runs on, no stop before " Read with section 12.6" in the mermaid Note (`.` or `,` safe, no `;`); row C3 (366) wraps in the 02 PDF's narrowest column (B2950 Minor 1, Info 2; X412 FOR RECORDS). Ticket. A later documents pass fixes it.
+   (460) Normaliser: declarations InnerXml re-emits from the Envelope or Body are not walked; a non-word prefix still hides markup (lines above; README 40-43 reads as closed) (B2945 A NA1 Minor). Fix shapes as the verdict lists, before a route wires it. Ticket.
+   (461) Security Info, one item: W I-1 (signer 61-63 message wrong for this cause; README silent on replies); W I-2 (CDATA/comment/PI class unnamed in the README list); W I-4 = A NA2 (M9 kill margin 1.3x); records only: A NA3, NA4, W I-3. Jira none.
+   (462) `AgentHandlers.cs` 82-85 assumes a 300 s device timeout (keeps 330 s); the lab M577 reads 180 s (device read-back of 2026-12-09) (B2949 I1). Jira none.
+6. **Jira (JIRA = WRITE only).** Lane script modelled on `r445_jira.py` (creates), `x412_jira.py` (comment): login in-process BY NAME (`JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`) from `<project>/4_Credentials/.env`, never printed or on argv; fake-Jira selftest first. (i) Items 458, 459, 460: phrase search on each summary (a hit: STOP); the label search must list only OXPD2-108 to 111 (RELAYED, unmeasured; other key: STOP); create ONCE each: Task, that label (Q-3), no assignee, parent, link, priority, due date; GET back EQUAL. (ii) Q-2 a: one comment on OXPD2-111 (files on main, cells owed), read back EQUAL. Failure: no more Jira, no retry, last line `HANDOVER B2956A: jira <keys> | records <files done>`.
+7. **BACKLOG**: ONE write after Jira, keys in the `Jira:` lines.
+8. **STATUS** (temp file, `os.replace`): Questions, BLUF, Step 0, PARTITION, MEASURED, RECORDS, JIRA, OWED (documents pass: 459; code lanes: 458, 460-462), NOT RUN, DEVIATIONS. **LAST LINE** one of: `READY B2956A-R446: C-<n> | 457 note | items <a> to <b> | jira <keys> <+ OXPD2-111 comment> | 0 code bytes | 0 GitHub writes` | `STOPPED: NEEDS TUESDAY <q>` | `BLOCKED: <why>` | `HANDOVER B2956A: ...`.
+9. **Context** ~70%: no new step; ~75%: `<B>/2026-12-10_B2956A_R446_HANDOVER.md`, then HANDOVER.
+
+## REFUSE AT ONCE (before `<lane>` exists; `STOPPED: NEEDS TUESDAY <which>`)
+- `/usr/bin/grep -c -E '_''_''_''_'` over this kit not 0, or last line not beginning `READ-WHOLE-BY-TUESDAY: DONE`; S6 or S7 neither HOLD nor WRITE.
+- X405 STATUS last line not `READY B2927A-X405:`; X412's not `READY B2947A-X412:`; B2954's last line not `GATE B2954-X405: GO WITH FINDINGS`.
+- `<lane>` exists; a `<B>` name with `B2956`/`R446` or a `.tools` name with `b2956` (case-blind; 0 and 0 at drafting).
+- Past S5's latest start; a pane S3 does not allow.
+
+## PARTITION AND HOLDS
+**Yours:** `<lane>/**`, `<B>/2026-12-10_B2956A_R446_*`, CLARIFICATIONS.md, BACKLOG.md (project root; granted at the stamp); Jira (WRITE): 3 creates + (Q-2 a) 1 comment. **Not yours:** any byte of `<D>/02_*`, `03_*`, `05_*` (**an edit there, or of any file outside `1_Project_Definition` other than BACKLOG.md and `<lane>`, is the foreseeable breach: STOP**), `src/`, `tests/`, READMEs, `contracts/`, history.md, X413-X415 paths, GitHub writes, the board, mail. `3_Access_Keys/` never opened. Never delete `<lane>/_quarantine/`. X403 D3 is not records (Tuesday's ruling).
+
+## Questions with defaults
+- **Q-1** tickets for 461, 462: a = none (Info); b = one Task each.
+- **Q-2** OXPD2-111: a = one comment; b = BACKLOG note only.
+- **Q-3** label: a = `oxpd-gate-findings-2026-12`; b = none.
+
+## Stamp
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole; LAUNCH CONFIG): STAMPED 07:23 AEDT 2026-12-10 by Tuesday s524. Read whole by Tuesday: this kit (10238 B) and the drafter report B2956 (3731 B). BACKLOG.md at the project root IS granted to this seat (records file; the commission's '1_Project_Definition only' wording is narrowed by this stamp to that folder plus BACKLOG.md and <lane>). LAUNCH CONFIG: default account (same as X413).
+- (S2) Q-ANSWERS (Q-1 to Q-3): Q-1 a (no tickets for 461, 462); Q-2 a (one comment on OXPD2-111); Q-3 a (label oxpd-gate-findings-2026-12). Tuesday's choices, the kit defaults.
+- (S3) PANES (live OXPd panes allowed beside): Allowed beside: %0 (Tuesday), %2087 Datasec/OXPd2-X413, and panes titled Datasec/OXPd2-X414 or Datasec/OXPd2-X415 if they appear. Any other OXPd pane: STOP per Step 2.
+- (S4) MODEL (`<project>/CLAUDE.md` line 7, C-56; level opus): claude-opus-5-5 (OXPd CLAUDE.md line 7, C-56: newest Opus; read at the stamp).
+- (S5) LATEST START AND HARD STOP (AEDT, absolute): Latest start 2026-12-10 09:30 AEDT; hard stop 2026-12-10 12:30 AEDT.
+- (S6) RECORDS (HOLD or WRITE): WRITE
+- (S7) JIRA (HOLD or WRITE): WRITE
+- (S8) HASHES re-read at the stamp (MEASURED files, the two Jira scripts, `r445_prove.py`), main by GET: Re-read by Tuesday at 07:23: CLARIFICATIONS f922fce759494884 4376 lines (last heading C-378 at 4372); BACKLOG 73469a7a70bfab6c 3627; 02 md 2a7cb403a32f36a1; r445_prove.py d930ee38674759b7; r445_jira.py 0ce903005ceac7d3; x412_jira.py 23765d400d0cc85f; all equal to MEASURED. Main by GET d2abf624824373f78c0ea4bd754028caf242bd19; open PRs 0. X405, X412 READY lines and GATE B2954-X405: GO WITH FINDINGS read; <lane> absent.
+
+**Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-R446 "BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-10_B2956A_SEAT-R446_oxpd-records-x405-x412-and-owed.md'"`
+
+READ-WHOLE-BY-TUESDAY: DONE (Tuesday s524, 07:23)
