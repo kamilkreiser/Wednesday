@@ -57,14 +57,14 @@ Quote every path (`!`). No `cd`. `python3 -I -B` for every Python call; every `g
 - **Q-8: firmware rows.** Every row of the coordinator's register is kept with a re-read source, but its "HP's M577 readme had 0 'Version 6' lines" (relayed from an earlier brief, not re-read at an HP file) is DROPPED; Beta 11's minimum is kept as RELAYED from the board (the SDK folder on disk does not state it). Default as frozen.
 
 ## Stamp
-- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole): ____
-- (S2) Q-ANSWERS (Q-1 to Q-8): ____
-- (S3) PANES (live OXPd2 panes allowed beside; at drafting the phone-link seat X398 READY 4fdae5bd, its pane state not read): ____
-- (S4) MODEL (`<project>/CLAUDE.md` model rule; level opus): ____
-- (S5) LATEST START AND HARD STOP (AEDT, absolute): ____
-- (S6) RECORDS (HOLD or WRITE): ____
-- (S7) THE TOOL re-hashed by Tuesday and its selftest run once more outside the lane: ____
+- (S1) STAMP (`STAMPED <time> AEDT <date> by <seat>`; what Tuesday read whole): STAMPED 16:54 AEDT 2026-12-09 by Tuesday s515; read whole: this kit, prep B2918 (incl. its section 6 checklist run and section 11 sidecar notes). Main 898bfb32 by GET 16:54:52, 0 open PRs. Set 257 to 276, 20 PRs (276 = the phone-link routes squash, accepted by the tool's LATE_REF). The LAST LINE template reads `257 to 276 LANDED` in place of `257 to 275 LANDED`. Step 6 history hunk: 1a2,31 at drafting, 1a2,32 expected with 276 now that PR 276's title has no trailing newline (fixed by s514 16:49, re-read by Tuesday 16:54:52). Before RECORDS WRITE: `/usr/bin/grep -c '^)' '<lane>/work/HIST.probe'` must print 0, else last line `STOPPED: NEEDS TUESDAY a pull request title breaks a history line`. Numbers moved since drafting are not a STOP.
+- (S2) Q-ANSWERS (Q-1 to Q-8): Q-1 a (all landings, now 257 to 276), Q-2 a, Q-3 a, Q-4 a, Q-5 a, Q-6 a, Q-7 a (the cause is recorded by the next records pass), Q-8 a. The product owner's words after 15:40:43 are NOT this pass's: the next records pass (R444) files them; write none of them.
+- (S3) PANES (live OXPd2 panes allowed beside; at drafting the phone-link seat X398 READY 4fdae5bd, its pane state not read): cockpit.sh status and tmux read by Tuesday 16:54:52: live OXPd2 pane Datasec/OXPd2-X399 (%2042) only. Allowed beside: any OXPd2 code seat whose kit writes no records file (X399, X401, X402, X403, X404).
+- (S4) MODEL (`<project>/CLAUDE.md` model rule; level opus): claude-opus-5-5 (newest Opus by models_latest.json), per <project>/CLAUDE.md line 7 (C-56); level opus.
+- (S5) LATEST START AND HARD STOP (AEDT, absolute): latest start 17:09 AEDT 2026-12-09; hard stop 18:39 AEDT 2026-12-09. Any OXPd merge after 276 is a STOP by design.
+- (S6) RECORDS (HOLD or WRITE): WRITE (PR 276's title fixed, F1 closed).
+- (S7) THE TOOL re-hashed by Tuesday and its selftest run once more outside the lane: shasum -a 256 by Tuesday 16:54: b2907r.py f9af5391d3ad83dabfd4f81fcaa070d4a3a14d799c104a9b123e01864e791f57, texts 4c9e5d9c0d9cf10dc9a42c65583a820823a3027ecf44a7369b1595d8931687d9 (both equal the table); selftest outside the lane in Tuesday's scratchpad: rc 0, last line `SELFTEST: 66 of 66 PASS`.
 
 **Launch (Tuesday), after the Stamp:** `bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/launch_when_cool.sh Datasec/OXPd2-R443 "CLAUDE_CONFIG_DIR=/Volumes/Datasec_DEV/TUESDAY/4_Credentials/.claude BRIEF_SEAT_LEVEL=opus bash '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/brief_seat.sh' '/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2' '/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-09_B2907R_SEAT-R443_oxpd2-records-prs-272-275-firmware.md'"`
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s515 16:54 (kit + prep B2918 read whole with the Read tool).
