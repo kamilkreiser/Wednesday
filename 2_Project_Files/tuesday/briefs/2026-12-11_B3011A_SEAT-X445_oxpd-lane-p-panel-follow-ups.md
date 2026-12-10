@@ -62,12 +62,12 @@ Whole: `<project>/CLAUDE.md`. By `awk` range at BASE (with CLAUDE.md 50496 B): `
 Q1 a cell not writable as CELLS says: (a) STOP q; (b) drop it. Q2 an unpredicted red (P15 under mTabToken aside): (a) STOP q; (b) go on.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s539 at 00:47 (Opus 5.5). Checklist: kit and B3011 report read whole with the Read tool; who-decided grep 0 hits (control STOP 11): Lane P and its scope are Tuesday's (sweep B3010, commission B3011-B3013); BASE re-measured at main 6ca09c66 by gh contents GET: the 8 blobs equal the REFUSE list (PR 293's 9 files are disjoint). Source lines printed at 6ca09c66 by Tuesday: T1 HF:37 plain frame, SP:108 always rl-on, SP:110-113 rail only signed in; T2/T3 LP:52-54 and LP:150 stale against HOST:238-240 (Universal Print Held, Release, Pull mapped) and UPR:14-15 (503 list-unavailable), UPR:59 (no job source wired, still true); T4 HOST:211-216 (Phone, Match, Cancel mapped; PhoneCode 0 in HOST, control PhoneMatch 1); T5 HOST:217-218 PhoneLinkRoutes.Path GET+POST, PhoneLinkPage.PathPrefix "/p/" (PLP:80), the value of PhoneLinkRoutes.Path NOT read by Tuesday: Step 1 re-prints it, a mismatch is a STOP q; T6 SitesPage:66 header links; T8 PanelAssets:29,33 split on single spaces (PSP:371 emits ps-num). State words (not landed, in build, in flight, owed): 0 in the kit. Outside the frame of P16 ("every class value of a form or button"): input elements, other attributes and class values on non-form elements are NOT pinned: a limit, not this lane. Mutants mTileTall, mRailTall, mTabToken edit PS and PSP temporarily: that is NOT an OWNED PATHS breach while each is undone with `git diff --quiet` before the next step; the OWNED PATHS check is on the commit diff. words.py on M1-M5 and T1-T8: the drafter's run, clean, control 13 of 13 (RELAYED); the seat re-runs it at Step 5.
+- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): main = 6ca09c66f07b1ead1bec3a23fc2910fdea10f589 (PR 293 squash, parent 70711e0b). Main push run 48557474671, read by Tuesday with hosted3.py: HOSTED PASS; T 6261 both legs; skipped 4 linux / 21 windows; unit ran 162 floor 162; guards 48 linux / 49 windows; rules 1217. So Step 6: --total 6270 --rules 1217 --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --guard-linux 48 --guard-windows 49 (T+9 PREDICTED; if Step 3 measures another delta, --total = 6261 + the measured delta, said in STATUS).
+- (S3) PANES AND SLOT: no OXPd2 seat pane live at the stamp. Allowed beside: Datasec/OXPd2-X448 (the X447 fix round, build/** and its tests, partition row X447). Any other OXPd2 pane appearing: STOP q. Heavy: heavy.py queues, never a STOP.
+- (S4) Q-ANSWERS: report Q1 a (plain frame for signed-out states), Q2 a (486 words only, cause recorded, tile stays off), Q3 a (488 to the Lane S kit), Q4 a (pin single-space classes, script unchanged), Q5 a (472 to a Universal Print lane), Q6 a (280 and 468 stay open). Kit Q1 a (STOP q), Q2 a (STOP q; P15 under mTabToken aside, print it).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus entry) at opus level; Tuesday's standing newest-Opus rule (2026-11-21); 7d gauge 59%.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum at this stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 01:12; push by 03:17; READY by 04:07; hard stop 04:37 (HANDOVER per Step 7).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE

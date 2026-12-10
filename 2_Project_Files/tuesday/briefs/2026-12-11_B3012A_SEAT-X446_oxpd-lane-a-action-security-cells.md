@@ -61,12 +61,12 @@ Whole: `<project>/CLAUDE.md`, `SF`. By `awk` range at BASE: `AE` 48-54, 92-110, 
 Q1 mWriteOld green: (a) STOP q, default a cell P06 whose write throws a non-old type; (b) record. Q2 mLinear green: (a) record its ms, not a STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; skipped linux/windows; unit and floor; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s539 at 00:54 (Opus 5.5). Checklist: kit and B3012 report read whole with the Read tool; who-decided: Lane A and its scope are Tuesday's (sweep B3010, commission B3011-B3013), no product-owner claim. BASE re-measured at main 6ca09c66 by gh contents GET: the 8 blobs equal the REFUSE list (PR 293's 9 files disjoint). Source lines printed by Tuesday at 6ca09c66: AE:101 and AE:196 the widened filter; AE:180-182 a handler throw is the 500 Receiver fault (so rule 6's "fails closed" holds); SG:11-15 says nothing of a throw; RS:55-64 message names only "not one SOAP Body, or a Body this module refuses"; NZ:57-61 refuses a root not a SOAP 1.1/1.2 Envelope, NZ:77 catches XmlException; NZ:20,22 NonBacktracking; AR:50-55 Limits (rule 6 goes after AR:54); SF:10 "(F01 to F05)"; PW:163 finally. No every/all property; mWriteNoHalf and mLinear may stay green by design (recorded, Q2). words.py on the frozen message and rules: the drafter's run, clean, control 13 of 13 (RELAYED); the seat re-runs at Step 5. State words (not landed, in build, in flight, owed): 0 in frozen texts.
+- (S2) BASE (main sha40; hosted Total T; skipped linux/windows; unit and floor; guard counts; rules count): main = 6ca09c66f07b1ead1bec3a23fc2910fdea10f589. Main push run 48557474671, read by Tuesday with hosted3.py (HOSTED PASS): T 6261 both legs; skipped 4 linux / 21 windows; unit ran 162 floor 162; guards 48 linux / 49 windows; rules 1217. So Step 6: --total 6263 --rules 1217 --skipped-linux 4 --skipped-windows 21 --unit 162 --floor 162 --guard-linux 48 --guard-windows 49. Main WILL likely move before the push (X447+X448 land: build/** and ci.yml, FLOOR 166): then the moved-main clause: rebase, that main's numbers (unit and floor 166), --total = its T + 2.
+- (S3) PANES AND SLOT: allowed beside: Datasec/OXPd2-X445 (pane %2200, Lane P, Panel paths) and Datasec/OXPd2-X448 (pane %2203, the X447 fix round, build/** and ci.yml); 0 shared paths with the 7 owned. Any other OXPd2 pane appearing: STOP q. Heavy: X445 holds or queues the heavy slot; heavy.py queues, never a STOP.
+- (S4) Q-ANSWERS: kit Q1 a (mWriteOld green: STOP q; a cell P06 only at Tuesday's word). Kit Q2 a (mLinear green: record its ms, not a STOP). Report Q3 yes (490 closes in records: breadth by mWriteOld red, cancellation half an equivalent mutant). Report Q4: S2 filled above.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus entry) at opus level; Tuesday's standing newest-Opus rule (2026-11-21); 7d gauge 59%.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum this session).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 01:19; push by 03:54; READY by 04:44; hard stop 05:14 (HANDOVER per Step 7).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
