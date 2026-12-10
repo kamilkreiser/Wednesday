@@ -1,0 +1,26 @@
+# COMMISSION B3022 (Tuesday s540, Fri 2026-12-11, after both X446 G1 round-1 verdicts read GO at source): drafter for fix kit X451 = the X446 fix round (OXPd_2, Lane A, Action + Security agents). Read only except the output files.
+
+You draft a kit; you do not run, stamp or launch it, or write in any project folder. Output: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3022A_SEAT-X451_oxpd-x446-signer-message-fix-round.md` (5 to 10 KB, standalone, Stamp section with `____` slots in the template's labelled shape, last line `READ-WHOLE-BY-TUESDAY: ____`), its `.measured` sidecar (`python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, rc 0), and a report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3022_DRAFTER-REPORT.md`, last line `DRAFTER B3022: DONE` or `DRAFTER B3022: STOPPED <reason>`. If the kit exists, STOP and write only the report. Write the report early and keep it current.
+
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`.
+
+## Templates (read whole)
+1. The last fix-round kit, X448: `<T>/2026-12-11_B3016A_SEAT-X448_oxpd-x447-release-guard-fix-round.md`, its `.measured`, its report `<T>/2026-12-11_B3016_DRAFTER-REPORT.md` (frozen OLD/NEW texts, blob sha by round trip, rebase + lease-push rule). For the .NET steps follow the lane kit below; `<src>` tools folder as the lane kit's.
+2. The lane under fix, X446: kit `<T>/2026-12-11_B3012A_SEAT-X446_oxpd-lane-a-action-security-cells.md`, ANSWER-1 `<T>/2026-12-11_B3012A_X446_ANSWER-1.md`, report `<T>/2026-12-11_B3012_DRAFTER-REPORT.md`, STATUS `<project>/1_Project_Definition/Briefs/2026-12-11_B3012A_X446_STATUS.md`.
+3. Verdicts: `<T>/2026-12-11_B3021_verify/VERDICT-X446-A.md` and `-B.md` (read whole).
+
+Branch `b3012a/x446-oxpd1-action-security-cells-2` at `1a561f2fe3712aa29e9d01458d3a25aa9d5ef016`, built on `6ca09c66`. **Main has moved:** PR 294 landed, main = `3eba0c4c7dbc17771b6566f575e94d888d457dd9` (4 paths: `build/**`, `.github/workflows/ci.yml`, root `README.md`; disjoint). Re-measure branch head and main by `gh api -X GET` with `GH_CONFIG_DIR='<project>/4_Credentials/.gh-config'` at drafting and print them. The seat rebases onto the current main first and lease-pushes (`--force-with-lease=<branch>:1a561f2f...`); hosted numbers from the moved main's push run (Tuesday supplies them at the stamp). Commits over main after the round: 2.
+
+## Tuesday's ruling (mine, not the product owner's): FIX ROUND BEFORE LANDING. CLOSED list, nothing else:
+1. **B M-1 (BACKLOG 491's close condition "until the message covers every case the normaliser refuses"):** the signer's refusal message (`src/Datasec.Suite.Adapters.Oxpd1.Agents/Security/Oxpd1ResponseSigner.cs`, the message B cites at RS:64 at 1a561f2f) also names (a) an Envelope element whose own attribute value holds `xmlns` (`Holds(root)`) and (b) the regex time-out (the `RegexMatchTimeoutException` catch). Read the normaliser at the branch head and enumerate EVERY refusal it can make (by program: each `return null`/throw/refusal branch, with file:line printed in the report); the new message names each; if you find a refusal beyond (a) and (b), add it and say so in the report. Freeze OLD/NEW of the message line(s).
+2. **One cell** (in the Security tests file X446 already owns, `tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests/Security/SecurityCoreTests.cs`) pinning that the message names each refusal case (or extend the existing cell that pins the message: find it by grepping the whole `tests/` tree for the current message's distinctive words). Red-first by a mutant that drops each new clause. **Census rule (ledger s539):** grep the WHOLE `tests/` tree for every existing cell asserting the message text; list every expected red under each mutant, or PREDICTED-MINIMUM.
+3. **This round's commit message** states it closes 491's message half; it does not repeat X446's "names every refusal" until the cell proves it.
+Out of this round: all Info items of A and B (records R454). The message is fixed fault text, never shown to a device (B): no behaviour change beyond the text; any other product edit is a STOP.
+
+## Rules for the kit
+- **Frozen texts tested at drafting:** `words.py --control` on every frozen subject, message and source line, and the seat-id regex `(?<![A-Za-z])X4[0-9]{2}(?![0-9])` (0 hits, control fires); print both in the report.
+- OWNED PATHS exactly: `M` of `Oxpd1ResponseSigner.cs` and `SecurityCoreTests.cs` (a third path only if step 1's census finds the message pinned elsewhere: list it, say why). Partition beside: X445/X450 (Panel), Lane S seat X449 (Server), records R454 (BACKLOG.md, CLARIFICATIONS.md).
+- Heavy: Agents.Tests build via heavy.py, whole run last.
+
+## Rules
+Model: Opus. Never open `4_Credentials/` or `3_Access_Keys/` files (passing GH_CONFIG_DIR by path is fine); never `cd`; never type a clock (print `date`); read-only git verbs on project clones (a scratch clone in your own scratchpad may use write verbs); no build of the project. Kit read list at most 60 KB by `wc -c`, printed in the report. Questions for Tuesday in the report with defaults. Reply under 60 words.
