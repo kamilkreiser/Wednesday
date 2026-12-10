@@ -103,12 +103,12 @@ G1 round 2, ONE reader (Tuesday's call).
 Q1 old clause "a Body this module refuses as it refuses a request's": (a) replaced by the xmlns cases; (b) kept too. Q2 main moves before push: (a) rebase (conflict: STOP), Steps 1, 4 again, that main's numbers, same lease; (b) STOP. Q3 a red not listed: (a) STOP q; (b) record.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (branch sha40; main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s540 at 05:31:40 by `date` (Opus 5.5). Checklist: kit and B3022 report read whole with the Read tool; who-decided grep 1 hit (line 1: the ruling is Tuesday's, not the product owner's: correct); state words 0 (control STOP 10). Source lines printed by Tuesday at 1a561f2f by gh contents GET: RS:55-68 (Sign, OLD1, OLD2 = the kit's texts), NZ:38-82 (DtdProcessing.Prohibit :42, MaxCharactersInDocument :45, root :57-60, Body count :63-66, Holds/HoldsXmlnsOutsideNames :69-71, catch XmlException or RegexMatchTimeoutException :77): the nine cases are true. K15's setup = K08's (SC:262-264, MemoryKeyStore new(), IssueResponseKey, signer). Red-first and the six mutants run by Tuesday by program on OLD2/NEW2 and the nine rows: OLD2 reds exactly the six new rows; each mutant reds only its own row; each mutant substring count 1. Census: tests/ at 1a561f2f holds 0 files with the message's words (control ArgumentException 61 files): the list is the full red set, not a minimum. words.py at the stamp on the 9 frozen texts: WORDS clean (9 files), --control 13 of 13; MESSAGE sha256 52a195dc...9534 = the kit's. Blobs at 1a561f2f equal the REFUSE list (RS dda681b645, SC 38b15bb3e2, NZ b9a86f064f).
+- (S2) BASE: branch b3012a/x446-oxpd1-action-security-cells-2 = 1a561f2fe3712aa29e9d01458d3a25aa9d5ef016 (matching-refs 1, GET by Tuesday just before the S1 clock); main = 3eba0c4c7dbc17771b6566f575e94d888d457dd9 (PR 294 squash, parent 6ca09c66, 4 paths disjoint). Main push run 48567814073 read by Tuesday with hosted3.py: HOSTED PASS; T 6261; skipped 4 linux / 21 windows; unit 166 floor 166; guards 48 linux / 49 windows; rules 1217. So Step 6: --total 6272 --rules 1217 --skipped-linux 4 --skipped-windows 21 --unit 166 --floor 166 --guard-linux 48 --guard-windows 49 (T + 11 PREDICTED: X446's +2 and K15's +9; if Step 4 measures another total, --total = the measured whole-run total, said in STATUS).
+- (S3) PANES AND SLOT: no OXPd2 seat pane live at the stamp (tmux list: %0 Tuesday, %1519, %1520 only). Allowed beside: Datasec/OXPd2-X450 (Panel paths only) and Datasec/OXPd2-X449 (Server paths only) if launched. Any other OXPd2 pane: STOP q. Heavy: heavy.py queues, never a STOP.
+- (S4) Q-ANSWERS: kit Q1 (a) replace the old Body clause; Q2 (a) rebase, Steps 1 and 4 again, that main's numbers, same lease; Q3 (a) STOP q. Report Q2 (a) the summary points to the message; Q3 (a) DTD and size cap added; Q4 records only (R454); Q5 answered in S2.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json opus entry) at opus level; Tuesday's standing newest-Opus rule (2026-11-21); 7d gauge 59% at s540 boot.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum at this stamp).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 06:15; push by 07:45; READY by 08:30; hard stop 09:00 (HANDOVER per Step 7).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
