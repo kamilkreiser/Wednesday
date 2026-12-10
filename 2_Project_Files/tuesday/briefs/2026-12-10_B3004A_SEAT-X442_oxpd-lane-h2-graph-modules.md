@@ -47,12 +47,12 @@ Whole: `<project>/CLAUDE.md`. By `awk` range at BASE: `MF` 92-193, `ODR` 1-22, 3
 Q1 169 on the live print path (`PR:525-530`: a sizeless item then answers 503 TryLater, not a print): (a) refuse, as part 1's Q1 for upload; (b) drop Rule 1's code and F11 `nosize`; `ODR` then says a sizeless download item is taken. Q2 a rig that cannot answer a row: (a) STOP q; (b) drop it.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s537 at 23:24 (Opus 5.5). Kit and B3004 report read whole with the Read tool. Who-decided: Q1 rests on part 1's upload Q1, a Tuesday ruling (s535), no product-owner claim. Source lines re-printed by Tuesday at 73a0af43 (tree f3f997b8 = main 087be3f3's tree by gh GET): MF 176-188 and 215-219, FT 363-367, PR 524-531, GC 508-514, DM 48-50, PC 47-49: as the WHY says. All 9 BASE blobs equal the REFUSE list (ls-tree). WORDING CORRECTION (not a new behaviour): mutant mResendAll replaces the WHOLE if-condition at GC:511, `!MayResendAfterThrottle(method, resend)`, by `false` (so a 429/503 is resent, E13 must red); never the inner call alone. Item 201 is closed (PR 122): nothing for it. Q4 (report): one G1 commit is fine.
+- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): main 087be3f3ba9b8251d806ed97f546a18bd657afbf (gh GET, unchanged since drafting; b3004 refs 0, control b2836 4); hosted at the same tree (73a0af43 run, X438 lane logs job-linux/job-windows, MEASURED by Tuesday): T = 6249 (linux and windows), skipped 4 / 21, --guard-linux 48 --guard-windows 49 (the plain GUARD lines; the oxpd1-edition lines read 46/47), rules 1217, unit 162 floor 162. So --total 6254 at this BASE. X443 (X437's fix round) will likely land first: then rebase and take moved main's numbers per Step 6.
+- (S3) PANES AND SLOT: Allowed beside: Datasec/OXPd2-X443 (pane %2185, X437's words-only fix round on branch b2994a; writes only the Server README and Oxpd1/PhoneLinkRoutes.cs, both in the X437 partition row; its S3 names X442 as allowed beside). Any other OXPd2 pane appearing: STOP q. Heavy: X443 holds or queues the one heavy slot; heavy.py queues, never a STOP.
+- (S4) Q-ANSWERS: Q1 a (refuse a sizeless download item; the print path then answers 503 TryLater, as part 1's upload ruling; FOR RECORDS: name that reply in STATUS). Q2 a (a rig that cannot answer a row: STOP q). Report Q2 (own FileFake.cs for the time-out cell): a, no, later kit. Report Q3: a (README limit + pin cell D12; no bound change).
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 2026-12-10 23:19:28) at opus level; Tuesday's newest-Opus rule (2026-11-21); 7d gauge 57%.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum at the X443 stamp this session).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 00:30; push by 03:00; READY by 03:30; hard stop 04:00 (HANDOVER per Step 7).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
