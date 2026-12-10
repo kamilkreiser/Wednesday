@@ -1,0 +1,28 @@
+# COMMISSION B3020 (Tuesday s540, Fri 2026-12-11, after both X445 G1 round-1 verdicts read GO at source): drafter for fix kit X450 = the X445 fix round (OXPd_2, Lane P, panel follow-ups). Read only except the output files.
+
+You draft a kit; you do not run, stamp or launch it, or write in any project folder. Output: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3020A_SEAT-X450_oxpd-x445-panel-fix-round.md` (5 to 10 KB, standalone, Stamp section with `____` slots in the template's labelled shape, last line `READ-WHOLE-BY-TUESDAY: ____`), its `.measured` sidecar (`python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, rc 0), and a report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3020_DRAFTER-REPORT.md`, last line `DRAFTER B3020: DONE` or `DRAFTER B3020: STOPPED <reason>`. If the kit exists, STOP and write only the report. Write the report early and keep it current.
+
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`.
+
+## Templates (read whole)
+1. The last fix-round kit, X448: `<T>/2026-12-11_B3016A_SEAT-X448_oxpd-x447-release-guard-fix-round.md`, its `.measured`, its report `<T>/2026-12-11_B3016_DRAFTER-REPORT.md`. Follow its shape (frozen OLD/NEW texts, blob sha by round trip, rebase + lease-push rule, the tool set). For the .NET steps (build, cells, mutants, whole run, heavy.py, hosted3 flags) follow the lane kit below; `<src>` tools folder as the lane kit's.
+2. The lane under fix, X445: kit `<T>/2026-12-11_B3011A_SEAT-X445_oxpd-lane-p-panel-follow-ups.md`, its ANSWER-1 `<T>/2026-12-11_B3011A_X445_ANSWER-1.md`, report `<T>/2026-12-11_B3011_DRAFTER-REPORT.md`, STATUS `<project>/1_Project_Definition/Briefs/2026-12-11_B3011A_X445_STATUS.md`.
+3. Verdicts: `<T>/2026-12-11_B3018_verify/VERDICT-X445-A.md` and `-B.md` (read whole).
+
+Branch `b3011a/x445-oxpd-panel-follow-ups` at `2221894a73c5c094c7e3e02daedf55a828d3f1ce` on main `6ca09c66f07b1ead1bec3a23fc2910fdea10f589` (read by Tuesday by GET at 01:18:57). PR 294 (`build/**`, `.github/workflows/ci.yml`, root `README.md`; disjoint) may land first: re-measure branch head and main by `gh api -X GET` with `GH_CONFIG_DIR='<project>/4_Credentials/.gh-config'` at drafting and print them; the seat rebases onto the current main if it moved and lease-pushes (`--force-with-lease=<branch>:2221894a...`). Commits over main after the round: 2.
+
+## Tuesday's ruling (mine, not the product owner's): FIX ROUND BEFORE LANDING. CLOSED list, nothing else:
+1. **A m1 (T5, `src/Datasec.Suite.Panel/Hub/README.md`):** the phone-side line gains that the number page is served on the sign-in's callback (`PhoneLinkRoutes.CallbackAsync`, reached from `Oxpd1SignInRoutes.CallbackPath`), not at `PhoneLinkPage.PathPrefix`. Freeze the NEW text from the code lines A cites (`PhoneLinkRoutes.cs:140,167,172`, `PanelSignIn.cs:346`, `ServerHost.cs:205`), each re-read by you at the branch head and printed in the report.
+2. **A m2 (T6, `src/Datasec.Suite.Panel/Apps/SharePoint/README.md`):** make the exception unambiguous: the shell's links to the apps and the sign-out are `PanelPaths` (`PanelShell.cs:64,78,82,102,116`), the stylesheet/script are the shell's asset addresses (`PanelShell.cs:112`), and only the site list's info/guide links are `CommonPaths`. Same freeze rule.
+3. **B m1 + m2 (PB11's stylesheet reader, `tests/Datasec.Suite.Panel.Tests/PlaybookStyleTests.cs`):** do NOT rewrite the reader. Add ONE premise cell that goes red if the stylesheet takes a shape the reader cannot read: `PanelAssets.Stylesheet` holds no `@media`, no `!important`, and no longhand of a property PB11 reads (`margin-top`, `margin-left`, `padding-left`, `min-height`, ...: list exactly the ones PB11 relies on, from the code) on a selector PB11 reads; plus a doc-comment sentence on PB11 naming the limits B lists. Red-first: a mutant that adds each banned shape to the stylesheet text the cell reads reds it (census rule below).
+4. **A i1 (commit message):** the commit text for this round says the rail is hidden at Compact (PB11 asserts `display: none`), not "fits". (The X445 commit is not amended; this round's own commit message carries it.)
+Out of this round: B m3 (485's render half UNMEASURED) goes to records R454, not code; A i2-i4 and B's Info items: records only.
+
+## Rules for the kit (mine, from the ledger)
+- **Mutant predictions are a census** (ledger s539 row): for each mutant, read it against the kit's own Rules, grep the WHOLE `tests/` tree for existing cells asserting the mutated text, list every expected red or write PREDICTED-MINIMUM.
+- **Frozen texts tested at drafting:** `words.py --control` on every frozen subject, message and README line, and the seat-id regex `(?<![A-Za-z])X4[0-9]{2}(?![0-9])` (0 hits, control fires); print both in the report.
+- OWNED PATHS exactly: `M` of the two READMEs and `PlaybookStyleTests.cs` (any other path: STOP). Partition beside: X446 (Lane A), PR 294 (build/CI), Lane S seat X449 if launched (Server only), records R454.
+- Heavy: Panel.Tests build via heavy.py, whole run last; hosted3 with the moved main's numbers.
+
+## Rules
+Model: Opus. Never open `4_Credentials/` or `3_Access_Keys/` files (passing GH_CONFIG_DIR by path is fine); never `cd`; never type a clock (print `date`); read-only git verbs on project clones (a scratch clone in your own scratchpad may use write verbs); no build of the project. Kit read list at most 60 KB by `wc -c`, printed in the report. Questions for Tuesday in the report with defaults. Reply under 60 words.
