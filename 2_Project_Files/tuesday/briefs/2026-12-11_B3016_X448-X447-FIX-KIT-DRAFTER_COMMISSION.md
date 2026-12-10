@@ -1,0 +1,24 @@
+# COMMISSION B3016 (Tuesday s539, Fri 2026-12-11, after both X447 G1 round-1 verdicts read GO): drafter for fix kit X448 = the X447 fix round (OXPd_2, Lane F, release guard). Read only except the output files.
+
+You draft a kit; you do not run, stamp or launch it, or write in any project folder. Output: kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3016A_SEAT-X448_oxpd-x447-release-guard-fix-round.md` (5 to 10 KB, standalone, Stamp section with `____` slots in the template's labelled shape, last line `READ-WHOLE-BY-TUESDAY: ____`), its `.measured` sidecar (`python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, rc 0), and a report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3016_DRAFTER-REPORT.md`, last line `DRAFTER B3016: DONE` or `DRAFTER B3016: STOPPED <reason>`. If the kit exists, STOP and write only the report. Write the report early and keep it current.
+
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`.
+
+## Templates (read whole)
+1. The last fix-round kit, X444: `<T>/2026-12-10_B3009A_SEAT-X444_oxpd-x442-readme-fix-round.md`, its `.measured`, its report `<T>/2026-12-10_B3009_DRAFTER-REPORT.md`. Follow its shape (frozen OLD/NEW texts, blob sha by round trip, rebase + lease-push rule, the same tool set and `<src>` tools folder).
+2. The lane under fix, X447: kit `<T>/2026-12-11_B3013A_SEAT-X447_oxpd-lane-f-build-ci-python.md`, its report `<T>/2026-12-11_B3013_DRAFTER-REPORT.md`, STATUS `<project>/1_Project_Definition/Briefs/2026-12-11_B3013A_X447_STATUS.md`. Its checks (Python tests for `build/`, repo rules, hosted) are the checks this round re-runs.
+3. Verdicts: `<T>/2026-12-11_B3015_verify/VERDICT-X447-A.md` and `-B.md` (read whole).
+
+Branch `b3013a/x447-oxpd-release-guard-long-frame` (confirm the full name by `gh api -X GET repos/datasecau/OXPd_2/branches` with `GH_CONFIG_DIR='<project>/4_Credentials/.gh-config'`) at `bce7adc347724d01ca58c9220738450101d2add4`, built on main `70711e0b`. **Main has moved:** PR 293 landed, main = `6ca09c66f07b1ead1bec3a23fc2910fdea10f589` (9 paths; confirm by GET they are disjoint from X447's 4). Re-measure branch head and main by GET at drafting and print them. The seat rebases onto the current main first and lease-pushes (`--force-with-lease=<branch>:bce7adc3...`), as the X444 kit's rebase rule. Commits over main after the round: 2.
+
+## The CLOSED fix list (Tuesday's ruling, s538 and s539; not the product owner's)
+(i) **B3015B Minor (cost figures):** the Limits text in `build/release_guard.py` (and the root README only if it repeats the figures: grep it, print the hits) says about 1 s per 256 KiB of 30 82 frames and about 3 s per 256 KiB of the longest 30 83 frames. B measured 1.39 s and 4.18 s on this Mac, about 40% higher. Make the text true: preferably state them as measured on one Mac with B's measured values and say they vary by machine, or a range that holds. Print the current lines at the measured head beside the NEW text, and quote B's measurement lines from the verdict. Freeze the NEW text.
+(ii) **B3015A Minor (no exact-bound cells):** add test cells that a 30 83 frame of exactly 65536 bytes and exactly 262144 bytes IS found, and 65535 and 262145 are NOT (use the existing test file and helpers for the 30 83 cells: name them). Each bound is red-first: the kit tells the seat to make a one-line mutant of the bound in the guard (off by one each way), show the new cell fails, restore it (prove by blob sha equal to the measured one), then green. The guard's code must not change in the final commit except the Limits text from (i).
+Nothing else. **B3015B Info (per-file time not capped through ZIP members) is NOT this round:** it goes to a new BACKLOG item through records seat R454. A's other Infos are records only. Any other edit is a STOP.
+
+**Commit subject and message: freeze them AND run the X444 kit's `words.py` (and its `--control`) on the frozen subject, message and every frozen added text at drafting, and print the result in the report (ledger s537).** Also run the X4nn seat-id regex over them (0, with its control).
+
+Gate after: **G1 round 2 with ONE reader** (Tuesday's call: words plus test cells, no product logic changed). Say so in the kit's after-READY section.
+
+## Rules
+Model: Opus. Never open `4_Credentials/` or `3_Access_Keys/` files (passing GH_CONFIG_DIR by path is fine); never `cd`; never type a clock (print `date`); read-only git verbs only on project clones (a scratch clone in your own scratchpad may use write verbs, and may run the tests to check your cells and mutants once: say so in the report); no whole-solution build. Kit read list at most 60 KB by `wc -c`, printed in the report. Questions for Tuesday in the report with defaults. Reply under 60 words.
