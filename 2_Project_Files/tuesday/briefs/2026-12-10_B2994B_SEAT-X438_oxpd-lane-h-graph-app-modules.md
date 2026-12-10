@@ -42,12 +42,12 @@ Whole at BASE: `<project>/CLAUDE.md`, `src/Datasec.Suite.Graph/GraphResend.cs`. 
 Q1 169 on the live scan path: (a) refuse, as SharePoint and Teams; (b) leave for a tenant read. Q2 a rig that cannot answer 429 or 503: (a) STOP question; (b) drop that row.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s535; kit read whole with the Read tool and drafter report B2994 read whole (Lane H, BLUF, Q-A..Q-G). Source lines printed at the stamp (20:53:51 date read) from 748838db (blobs equal 3a52f970 per the drafter's tree GET, 19 of 19): MF:141 'if (entry.Size is long stored && stored != length)' (a sizeless answer passes); SB:158 '!string.IsNullOrEmpty(library.WebUrl)'; GC:509-513 'if (answer.Status is 429 or 503) { if (!MayResendAfterThrottle(method, resend)) { throw Fail(GraphFailure.NotResent, ...'; MB:12 'of the same forms' vs MB:239-242 the four children forms; SF:288 'if (stored.Size != length)'. WHY as written. Who decided: Lane H part 1 and its item set are TUESDAY's choices from sweep B2988 and drafter B2994, not the product owner's words.
+- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): main 3a52f970d0bbe6315aac50847598fd912cd51de0 (Tuesday's gh api GET commits/main at the stamp; MAIN GREEN 7 of 7 read by Tuesday's main_checks_wait at 20:43:36). T = 6229, guard linux 48, guard windows 49, rules 1216 (drafter's GET of push run 48515457908's logs; RELAYED). X436 (pushed, not landed) and X437 may land first: Step 6's rebase rule applies.
+- (S3) PANES AND SLOT: at the stamp %0 is Tuesday, %2170 Datasec/OXPd2-X436 (Action/Security agents), %2173 Datasec/OXPd2-X437 (Lane B phone sign-in; heavy), the rest idle shells. Allowed beside: Datasec/OXPd2-X436, -X437, -X440 (lab build and deploy: no repo writes; its publish uses heavy.py), -X441 (lab font setting: no repo writes), -X435, -X439, -R451. Any other OXPd pane: STOP. heavy-slots 2 (read at the stamp); heavy.py queues a third.
+- (S4) Q-ANSWERS: Q1 a (169: refuse a sizeless stored upload on the live scan-to-My-Drive path, as SharePoint and Teams do, SF:288), Q2 a (a rig that cannot answer 429 or 503 without a fake change: STOP question): Tuesday's rulings, the drafter's defaults.
+- (S5) MODEL-AND-LEVEL: newest Opus (claude-opus-5-5, models_latest.json levels.opus per drafter; OXPd CLAUDE.md line 7), BRIEF_SEAT_LEVEL=opus.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum at this stamp; equal to the drafter's).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): latest start 2026-12-10 22:30; push-by 2026-12-11 02:00; READY-by 2026-12-11 02:30; hard stop 2026-12-11 03:00 (AEDT, absolute).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE by Tuesday s535 (Read tool, whole kit)
