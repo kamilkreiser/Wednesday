@@ -1,0 +1,15 @@
+# B3000 — re-cut commission: X440's tool STORE rule (RECORDS 4 on the lab), kit B2995A
+
+From Tuesday s535, 2026-12-10 (written after the 21:11:58 date read). In-session Opus agent (claude-opus-5-5; deploy-kit tooling). Dies with s535: RE-COMMISSION if the report lacks `RECUT B3000: DONE|STOPPED ...`.
+
+## What happened (read the source)
+X440 STOPPED at Step 5: `PRECHECK: FAIL (store before: not X307's RECORDS 3 ...): RECORDS 4` — the three expected records (entra/client-secret, oxpd1/admin/m577, oxpd1/callback-hashes/<hash> matching the device) plus ONE the tool prints as `<another name, not printed>`. 0 writes sent, logged out, image 3a52f970d0bb built, PREP OK. STATUS: `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-10_B2995A_X440_STATUS.md` (read whole; lines 60-86 are the stop). Between X426's STORE: PASS (14:48, RECORDS 3) and now: X427's retest 15:30-15:43 (the product owner signed in on the printer) and X429's 16:30-16:59.
+
+## The job
+1. Read whole: the X440 kit as stamped, the STATUS, `kit-tools-x440/vm2995.py` (the STORE / RECORDS judge and how it hides names: quote file:line), B2996's report, and X307's RECORDS 3 rule origin (find it in the tool's comments or the X307 kit; quote it).
+2. From the tool's own code (no Azure), establish what the hidden name can be: which record names the server writes on a sign-in or a callback (grep the repo at 3a52f970 read-only: the store writer, its key prefixes). Say which prefix the 4th most likely has, and why the tool hides it (a user identity? a secret?). MEASURED or DERIVED, never assumed.
+3. Re-cut the tool as `kit-tools-x440/vm2995b.py` (+ `mk2995b.py`, + `stamp2995b.json` if it changes) — the old files are NOT edited (quarantine nothing, just add): the STORE rule becomes **"the store is unchanged across the deploy"**: precheck records the set of record names as a count plus a sha256 of the sorted names (names never printed), requires the three known records present, and allows extra records ONLY under prefixes the server itself writes on sign-in (name the allowed prefixes from step 2; anything else still FAILs); the after-judge requires the same count and the same sha256. Selftest: fire and quiet paths for 3 records, 4 with an allowed prefix (PASS), 4 with a foreign prefix (FAIL), a record lost across the deploy (FAIL), a record added across the deploy (FAIL). Selftest, LIST, PLAN, DRY-RUN on fakes; compare to B2996's.
+4. Write `2026-12-10_B3000_X440-STORE-RULE-RECUT.md`: what the 4th record most likely is (with source lines), the rule change, the diff by hunk, the new S6 values (sha256 of vm2995b.py etc.), and the exact ANSWER text Tuesday can give X440 to resume at Step 5 (new tool `cp -n` into `<lane>/gate/`, sha check, new labels). If the 4th record cannot be shown to be a server-written sign-in record from the code: STOP and say so (then the seat stands down and the product owner is asked).
+
+## Holds
+No az, docker, ssh, deploy or login; read verbs only in OXPd_2; write only new files under `kit-tools-x440/` and the one report. No message to anyone. Never print a record name. Print `date`; never type a clock.
