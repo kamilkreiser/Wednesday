@@ -17701,5 +17701,187 @@
   "project": "Datasec",
   "ts": "2026-12-10T09:32:28.188632+11:00",
   "text": "Datasec/OXPd: got it, and I can see it in your screenshot: on the first phone page the printer icon sits high in its circle, not centred. It goes on the OXPd board as a ticket and into the next fix lane. Your screenshots of the number page and the printer message are kept with the test record."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T09:33:49.595680+11:00",
+  "text": "Coordinator seat rotated automatically at 09:33 — planned rotation inside Kam's 80-90% context band. A fresh seat is booting now (about ten minutes); agents' mail waits for it. A liveness check runs 25 s after the respawn and will alarm here if the fleet session or any agent pane was lost."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T09:35:46.377487+11:00",
+  "text": "Datasec/OXPd: no action needed now. Main dd17b4cf (the text fix, PR 285) is green: 7 of 7 checks, 6184 tests on Linux and Windows with 0 failed, rules clean over 1211 files, 0 open code-scanning alerts (read 09:3x from GitHub). On your retest: the phone half passed. The printer's 'sign-in did not work' is what the previous seat expected, because the lab still runs an older build without the printer-side step, which is now on main. I'll redeploy the lab to current main first, then put a card on the board with a retest time. Default: this afternoon. The off-centre printer icon is logged as a defect for a small fix lane."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T09:45:13.136956+11:00",
+  "text": "Datasec/OXPd: got it, option b. I need you to give our OXPd login one Graph permission. At 09:42 the seat measured that our login holds no Graph permission, so it needs your admin account. About 3 minutes.\n\n1. Sign in at https://entra.microsoft.com with the datasec-rd admin account.\n\n2. Entra ID > App registrations > All applications. Search for this app ID and open it:\n0e657a70-d236-4319-8c0e-226d50aa2654\n\n3. API permissions > Add a permission > Microsoft Graph > Application permissions. Search Policy.ReadWrite.AuthenticationMethod, tick it, Add permissions.\n\n4. Click 'Grant admin consent' > Yes. The row should show a green tick.\n\n5. Entra ID > Users > oxpd.test2. Copy its Object ID and paste it here with 'done'. The seat's read of that user was also refused (403), and this saves granting a second permission.\n\nOnce you reply, a seat re-checks the right and changes only the test user's two settings. Passkeys and Authenticator stay untouched. It saves an undo for each change, and you get the result on the board. I have not seen your Entra screens, so if step 2 shows something different, tell me what you see. Tonight's 19:00 test-user re-run waits for this."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:18:41.764901+11:00",
+  "text": "Datasec/OXPd: got it, thank you. Your screenshot shows the permission added to oxpd2-claude-deploy as an Application permission, and I have the test user's Object ID. Nothing else needed for now. In the screenshot the consent status column sits behind the side panel, so I can't read it. If you didn't click 'Grant admin consent', please do. Either way, a seat re-checks the right from its own sign-in now. If it holds, the seat changes only the test user's two settings and you get the result here."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:20:38.073019+11:00",
+  "text": "Datasec/OXPd: noted, retest as soon as possible. The lab is ready. What's left is opening the test window, the same forwarder setup as this morning, which needs a fresh kit stamped. I'm handing over to a fresh Tuesday seat right now so that happens without a pause. Expect the step sheet on the board around 11:50. If it slips I'll say so here. Separately, the seat checking the test user's permission is running now; result here shortly."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:24:15.831443+11:00",
+  "text": "Rerun of the check with your Object ID, read at 11:22: our OXPd login's token carries an empty roles list, and the policy read came back 403. So the permission is on the app, but it's waiting on consent. One more click, please: Entra, App registrations, oxpd2-claude-deploy (app ID starting 0e657a70), API permissions, then 'Grant admin consent for' the tenant, until the Policy.ReadWrite.AuthenticationMethod row shows Granted. Say 'consent done' and I'll rerun it. The seat made no change in the tenant. The retest step sheet comes separately, around 11:50."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:27:04.794004+11:00",
+  "text": "Datasec/OXPd: retest steps. The lab now runs this morning's build, with the printer-side step in it. The lab path opens at 11:50 and stays open until 12:50. Same steps as this morning, except step 7: this time the printer should finish signing you in. After each step, write its number and what you saw here, for example \"step 3: page opened\". I pass every word to the test seat.\n\nYour passkey from this morning stays as it is; no set-up needed.\n\nStep 1. Put your phone on the Wi-Fi of the network the printer is cabled to, then turn mobile data off.\n\nStep 2. On the printer, press the phone sign-in button on the home screen. You should see a QR code and the printer's name. You have 5 minutes to scan it.\n\nStep 3. On your phone, scan the QR code and open the link. If Safari says \"This Connection Is Not Private\", tap Show Details, then \"visit this website\". You should see the printer's name and a \"Sign in with Microsoft\" button. If no page opens, write \"step 3: no page\" and stop.\n\nStep 4. Tap \"Sign in with Microsoft\".\n\nStep 5. Choose \"Sign-in options\", then \"Sign in with a passkey\". Approve with Face ID. Do not type the password.\n\nStep 6. Your phone should show a two-digit number. Write the number. If Microsoft refused instead, write its exact words and the AADSTS code.\n\nStep 7. On the printer, do what your phone asks (this morning it said to tap that number on the printer). Then write exactly what the printer shows. This is the new part: no test has yet seen the printer finish a sign-in.\n\nStep 8. Write \"done\" and I close the lab path.\n\nIf you start before 11:50, the page in step 3 will not open; wait for my \"path open\" line."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:43:54.738161+11:00",
+  "text": "Thanks. If that's the consent click: tell me when it shows Granted and I'll rerun the check. If it's the retest: the lab path opens at 11:50, so the page at step 3 won't load before then. I'll post 'path open' the moment it is."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:47:54.479996+11:00",
+  "text": "Yes, Datasec Phone is the right button; my sheet named it wrongly. The timeout in your photo is because you pressed it before the lab path opened. The printer reaches the server through this Mac, and that path opens at 11:50. Press Cancel, wait for my 'path open' line in about two minutes, then press Datasec Phone again and carry on from step 2."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:50:56.111903+11:00",
+  "text": "Path open now, until 12:50. Press Datasec Phone on the printer and carry on from step 2. Write what you see after each step."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:52:10.279718+11:00",
+  "text": "Good question, and I won't answer it from memory. I've put an agent on reading the code as it is on main now: what the printer holds after a phone sign-in, how long it lasts, and whether a copy could be replayed. You'll have the answer here after the test, with file references. The path is open, so carry on whenever you're ready."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:55:11.898849+11:00",
+  "text": "Thanks, that's a real finding: the phone half works end to end again, and the printer rejected the number. Could you run it once more so we can tell a mis-tap from a fault? Press Datasec Phone, go through to the number, and before tapping write here three things: the number on your phone, the numbers the printer offers, and which one you tapped. If it fails the same way, that's a code fault, and I'll put a seat on it straight after the window."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T11:57:25.945156+11:00",
+  "text": "Thanks. Two failures with the right number, so it's a code fault, not a mis-tap. Your detail that it was the third button both times is a useful clue: it could be the button position being read wrongly. If you have two more minutes, one last try would settle it: if the right number lands in the first or second position this time, tap it and tell me what happens. If you've had enough, just write done and I'll close the path. Either way, a seat starts on the fault straight after the window."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T12:00:27.941079+11:00",
+  "text": "Found it, I believe, so no need for a third try. On the printer's number page, a small shared script greys out every button the moment you tap one, to stop double taps. A greyed-out button doesn't send its value, so the server receives a tap with no number in it and treats it as wrong. Every tap fails, in any position; the third button both times was chance. The fix is small: each number gets its own form with the number hidden inside. The tests missed it because they post the number directly instead of going through the real page. Read from the code, not yet proven on the printer. Write done and I'll close the path. Then a seat writes the fix with tests that fail before and pass after, and I'll book you a retest."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T12:02:52.929887+11:00",
+  "text": "Closing the path now; a fix seat is next, then I'll book your retest. Your question about the printer, read from today's code. Not quite: an administrator sets the printer up once, by putting a secret key into its Datasec button. The phone sign-in gives one person a session on one printer; the printer itself gains no extra trust. The Microsoft tokens never leave the server. The printer only holds a random cookie that points to that session. How long: it ends after 3 minutes with no tap, on Sign out, when someone else signs in at that printer, or when the server restarts. While it is in use there is no overall time limit. Reuse if stolen: the QR link and the number each work only once, but the cookie does not. It is not tied to the printer, so someone who copied it could use it from another machine that can reach the server, until it times out. Tickets worth raising: tie the session to the printer, and add an overall time limit. The full answer with file references is attached.\n📎 file in the live drawer: 2026-12-10_B2968_PRINTER-SESSION-ANSWER.md (id f-53b2a1a3a2)"
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T12:14:47.950733+11:00",
+  "text": "The fix for the printer's number match is being built now, by a seat that started a few minutes ago. Each number gets its own form with the number hidden inside, so the tap can't lose it. It comes with tests that copy how the printer's browser actually sends the tap: they fail on today's code and must pass on the fix. Then a review, then the lab gets the new build, then your retest. Earliest is mid-afternoon; I'll put a card up with a time once the lab is ready."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T12:17:09.354988+11:00",
+  "text": "I couldn't read that article: MSN serves an empty page to my tools, and a search on its headline didn't find the original. The nearest Microsoft news I can find is the November Microsoft 365 outage, the 'Code Red' coverage, where Microsoft warned of more outages as it speeds up security patching. That's not obviously a fix-now item for us. I'd rather not guess at it, though. Could you paste the headline and first paragraph, or a screenshot? Then I'll check it against each Datasec project and tell you what, if anything, we need to do."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T12:58:07.105670+11:00",
+  "text": "Your Microsoft article, checked against our code: none of our projects is affected, so there's nothing to do in the code. It's the 'NemesIIS' flaw, CVE-2026-142748. It's serious and attackers are already using it, but it only hits old-style ASP.NET on the .NET Framework running under IIS on Windows. Huntress says plainly that the modern version, ASP.NET Core, is not affected. I searched every Datasec project for .NET Framework builds and IIS config files. OXPd's server is modern .NET 10 running in a Linux container. NexusAI, Vision and the websites aren't .NET at all. MPS, Composer, CypherKey, myPKI, HPSM-POC and Security Review all use modern .NET. The only .NET Framework code we hold is HP's OXPd 1.8.4 sample projects, filed as reference documents and never deployed. One thing my check can't see: any Windows server or PC running IIS outside our code, such as company IT or a customer site. Those need Microsoft's December 8 update and a restart."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T13:41:05.119811+11:00",
+  "text": "Datasec/OXPd: going well, and the OXPd build is continuing. The fix for the number-match second tap is built and pushed: after you tap one number on the printer, every number button now switches off, so a quick second tap can't undo a right match. Its tests matched the prediction exactly (7 new checks red before the fix, all green after). It is waiting on GitHub's full test run now, then a second review round. If that passes, I land it, redeploy the lab and put a retest card on the board for you. After that, the next OXPd build lane goes into the build slot."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T14:04:09.223117+11:00",
+  "text": "Datasec/OXPd: the second-tap fix passed both reviewers and is now merged into the main code. After you tap a number on the printer, the other numbers switch off, so a second tap can't spoil a right match. Next I redeploy the lab with it, then put a retest card on the board for you; no action needed until that card arrives. Meanwhile the next OXPd lane, a security check on the printer's incoming messages, is building."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:03:25.714472+11:00",
+  "text": "Thanks. 4pm is booked. Sooner is possible: the server side is ready now, but the printer test also needs us to open the lab's connection for the window, and that piece is being prepared right now. Realistic earliest is about 3.40pm. I'll post the step sheet here the moment it's open. If that's before 4, start then; if not, 4pm as planned."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:30:54.584729+11:00",
+  "text": "PATH OPEN now, until 5pm. Please start the steps below.\n\nDatasec/OXPd: retest steps for the number fix. The lab now runs the build with the number fix in it. The lab path is open from 4pm until 5pm. Wait for my \"path open\" line before step 2; if you start sooner, the printer times out, as it did at 11:46. These are the same steps as this morning. This time the printer should sign you in after you tap the number. After each step, write its number and what you saw here, for example \"step 4: page opened\". I pass every word to the test seat.\n\nYour passkey from this morning stays as it is. You do not need to set anything up.\n\nStep 1. Put your phone on the Wi-Fi of the network the printer is cabled to. Then turn mobile data off.\n\nStep 2. On the printer's home screen, press the \"Datasec Phone\" button. You should see a QR code and the printer's name. You have 5 minutes to scan it.\n\nStep 3. On your phone, scan the QR code and open the link.\n\nStep 4. If Safari says \"This Connection Is Not Private\", tap Show Details, then \"visit this website\". You should see the printer's name and a \"Sign in with Microsoft\" button. If no page opens, write \"step 4: no page\" and stop.\n\nStep 5. Tap \"Sign in with Microsoft\".\n\nStep 6. Tap \"Sign-in options\".\n\nStep 7. Tap \"Sign in with a passkey\" and approve with Face ID. Do not type the password.\n\nStep 8. Your phone should show a two-digit number. Write the number here. If Microsoft refused instead, write its exact words and the AADSTS code.\n\nStep 9. On the printer, tap the same number. Tap it once.\n\nStep 10. Write exactly what the printer shows after your tap, word for word, or send a photo. This is the part being tested: this morning it said \"The number did not match. Nothing was signed in.\" Write which button you tapped too (for example \"the 3rd button\").\n\nStep 11. Write \"done\" and I close the lab path.\n\nIf something goes wrong at any step, stop there and write what you see. If you need longer than 5pm, say so before then."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:34:32.805176+11:00",
+  "text": "Yes, it worked. Your photo shows the printer's signed-in Apps page: OneDrive, SharePoint, Teams, Mailflow and Sign out. So the number-match fix passed your retest. The Universal Print line is expected. That app is not built for this printer yet; it is a later step in the plan.\n\nWrite \"done\" when you have finished and I will close the lab path. If you would like to try anything else first, it stays open until 5pm."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:39:17.167391+11:00",
+  "text": "Got it: the printer apps follow the playbook design. My reading, yours to correct: every page the server shows on the printer (OneDrive, SharePoint, Teams, Mailflow and the pages inside them) takes the playbook's look: deep-blue headings, rounded white cards, icon tiles, small pill labels and solid blue buttons. The first screen stays a simple set of icons in the same style.\n\nThe fonts are HP Forma DJR Office, regular and bold, which we have from you. On the 5th you ruled that we try them on the printer first and switch if they work, so the restyle build carries them for that check at the next printer session.\n\nI am writing the build kit now. It starts once your lab window has closed, so your test keeps the lab to itself."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:41:32.477103+11:00",
+  "text": "Thank you. The drafter is now checking whether the redesign splits cleanly: shared styles first, then an agent for each app (launcher, OneDrive, SharePoint, Teams, Mailflow) working in parallel. If the apps share too much code to split safely, it stays a single build. Either way, the build starts after your lab window closes at 5pm, or sooner if you write done."
+ },
+ {
+  "role": "wednesday",
+  "seat": "KamilsMacStudio",
+  "project": "Datasec",
+  "ts": "2026-12-10T15:44:34.015353+11:00",
+  "text": "Lab window closed. The test seat stopped the forwarder and shut the printer path at about 3.45pm, and I checked both myself. Result recorded: the number-match fix signed you in on the printer, twice. Thank you for testing. The restyle lanes start once the drafter's kit is in and I have read it."
  }
 ]
