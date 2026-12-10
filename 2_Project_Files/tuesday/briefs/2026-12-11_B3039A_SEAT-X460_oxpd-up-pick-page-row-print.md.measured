@@ -1,0 +1,41 @@
+214c6792 | alias definitions, not an output: git -C <scratch clone> rev-parse bb19c12c:<path> for UL HJ UPP URM UPT UPS PA URT UPC PRM -> all 10 paths exist (UL a62d0cf841, HJ 6cc4cacf93, UPP 20abb5d658, URM 1903aa3c9d, UPT 889a838fb8, UPS bb616c8576, UPC e341838f39, PRM 08be59a6f9)
+b742e878 | git show bb19c12c:UL | sed -n 35p | grep -o -F 'name=\"job\" value=\"' -> 1 hit (the row's Print button, inside `<span class=\"ra\">`)
+662ba809 | same read as b742e878: UL:35 writes `<button class=\"btn\" type=\"submit\" name=\"job\" value=\"" + handle + "\">` (the kit's `...` elides class and type)
+2fa52c35 | git show bb19c12c:URT | sed -n 163p -> `form.TryGetValue("job", out StringValues jobs);`
+beca3819 | git show bb19c12c:URT | sed -n 162p -> `form.TryGetValue("pick", out StringValues picks);`
+64bfe9b4 | git show bb19c12c:URT | sed -n 162,164p -> pick, job, then `HeldJobsPage.ReadRelease(picks, jobs)` at 164
+6eec702c | prose of the fix (the frozen T4 markup); prototype /private/tmp/claude-501/s/612115903179/scratchpad/b3039a/proto.py renders a row with `<input type="hidden" name="key" ...><input type="hidden" name="job" ...>` -> sent pairs [key K1, job J2]
+e260001a | prose: the id value `up-pick` is T2's new constant; git grep -l -F PickForm -- src tests at bb19c12c -> 0 files (control git grep -l -i RowsPerPage -- src -> 18 files)
+1cfdb70a | git show bb19c12c:HJ | sed -n '94p;99p;105p' -> `if (jobs.Count > 1)`, `if (jobs.Count == 1)`, `if (picks.Count == 0 || picks.Count > ...)`: one job alone, else picks
+2b477536 | same read as 1cfdb70a: HJ:90 `public static IReadOnlyList<string>? ReadRelease(` .. HJ:123 `}`
+6e23f7f7 | git grep -n -F JobsStayHeld -- src at bb19c12c -> 3 lines (enum 84, text 190, HJ:142)
+49b83748 | git show bb19c12c:src/Datasec.Suite.Panel/Apps/UniversalPrint/UniversalPrintStrings.cs | sed -n 190p -> `UniversalPrintText.JobsStayHeld => "No print job is released from this page.",`
+ed23270c | same as 49b83748; and UPT:211 -> `"No print job is released from this page.",`
+078e76ec | git show bb19c12c:HJ | sed -n 64p -> `b.Append(Row(job, print));`
+fe3d44fe | awk NR 9-10 on UPS at bb19c12c -> 9 `/// projects hold this copy, equal in each; it allows two ta...`, 10 `/// SharePoint and Teams test projects hold.`
+340624a0 | git show bb19c12c:URM | sed -n 61p -> contains "`job` (one row's Print)" once
+7c046587 | same read as 340624a0
+bd43077f | frozen T5 text (a doc reference to T2's new constant); nothing exists at BASE to measure; compiled by the seat at Step 2
+9e3f05f6 | frozen T5 text; HJ:90 holds `ReadRelease` at bb19c12c (see 2b477536)
+10d4675e | frozen T7 text; HJ:90 holds `public static IReadOnlyList<string>? ReadRelease(` (a public member of HeldJobsPage)
+c8dcc9dc | frozen R2 text; no output to measure (README words)
+aea6a70f | frozen R3 text; no output to measure (README words)
+e99aaa2b | frozen R3 text; `HeldJobsPage.ReadRelease` exists (see 10d4675e)
+5e44ba49 | U05 new literal: prototype row (proto.py, frozen T4 markup) contains `name="pick" value="J1" form="up-pick"` and the `ra` part exactly as written; the C# cell is not compiled by the drafter (Step 2)
+68131da1 | same as 5e44ba49: `...value="J1"><button class="btn" type="submit">Print</button></form></span></div>` in the prototype's row
+d7293132 | same as 5e44ba49
+3f7d694e | git show bb19c12c:src/Datasec.Suite.Panel/PanelAssets.cs | grep -n 'public const string Script' -> line 18 (PanelAssets.Script is public)
+3cbbbbfe | grep -c -F "this.getElementsByTagName('button')" PanelAssets.cs at bb19c12c -> 1 (line 24)
+842be773 | grep -c -F "buttons[j].disabled = true;" PanelAssets.cs at bb19c12c -> 1 (line 27); grep -c -i -F "'input'" -> 0 (control "'button'" -> 2)
+c7933487 | prototype proto.py (model as written) over the frozen markup, Held J1..J3, key K1: row 2 Print, ticks J1 J3 -> [('key','K1'),('job','J2')]
+2007ecfa | same run: Print selected, ticks J1 J3 -> [('pick','J1'),('pick','J3'),('key','K1')]; no tick -> [('key','K1')]
+6569baec | same run: BASE markup (one form, named buttons) row 2 Print, tick J1 -> [('key','K1'),('pick','J1')] (no job); ReadRelease outcomes J2 / J1 J3 / null read from HJ:94-122 logic, not run in C#
+66127dce | same run as 2007ecfa -> [pick J1, pick J3, key K1]
+e38e2031 | ls -d '<project>/.tools/b3039a-x460' at 10:36:47 (date) -> No such file or directory; gh api GET matching-refs/heads/b3039a -> 0 (control heads/b2836 -> 4); Briefs names with x460 -> 0 (control x453 -> 2)
+1f088d59 | instruction to the seat (re-print with grep -n); its output exists only at the seat's run
+fcf6f6b9 | rule text copied from template B3030A Step 6 (no literal a check prints); nothing to measure at drafting
+e4dd0bb1 | rule text copied from template B3030A Step 6 (no literal a check prints); nothing to measure at drafting
+ac8034c0 | rule text copied from template B3030A Step 6 (no literal a check prints); nothing to measure at drafting
+5f16b054 | format string the seat prints at Step 6; its output exists only after the commit; nothing to measure at drafting
+e3b58473 | same read as 49b83748 -> line 190 holds the JobsStayHeld text
+17764fc5 | sed -n <ranges>p | wc -c per file at bb19c12c: UL 2713, HJ 5515, UPP 2320, URM 3873, UPT 14102, UPS 3045, PA 1679, UPC 1085, plus CLAUDE.md 12166 -> 46498 B
