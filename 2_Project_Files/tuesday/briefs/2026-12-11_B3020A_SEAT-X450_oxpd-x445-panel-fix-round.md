@@ -119,12 +119,12 @@ G1 round 2, ONE reader (Tuesday's call).
 Q1 main moves before push: (a) rebase (conflict: STOP), Steps 1, 2, 4 again, its hosted numbers, same lease; (b) STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (branch sha40; main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 05:56 by Tuesday s541. Read whole by the Read tool: this kit; the B3020 report read in its census, prediction and Questions parts. Source lines printed by Tuesday at 2221894a by GET: Oxpd1/PhoneLinkRoutes.cs 140, 165-172 (CallbackAsync renders RenderNumber, and RenderNotFinished on a sign-in that did not finish); Oxpd1/PanelSignIn.cs 346; PanelShell.cs 64, 78 (the rail link's target is LauncherPage.Target), 82, 102, 112, 116, 124; PBT 1-5, 24 (Comment), 600 (Rules). NEW1 and NEW2 match. CORRECTIONS THAT WIN: (1) Every count here is PREDICTED by the drafter, not measured: Panel.Tests 200/201, the whole run 6271, and 'Failed 1 of 201'. Step 1 MEASURES the Panel.Tests total (failed 0) and prints it as N. Step 2 must read N+1, failed 0. Each mutant must read Failed 1 of N+1, with PB12 as the only red. Step 4's whole run must read failed 0. If its total is not 6271, that alone is NOT a STOP: print the measured total, pass THAT figure to hosted3 --total, and record both in STATUS. Any failed above 0, or any other red, stays a STOP. (2) REFUSE's last-line rule is met by this stamp: the last line reads READ-WHOLE-BY-TUESDAY: DONE. (3) Outside PB12's frame (LIMITS in STATUS, no new behaviour): logical properties (margin-block-start, margin-inline-start, padding-inline-start, inset), var() values, and selectors that PB11 does not read.
+- (S2) BASE (branch sha40; main sha40; hosted Total T; guard counts; rules count): branch b3011a/x445-oxpd-panel-follow-ups 2221894a73c5c094c7e3e02daedf55a828d3f1ce (the only b3011a ref, GET by Tuesday s541); main 3eba0c4c7dbc17771b6566f575e94d888d457dd9 (GET s541). Hosted on main (hosted3.py read by Tuesday s540, push run 48567814073): total 6261, unit 166 floor 166, skipped 4 linux / 21 windows, guards 48 linux / 49 windows, rules 1217. The expected total for this round (6271) is PREDICTED; see S1(1).
+- (S3) PANES AND SLOT: fleet:0 holds only %0 (Tuesday). X451 is READY with its pane closed; X452 is READY with its pane closed; their gates are read-only readers. The heavy slot is FREE and goes to this seat alone.
+- (S4) Q-ANSWERS: Kit Q1 (a): rebase; on a conflict STOP; run Steps 1, 2 and 4 again with that main's hosted numbers, the same lease. Drafter Q1 (a): NEW2 as frozen (LauncherPage.Target). Q3 (a): as frozen, the logical equivalents go to LIMITS. Q4 (a): three mutants as frozen. Q5 (a): G1 round 2 with one reader. All approved by Tuesday.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json levels.opus), level opus.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum by Tuesday s541).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 2026-12-11 07:00 AEDT; push by 08:30; READY by 09:30; HARD STOP 10:00.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
