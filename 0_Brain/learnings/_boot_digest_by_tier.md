@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-10 15:10 from 304 lesson files (1,268,225 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 11 · W 239. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-10 16:23 from 305 lesson files (1,270,273 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 239. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (11) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md
+**UNTAGGED (12) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md · 2026-12-10_right-over-quick-kam-prefers-to-wait.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8400,4 +8400,15 @@ The seat that received this (booted 8 Dec 10:48) was at 76 percent context. It a
 **How to apply:** partition by directory, own clone per seat, one OXPd heavy job at a time via heavy.py, load-gated waves (LOAD_MAX 24); drafters, records, gates and text lanes fill the rest. Signature classes (printer device runs need his card, Azure spend, HP-facing, production), the QA gate and CodeQL are unchanged. Reinforces [[2026-09-13_as-many-agents-as-possible-partitioned-by-code]] and the 2026-11-27 "use as many agents as possible" line in the pickup's OXPd block; this one is OXPd-specific and standing.
 
 **Expiry:** 2026-12-25 (Christmas; `date -j -f %Y-%m-%d 2026-12-25 +%A` = Friday) or Kam's word. Re-ask on 2026-12-26 if work continues.
+
+
+## Be right, not quick: Kam would rather wait for work done well
+`2026-12-10_right-over-quick-kam-prefers-to-wait.md` · principle · 2026-12-10 · status: live · tier: UNTAGGED
+
+**The lesson:** Kam's words, verbatim: *"Good catch.  Its ALWAYS more important for it to be right rather than quick.  I will always prefer for it to be done well and to wait"*. When speed and correctness pull apart, take the slower, checked path and tell him the honest time. A late, correct thing beats an on-time wrong one, and a plainly admitted slip is a "good catch" to him, not a failure to hide.
+
+**How to apply:**
+- A promise of a time to Kam is made AFTER the checks that could break it (stamp_check, the rung-5 pane-content read), never before; when unsure, give the later time.
+- "Move fast" (his OXPd standing rule) = more agents in parallel and no idle slots, NEVER a skipped stamp, gate, read or verification. When the two conflict, this lesson wins.
+- A slip is reported to him at once with the new time and "my mistake", as on 12-10; he values the catch.
 
