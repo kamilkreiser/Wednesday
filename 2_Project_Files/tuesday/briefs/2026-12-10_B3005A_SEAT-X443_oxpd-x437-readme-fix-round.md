@@ -57,12 +57,12 @@ Whole: `<project>/CLAUDE.md`. By `awk` range at a76762cd: `SRD` 220-226, 250-266
 Q1 whole-solution run: (a) none, hosted is the whole check; (b) one local. Q2 rebase if main moved: (a) rebase + lease push; (b) STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (branch sha40; main sha40; hosted Total; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: Tuesday s537 at 23:22 (Opus 5.5). Checklist run: kit and drafter report read whole with the Read tool; who-decided: the fix round is Tuesday's ruling after G1 round 1 (B3003A/B GO), written as such, no product-owner claim; every WHY line re-printed by Tuesday from git show a76762cd (README 364, 895-896; PhoneLinkRoutes 37 and 155-160; PanelSignIn 391; PanelPhoneSignIn 798; PanelSessions 30; PanelRoutes 115/126; AgentHandlers 86/138): all as the kit says. Rules 1-2 round-tripped by Tuesday on scratch copies of a76762cd's blobs: OLD1-OLD4 each count 1, README 0c3728bf534b4a99149fbfdc30985b542ede7793, PhoneLinkRoutes 423d13b19e2c61110a3bb37919e35d9263a067ee, README 954 lines; Step 1a message sha256 29f5aaad... and 12 lines reproduced. Main has NOT moved since drafting (frozen-text check 16: nothing landed). Q3 (report only): leave a76762cd's own body; the squash PR body says racing.
+- (S2) BASE (branch sha40; main sha40; hosted Total; rules count): branch b2994a/x437-oxpd-phone-sign-in-server = a76762cd833206c7e8e7a7d1845348774310b921 (gh api -X GET matching-refs, the only b2994a ref); main = 087be3f3ba9b8251d806ed97f546a18bd657afbf (gh GET; not moved); open PRs 0; hosted Total 6256 and rules 1217 (a76762cd run 48540214309, drafter-measured from the X437 lane log, RELAYED).
+- (S3) PANES AND SLOT: No OXPd seat pane live at the stamp (tmux list-panes -a: %0 Tuesday, %1519 and %1520 plain shells); X442 may launch beside later (disjoint: Graph app modules; it never writes SRD or PR); heavy slot free; load1 1.59.
+- (S4) Q-ANSWERS: Q1 a (no local whole-solution run; hosted is the whole check). Q2 a (rebase onto moved main + --force-with-lease pinned to a76762cd). Q3 (report only): default, leave it.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json 2026-12-10 23:19:28) at opus level; Tuesday's standing newest-Opus rule (2026-11-21); 7d gauge 57%.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421 (Tuesday's shasum at this stamp; equal to X437's S6).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 00:15; push by 01:30; READY by 02:00; hard stop 02:30 (HANDOVER per Step 6).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
