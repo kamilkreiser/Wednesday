@@ -786,6 +786,28 @@ else
   fail "pathguard.py missing" "the file-write half of the two-agent gate is gone; only git verbs are guarded"
 fi
 
+# --- The FILE-TOOL half of the path guard (ledger _ledger_laptop_datasec.md 2026-12-10, s529: the
+# Write tool put a file into !CODING because pathguard ran on Bash only). Fires the hook on a
+# known-bad and a known-good target, and checks it is REGISTERED on a Write matcher, because a
+# hook file that no matcher calls is decoration.
+WPG="$PROJECT_DIR/2_Project_Files/fleet/hooks/pretooluse_write_pathguard.sh"
+if [ -f "$WPG" ]; then
+  printf '{"tool_name":"Write","tool_input":{"file_path":"/Volumes/Datasec_DEV/!CODING/Datasec/_doctor_probe.md"}}' | bash "$WPG" >/dev/null 2>&1; WPG_BAD=$?
+  printf '{"tool_name":"Write","tool_input":{"file_path":"%s/_doctor_probe.md"}}' "$PROJECT_DIR" | bash "$WPG" >/dev/null 2>&1; WPG_GOOD=$?
+  WPG_REG=$(python3 -c 'import json,sys
+d=json.load(open(sys.argv[1]))
+print(sum(1 for e in d.get("hooks",{}).get("PreToolUse",[]) if "Write" in e.get("matcher","") for h in e.get("hooks",[]) if "pretooluse_write_pathguard" in h.get("command","")))' "$PROJECT_DIR/.claude/settings.local.json" 2>/dev/null)
+  if [ "$WPG_BAD" = 2 ] && [ "$WPG_GOOD" = 0 ] && [ "${WPG_REG:-0}" -ge 1 ]; then
+    ok "file-tool path guard armed" "Write/Edit into !CODING refused, own tree passes, registered on the Write matcher"
+  elif [ "${WPG_REG:-0}" -lt 1 ]; then
+    fail "file-tool path guard NOT REGISTERED" "settings.local.json calls no pretooluse_write_pathguard.sh on a Write matcher: Write/Edit can write into client projects"
+  else
+    fail "file-tool path guard misfires" "bad target rc $WPG_BAD (want 2), own tree rc $WPG_GOOD (want 0)"
+  fi
+else
+  fail "pretooluse_write_pathguard.sh missing" "Write/Edit/MultiEdit are not path-guarded; only Bash is"
+fi
+
 # --- No hand-typed autostash (ledger w=3, 2026-10-06: dashboard STATE swept by a stash, three times
 # in one day). The hook must exist, be registered in the TRACKED template (the launcher renders
 # settings.local.json from it, so a hook only in the local file dies at the next boot), and FIRE:
