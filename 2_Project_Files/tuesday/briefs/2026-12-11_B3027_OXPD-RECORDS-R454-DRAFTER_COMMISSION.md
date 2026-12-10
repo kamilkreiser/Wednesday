@@ -1,0 +1,30 @@
+# COMMISSION B3027 (Tuesday s542, Fri 2026-12-11): drafter for records kit R454 (Datasec / OXPd_2 only). Read only except the output files.
+
+You draft a kit. You do not run it, stamp it, launch it or write in any project folder. Outputs:
+- the kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3027A_SEAT-R454_oxpd-records-prs-294-295-296.md` (6 to 10 KB, standalone, a Stamp section with `____` slots in the template's labelled shape, last line `READ-WHOLE-BY-TUESDAY: ____`);
+- its `.measured` sidecar (`python3 /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py --init <kit>`, filled, rc 0);
+- a report `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-11_B3027_DRAFTER-REPORT.md` whose last line is `DRAFTER B3027: DONE` or `DRAFTER B3027: STOPPED <reason>`.
+
+If the kit file already exists, STOP and write only the report. **Write a progress line to the report at least every 15 minutes** (Tuesday re-commissions a drafter whose report goes 20 minutes without a new line).
+
+`<B>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs`. `<T>` = `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs`. GitHub reads: `gh api -X GET` only, under `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'`.
+
+## Template (read whole)
+The last OXPd records kit as stamped, its drafter report and its STATUS: `<T>/2026-12-10_B3006A_SEAT-R453_oxpd-records-pr291-landed-x437-verdicts.md`, `<T>/2026-12-10_B3006_DRAFTER-REPORT.md`, `<B>/2026-12-10_B3006A_R453_STATUS.md` (if the STATUS name differs, find it with `ls <B> | grep -i R453`). Copy the shape: STATUS channel, REFUSE AT ONCE, owned paths, Jira through the project's own credentials by NAME only, no code edits, final line. Grep CLARIFICATIONS, BACKLOG and Jira so nothing is filed twice. Re-measure the next free C-number, the next BACKLOG item number and main. Tuesday read main as `244ec064bad2632746f70645023d2b939e1177c8` by GET between the 06:39 and 06:46 note lines; measure it yourself, and if it has moved, name the PR.
+
+## Since R453 (verified by Tuesday at GitHub; measure each yourself)
+PR 294 (main 3eba0c4c: release guard reads long-framed certificates), PR 295 (main 9e325e7a: the signer's refusal names each normaliser case), PR 296 (main 244ec064: Panel follow-ups + their fix round). Every PR body has a Records line: read it by GET (`repos/datasecau/OXPd_2/pulls/<n>`). It is a pointer, not a fact.
+
+## Items owed. Measure each at source (BACKLOG row, the code at 244ec064 by contents GET, the verdict file) before drafting its step, and write the measurement into the kit. A handover's "met" is a pointer, not a fact.
+1. **PR 295:** BACKLOG 491 to 495 met (check each title line against the PR's diff); 461 point 3; 490 breadth. Verdicts `<T>/2026-12-11_B3021_verify/VERDICT-X446-A.md` and `-B.md`, and `<T>/2026-12-11_B3024_verify/VERDICT-X451.md` (5 Info items).
+2. **PR 296:** X445's items per `<T>/2026-12-11_B3018_verify/VERDICT-X445-A.md`, `-B.md` and `<T>/2026-12-11_B3026_verify/VERDICT-X450.md`. B3018B m3 (item 485's render half is UNMEASURED: a progress line, no tick). B3026's one Minor (the PB11 doc comment at `tests/Datasec.Suite.Panel.Tests/PlaybookStyleTests.cs:339` says "longhands" while PB12 bans a closed list) becomes ONE new BACKLOG item, after a grep; plus its 3 Info items.
+3. **PR 294:** X447 and X448 points per `<T>/2026-12-11_B3015*_verify/` and `<T>/2026-12-11_B3017_verify/VERDICT-X448.md`, and item 130's points; the X448 drafter report's Q4 (an RG:62-63 wording note).
+4. **Earlier owed lines (DELTA 2500 item 4 in Tuesday's handover):** X437 ticks (verdicts B3003 A/B and B3007; X437 landed later as PR 292: confirm that by GET); X442 items per the B3008A list (202 and 203 close; 205 is Tuesday's call, so give your reading with a default in the report; 169/193/132/191 per verdict A); a 132 note (B3014 Info 1: a query value's case is also requested once more); 456 and 483 ticks (sweep `<T>/2026-12-10_B3010_OXPD-LANE-SWEEP.md`, DONE-BUT-OPEN); 17/20/50 notes (B3013 report); B3012 Q3 (490 close). If a verdict or report file named here is absent, say so in the report; do not guess its content.
+5. **Docs gate B3025** (`<T>/2026-12-11_B3025_verify/VERDICT-X452.md`): tick 476. Item 459 closes only after the new 02 Word+PDF are attached to Jira OXPD2-55 (Kam's standing rule: the OXPd Jira reference issue holds the latest design docs). The kit attaches them (find the new files' paths from X452's STATUS in `<B>`, `ls <B> | grep -i X452`), then ticks 459. Item 374 stays open. Plus B3025's Info items.
+6. **Drafter B3019's Q3 (a):** records-close notes for 246, 252(6), 266 and 415's cells (`<T>/2026-12-11_B3019_DRAFTER-REPORT.md`, section "Lane S items"). Notes only; close an item only if its every point is met at source.
+
+## Partition
+Beside it: **X449** (pane `Datasec/OXPd2-X449`, kit `<T>/2026-12-11_B3019A_SEAT-X449_oxpd-lane-s-server-panel-routes.md`: writes only `src/Datasec.Suite.Server/Panel/ScanRoutes.cs`, `src/Datasec.Suite.Server/Composition/StoreCertificate.cs`, `src/Datasec.Suite.Server/README.md`, `tests/Datasec.Suite.Server.Tests/CompositionCellTests.cs`). R454 owns only CLARIFICATIONS, BACKLOG, its own STATUS and the Jira writes; no code, no README, no architecture or plan text. A foreseeable breach = STOP. X449 closes items 173 (its key usage point) and 364 (second half) itself in its STATUS "FOR RECORDS"; R454 does not tick them.
+
+## Rules
+Model: Opus. Never open `4_Credentials/` or `3_Access_Keys/` files (passing GH_CONFIG_DIR by path is fine). Never `cd`. Never type a clock (print `date`). Read-only git verbs only in any project (`git --no-optional-locks`). The kit is 6 to 10 KB; its read list is at most 60 KB by `wc -c`, printed in the report. If the owed list does not fit one kit, put the overflow in the report as a named R455 list (default: items 4 and 6 go to R455). Questions for Tuesday go in the report with defaults. Reply in under 60 words.

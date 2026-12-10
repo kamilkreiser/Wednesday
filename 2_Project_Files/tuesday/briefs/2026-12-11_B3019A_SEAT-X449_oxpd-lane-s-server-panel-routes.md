@@ -55,12 +55,12 @@ Whole: `<project>/CLAUDE.md`. By `awk` range at BASE (with CLAUDE.md 32590 B): `
 Q1 W12's control fails on a leg (the extension reads there): (a) STOP q; (b) drop W12. Q2 a red not predicted above: (a) STOP q; (b) go on. Q3 the catch must take another exception type for W12 to go green: (a) STOP q naming the type; (b) widen it.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 06:46 by Tuesday s542. Read whole with the Read tool: this kit and the B3019 report. Source lines printed by Tuesday at main 244ec064 (GET): SC 30-33, 82, 104-136, 145-163 (the finally zeroes buffers and disposes the store values, never the certificate), 192-205; SRM 714-728; SR 717-724, 746-755; SharePointRoutes.cs 439; CCT 73-88 (W12 0 hits, W11 3). WHY's sentences match. CORRECTIONS THAT WIN: (1) Step 6's '--unit 162 --floor 162' is stale: pass '--unit 166 --floor 166' (main 244ec064, hosted3 PASS read by Tuesday s542). --total is T+1 with T = 6282 (S2); +1 stays PREDICTED: Step 1 MEASURES the Server.Tests total, Step 3 must read it +1 with failed 0; if Step 4's whole run is not 6283 that alone is NOT a STOP: print the measured total, pass THAT to hosted3 --total, record both in STATUS. Any failed above 0, or any other red, stays a STOP. (2) PARTITION and Step 6's 'PR 294 may land' are history: X445, X446 and PR 294 have all LANDED (and PRs 295 and 296 after them). The GET compare 6ca09c66...244ec064 lists 19 files, none under src/Datasec.Suite.Server or tests/Datasec.Suite.Server.Tests; no other OXPd seat is live. Step 6's 'Main moved' rule still applies to any later landing. (3) Mutant census re-run against the moved main: the compare's patches hold TlsNotServerAuth 0, TlsUnreadable 0, EnhancedKeyUsage 0, CompositionRig 0, StoreCertificate 0 (control Signer 7); the expected reds stand: W12 only for each mutant. (4) Outside the catch's frame (LIMITS in STATUS, no new behaviour): an exception type other than CryptographicException from the usage read (Q3 (a): STOP naming the type), a CRITICAL malformed usage extension, and a certificate with two usage extensions; W12 tests the non-critical single shape only. (5) REFUSE's last-line rule is met by this stamp: the last line reads READ-WHOLE-BY-TUESDAY: DONE.
+- (S2) BASE (main sha40; hosted Total T; guard counts; rules count): main 244ec064bad2632746f70645023d2b939e1177c8 (GET by Tuesday s542; main_checks_wait 7 of 7 green). BASE blobs at 244ec064 equal the REFUSE list: SR 10316af6f5, SC 40b8eba0bb, SRM 0c3728bf53, CCT 0cd5770d8e, CR 42a9821b1c (contents GET). Hosted on main (hosted3.py read by Tuesday s542, run 48630052471: HOSTED 244ec064...: PASS): total T = 6282 on both legs, unit 166 floor 166, skipped 4 linux / 21 windows, guards 48 linux / 49 windows, rules 1217.
+- (S3) PANES AND SLOT: fleet:0 holds only %0 (Tuesday), listed by Tuesday s542. No other OXPd seat is live; the heavy slot is FREE and goes to this seat alone.
+- (S4) Q-ANSWERS: Kit Q1 (a) STOP q; Q2 (a) STOP q; Q3 (a) STOP q naming the type. Drafter report Q1 (a) launch the two-item Lane S; Q2 (a) 488 gets its own kit (X445 has since landed); Q3 (a) records-close notes go to R454; Q4 (a) 256(1) and 261(3)/(4) stay open. All approved by Tuesday.
+- (S5) MODEL-AND-LEVEL: claude-opus-5-5 (models_latest.json levels.opus), level opus.
+- (S6) TOOLS-SHA (`<src>` files): clone.py 6dc8394528ea9f94f14a3fe15e738f7ae3e7c6d46b196d07b902750a3b688f62; heavy.py df9add82469efad09634dafcb6ae4c57f72999e909fce03799d3c2b121249c28; hosted3.py 969fe376db2f8823f29610e3989e5b341fd0bae7df91209d203281f4acae44ce; words.py 1863886bb7e2a421b7cd05ad4d9caec05fda0f996d4c7054a9874866674217ea (shasum by Tuesday s542).
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start by 2026-12-11 07:30 AEDT; push by 09:00; READY by 10:00; HARD STOP 10:30.
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
