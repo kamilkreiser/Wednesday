@@ -1,0 +1,36 @@
+1:b/BACKLOG.md: - [x] Slow-reader WRITE-timeout path has no integration test (entry above, 2026-11-17): DONE by lane RELAY-NOTES, 2026-12-11. `crates/coagent-relay/tests/rn_slow_reader.rs`, black box over the real relay with `Limits` set by the test (`write_ti
+2:b/BACKLOG.md: - [x] Identity-file directories above the parent are not checked; a parent that is a symbolic link is judged by its target (entry above, 2026-11-17): STATED LIMIT by the coordinator's ruling (parent only), recorded by lane RELAY-NOTES, 2026-12-
+3:b/BACKLOG.md: - [x] Creating an identity file needs a filesystem with hard links (entry above, 2026-11-17): STATED LIMIT by the coordinator's ruling, recorded by lane RELAY-NOTES, 2026-12-11. No code; the CLI README "Known limits" now has a bullet: creating 
+4:b/BACKLOG.md: - [x] Identity-file leftover cleanup compares names case-sensitively on a case-insensitive file system (entry above, 2026-11-17): DONE by lane RELAY-NOTES under the coordinator's ruling, 2026-12-11. `identity_file::remove_leftovers` compares na
+5:b/BACKLOG.md: - [x] Equivalent or cosmetic survivors of the second identity gate (entry above, 2026-11-17): DONE by lane RELAY-NOTES, 2026-12-11, tests only (no text or behaviour change): N07 `crates/coagent-relay/tests/rn_identity_blob.rs` `a_crlf_version_3
+21:b/crates/coagent-cli/README.md: | leftover temporary files of a killed start | the local user's interrupted start | only names of the pattern `.<name>.tmp-<pid>-<nanos>` in the file's folder are examined, compared as bytes; a `<name>` that differs from the 
+28:b/crates/coagent-cli/README.md:   systems the start is refused with "could not link the new identity file" and nothing is left behind.
+32:b/crates/coagent-cli/src/args.rs:               permissions. Use a folder of your own that you have never shared.
+47:b/crates/coagent-cli/src/identity_file.rs:     let digits = |s: &[u8]| !s.is_empty() && s.iter().all(u8::is_ascii_digit);
+53:b/crates/coagent-cli/src/identity_file.rs: /// only in ASCII letter case (`.relay.identity.tmp-…` for `RELAY.IDENTITY`) is a leftover of `path`
+54:b/crates/coagent-cli/src/identity_file.rs: /// only when the file system confirms that the two spellings are one file: both are regular files
+114:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// A scratch folder owned by one test, removed when dropped (after giving every folder in it back
+188:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// never prints key bytes.
+263:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// Hands out `left` bytes in all, then blocks for good (no end of file).
+348:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// confirmed by any file and is kept; the start creates the file it was given and changes nothing
+363:b/crates/coagent-cli/tests/rn_identity_notes.rs:     assert_eq!(removed, 0, "nothing confirms the leftover");
+371:b/crates/coagent-cli/tests/rn_identity_notes.rs:         "only the new file was added"
+384:b/crates/coagent-cli/tests/rn_identity_notes.rs:         println!("case-sensitive: the second start of this test applies to a case-insensitive file system only");
+389:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// two names are not confirmed as one file (a link is never taken for the file), so a start with
+417:b/crates/coagent-cli/tests/rn_identity_notes.rs: /// other's. Only where the file system accepts such names (APFS refuses them: then this says so).
+452:b/crates/coagent-relay/red-controls/run.py:  ("M126", "RN-A4a", "a leftover in another letter case is removed only when the file system confirms one file (mutation: the inode confirmation removed; opposite: the confirmed case of a_start_in_another_letter_c
+493:b/crates/coagent-relay/tests/rn_slow_reader.rs: //! this file makes the queue path unable to fire: nobody acknowledges, so every frame queued toward the
+501:b/crates/coagent-relay/tests/rn_slow_reader.rs: //! six senders' 12 MiB stalled the relay's writes toward a receiver that never reads, and the cut came
+502:b/crates/coagent-relay/tests/rn_slow_reader.rs: //! about 2 s (the `write_timeout` set here) after the first send. Every await on a client is bounded,
+503:b/crates/coagent-relay/tests/rn_slow_reader.rs: //! so a mutation can only fail a test, never hang it. The two tests run one at a time.
+512:b/crates/coagent-relay/tests/rn_slow_reader.rs: /// The two tests push tens of MiB each; never at the same time.
+529:b/crates/coagent-relay/tests/rn_slow_reader.rs:         // every sender is on 127.0.0.1: no rate budget may cut anyone here
+538:b/crates/coagent-relay/tests/rn_slow_reader.rs:         // the receiver of test (a) sends nothing: neither timer may fire within these tests
+551:b/crates/coagent-relay/tests/rn_slow_reader.rs: /// Every await on a client goes through this: 10 s, then the test fails.
+561:b/crates/coagent-relay/tests/rn_slow_reader.rs:     CutReason::ALL.iter().map(|r| s.cut(*r)).collect()
+566:b/crates/coagent-relay/tests/rn_slow_reader.rs:     CutReason::ALL
+575:b/crates/coagent-relay/tests/rn_slow_reader.rs:     CutReason::ALL
+601:b/crates/coagent-relay/tests/rn_slow_reader.rs: /// (a) A receiver that never reads while six senders fill their pair buffers toward it is cut as a
+617:b/crates/coagent-relay/tests/rn_slow_reader.rs:     // No WebSocket layer is left on the receiver's side: nothing can read what the relay writes.
+640:b/crates/coagent-relay/tests/rn_slow_reader.rs:         "every accepted frame is still buffered (nobody acknowledged)"
+671:b/crates/coagent-relay/tests/rn_slow_reader.rs: /// acknowledges every frame, watched for longer than test (a) needs to cut, are never cut.
