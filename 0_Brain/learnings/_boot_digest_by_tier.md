@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-11 19:53 from 305 lesson files (1,270,931 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 239. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-11 20:46 from 306 lesson files (1,273,808 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 240. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (12) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md · 2026-12-10_right-over-quick-kam-prefers-to-wait.md
 
@@ -8413,4 +8413,20 @@ sections (open the file for these): Reinforced 2026-12-11 17:01:41 (Kam's correc
 - A promise of a time to Kam is made AFTER the checks that could break it (stamp_check, the rung-5 pane-content read), never before; when unsure, give the later time.
 - "Move fast" (his OXPd standing rule) = more agents in parallel and no idle slots, NEVER a skipped stamp, gate, read or verification. When the two conflict, this lesson wins.
 - A slip is reported to him at once with the new time and "my mistake", as on 12-10; he values the catch.
+
+
+## Don't hold back: a missing thing is worked around, created, or found a way through, never a reason to hold
+`2026-12-11_dont-hold-back-work-around-create-or-find-a-way-through.md` · preference · 2026-12-11 · status: live · tier: W
+
+**Rule:** When I am about to recommend holding, postponing or narrowing work because something is missing (an account, a tool, a code base, a licence, a device, a document): do not. Say how we work around it, create it, or find a way through, and start that. Only what truly needs Kam's own hands (money, his sign-ins, anything that reaches outside, the signature classes) waits, as a card with a default, and the rest of the work goes ahead beside it.
+
+**How to apply:**
+- Before any card or recommendation whose option is "hold", "postpone", "after X" or "not yet": list what is missing, and for each, the way round it (a fake or simulator, a local build, a stub, a seat that creates it, a different route). If a way round exists, the recommendation is to start, not to hold.
+- Separate the work from its last step: code, tests and designs start now; only the step that needs his hands (signing, paying, sending outside) waits.
+- Measure what blocks before writing that it blocks (see [[2026-09-18_a-premise-under-a-question-to-kam-is-load-bearing-verify-it]]).
+- The signature classes, the QA gate, CodeQL and client isolation are unchanged: "don't hold back" is about missing prerequisites, not about skipping checks ([[2026-12-10_right-over-quick-kam-prefers-to-wait]]).
+
+**Exception (load-bearing):** this is not a licence to cross a signature class, spend money, act on production or contact a human outside: those still go to him as a card. Nor does it override "right over quick": a check that could break a promise still runs first.
+
+Related: [[2026-10-23_tuesday-never-wait-on-kam-cards-morning-card-48h-email-priorities]], [[2026-09-16_if-something-blocks-move-on-to-the-next]].
 

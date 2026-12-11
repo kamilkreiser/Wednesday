@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-11 19:53 from 305 lesson files (1,270,721 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-11 20:46 from 306 lesson files (1,273,598 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -8510,4 +8510,20 @@ sections (open the file for these): Reinforced 2026-12-11 17:01:41 (Kam's correc
 - A promise of a time to Kam is made AFTER the checks that could break it (stamp_check, the rung-5 pane-content read), never before; when unsure, give the later time.
 - "Move fast" (his OXPd standing rule) = more agents in parallel and no idle slots, NEVER a skipped stamp, gate, read or verification. When the two conflict, this lesson wins.
 - A slip is reported to him at once with the new time and "my mistake", as on 12-10; he values the catch.
+
+
+## Don't hold back: a missing thing is worked around, created, or found a way through, never a reason to hold
+`2026-12-11_dont-hold-back-work-around-create-or-find-a-way-through.md` · preference · 2026-12-11 · status: live
+
+**Rule:** When I am about to recommend holding, postponing or narrowing work because something is missing (an account, a tool, a code base, a licence, a device, a document): do not. Say how we work around it, create it, or find a way through, and start that. Only what truly needs Kam's own hands (money, his sign-ins, anything that reaches outside, the signature classes) waits, as a card with a default, and the rest of the work goes ahead beside it.
+
+**How to apply:**
+- Before any card or recommendation whose option is "hold", "postpone", "after X" or "not yet": list what is missing, and for each, the way round it (a fake or simulator, a local build, a stub, a seat that creates it, a different route). If a way round exists, the recommendation is to start, not to hold.
+- Separate the work from its last step: code, tests and designs start now; only the step that needs his hands (signing, paying, sending outside) waits.
+- Measure what blocks before writing that it blocks (see [[2026-09-18_a-premise-under-a-question-to-kam-is-load-bearing-verify-it]]).
+- The signature classes, the QA gate, CodeQL and client isolation are unchanged: "don't hold back" is about missing prerequisites, not about skipping checks ([[2026-12-10_right-over-quick-kam-prefers-to-wait]]).
+
+**Exception (load-bearing):** this is not a licence to cross a signature class, spend money, act on production or contact a human outside: those still go to him as a card. Nor does it override "right over quick": a check that could break a promise still runs first.
+
+Related: [[2026-10-23_tuesday-never-wait-on-kam-cards-morning-card-48h-email-priorities]], [[2026-09-16_if-something-blocks-move-on-to-the-next]].
 
