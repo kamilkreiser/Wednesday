@@ -1,0 +1,21 @@
+# COMMISSION B3097 (Tuesday s563, Fri 2026-12-11, written after `date` printed 22:20:43 in s563's shell): draft the X479 FIX-ROUND kit B3097A (seat X486), OXPd_2, before X479's merge
+
+Drafter, Opus, in session. Read only except your own outputs (both in `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/`): the kit `2026-12-11_B3097A_SEAT-X486_oxpd-flow1-card-trigger-fix.md` (Stamp slots S1-S8 and READ-WHOLE left `____` for Tuesday) plus its `.measured` sidecar made with `python3 -I /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/tools/stamp_check.py <kit> --init` if that is the tool's form (read its header), and a report `2026-12-11_B3097_DRAFTER-REPORT.md`, LAST LINE `DRAFT B3097: DONE` or `DRAFT B3097: BLOCKED <why>`.
+
+## Why (Tuesday's ruling, not the product owner's)
+G1 gate B3096 on X479 (branch `b3079a/x479-oxpd-flow1-card-trigger-handler` at `638ec6f1c09a86b2b10b0ae42b3b1653f92c5bb7`, main 4d170877) returned GO x2, and BOTH readers found the same divergence: kit B3079A line 16 (CLOSED SPEC) says "the FIRST read of outcome `Card` is held (expiry now + lifetime) unless a reserve is already issued; other reads are dropped"; the code replaces a held-but-unreserved card with a later one (`Oxpd1CardTriggerHandler.cs:214-219`, reader B M1; reader A M1), and no cell pins either. **Tuesday rules: the kit wins.** A Card read while a card is already held and not expired is DROPPED; a held card that EXPIRED is replaced by the next read (state that expiry case from the kit's own words; if the kit is silent on expiry, propose the default 'expired = not held' as a Question with a default, never invent). Fix-first, before merge: the merge waits on this round.
+Also in this round (same owned paths, read the verdicts): reader A M2 (the Security README sentence "no host and no registration reads it" is stale since PR 312 landed: correct it to the measured state at 4d170877) and M3 / reader B Info (the reply signer refuses any reply holding "xmlns", so a card-report password, device key or callback address holding it gives a 500: add it to the README's Limits; NO behaviour change unless the drafter shows the kit required otherwise).
+
+## Inputs (read whole)
+- Verdicts `2026-12-11_B3096_verify/VERDICT-X479-A.md` and `-B.md`; gate commission `2026-12-11_B3096_X479-G1-GATE_COMMISSION.md`.
+- Kit `2026-12-11_B3079A_SEAT-X479_oxpd-flow1-card-trigger-handler.md` (its shape is the shape of your kit: WHY measured, CLOSED SPEC, CELLS, PLACES, OWNED PATHS, PARTITION by program against live lanes X481, X482, X484, X485 kits and branches, REFUSE AT ONCE, THE WORK with Main-moved rule, HOLDS, Questions with defaults, Stamp); its `.REBASE-RECEIPT.md`; X479 STATUS `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-11_B3079A_X479_STATUS.md`; ANSWER-1/ANSWER-2.
+- The branch at 638ec6f1 by `gh api -X GET` (GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/4_Credentials/.gh-config'), or a tarball extract in your scratchpad; print every line you cite.
+
+## The fix kit must
+- Work ON X479's branch (one more commit on top of 638ec6f1, push with force-with-lease only if a rebase is needed), in a NEW lane folder `<project>/.tools/b3097a-x486/` with its own clone (the X479 lane folder is read-only history); OWNED = only the files the fix needs among X479's 9 (expected: `Action/Oxpd1CardTriggerHandler.cs`, `Security/README.md`, maybe `Action/README.md`, `tests/.../Action/CardTriggerHandlerTests.cs`).
+- Add cells: two Card reads before a trigger -> the FIRST is reserved and the second dropped; an expired held card then a new read -> the new one held (or per the Question's default). Name a mutant (mLatestWins: restore the replacing behaviour) and its PREDICTED red set; mark every count PREDICTED, never measured.
+- Carry the hosted values from X479's STATUS (main 4d170877: T 6493; X479's branch total 6520) and the expected new total as PREDICTED.
+- End READY on the same branch; Tuesday re-gates (G1 round 2, the diff 638ec6f1..new head) and lands by squash.
+
+## Holds
+No code written or compiled by you; no write under `!CODING`; no Jira; no human message; never type a clock (print `date`); quarantine, never delete. Severity of anything new you find: report it, do not rule it.
