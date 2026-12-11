@@ -1,0 +1,37 @@
+532cf2c8 | sed of the gate's probe.py (copied to drafter scratch b3130/py/probe.py, sha256 prefix 8d82358b38b9de15 = the original's): 'payload = deflate(b"\0" * 10 + LIB)', LIB = "OXPd2" + "Lib"; case A03 single(8, 0, ...) = local method 8, central method 0
+9377ab09 | python3 -I b3130/py/probe.py <main b140612a tarball>/build/release_guard.py b3130/cases_main -> 'A03_method_differential expect finding? rc 0  GUARD: clean (1 files)'; patched prototype -> 'rc 1  GUARD: G3 x.zip!m.bin' (Python 3.14.10)
+2dd9dd07 | python3 -I b3130/py/extract.py b3130/cases_new b3130/ext -> 'A03_method_differential ditto rc 0 files 1 lib-hits 1'
+471a1a6b | as 2dd9dd07 -> 'A03_method_differential unzip rc 2 files 1 lib-hits 1'; bsdtar rc 1 'Inconsistent uncompressed size'; jar: no Java runtime (not run)
+76bdd42b | awk 'NR==55' build/tests/test_pipeline_controls.py (tarball b140612a) -> 'return hashlib.sha256(FLOOR_NUMBER.sub("FLOOR=N", text)...'
+a0f4e51a | as 76bdd42b; NR==59 -> 'return hashlib.sha256(FLOOR_NUMBER.sub("FLOOR=N", workflow)...'; NR 95-97 the floor cell
+7c7e1b82 | python3 -I -m unittest discover -s b3130/full/build/tests (full tarball tree + the 3 patched files, FLOOR=172) -> 'Ran 172 tests in 8.175s' / 'OK' (fingerprint and floor cells green)
+d809a2b6 | placeholder: S6's tool folder (Tuesday fills at the stamp); drafter read /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a/hosted3.py header only
+f52ead1b | python3 -I -m unittest discover -s <main b140612a tarball>/build/tests -> 'Ran 170 tests in 9.360s' / 'OK'; def test_ lines over build/tests/*.py: 170 (grep -c -i)
+c2549cdf | as f52ead1b
+c7b55541 | python3 -I b3130/py/mutants.py b3130/mut <main RG> -> 'red-first(main RG) Ran ['172'] FAILED (failures=1) reds=[...HeaderAgreement.test_g3_a_zip_member_whose_local_header_disagrees_with_its_central_entry_fires]'
+866569f0 | unittest over b3130/rf (prototype cells, main's RG) grep -o -> 'GUARD: clean (9 files)' 1; fired.py 'main RG: RG03 FAIL rc 0 [] / RG04 pass clean (7 files)'
+cfaaa4ff | design text (Step 4 procedure, as kit B3119A Step 4); drafter's own mutants.py restored byte-equal (assert) and 'restored ... Ran 172 OK'
+792ee2e9 | python3 -I (inline driver over b3130/py/fired.py, 13 mutants) -> mNoMethod RG03 fired all but hm; mNoFlags all but hf; mNoCrc all but hc; RG04 pass each
+e930ee84 | as 792ee2e9 -> mNoCompressSize all but hs, h64; mNoFileSize all but hu; mZip64Trust all but h64
+794e3708 | as 792ee2e9 -> mDdNonzeroLax all but dz; mNoDescriptor all but dd, dn; mutants.py: each of these RG03 the only red def
+2720eea3 | as 792ee2e9 -> mNoZip64Read RG04 FAIL (8 z.bin/zd.bin G3), RG03 pass; mDescriptor32Only RG04 FAIL (wsd, wdd zip64 members); mutants.py reds: mDdStrict and mNoSigSkip = RG04 + MemberStreams RG02; mNoZip64Read, mDescriptor32Only = RG04 only
+415331c4 | NOT RUN locally (needs a git work tree); job log of main's push run 48849992895 job rules (gh api -X GET --allow-escape-sequences actions/jobs/150212538614/logs) -> 'RULES: clean (1318 files)' 1; the lane adds no file: 1318 PREDICTED for the seat
+31887d2b | as 415331c4
+7d95b245 | /usr/bin/grep -c -i 'member_headers_agree' b3130/full/build/release_guard.py (prototype) -> 2; at main tarball -> 0; 'member_stream_ends' at main -> 2 (positive control)
+191a4064 | as 7d95b245
+7dc0d0b5 | design text (Step 7 commit body); no instrument beyond words.py at the seat's Step 6
+f79a7f43 | design text (as 7dc0d0b5)
+x-main | gh api -X GET branches/main --jq .commit.sha (05:52:30) -> b140612ad302da49075d54cc37a33f77a2c928a8; pulls?state=closed: #324 merged 2026-12-11T18:41:04Z merge_commit_sha b140612a...; pulls?state=open length -> 0
+x-refs | gh api -X GET git/matching-refs/heads/b3130a --jq length -> 0; heads/b3119a -> 1; heads/b3050a -> 1
+x-blobs | gh api contents/<path>?ref=b140612a --jq .sha and git hash-object on the tarball file: release_guard.py df6b1c529f = df6b1c529f; test_release_guard.py 2c8a2eba29 = 2c8a2eba29; ci.yml 2c9b4d6dee = 2c9b4d6dee
+x-owned | printf 3 paths | LC_ALL=C sort > b3130/owned_x497.txt; shasum -a 256 -> c3fc1ce64608d7972d13f949547b548e197eea5f5dd0dc41da3b60c54811c857
+x-part | python3 -I b3130/py/partition.py owned_x497.txt open_prs.json -> 'owned 3 taken 0 hits 0'; with planted build/release_guard.py src/Datasec.Suite.Server/ServerHost.cs -> 'hits 1 [build/release_guard.py PLANTED]'
+x-lines | grep -n -i at the tarball: RG:263 def member_stream_ends, RG:374 def judge_zip, RG:397 'if not member_stream_ends(data, member):', RG:400 'self.zip_read += len(member_data)', RG:127-128 ZIP_MAGIC / ZIP_LOCAL_HEADER, RG:118-119 import stat / import sys, RG:30 '... a ZIP member of any other compression method,'; TRG:14 import struct, :20 import zlib, :68 def one_member_zip, :671 class MemberStreams, :745 if __name__; CI:253 'FLOOR=170'
+x-zipfile | sed -n 1760,1830p .../python3.14/zipfile/__init__.py (3.14.10) -> local header unpacked at :1771; reads _FH_SIGNATURE, _FH_FILENAME_LENGTH, _FH_EXTRA_FIELD_LENGTH, _FH_GENERAL_PURPOSE_FLAG_BITS (UTF-8 bit only); :1793 'if fname_str != zinfo.orig_filename:' raises BadZipFile
+x-hosted | gh api -X GET actions/runs?head_sha=b140612a -> push run 48849992895 'ci' completed success; job logs (--allow-escape-sequences) grep -a -o: linux 'total: 6639' 2, 'skipped: 4', 'failed: 0', 'GUARD: clean (50 files)'; windows 'total: 6639' 2, 'skipped: 21', 'GUARD: clean (51 files)'; rules 'Ran 170 tests', 'UNIT-TEST FLOOR: ran 170, floor 170', 'RULES: clean (1318 files)'
+x-writers | python3 -I b3130/py/agree.py over 22 ZIPs written in scratch (zipfile 10, Info-ZIP 'Zip 3.0 (July 5th 2008)' 6, ditto 2, bsdtar 3.5.3 4) -> 'files 22 members 83 files-with-disagreement 0'; census: bsdtar stored+bit 3 local zeros, ditto deflated+bit 3, zipfile non-seekable bit 3 (+0x800 UTF-8 names), Info-ZIP zip64 local
+x-nupkg | prototype release_guard.member_headers_agree over ~/.nuget/packages/*/*/*.nupkg (read only) -> 'nupkg files 219 members 6600 disagree 0'; flag census (central, local, method): (0,0,8) 6121, (0,0,0) 479
+x-guardw | prototype guard over b3130/real/w -> 'GUARD: clean (26 files)'; main guard -> 'GUARD: clean (26 files)'
+x-probe | probe.py 26 cases, main vs prototype: only A03 and A04 change (clean -> G3 x.zip!m.bin); every L case clean on both; A05 dir entry clean on both
+x-fuzz | python3 -I inline fuzz, seed 3130, 60000 mutated/truncated ZIPs, 42776 opened by zipfile -> member_headers_agree raised 0 exceptions
+x-backlog | /usr/bin/grep -n -i -E 'local header|central directory' <project>/BACKLOG.md -> 0 lines; 'ditto|differential' -> 0; control 'release guard' -c -> 23; 'directory entry' -> 0, control 'zip' -c -> 17; items 521 (max number 521); sha256 1d53f7d0...7ef7d04e

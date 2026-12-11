@@ -1,0 +1,93 @@
+From Tuesday, Datasec / OXPd_2. **STATUS is the channel**; a question: last line `STOPPED: NEEDS TUESDAY <q>`. **Seat X497 (kit B3130A): release-guard lane RG2**: one commit on a new branch `b3130a/x497-oxpd-rg2-header-agreement` off main that makes a ZIP member whose LOCAL header disagrees with its CENTRAL DIRECTORY entry on method, flags, CRC or sizes a G3 finding (limit L5 of merged PR 324). Python only: `build/release_guard.py`, its test file, and the one `FLOOR=` line of `.github/workflows/ci.yml`. No dotnet, no heavy slot. The drafter prototyped it in scratch only; a failure traced to this text is a STOP q.
+
+## WHY (MEASURED by drafter B3130 at main `b140612a`: `gh api -X GET` and a tarball in the drafter's scratchpad; `<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `RG` = `build/release_guard.py`, `TRG` = `build/tests/test_release_guard.py`, `TPC` = `build/tests/test_pipeline_controls.py`, `CI` = `.github/workflows/ci.yml`)
+- Gate B3126 reader A, M1 (Tuesday's `briefs/2026-12-12_B3126_verify/VERDICT-X493-A.md:22`), now L5 of PR 324's body: zipfile and `member_stream_ends` (`RG:263-280`) take method, CRC and sizes from the central directory; the local header's are never compared. Drafter re-run at main (gate's probe, copied; Python 3.14.10): A03 (central stored, local deflated, data a raw deflate of `NUL*10 + OXPd2Lib`) reads `GUARD: clean (1 files)`; macOS `ditto -x -k` rc 0 and Info-ZIP `unzip` rc 2 each write one file holding the library name.
+- Call site `RG:397` `if not member_stream_ends(data, member):` (before `RG:400`). zipfile already refuses a local NAME that differs (`zipfile/__init__.py:1793` in 3.14.10); of the local header it reads only the signature, the name and extra lengths and the UTF-8 flag bit (`:1771-1793`).
+- Floor: `TPC:95-97` requires `CI`'s `FLOOR` to equal the `def test_` count under `build/tests` (170 at main; `CI:253` `FLOOR=170`); `TPC:55` and `:59` read the number as `N`, so both fingerprints hold with 172 (drafter's prototype: the whole tree `Ran 172`, `OK`).
+- **PRIOR WORK** (drafter, GET at 05:52): main `b140612ad302da49075d54cc37a33f77a2c928a8` (PR 324's merge commit); open PRs 0; `matching-refs/heads/b3130a` 0 (control `heads/b3119a` 1).
+
+## SPEC (CLOSED; anything else is a STOP q)
+1. **`RG` code:** `import struct` between `import stat` and `import sys`; `ZIP_DESCRIPTOR = b"PK\x07\x08"` on the line after `ZIP_MAGIC`. After `member_stream_ends`, this function, exactly:
+```python
+def member_headers_agree(data, member):
+    """A ZIP member whose local header gives the method, flags, CRC and sizes of its central directory entry."""
+    at = member.header_offset
+    if data[at:at + 4] != ZIP_MAGIC or len(data) < at + ZIP_LOCAL_HEADER:
+        return False
+    flags, method, crc, compress_size, file_size, name, extra = struct.unpack_from("<2H4x3L2H", data, at + 6)
+    if flags != member.flag_bits or method != member.compress_type:
+        return False
+    if 0xFFFFFFFF in (compress_size, file_size):
+        fields = data[at + ZIP_LOCAL_HEADER + name:at + ZIP_LOCAL_HEADER + name + extra]
+        while len(fields) >= 4 and int.from_bytes(fields[:2], "little") != 1:
+            fields = fields[4 + int.from_bytes(fields[2:4], "little"):]
+        if len(fields) < 20 or int.from_bytes(fields[2:4], "little") < 16:
+            return False
+        file_size, compress_size = struct.unpack_from("<2Q", fields, 4)
+    sizes = (crc, compress_size, file_size)
+    central = (member.CRC, member.compress_size, member.file_size)
+    if not flags & 0x08:
+        return sizes == central
+    if any(value not in (0, want) for value, want in zip(sizes, central)):
+        return False
+    after = at + ZIP_LOCAL_HEADER + name + extra + member.compress_size
+    if data[after:after + 4] == ZIP_DESCRIPTOR:
+        after += 4
+    tail = data[after:after + 20]
+    return ((len(tail) >= 12 and struct.unpack_from("<3L", tail) == central)
+            or (len(tail) == 20 and struct.unpack_from("<L2Q", tail) == central))
+```
+   `RG:397` becomes `if not member_stream_ends(data, member) or not member_headers_agree(data, member):`. No other code line. **Agreement with a data descriptor (flag bit 3, in both headers by the flags test):** each local CRC and size is 0 or the central value, and the descriptor right after the member's data (signature optional) gives the central CRC and sizes in the 32-bit or the 64-bit form.
+2. **`RG` docstring:** in the G3 paragraph, between `RG:30` (ending `any other compression method,`) and `RG:31`, three lines: "a ZIP member whose local header does not give the compression method, flags, CRC and sizes of / its central directory entry (with a data descriptor, flag bit 3, the local CRC and sizes may be / zero and the descriptor after the data must give them)," (six-space indent, as `RG:30`).
+3. **`CI:253`:** `FLOOR=170` becomes `FLOOR=172`. The only changed line of `CI`.
+4. **`TRG` cells** (`struct` `TRG:14`, `zlib` `:20` already imported). Helper `two_header_zip(name, raw, local, central, tail=b"", local_extra=b"")` after `one_member_zip` (`TRG:68`): `local` and `central` are `(flags, method, crc, compress_size, file_size)`; local header `<4s5H3L2H` (`PK\x03\x04`, 20, flags, method, 0, 0, crc, compress_size, file_size, name length, extra length) + name + local_extra + raw + tail; central `<4s6H3L5H2L` (`PK\x01\x02`, 20, 20, flags, method, 0, 0, crc, compress_size, file_size, name length, 0, 0, 0, 0, 0, 0) + name; end record as `one_member_zip`'s. Class `HeaderAgreement(GuardCase)` after `MemberStreams`, before `if __name__` (`TRG:745`), with a static `deflate` (`zlib.compressobj(9, zlib.DEFLATED, -15)`). Member `m.bin`.
+   - **RG03** `test_g3_a_zip_member_whose_local_header_disagrees_with_its_central_entry_fires`. Values: `payload` = deflate of `NUL*10 + LIB_NAME` (lower-cased name asserted absent from it); `shown` = `A*10`, `crc` its CRC, `raw` = deflate of `shown`, `n` = its length; `true` = (0, 8, crc, n, 10); `dd` = (8, 8, crc, n, 10); `desc` = `<4s3L` (`PK\x07\x08`, crc, n, 10); `stored` = (0, 0, crc32(payload), len(payload), len(payload)). Nine files, local / central / tail (each differs in ONE thing):
+     `hm` payload, (0, 8) + stored[2:] / stored (method) | `hf` raw, dd / true / desc (flags) | `hc` raw, (0, 8, crc ^ 1, n, 10) / true (CRC) | `hs` raw, (0, 8, crc, n + len(payload), 10) / true / payload (compressed size) | `hu` raw, (0, 8, crc, n, 11) / true (size) | `h64` raw, (0, 8, crc, 0xFFFFFFFF, 0xFFFFFFFF) / true / payload, local_extra `<2H2Q` (1, 16, 10, n + len(payload)) (zip64 compressed size) | `dz` raw, (8, 8, crc, n + 1, 10) / dd / desc (bit 3, a non-zero local value that differs) | `dd` raw, (8, 8, 0, 0, 0) / dd / descriptor with size 11 (descriptor differs) | `dn` raw, (8, 8, 0, 0, 0) / dd / none (no descriptor).
+     Exit 1; the sorted `GUARD: ` lines equal exactly the 9 lines `GUARD: G3 <file>.zip!m.bin`.
+   - **RG04** `test_zip_members_whose_local_headers_agree_with_their_central_entries_read_clean`: four zipfile archives `ws` (stored), `wd` (deflated) through `io.BytesIO`, `wsd` (stored), `wdd` (deflated) through RG02's non-seekable writer form; each: `writestr` `a.txt` 50 bytes and empty `e.txt`, then `z.bin` and `zd.bin` (a `ZipInfo` with `compress_type` set, `archive.open(info, "w", force_zip64=True)`, `bytes(range(256)) * 400`); assert the set of flag-bit-3 values is `{0}` (seekable) or `{0x08}`. By struct: `nosig` dd local (8, 8, 0, 0, 0), descriptor `<3L` without signature; `full` local = central = dd, `desc`; `st` stored with bit 3, local (8, 0, 0, 0, 0), central (8, 0, crc, 10, 10), raw `shown`, a signed descriptor of (crc, 10, 10). Exit 0, `GUARD: clean (7 files)`.
+   New defs: 2. `Ran` 172 PREDICTED (drafter's prototype printed `Ran 172`).
+
+## LIMITS (into the PR body)
+L1 Compared: method, the whole 16-bit flag word, CRC, both sizes (zip64 sizes from the local zip64 extra). Not compared: version, time, date, other extra fields; the name is zipfile's check. L2 With bit 3 the descriptor is read where the central compressed size ends; either size form that matches is enough (Q2). L3 Writers measured clean by the drafter: Python zipfile 3.14.10 (10 archives: stored, deflated, zip64, descriptor, UTF-8 names), Info-ZIP Zip 3.0, `ditto`, bsdtar 3.5.3 (stored + descriptor), 219 NuGet packages (6600 members): 0 disagreements. .NET ZipArchive writing to a stream that cannot seek is UNMEASURED; the hosted legs measure the publish folders. L4 Bytes outside every member's declared data stay L1 of PR 324; a local header claiming longer sizes (the gate's A04) is now G3. L5 A directory entry's data is still not read (PR 324's L6).
+
+## PLACES
+**BASE** = main as S2 names it. `<lane>` = `<project>/.tools/b3130a-x497`; `<clone>` = `<lane>/clone`; `<src>` = S6's tool folder (READ-ONLY); `<briefs>` = `<project>/1_Project_Definition/Briefs`. Never `cd`; no port; no dotnet.
+**OWNED PATHS** (`<lane>/gate/owned_x497.txt`, `LC_ALL=C sort`, 3 lines, sha256 `c3fc1ce64608d7972d13f949547b548e197eea5f5dd0dc41da3b60c54811c857`, drafter MEASURED, the same 3 paths as X493's list; `git diff --name-status --no-renames BASE`): `M` `RG`, `TRG`, `CI`. **Any other: STOP.**
+**BLOBS at BASE** (GET `contents?ref=b140612a` `.sha` = `git hash-object` on the tarball): `RG` `df6b1c529f`, `TRG` `2c8a2eba29`, `CI` `2c9b4d6dee`.
+**PARTITION** (breach = STOP): no live lane; open PRs 0 (GET 05:52). Drafter's `partition.py` (OWNED vs open PRs' files): 0 hits; planted `build/release_guard.py` fired. Step 5 re-runs it.
+
+## REFUSE AT ONCE (Step 0)
+A Stamp slot unfilled or last line not `READ-WHOLE-BY-TUESDAY: DONE`; `<lane>` exists; `matching-refs/heads/b3130a` not 0, or control `heads/b3119a` not 1 (a 0 means the instrument failed: STOP q); main neither S2's BASE nor a main whose changed paths since BASE miss all 3 OWNED; an `x497` name in `<briefs>` but this seat's; a BASE blob not as BLOBS (re-print every WHY pointer by `awk NR==`; a mismatch: STOP q).
+
+## THE WORK
+0. FIRST line of `<briefs>/2026-12-12_B3130A_X497_STATUS.md`: `PROGRESS B3130A-X497: PENDING`; REFUSE AT ONCE; `cp -n` kit to `<briefs>`, `cmp`. Each step appends `WORKING: Step <n> <what> <clock>`, the clock by `date` in the same command.
+1. **Setup**: `<lane>/{logs,scratch,_quarantine,gate,keep}`; write `owned_x497.txt` by program, sha256 as PLACES; `python3 -I <src>/clone.py '<clone>' seat`; `git -C '<clone>' switch -c b3130a/x497-oxpd-rg2-header-agreement origin/main`; HEAD = BASE else STOP. PRIOR WORK by GET. At BASE `python3 -I -m unittest discover -s '<clone>/build/tests'` prints `Ran 170` and `OK` (`U0`; another count: STOP q).
+2. **Cells first**: SPEC 3 and 4 only. **Red-first**: `Ran 172`, `FAILED (failures=1)`: RG03 alone (main's guard prints `GUARD: clean (9 files)`); RG04 green (drafter MEASURED on its prototype). Any other set: STOP q (Q3).
+3. **The work**: SPEC 1-2. `Ran 172`, `OK`. `CI` proof by program: `git diff -U0 BASE -- .github/workflows/ci.yml` has exactly one `-` line `FLOOR=170` and one `+` line `FLOOR=172` (stripped); control: the same program over a scratch copy with one more changed line fires.
+4. **Mutants** (`<lane>/scratch/mutants.py`, the seat's own: anchored replace in `RG`, anchor count 1, whole `build/tests`, undone byte-equal, `git diff --quiet` after; print red defs and the files RG03 no longer names). Sets MEASURED on the drafter's prototype. RG03 the only red, files freed: mNoAgreeCall (the call removed) all 9; mNoMethod (`or method != member.compress_type` removed) hm; mNoFlags (`flags != member.flag_bits or ` removed) hf; mNoCrc (`return sizes[1:] == central[1:]`) hc; mNoCompressSize (CRC and size only) hs, h64; mNoFileSize (`sizes[:2] == central[:2]`) hu; mZip64Trust (the zip64 sizes taken from `member`) h64; mDdNonzeroLax (the zero-or-equal test `if False:`) dz; mNoDescriptor (`return True` in place of the descriptor read) dd, dn. Clean side: mNoZip64Read (`if False:` for the 0xFFFFFFFF test) RG04 only; mDescriptor32Only (the 64-bit form removed) RG04 only; mDdStrict (`if True:` for `if not flags & 0x08:`) RG04 and RG02; mNoSigSkip (`pass` for `after += 4`) RG04 and RG02. Another red set: STOP q.
+5. **Chain**: OWNED by program (plant `src/Datasec.Suite.Server/ServerHost.cs` in a scratch list: fires); partition again by GET (open PRs' files; a hit: STOP); `python3 -I '<clone>/build/repo_rules.py' '<clone>'` prints `RULES: clean (1318 files)`; `/usr/bin/grep -c -i 'member_headers_agree'` over `RG` reads 2 (definition and call; control at BASE 0, with `member_stream_ends` 2 there).
+6. **CHECKS**: the commit message in `<lane>/scratch/commit_msg.txt`; over it and the added lines: `python3 -I '<src>/words.py'` exit 0; 0 hits of `(?i)(?<![A-Za-z0-9])X4[0-9]{2}(?![0-9])` and `(?i)(?<![A-Za-z0-9])B3[0-9]{3}(?![0-9])` (controls fire); non-ASCII 0; no person's name.
+7. **Commit, push, hosted**: ONE commit `-F` (subject `Release guard: a ZIP member whose local header disagrees with its central entry is a finding`; body: SPEC 1-4, Limits L1-L5, the two cells); the repo's identity only (never `git -c user.*`); `git push origin HEAD`; `python3 -I '<src>/hosted3.py' <sha40> '<lane>/logs' --wait` with S2's values; a FAIL row that is only "a check run beside the four" with every count row OK is RECORDED. **Main moved**: rebase (a conflict on an owned path: STOP), Steps 1 (blobs, WHY pointers), 2-5 again; T, rules, `--unit` and `--floor` from that main's own push run, unit and floor plus 2 (`CI`'s FLOOR = that main's + 2; recompute, never retype); push `--force-with-lease=<branch>:<last pushed sha>`. Hosted red, or a `GUARD:` finding on a publish folder: STOP q (Q3), never re-run.
+8. **CONTEXT**: ~70% no new step; ~75% `<briefs>/2026-12-12_B3130A_X497_HANDOVER.md`, last line `HANDOVER B3130A-X497: next <step> | done <steps>`.
+9. STATUS: PRIOR WORK, `U0`, red-first, mutant reds, chain, hosted; NOT RUN (a local publish folder through the guard; .NET-written ZIPs). **LAST LINE:** `READY B3130A-X497: <sha40>` | `STOPPED: NEEDS TUESDAY <q>` | `BLOCKED: <why>` | HANDOVER.
+
+## READ LIST
+Whole: `<project>/CLAUDE.md`. Ranged at BASE (by `git show BASE:<path>` piped to `sed -n`): `build/release_guard.py` 25-35, 108-130, 263-281, 374-402; `build/tests/test_release_guard.py` 1-25, 58-106, 671-746; `build/tests/test_pipeline_controls.py` 1-12, 50-60, 90-100; `.github/workflows/ci.yml` 248-256.
+
+## HOLDS
+No device, tenant, Azure or HP action; no human message; no Jira; no PR opened, edited or merged (Tuesday's); no BACKLOG or CLARIFICATIONS edit (records seats'); quarantine, never delete; no seat id or person name in the repo; no history.md entry: STATUS only.
+
+## Questions with defaults
+Q1 the flags: (a) the whole 16-bit word equal (equal in every writer measured, L3); (b) only bits 0, 3, 6 and 11. Default (a). Q2 a data-descriptor member: (a) SPEC 1's rule (local zero or equal, the descriptor must give the central values); (b) zero-or-equal only, the descriptor unread (a Limit). Default (a). Q3 an unpredicted red, or a hosted `GUARD:` finding on a publish folder: (a) STOP q. Default (a). Q4 the floor: (a) own `CI`'s `FLOOR=` line, 170 to 172, in the same commit. Default (a).
+
+## Stamp
+- (S1) STAMP: ____
+- (S2) BASE (main sha40; hosted3 flags. Drafter MEASURED, b140612a push run 48849992895, job logs by GET: total 6639 both legs, skipped linux 4 / windows 21, guard 50 / 51, rules `Ran 170`, floor 170, 1318 files; this lane: total and rules + 0, `--unit 172 --floor 172`): ____
+- (S3) PANES AND SLOT: ____
+- (S4) Q-ANSWERS: ____
+- (S5) MODEL-AND-LEVEL: ____
+- (S6) TOOLS-SHA: ____
+- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S8) SHARED FILES: ____
+
+READ-WHOLE-BY-TUESDAY: ____
