@@ -1,0 +1,8 @@
+# TUESDAY RULINGS for kit B3057A (X468, Universal Print registration + admin sign-in), from FIX report B3064A. Rulings are Tuesday's (coordinator) unless a line names Kam. They go into the kit's S4 slot at the stamp.
+
+- Q5 (flavours by default): (a) all three, secure, pull, direct. Basis: C-14 in the OXPd CLARIFICATIONS is Kam's 11-18 tap "As assumed" on the Universal Print model card; the drafter reads that assumption as three printers with the same names (Tuesday read C-14's tap line, not the card's assumption text). Lane D (Direct) is being built this weekend, which is Kam's "all use cases" ask of 17:01.
+- Q6 (base name sent to Microsoft): (a) the device table's DisplayName, required; refused with "display name" when absent; no serial is sent (data minimisation).
+- Q9 (how the issuer finds a registry entry by RegistrationId): at registration, lane A writes an index entry keyed by RegistrationId (beside the existing <flavour>/<sha256 of serial> entry) naming the flavour and the serial hash; the issuer looks up by RegistrationId through that index. No index entry, or an entry whose target is missing: refuse closed, no token issued, the verb's existing refusal form. If lane A does not own the issuer's file, write STOPPED: NEEDS TUESDAY Q9-owner with the path.
+- Q10 (issuer's host rule): the issuer reads the same setting the verb reads, Suite:UniversalPrint:Registration:AllowedHosts. Absent or empty refuses closed, nothing sent.
+- K11 gap (3) "an all-present run still signs in first": accepted as a stated limit.
+- Sidecar: Tuesday replaced <kit>.measured with the fixer's remapped sidecar (original kept as .measured.pre-b3064).
