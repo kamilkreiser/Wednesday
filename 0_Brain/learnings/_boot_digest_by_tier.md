@@ -7,9 +7,9 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-12 00:52 from 306 lesson files (1,275,131 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 240. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-12 02:02 from 307 lesson files (1,278,407 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 13 · W 240. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
-**UNTAGGED (12) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md · 2026-12-10_right-over-quick-kam-prefers-to-wait.md
+**UNTAGGED (13) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md · 2026-12-10_right-over-quick-kam-prefers-to-wait.md · 2026-12-12_a-stop-answer-that-sets-a-rule-is-a-piece-of-the-brief-second-reader-first.md
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives · tier: W
@@ -8429,4 +8429,30 @@ sections (open the file for these): Reinforced 2026-12-11 17:01:41 (Kam's correc
 **Exception (load-bearing):** this is not a licence to cross a signature class, spend money, act on production or contact a human outside: those still go to him as a card. Nor does it override "right over quick": a check that could break a promise still runs first.
 
 Related: [[2026-10-23_tuesday-never-wait-on-kam-cards-morning-card-48h-email-priorities]], [[2026-09-16_if-something-blocks-move-on-to-the-next]].
+
+
+## A STOP answer that sets a rule is a piece of the brief: second reader first
+`2026-12-12_a-stop-answer-that-sets-a-rule-is-a-piece-of-the-brief-second-reader-first.md` · correction · 2026-12-12 · status: live · tier: UNTAGGED
+
+**The lesson:** An answer to a seat's STOP question that sets a rule of procedure, a
+comparison or a count threshold is a new piece of the brief. It goes to a second
+reader before the pointer is sent, however long the seat has waited. Before it goes,
+every outcome the seat can reach is listed and exactly one sentence of the rule must
+apply to each; and the rule is laid against the lane brief's own item text in the
+same action.
+
+**How to apply:**
+- A STOP answer that only points at an existing sentence of the brief, or says yes or
+  no to a question the brief already settles, may go at once.
+- A STOP answer that writes a NEW rule (a procedure, a comparison, a threshold, a
+  definition of pass) is drafted, then read by a second reader (in session, Opus),
+  then read whole by Friday, then sent. The seat is given other work of its lane
+  meanwhile, in one short pointer.
+- Before the second reader gets it: write the outcome table. For each result the seat
+  can get, name the one sentence of the rule that applies. Two sentences or none for
+  any row means the rule is not ready.
+- Open the lane brief's item the rule touches and lay the rule against its text in
+  the same action.
+- A seat's own proposed repair adopted in an answer is a proposal until someone has
+  run or read it; "soundness unverified" in the file does not make it safe to send.
 
