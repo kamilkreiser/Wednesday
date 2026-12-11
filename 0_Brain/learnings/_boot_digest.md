@@ -7,7 +7,7 @@ status: live
 
 # Boot digest — headline + rules of every lesson (open the file when it fires)
 
-Generated 2026-12-12 00:31 from 306 lesson files (1,273,598 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
+Generated 2026-12-12 00:38 from 306 lesson files (1,274,921 B). Each block = the lesson's retrieval handle (H1), its frontmatter, the operative paragraph, its section index, and every RULES section verbatim. 24 files carry no rules-shaped section and are included whole. The CASES behind a rule live only in the file: open it the moment the rule fires, or when a diagnosis needs the evidence. `_ledger.md` is read whole beside this digest; `_ledger_archive.md` on demand.
 
 ## The T9 SSD is the master — Wednesday must be fully portable
 `2026-07-31_fully-portable-drive.md` · principle · 2026-07-31 · status: superseded — the "T9 is the master" half by [[2026-08-25_one-drive-devmaster-is-master]] (2026-08-25); the portability principle itself still lives
@@ -6874,7 +6874,7 @@ client channel, so they carry client-grade care) · [[2026-09-01_qa-gate-before-
 
 **His words, verbatim:** *"there has been a change to the datasec github account.  this is an organisational policy recently implemented.   we need to adhere to it so adjust accordingly - commits need to go through codeQL"*
 
-sections (open the file for these): 2026-11-18 — rule line added from the Tuesday seat's ledger
+sections (open the file for these): 2026-11-18 — rule line added from the Tuesday seat's ledger · 2026-12-12 — rule 3: a new CodeQL language on main blocks every older PR (Tuesday s565 measurement, filed by s566)
 
 **How to apply:**
 1. **Every Datasec brief carries the standing line:** *"Push your branch only. Friday opens the PR and lands it once CodeQL and the checks are green (the org ruleset requires CodeQL results; never push an unscanned commit to main)."* Records go on a `records/<round>` branch from the seat's own worktree.

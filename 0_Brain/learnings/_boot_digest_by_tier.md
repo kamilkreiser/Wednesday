@@ -7,7 +7,7 @@ status: live
 
 # Boot digest BY TIER — W whole, M rules-only, every project case a handle
 
-Generated 2026-12-12 00:31 from 306 lesson files (1,273,808 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 240. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
+Generated 2026-12-12 00:38 from 306 lesson files (1,275,131 B). M 44 · MIXED 5 · P 1 · P (Datasec/OXPd) 1 · P-Datasec/HPSM-POC 1 · P-General/Claude to Claude 2 · UNTAGGED 12 · W 240. 5 project CASE sections inside MIXED files are reduced to one line each: the heading and the path to read it at. W blocks are exactly what the default digest carries; M blocks drop the section index and keep the rules; a P file is a single handle. The CASES behind every rule live only in the lesson files — open one the moment its rule fires.
 
 **UNTAGGED (12) — no `tier:` in the frontmatter, so these fall back to the default shape:** 2026-10-12_be-more-careful-with-coding-files-and-deploys.md · 2026-10-12_clear-fleet-activity-once-answered-as-a-rule.md · 2026-10-31_never-invoke-a-write-command-to-read-what-it-would-say.md · 2026-11-21_a-holding-helper-gets-the-next-useful-job.md · 2026-11-21_friday-runs-on-opus-fable-only-when-flagged.md · 2026-11-21_windows-helper-launches-without-permission-prompts.md · 2026-11-30_a-ruling-against-a-stated-default-names-what-the-default-protected.md · 2026-11-30_platform-k-payment-work-is-retired-payments-go-through-platform-s.md · 2026-11-30_when-a-card-offers-leave-the-gap-or-close-it-recommend-closing-it.md · 2026-12-06_seat-briefs-are-short-and-standalone-the-predecessors-handover-is-the-recipe.md · 2026-12-08_kam-at-his-mac-asks-go-on-fleet-activity-he-misses-chat.md · 2026-12-10_right-over-quick-kam-prefers-to-wait.md
 
@@ -6802,7 +6802,7 @@ client channel, so they carry client-grade care) · [[2026-09-01_qa-gate-before-
 
 **His words, verbatim:** *"there has been a change to the datasec github account.  this is an organisational policy recently implemented.   we need to adhere to it so adjust accordingly - commits need to go through codeQL"*
 
-sections (open the file for these): 2026-11-18 — rule line added from the Tuesday seat's ledger
+sections (open the file for these): 2026-11-18 — rule line added from the Tuesday seat's ledger · 2026-12-12 — rule 3: a new CodeQL language on main blocks every older PR (Tuesday s565 measurement, filed by s566)
 
 **How to apply:**
 1. **Every Datasec brief carries the standing line:** *"Push your branch only. Friday opens the PR and lands it once CodeQL and the checks are green (the org ruleset requires CodeQL results; never push an unscanned commit to main)."* Records go on a `records/<round>` branch from the seat's own worktree.

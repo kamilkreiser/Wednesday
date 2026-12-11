@@ -28,3 +28,9 @@ tier: W
 Before a head-pinned merge: read the printed check TABLE and confirm it names every job that repo expects (tuesday/tools/pr_checks_wait.sh --min-checks N, N from the last merged PR); never merge on the ALL GREEN line. A finished set of 1 is not the set.
 
 Source: the Tuesday seat's ledger rows named in 0_Brain/reference/2026-11-18_rules-card-tuesday/PROPOSED-ROW-FIXES.tsv (reason column).
+
+## 2026-12-12 — rule 3: a new CodeQL language on main blocks every older PR (Tuesday s565 measurement, filed by s566)
+
+**Case.** 2026-12-11 about 23:5x AEDT, OXPd_2 PR 315 at 76bcd833: all 8 named checks green, open alerts 0, yet `mergeStateStatus` BLOCKED. Measured cause: main's code-scanning analyses from 12:53Z carried `/language:swift` (X482's `apps/` had landed), while PR 315's analyses (made 12:42-12:46Z) had only actions/python/csharp; the ruleset's code_scanning rule (CodeQL, errors / high_or_higher) then could not be met. `gh pr update-branch 315 --rebase` re-ran the scans (head 18b27713, Analyze (swift) present), the 8 files' status + blob sha were IDENTICAL to the gated head (two compares), state went CLEAN, and it landed. PRs 316-318 needed the same check.
+
+**Rule 3.** When a PR with an all-green table reads BLOCKED: compare the languages of the code-scanning analyses on `refs/pull/<n>/head` with main's newest. A language on main that the PR lacks is the block. Fix: `gh pr update-branch <n> --rebase`, then prove the gated content unchanged (status + blob sha of every file, compare old base...old head against new base...new head: diff empty), then the normal table read (with the new Analyze row) and alerts 0 before the head-pinned merge. A blob that differs means a new gate, not a merge.
