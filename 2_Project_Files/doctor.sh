@@ -1560,6 +1560,17 @@ else
   warn "Android build tools missing or broken" "OXPd Android app cannot build here: reinstall per PORTABILITY.md 34${AV:+ (last output: $(printf '%s' "$AV" | tail -1))}"
 fi
 
+# --- Pinned Gradle + warmed Gradle home, drive-local (PORTABILITY 35; commission B3095, 2026-12-11): OXPd's Android
+# badge-core module (kit B3088B) builds --offline with this Gradle against this user home. The check RUNS
+# `gradle --version` under the openjdk@17 JAVA_HOME and wants the pinned version named, plus the home's repository init script.
+GPIN=9.9.4; GDIR="$(cd "$(dirname "$0")" && pwd)/tools/gradle/gradle-$GPIN"; GHOME="$(cd "$(dirname "$0")" && pwd)/tools/gradle-home-x483"
+if [ -x "$GDIR/bin/gradle" ] && GV=$(JAVA_HOME=/opt/homebrew/opt/openjdk@17 "$GDIR/bin/gradle" --gradle-user-home "$GHOME" --version 2>&1) \
+   && printf '%s' "$GV" | /usr/bin/grep -q "^Gradle $GPIN\$" && [ -f "$GHOME/init.d/repositories.gradle.kts" ] && [ -d "$GHOME/caches" ]; then
+  ok "pinned Gradle $GPIN (JDK 17) + warmed home tools/gradle-home-x483 (offline builds for kit B3088B)"
+else
+  warn "pinned Gradle $GPIN or its warmed home missing or broken" "OXPd Android badge-core cannot build --offline: re-stage per PORTABILITY.md 35 (commission B3095)${GV:+ (last output: $(printf '%s' "$GV" | /usr/bin/grep -m1 -E 'Gradle|rror' ))}"
+fi
+
 if [ "$HARD_FAIL" = "1" ]; then
 
   echo "PREFLIGHT: HARD FAILURES above — fix before relying on this machine."
