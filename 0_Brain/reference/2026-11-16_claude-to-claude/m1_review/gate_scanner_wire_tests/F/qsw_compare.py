@@ -142,7 +142,31 @@ def compare(bp, hp, sh, verbose=False, B=None, Hh=None):
             fails.append(("activity chunk %s seq %s" % (k, x.get("seq")), "activity line differs: %r vs %r" % (str(x)[:200], str(y)[:200])))
     return fails, stats
 
+def equal_mode(bp, hp):
+    """Noise control: two runs of ONE tree; every case's code/stdout/stderr and every activity field but at_ms equal (root normalised)."""
+    hb, cb, ab, _ = load(bp); hh, ch, ah, _ = load(hp)
+    nb = lambda s: s.replace(hb["root"], "<ROOT>"); nh = lambda s: s.replace(hh["root"], "<ROOT>")
+    fails = []
+    if len(cb) != len(ch): fails.append(("header", "case count"))
+    for b, h in zip(cb, ch):
+        if (b["label"], nb(bytes.fromhex(b["stdin_hex"]).decode("latin-1")), b["code"], nb(b["stdout"]), nb(b["stderr"])) != (h["label"], nh(bytes.fromhex(h["stdin_hex"]).decode("latin-1")), h["code"], nh(h["stdout"]), nh(h["stderr"])):
+            fails.append((b["label"], "differs"))
+    n = 0
+    for k in sorted(set(ab) | set(ah)):
+        x_, y_ = ab.get(k, []), ah.get(k, [])
+        if len(x_) != len(y_): fails.append(("chunk %s" % k, "count")); continue
+        for x, y in zip(x_, y_):
+            n += 1
+            if {a: (nb(v) if isinstance(v, str) else v) for a, v in x.items() if a != "at_ms"} != {a: (nh(v) if isinstance(v, str) else v) for a, v in y.items() if a != "at_ms"}:
+                fails.append(("chunk %s seq %s" % (k, x.get("seq")), "activity differs"))
+    return fails, {"cases": len(cb), "activity_lines": n}
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--equal":
+        fails, stats = equal_mode(sys.argv[2], sys.argv[3])
+        print("STATS", json.dumps(stats)); print("FAILURES", len(fails))
+        for f in fails[:60]: print("  FAIL", f[0], "|", f[1][:300])
+        sys.exit(1 if fails else 0)
     bp, hp, sh = sys.argv[1:4]
     fails, stats = compare(bp, hp, sh)
     print("STATS", json.dumps(stats))
