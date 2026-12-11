@@ -1,0 +1,164 @@
++            // CoAgent's folder. Its answer is kept for screen 4; neither the answer nor a panic
++            // that unwinds out of the step stops the app (`at_start`'s doc; test `wz_start`).
++//!   started (both make CoAgent's folder, and only one may make it), through [`start_step`]. Its
++//!   answer, whatever it is, is kept for screen 4 ([`last`]) and is not an error of `.setup`; a
++//!   panic that unwinds out of the step is caught there and screen 4 keeps [`start_failed`]. So
++//!   neither stops the app (held by the test `wz_start`). This rests on unwinding panics: a stack
++//!   overflow, an abort on a failed allocation or a panic during unwinding ends the app, and
++//!   `catch_unwind` does not catch them; no profile sets `panic = "abort"` (if one ever does, the
++//!   promise is gone).
++use std::panic::{catch_unwind, AssertUnwindSafe};
++/// `in_use` `true` (the program is not asked at start), run through [`start_step`], which keeps
++/// the answer for screen 4. It answers nothing, so its answer cannot become `.setup`'s error; a
++/// panic that unwinds out of the step is caught by [`start_step`], so it does not leave this
++/// function either (screen 4 then shows [`start_failed`]).
++///
++/// Held by `wz_start`: `wz_start_step_panic_is_caught` drives [`start_step`] with a step that
++/// panics; `wz_start_at_start_is_the_one_wrapper_call` holds this body to exactly the one call,
++/// since a panic anywhere outside the step would leave this function uncaught.
++///
++/// The promise covers panics that unwind. A stack overflow, an abort on a failed allocation or a
++/// panic during unwinding ends the process, and `catch_unwind` does not catch them. No profile
++/// sets `panic = "abort"`; if one ever does, the promise is gone.
++    start_step(|| run(Why::AppStart, true));
++}
++
++/// Run the start's `step` so that a panic which unwinds out of it ends here: the step's answer,
++/// or [`start_failed`] if it panicked, is kept ([`remember`]) and answered.
++///
++/// `AssertUnwindSafe` is sound here: after a caught panic nothing the step touched is read again.
++/// The wrapper drops the step and answers a fixed value; the one shared state, the kept answer, is
++/// written only after the step, by [`remember`], whose lock is taken back even if poisoned. What a
++/// cut-off render leaves on disk is what the renderer's own checks meet at the next run (a staging
++/// folder is counted on screen 4, never removed).
++pub fn start_step(step: impl FnOnce() -> AddonView) -> AddonView {
++    remember(catch_unwind(AssertUnwindSafe(step)).unwrap_or_else(|_| start_failed()))
++}
++
++/// What screen 4 keeps when the start's step panicked: not installed, one fixed line that names
++/// no cause and no state of the add-on, and Check again (never Replace).
++pub fn start_failed() -> AddonView {
++    plain(words::ADDON_START_FAILED.to_string(), Button::CheckAgain)
++//! code does; the tests `wz_words`, `wz_addon`, `wz_folders` and `wz_start` hold every one against
++//! the code it describes, and `wz_words` finds on the page, on its own side, each fixed one the
++//! page itself holds (its `ON_PAGE` list); the status lines of screen 4 reach the page from the
++//! app's answer. Screen 1's linking sentence waits for lane LINK-UI (the short code); screens 2, 6
++//! and 7 are other lanes'.
++/// Screen 4: the add-on step panicked at start (`addon::start_failed`). It says only what is
++/// known: no cause, no state of the add-on on disk; Check again runs the step again.
++pub const ADDON_START_FAILED: &str =
++    "CoAgent could not check its add-on at start. You can check again on this screen.";
++
++pub const ALL: [(&str, Side, &str); 30] = [
++    ("ADDON_START_FAILED", Side::Both, ADDON_START_FAILED),
++//! folder), as one call that answers nothing, without `?` (so its answer cannot fail the start);
++//! the dialog plugin is registered once, after the single-instance plugin. `in_use` on the owner's
++//! click comes from one status answer. Red controls inside: the step moved after `service::start`,
++//! and a `?` after it, must each fail.
++//!
++//! A panic of the step at start (ADDENDUM-4): `wz_start_step_panic_is_caught` RUNS the wrapper
++//! `at_start` uses (`addon::start_step`) with a step that panics: the call returns, screen 4 keeps
++//! the fixed answer, and `last()` answers it; its red control shows the same call without the
++//! catch unwinds. `wz_start_at_start_is_the_one_wrapper_call` holds `at_start`'s body to exactly
++//! that one call, so a panic placed anywhere in `at_start` is either inside the step (caught) or
++//! changes the body (this test fails). The real `at_start` reads the process's own environment, so
++//! no test runs it. The promise covers panics that unwind (no profile sets `panic = "abort"`); a
++//! stack overflow, an abort on a failed allocation or a panic during unwinding ends the process.
++//!
++//! Expected on stderr: `wz_start_step_panic_is_caught` prints two panic messages, both from steps
++//! that panic on purpose (the caught one, and its red control's); the test passes.
++use std::sync::Mutex;
++/// `addon`'s kept answer is one static for the whole test process: every test that touches
++/// `remember` or `last()` holds this lock for its whole body (cargo runs tests on threads).
++static KEPT: Mutex<()> = Mutex::new(());
++
++    let _kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
++
++/// A step that panics, given to the wrapper `at_start` uses: the call returns, the kept answer is
++/// the fixed one (not installed, `ADDON_START_FAILED`, Check again), and `last()` answers it
++/// without running a step. Never the real step: the process's environment names the real home.
++/// Red control: the same step without the catch (`remember(step())`, `at_start`'s old form)
++/// unwinds. Prints two panic messages on stderr, both expected.
++#[test]
++fn wz_start_step_panic_is_caught() {
++    let _kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
++    // A distinct answer first, so `last()` never finds nothing kept (it would run the real step)
++    // and a wrapper that kept nothing would show this one.
++    let before = AddonView {
++        installed: true,
++        line: "before".into(),
++        button: Button::None,
++        staging_left: 0,
++        staging_line: None,
++    };
++    addon::remember(before.clone());
++    let fixed = AddonView {
++        installed: false,
++        line: words::ADDON_START_FAILED.to_string(),
++        button: Button::CheckAgain,
++        staging_left: 0,
++        staging_line: None,
++    };
++    assert_eq!(addon::start_failed(), fixed);
++    let got = addon::start_step(|| panic!("wz_start: the step panics (caught by start_step)"));
++    assert_eq!(got, fixed, "the call returned another answer");
++    assert_eq!(
++        addon::last(),
++        fixed,
++        "screen 4 does not read the fixed answer"
++    );
++    assert_ne!(addon::last(), before);
++    // A step that answers is kept as it is.
++    let ok = AddonView {
++        line: "answered".into(),
++        ..before
++    };
++    assert_eq!(addon::start_step(|| ok.clone()), ok);
++    assert_eq!(addon::last(), ok);
++    addon::remember(fixed.clone());
++    // Red control: without the catch the same panic leaves the call.
++    let uncaught = std::panic::catch_unwind(|| addon::remember(uncaught_step()));
++    assert!(uncaught.is_err(), "RED CONTROL 1 (no catch) did not unwind");
++    println!("red control 1 fired: the step without the catch unwound");
++    assert_eq!(addon::last(), fixed, "the uncaught form reached remember");
++}
++
++/// The red control's step: it panics, and nothing catches it inside the call.
++fn uncaught_step() -> AddonView {
++    panic!("wz_start red control: the uncaught form")
++}
++
++/// The one wrapper call that is `at_start`'s whole body.
++const START_CALL: &str = "start_step(|| run(Why::AppStart, true));";
++
++fn check_at_start(src: &str) -> Result<(), String> {
++    let head = "pub fn at_start() {";
++    if src.matches(head).count() != 1 {
++        return Err(format!("{head} is not in addon.rs exactly once"));
++    }
++    let rest = &src[src.find(head).unwrap() + head.len()..];
++    let body = rest[..rest.find("\n}\n").ok_or("at_start has no closing line")?].trim();
++    if body != START_CALL {
++        return Err(format!(
++            "at_start's body is {body:?}, not the one wrapper call {START_CALL:?}"
++        ));
++    }
++    Ok(())
++}
++
++/// `at_start`'s body is exactly the one wrapper call: a panic placed in `at_start` outside the
++/// step would leave it uncaught. Red controls: the check's MW-5 line after the call, and before.
++#[test]
++fn wz_start_at_start_is_the_one_wrapper_call() {
++    let src = std::fs::read_to_string(app_dir().join("src-tauri/src/setup/addon.rs")).unwrap();
++    check_at_start(&src).unwrap();
++    let mw5 = "panic!(\"MW-5: the start step panics\");";
++    let m = src.replacen(START_CALL, &format!("{START_CALL}\n    {mw5}"), 1);
++    assert_ne!(m, src);
++    let e = check_at_start(&m).expect_err("RED CONTROL 1 (a panic after the call) did not fire");
++    println!("red control 1 fired: {e}");
++    let m = src.replacen(START_CALL, &format!("{mw5}\n    {START_CALL}"), 1);
++    assert_ne!(m, src);
++    let e = check_at_start(&m).expect_err("RED CONTROL 2 (a panic before the call) did not fire");
++    println!("red control 2 fired: {e}");
++}

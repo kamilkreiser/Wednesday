@@ -1,0 +1,20 @@
+WIZARD: the start step survives a panic of the add-on step
+
+setup/addon.rs: at_start's body is now one call, start_step(|| run(Why::AppStart, true)).
+start_step runs the step under catch_unwind; a panic that unwinds out of it ends there, and
+screen 4 keeps start_failed (not installed, one fixed line, Check again, never Replace), so
+last() answers it and does not run the step again inside a page command. The promise covers
+unwinding panics only: no profile sets panic = "abort"; a stack overflow, an abort on a failed
+allocation or a panic during unwinding still ends the process (said in the docs).
+
+setup/words.rs: ADDON_START_FAILED ("CoAgent could not check its add-on at start. You can
+check again on this screen."), one ALL entry on both sides (29 -> 30); the module doc now says
+wz_words finds on the page only the sentences the page itself holds. lib.rs: its one comment
+says what is held. wz_start: wz_start_step_panic_is_caught runs the same wrapper with a step
+that panics (the call returns, the fixed answer is kept, last() answers it; red control: the
+form without the catch unwinds); wz_start_at_start_is_the_one_wrapper_call holds at_start's
+body to that one call (red controls: a panic line after it and before it). One lock in the
+file serializes the tests that touch the kept answer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
