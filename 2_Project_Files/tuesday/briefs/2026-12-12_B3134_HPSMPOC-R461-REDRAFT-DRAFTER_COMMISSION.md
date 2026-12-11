@@ -1,0 +1,24 @@
+# COMMISSION B3134 — re-draft of records kit B3118A (seat R461, Datasec / HPSM-POC) after the product owner's email of 2026-12-12 10:24 AEDT
+
+From Tuesday s573 (Datasec coordinator seat). Written at 2026-12-12 10:28:46 +1100 (by date in the writing command). You are an in-session drafter: READ ONLY everywhere except your three output files below. Nothing you build is run by you; no git verb, no GitHub write, no Jira, no mail, no board, no human.
+
+## WHY
+Kit `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-12_B3118A_SEAT-R461_hpsmpoc-records-layout-lane-a.md` (30351 B, drafted 02:42, UNSTAMPED) froze C-394 text saying, in A1's "Where it stands" bullet, "a merge waits for the product owner's decision". That decision has since arrived. Tuesday read this mail from the message JSON of inbox tuesday-agent@agentmail.to (message id `<SYYP282MB1566AD49CECD5DAC8B4523D2D7532@SYYP282MB1566.AUSP282.PROD.OUTLOOK.COM>`, timestamp 2026-12-11T23:24Z = 2026-12-12 10:24 AEDT, from the product owner's Datasec address, authentication_results spf pass, dkim pass, dmarc pass for datasec.com.au), a reply to Tuesday's mail with subject "[Tuesday -> Kam] Datasec/HPSM-POC: layout lane A before and after screens (390x844, half 2 of 2, piece 2 of 2)". Its text, verbatim (two spaces after the first full stop): "Thank you for the screens.  Go ahead with the build"
+Tuesday's reading (Tuesday's, not a ruling beyond his words): approval of the lane A layout as shown in the screens, so the layout branch may be merged by Tuesday after its checks; NOT a deploy approval and NOT a ruling on the font licence. A card `datasec-hpsmpoc-layout-build-go-1212` is open with default a = land lane A now; it may be ruled while you work (Tuesday will tell you if it changes your scope).
+
+## THE JOB
+Produce kit **B3134A** for seat **R461** (same seat id, same lane folder `.tools/b3118a-r461` is NOT created by you): B3118A with exactly these changes, everything else byte-equal unless a re-measure forces a change (each forced change listed in your report):
+1. A1 gains one bullet, placed after the request bullet, quoting the 10:24 email verbatim with its date, time, channel (email reply to the screens mail, not the live board) and the sentence that its authorship was checked by the mail service's SPF, DKIM and DMARC results (never write a message id, address or header value into the record). Its SCAN must stay clean: no person's name, no '@', no seat/kit/card id.
+2. A1's "Where it stands" bullet: replace "a merge waits for the product owner's decision" with words true at the seat's run: the product owner's email approved the layout as shown; a merge follows its checks; nothing is deployed. Keep <<PRSTATE>> and add a PR state that covers "merged" if the branch is merged by the time the seat runs (state table: none open / one open with head <LH> / merged into code main with that head) — the seat fills it by program; any other state STOP.
+3. A1's title line: drop "nothing merged" if the merged state is possible; title must stay true in all three PRSTATE states (write it so).
+4. A2 (runbook row 12): unchanged unless a re-measure forces it (the licence hold stands: the email does not settle it).
+5. PROBES/SCAN/Step 3 updated for the new bullet: the email quote is proved byte-equal to a text Tuesday relays in the Stamp S1 (add that to S1's slot label); the SCAN still passes with the quote removed per its rule.
+6. Re-measure every MEASURED line of B3118A by GET now (records main, code main, branch ref, compare, open PRs both repos, CLARIFICATIONS/SETUP_RUNBOOK sha256 and line counts, C-393 last); write the new values and a `.measured` sidecar (same form as B3118A's sidecar). Any move since 02:42: say so in your report's first lines.
+7. Keep Q-1 to Q-4 with their defaults; add nothing new unless forced (then a Question with a default).
+
+Read whole first: B3118A, its `.measured` sidecar, `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-12_B3118_DRAFTER-REPORT.md`, `/Volumes/Datasec_DEV/TUESDAY/0_Brain/learnings/2026-11-18_the-kit-stamp-checklist.md`. GitHub reads only with `GH_CONFIG_DIR='/Volumes/Datasec_DEV/!CODING/Datasec/HPSM-POC/4_Credentials/.gh-config' gh api -X GET`. Never `cd`; never write into `/Volumes/Datasec_DEV/!CODING/`.
+
+## OUTPUT (only these three files)
+- Kit: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-12_B3134A_SEAT-R461_hpsmpoc-records-layout-lane-a-approved.md` (Stamp slots left `____`, last line `READ-WHOLE-BY-TUESDAY: ____`)
+- Sidecar: the same path plus `.measured`
+- Report: `/Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tuesday/briefs/2026-12-12_B3134_DRAFTER-REPORT.md`: CHANGES (each with old and new text), RE-MEASURED (moves first), SCAN result with controls, UNMEASURED, FOR TUESDAY, OUTSIDE THE FENCES; LAST LINE exactly `DRAFT B3134: DONE` or `DRAFT B3134: STOPPED <why>`.
