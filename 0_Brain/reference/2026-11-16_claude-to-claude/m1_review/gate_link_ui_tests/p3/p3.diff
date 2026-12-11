@@ -1,0 +1,14 @@
+--- /dev/fd/11	2026-12-11 20:27:10
++++ /private/tmp/qlk-113217d/p3/apps/desktop/src-tauri/tests/lk_support/page.js	2026-12-11 20:27:10
+@@ -159,6 +159,11 @@
+     else throw "unknown step " + kind;
+   }
+   const out = { calls, now, els: {} };
++  // QA-LINK-UI P-3 probe: every top-level name of the four scripts, its value as JSON (functions as their type).
++  const names = [];
++  for (const f of scripts) for (const m of fs.readFileSync(f, "utf8").matchAll(/^(?:let|const|var|function|async function)\s+([A-Za-z_$][\w$]*)/gm)) names.push(m[1]);
++  out.globals = {};
++  for (const n of names) { try { out.globals[n] = vm.runInContext("typeof " + n + " === 'function' ? 'function' : JSON.stringify(" + n + ")", ctx); } catch (e) { out.globals[n] = "ERR " + e; } }
+   for (const [id, e] of els) {
+     out.els[id] = { hidden: e.hidden, text: e._text, value: e._value, texts: e.texts, values: e.values };
+   }
