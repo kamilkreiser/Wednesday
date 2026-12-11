@@ -1549,6 +1549,17 @@ else
   warn "local transcribe tool missing or broken" "rebuild the venv per PORTABILITY.md 32 (python3 -m venv tools/transcribe/.venv && pip install mlx-whisper)${TRO:+ (last output: $(printf '%s' "$TRO" | tail -1))}"
 fi
 
+# --- Android build tools, machine-local (PORTABILITY 34; Kam 2026-12-11 20:45 "dont hold back", s561): OXPd's Android
+# phone app (kit B3080B/B3088B) builds with Homebrew's openjdk@17 + android-commandlinetools. The check RUNS sdkmanager
+# under that JDK and looks for adb from platform-tools, so a cask without Java or without the SDK packages fails here.
+AJH=/opt/homebrew/opt/openjdk@17; ASDK=/opt/homebrew/share/android-commandlinetools
+if [ -x "$AJH/bin/java" ] && AV=$(JAVA_HOME="$AJH" ANDROID_HOME="$ASDK" /opt/homebrew/bin/sdkmanager --version 2>&1) \
+   && [ -x "$ASDK/platform-tools/adb" ] && [ -d "$ASDK/platforms/android-36" ]; then
+  ok "Android build tools (sdkmanager $(printf '%s' "$AV" | /usr/bin/grep -E '^[0-9][0-9.]*$' | tail -1), JDK 17, platform 36, adb; JAVA_HOME=$AJH ANDROID_HOME=$ASDK)"
+else
+  warn "Android build tools missing or broken" "OXPd Android app cannot build here: reinstall per PORTABILITY.md 34${AV:+ (last output: $(printf '%s' "$AV" | tail -1))}"
+fi
+
 if [ "$HARD_FAIL" = "1" ]; then
 
   echo "PREFLIGHT: HARD FAILURES above — fix before relying on this machine."
