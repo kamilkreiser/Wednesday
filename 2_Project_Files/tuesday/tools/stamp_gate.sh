@@ -6,7 +6,8 @@
 #   stamp_gate.sh <kit.md> --repo <scratch clone> --base <BASE sha40> [--tree <checkout at BASE>] [--drafting-base <sha>]
 #                 [--project <project dir>] [--panes-file <file>] [--owned <file>] [--client-project <Client/Project>]
 #                 [--gh <owner/repo>] [--key <lane key>]... [--file <pickup or note>]... [--report <drafter report>]
-#                 [--census-patterns <file>]   (kit_census --patterns, for a kit without a CENSUS-PATTERNS block)
+#                 [--census-patterns <file>] [--frozen-rules <file>]   (kit_census --patterns / frozen_conflicts --rules,
+#                 for a kit without a CENSUS-PATTERNS / FROZEN-RULES block)
 #   stamp_gate.sh --post <kit.md>          (after stamp_brief.py: item 8)
 #   GH_CONFIG_DIR in the environment is used for GET calls only (stamp_paths_check, refs_zero); unset -> those legs NOT-RUN.
 #
@@ -30,7 +31,7 @@
 # Bash 3.2. Arms: tests/stamp_gate_arms.sh.
 TOOLS="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY="python3 -I"
-usage() { sed -n '3,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '3,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 if [ "$1" = "--post" ]; then
@@ -42,13 +43,13 @@ if [ "$1" = "--post" ]; then
 fi
 
 KIT="$1"; shift
-REPO=""; BASE=""; TREE=""; DRAFT=""; PROJ=""; PANES=""; OWNED=""; CP=""; GHR=""; REPORT=""; CPAT=""
+REPO=""; BASE=""; TREE=""; DRAFT=""; PROJ=""; PANES=""; OWNED=""; CP=""; GHR=""; REPORT=""; CPAT=""; FRUL=""
 KEYS=(); FILES=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) REPO="$2";; --base) BASE="$2";; --tree) TREE="$2";; --drafting-base) DRAFT="$2";;
     --project) PROJ="$2";; --panes-file) PANES="$2";; --owned) OWNED="$2";; --client-project) CP="$2";;
-    --gh) GHR="$2";; --report) REPORT="$2";; --census-patterns) CPAT="$2";; --key) KEYS+=("$2");; --file) FILES+=("$2");;
+    --gh) GHR="$2";; --report) REPORT="$2";; --census-patterns) CPAT="$2";; --frozen-rules) FRUL="$2";; --key) KEYS+=("$2");; --file) FILES+=("$2");;
     *) echo "stamp_gate: unknown argument $1" >&2; usage;;
   esac
   [ $# -ge 2 ] || usage
@@ -105,7 +106,8 @@ if [ ${#KEYS[@]} -gt 0 ] && [ ${#FILES[@]} -gt 0 ]; then
 else skip K9 lane_live "no --key/--file (lane id and keys; the pickup and today's note)"; fi
 if [ -n "$REPORT" ]; then run K12 never_run y $PY "$L" never_run "$KIT" --report "$REPORT"
 else skip K12 never_run "no --report (the drafter report)"; fi
-if [ -f "$TOOLS/frozen_conflicts.py" ]; then run K13 frozen_conflicts y $PY "$TOOLS/frozen_conflicts.py" "$KIT" --repo "$REPO" --base "$BASE"
+if [ -f "$TOOLS/frozen_conflicts.py" ]; then a=(--repo "$REPO" --base "$BASE"); [ -n "$FRUL" ] && a+=(--rules "$FRUL")
+  run K13 frozen_conflicts y $PY "$TOOLS/frozen_conflicts.py" "$KIT" "${a[@]}"
 else skip K13 frozen_conflicts "tools/frozen_conflicts.py is not built"; fi
 if [ -n "$PROJ" ]; then
   a=(--lanes-root "$PROJ/.tools" --status-dir "$PROJ/1_Project_Definition/Briefs" --project "$PROJ")

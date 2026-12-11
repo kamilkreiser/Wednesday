@@ -65,6 +65,9 @@ arm refs-zero-control-dead 3 "| K21 | M | gh api -X GET repos/x/y/git/matching-r
 arm refs-zero-fire 1 "FAIL: matching-refs heads/b3050a: 2" env PATH="$W/bin:$PATH" GH_CONFIG_DIR="$W/no-config" STUB_LANE=2 bash "$G" "$KST" --repo "$OX" --base "$OXB" --gh x/y
 # K19: stamp_paths_check's own GET refused (the stub refuses every call but matching-refs) -> the leg is NOT-RUN, not FAIL
 arm k19-get-failed-not-run 3 "NOT-RUN: stamp_paths_check's own GET failed" env PATH="$W/bin:$PATH" GH_CONFIG_DIR="$W/no-config" bash "$G" "$KST" --repo "$OX" --base "$OXB" --gh x/y
+# K13 through the gate: kit B2702A pre-stamp at its BASE with R2 as --frozen-rules -> the K13 row FAILs, the gate FAILs
+K27="$T/briefs/2026-12-06_B2702A_SEAT-X299_oxpd2-signin-on-app-open.md.pre-stamp"
+arm k13-frozen-propagates 1 "---- K13 frozen_conflicts: rc 1 -> FAIL" bash "$G" "$K27" --repo "$OX" --base 5ba45756fabadd0c7a90c87860b88cab49102cb2 --frozen-rules "$FX/frozen_b2702a_r2.txt"
 # K21 tools_sha: a tracked tool equal to HEAD -> PASS; an untracked one -> NOT-RUN; a changed tracked one -> FAIL
 arm tools-sha-tracked 0 "EQUAL 2_Project_Files/tuesday/tools/kit_census.py" python3 -I "$LEGS" tools_sha "$KST" --tool "$T/tools/kit_census.py"
 printf 'print(1)\n' > "$W/untracked_tool.py"
