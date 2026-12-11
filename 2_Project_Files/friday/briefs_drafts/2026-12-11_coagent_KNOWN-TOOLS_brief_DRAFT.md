@@ -28,7 +28,7 @@ You are a NEW seat, KNOWN-TOOLS, with no memory of earlier seats; you run on **O
   | File:line at `d3f9f3f` | Protected? | What it asserts today | After the change [DR] | Edit |
   |---|---|---|---|---|
   | `qa_strict_m2/qa_strict.rs:10-15` (`TAUGHT: [&str; 24]`), asserted `:21-30` | yes | the list is exactly 24 names, in order | fails | RULING R3: the two names inserted where `KNOWN_TOOLS` puts them, `24` → `26` in the type and the doc comment |
-  | `qa_strict_m2/qa_strict.rs:177` (`"mcp__plugin_coagent_link__wait"` in `untaught_names`) | yes | a name never taught | harmless once `TAUGHT` holds it: `:200` `v.retain(\|n\| !taught(n))` drops it | none |
+  | `qa_strict_m2/qa_strict.rs:177` (`"mcp__plugin_coagent_link__wait"` in `untaught_names`) | yes | a name never taught | harmless once `TAUGHT` holds it: `:197` `v.retain(\|n\| !taught(n))` drops it | none |
   | `qa_strict_m2/qa_strict.rs:292-293` (`design_only`) | yes | every list entry is in a host source or design-only | fails ("on the list but in no source") | RULING R3: the two names added to `design_only` |
   | `qa_strict_m2/qa_strict.rs:300-330`, `:332-350` | yes | every taught `other` is T2, batchable, `ExactInput`; a `command` field makes it `execute` | passes only under RULINGS R1 (a), R2 (a) and the `command` rule of A2 | none |
   | `t21_bypass_refusals.rs:153-174` (`untaught_tools_are_refused`), names at `:166-167`, comment `:164-165` | yes | both names refused in the both-agree view as untaught | fails | RULING R3: `:164-167` removed (the comment and the two names); `:163` (`"…__wait "`, trailing blank) stays |
