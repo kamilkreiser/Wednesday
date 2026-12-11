@@ -1,0 +1,53 @@
+BACKLOG.md:2321	- Note (KNOWN-TOOLS fix round, 2026-12-12; the coordinator's ruling on the independent check's F-1), on the entry "coagent-policy: Grep `glob` field (and Glob patterns) not checked against credential anywhere-patterns when exclusions are removed (round-3 gate m3, Minor; still open)", correcting the KNOWN-TOOLS C1 note above: at `75805f2` a `glob` the pattern splitter refuses (`/.env`, `./.env`, `a/../.env`, `a//.env`, `.env/`, `/x/.env`, `../.env`) got no target, so after the link closed it was allowed unasked, with `.env` excluded it was asked at T0, not denied, and the owner's ALLOW allowed it. Now such a glob's last part that is not empty, `.` or `..` is read as written, and these seven spellings get the answers `.env` gets (`t30` rows (i), measured); `{src,lib}/.env` is read the same way (measured once, not pinned by a test). Still open, each with the answer it had before (measured on these spellings): a `glob` whose last part holds a bracket set, a `{…}` list or a backslash (`[.]env`, `.e[n]v`, `{.env,x}`, `.env{,.local}`, `a\.env`), a `glob` that reaches one through a wider wildcard (`*`), and `Glob`'s own pattern.
+BACKLOG.md:2322	- Correction (KNOWN-TOOLS fix round, 2026-12-12; the independent check's F-3, by the coordinator's ruling), on the two KNOWN-TOOLS notes above on the entries "coagent-policy: this product's own MCP tools other than `share`/`send` have no known-tools entry" and "coagent-policy (POLICY-MODE, Q1 ruled (c)) …": the two peer reads are allowed in the mode views for a bound session with the link open unless another refusal applies (a sandbox flag, a relative working directory, an excluded name), as the note on the POLICY-OWNER-MODE entry already says for the owner's ALLOW.
+crates/coagent-policy/src/action.rs:724	/// A `glob` the pattern splitter refuses gives its last part that is not empty, `.` or `..`, as written (`/.env`,
+crates/coagent-policy/src/action.rs:725	/// `./.env`, `a/../.env`, `a//.env`, `.env/`, `{src,lib}/.env` give `.env`); a last part holding a backslash, a
+crates/coagent-policy/src/action.rs:726	/// bracket or a brace gives none (a limit recorded in BACKLOG).
+crates/coagent-policy/src/action.rs:729	    let last = match crate::glob::split_pattern(glob) {
+crates/coagent-policy/src/action.rs:730	        Ok(mut parts) => parts.pop()?,
+crates/coagent-policy/src/action.rs:731	        Err(_) => {
+crates/coagent-policy/src/action.rs:732	            let part = glob
+crates/coagent-policy/src/action.rs:733	                .rsplit('/')
+crates/coagent-policy/src/action.rs:734	                .find(|c| !c.is_empty() && *c != "." && *c != "..")?;
+crates/coagent-policy/src/action.rs:735	            if part.contains(['\\', '[', ']', '{', '}']) {
+crates/coagent-policy/src/action.rs:736	                return None;
+crates/coagent-policy/src/action.rs:737	            }
+crates/coagent-policy/src/action.rs:738	            part.to_string()
+crates/coagent-policy/src/action.rs:739	        }
+crates/coagent-policy/src/action.rs:740	    };
+crates/coagent-policy/src/action.rs:754	/// Root of a Glob search: the literal directory part of the pattern joined to `path`. A pattern with `..`
+crates/coagent-policy/src/action.rs:755	/// anywhere is uncertain (could climb out).
+crates/coagent-policy/src/known.rs:108	    /// session unless another refusal applies (a sandbox flag, a relative working directory, an excluded name).
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:208	            assert_eq!(a.strict, Some(Strict::OwnPeerRead), "T30-A: {name} {input}");
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:430	        // the strict mark, checked after the decisions above
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:431	        for input in [
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:432	            json!({"command": "echo x >> ~/.zshrc"}),
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:433	            json!({"command": "npm test"}),
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:434	        ] {
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:435	            let (_, a) = hook_act(&fx, &fx.ws, name, input.clone());
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:436	            assert_eq!(a.strict, Some(Strict::Shell), "T30-C: {name} {input}");
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:437	        }
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:786	const CREDENTIAL_GLOBS: [&str; 15] = [
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:793	    "/.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:794	    "./.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:795	    "a/../.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:796	    "a//.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:797	    ".env/",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:798	    "/x/.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:799	    "../.env",
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:837	                        if view.starts_with("owner") {
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:838	                            owner_refused_as(&d, RefusedClass::Credential)
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:839	                        } else {
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:840	                            refused_as(&d, RefusedClass::Credential)
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:841	                        }
+crates/coagent-policy/tests/t30_own_inbox_tools.rs:851	        for g in &CREDENTIAL_GLOBS[..13] {
+docs/POLICY.md:165	| `mcp__plugin_coagent_link__inbox_read` / `__wait` (our own peer reads, no string `command` field) | service, **strict: T3** with no mode, no reason line (`OwnPeerRead`, §3a); allowed in both mode views for a bound session unless another refusal applies (a sandbox flag, a relative working directory, an excluded name) | server + tool and the full input |
+docs/POLICY.md:267	session with the link open, unless another refusal applies (a sandbox flag, a relative working directory, an
+docs/POLICY.md:268	excluded name). Whether APPROVE may offer "allow for this session" for them is the owner's decision, built later
+docs/POLICY.md:269	(BACKLOG). With a string `command` field either name is a terminal command (§3). Any other name under our prefix
+docs/POLICY.md:270	is strict until it is built and given its own line.
+docs/POLICY.md:871	  the two calls are allowed for a bound session with the link open, unless another refusal applies (a sandbox flag,
+docs/POLICY.md:872	  a relative working directory, an excluded name) (`t30`, rows (b)); with no mode they ask every time on the red
+docs/POLICY.md:873	  card as before, without the line "a tool the gate has not been taught" (`t30`, rows (a)); after the link closed
+docs/POLICY.md:874	  with the session tainted they ask in every view (`t30`, rows (f)). Nothing outside this crate builds an
+docs/POLICY.md:875	  `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).

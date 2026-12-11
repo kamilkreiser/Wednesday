@@ -1,0 +1,118 @@
+== (D)1 scope of git diff X H
+paths: 5
+2	0	BACKLOG.md
+17	3	crates/coagent-policy/src/action.rs
+1	1	crates/coagent-policy/src/known.rs
+23	6	crates/coagent-policy/tests/t30_own_inbox_tools.rs
+10	8	docs/POLICY.md
+filter over X..H (outside Scope): []
+control filter over D..H0 (must be non-empty): 8 ['crates/coagent-policy/Cargo.toml', 'crates/coagent-policy/red-controls.sh', 'crates/coagent-policy/src/path/winrules.rs']
+== (D)2 hunks, -U0, every - line
+-- BACKLOG.md hunks 1 - 0 + 2
+    @@ -2320,0 +2321,2 @@
+-- crates/coagent-policy/src/action.rs hunks 4 - 3 + 17
+    @@ -722,2 +721,0 @@ fn lexical_only(raw: &str, cwd: &Path, env: &Env) -> NormPath {
+    @@ -725,0 +724,3 @@ fn lexical_only(raw: &str, cwd: &Path, env: &Env) -> NormPath {
+    @@ -728 +729,12 @@ fn glob_credential_name(glob: &str) -> Option<String> {
+    @@ -741,0 +754,2 @@ fn glob_credential_name(_glob: &str) -> Option<String> {
+   MINUS: -/// Root of a Glob search: the literal directory part of the pattern joined to `path`. A pattern with `..`
+   MINUS: -/// anywhere is uncertain (could climb out).
+   MINUS: -    let last = crate::glob::split_pattern(glob).ok()?.pop()?;
+-- crates/coagent-policy/src/known.rs hunks 1 - 1 + 1
+    @@ -108 +108 @@ pub enum Strict {
+   MINUS: -    /// session.
+-- crates/coagent-policy/tests/t30_own_inbox_tools.rs hunks 9 - 6 + 23
+    @@ -173 +172,0 @@ fn own_peer_reads_ask_every_time_with_no_view() {
+    @@ -208,0 +208 @@ fn own_peer_reads_ask_every_time_with_no_view() {
+    @@ -389 +388,0 @@ fn a_command_field_makes_either_call_a_terminal_command() {
+    @@ -406 +404,0 @@ fn a_command_field_makes_either_call_a_terminal_command() {
+    @@ -431,0 +430,8 @@ fn a_command_field_makes_either_call_a_terminal_command() {
+    @@ -780 +786 @@ fn send_is_decided_as_before() {
+    @@ -786,0 +793,7 @@ const CREDENTIAL_GLOBS: [&str; 8] = [
+    @@ -824 +837,5 @@ fn a_grep_glob_naming_a_credential_file_asks_on_the_red_card() {
+    @@ -834 +851 @@ fn a_grep_glob_naming_a_credential_file_asks_on_the_red_card() {
+   MINUS: -            assert_eq!(a.strict, Some(Strict::OwnPeerRead), "T30-A: {name} {input}");
+   MINUS: -        assert_eq!(a.strict, Some(Strict::Shell), "T30-C: {name}");
+   MINUS: -        assert_eq!(a.strict, Some(Strict::Shell), "T30-C: {name}");
+   MINUS: -const CREDENTIAL_GLOBS: [&str; 8] = [
+   MINUS: -                        code(&d).starts_with("refused:")
+   MINUS: -        for g in &CREDENTIAL_GLOBS[..6] {
+-- docs/POLICY.md hunks 3 - 8 + 10
+    @@ -165 +165 @@ resource memory.
+    @@ -267,3 +267,4 @@ line; the mark is not a refused class, so in both mode views (§2 steps 7c/7d) t
+    @@ -870,4 +871,5 @@ execute grant is arbitrary code), source files a build or test runs. Whether the
+   MINUS: -| `mcp__plugin_coagent_link__inbox_read` / `__wait` (our own peer reads, no string `command` field) | service, **strict: T3** with no mode, no reason line (`OwnPeerRead`, §3a); allowed in both mode views for a bound session | server + tool and the full input |
+   MINUS: -session with the link open. Whether APPROVE may offer "allow for this session" for them is the owner's decision,
+   MINUS: -built later (BACKLOG). With a string `command` field either name is a terminal command (§3). Any other name under
+   MINUS: -our prefix is strict until it is built and given its own line.
+   MINUS: -  the two calls are allowed for a bound session with the link open (`t30`, rows (b)); with no mode they ask every
+   MINUS: -  time on the red card as before, without the line "a tool the gate has not been taught" (`t30`, rows (a)); after
+   MINUS: -  the link closed with the session tainted they ask in every view (`t30`, rows (f)). Nothing outside this crate
+   MINUS: -  builds an `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).
+item4 removed doc lines: 2 each also added: True
+   action.rs hunk @@ -722,2 +721,0 @@ fn lexical_only(raw: &str, cwd: &Path, env: &Env) -> NormPath { -> next item below at H line 727 : #[cfg(not(feature = "red_grep_glob_unchecked"))]
+   action.rs hunk @@ -725,0 +724,3 @@ fn lexical_only(raw: &str, cwd: &Path, env: &Env) -> NormPath { -> next item below at H line 727 : #[cfg(not(feature = "red_grep_glob_unchecked"))]
+   action.rs hunk @@ -728 +729,12 @@ fn glob_credential_name(glob: &str) -> Option<String> { -> next item below at H line 749 : #[cfg(feature = "red_grep_glob_unchecked")]
+   action.rs hunk @@ -741,0 +754,2 @@ fn glob_credential_name(_glob: &str) -> Option<String> { -> next item below at H line 756 : fn glob_root(
+BACKLOG X 444529 H 446245 X prefix of H: True appended lines: 2
+control flipped byte in base part reported (prefix False): False
+== (D)3 the lane as it will land
+M..H 13 D..H0 13 equal lists: True
+control (one name dropped) reported unequal: True
+   blob H0=H crates/coagent-policy/Cargo.toml 2a96be76a8 2a96be76a8
+   blob H0=H crates/coagent-policy/red-controls.sh 74782daec3 74782daec3
+   blob H0=H crates/coagent-policy/src/path/winrules.rs 83a6cf3c63 83a6cf3c63
+   blob H0=H crates/coagent-policy/tests/t19_strict.rs 4f1ab9a7e0 4f1ab9a7e0
+   blob H0=H crates/coagent-policy/tests/t21_bypass_refusals.rs e3f81ba5a5 e3f81ba5a5
+   blob H0=H crates/coagent-policy/tests/t22_bypass_allows.rs 87b567935d 87b567935d
+   blob H0=H crates/coagent-policy/tests/t25_owner_allow.rs ea0592ba92 ea0592ba92
+   blob H0=H crates/coagent-policy/tests/t29_free_text.rs aa63d41c9c aa63d41c9c
+== (D)4 protected sha256 from <lb>:117-134
+rows extracted: 18
+   EQ   q01_gate_attacks.rs
+   EQ   r2_gate_attacks.rs
+   EQ   r3_gate_attacks.rs
+   EQ   r4_gate_attacks.rs
+   EQ   r5b_bound_probe.rs
+   EQ   r5b_r4_regressions.rs
+   EQ   r5b_shell_t3.rs
+   EQ   qa_strict.rs
+   EQ   qa_strict_m2/qa_strict.rs
+   EQ   qa_strict_m2/common/mod.rs
+   EQ   common/mod.rs
+   EQ   bypass_common/mod.rs
+   DIFF t21_bypass_refusals.rs
+   EQ   t12_docs.rs
+   EQ   t26_owner_property.rs
+   EQ   t17_addendum5.rs
+   EQ   owner_common/mod.rs
+   EQ   t27_owner_dark.rs
+control (one hash changed) reported: ['q01_gate_attacks.rs', 't21_bypass_refusals.rs']
+t21 D..H hunks: ['@@ -164,4 +163,0 @@ fn untaught_tools_are_refused() {']
+t21 removed == D lines 164-167: True ; added lines: 0
+   t21 -         // addendum 1 (Q1 ruled (c)): this product's own inbox tools are NOT taught in this build, so with the mode on
+   t21 -         // they are refused as untaught (design review F-1 stays open; BACKLOG)
+   t21 -         "mcp__plugin_coagent_link__inbox_read",
+   t21 -         "mcp__plugin_coagent_link__wait",
+== blob equalities
+  H0/H EQ   crates/coagent-policy/src/engine.rs
+  H0/H EQ   crates/coagent-policy/src/bypass.rs
+  H0/H EQ   crates/coagent-policy/src/owner_mode.rs
+  H0/H EQ   crates/coagent-policy/src/glob.rs
+  H0/H EQ   crates/coagent-policy/red-controls.sh
+  H0/H EQ   crates/coagent-policy/Cargo.toml
+  H0/H DIFF crates/coagent-policy/src/action.rs
+  M/H  EQ   Cargo.toml
+  M/H  EQ   Cargo.lock
+  M/H  EQ   crates/coagent-daemon
+  M/H  EQ   crates/coagent-hook
+  M/H  EQ   crates/coagent-mcp
+  M/H  EQ   crates/coagent-crypto
+  M/H  EQ   crates/coagent-proto
+  M/H  EQ   apps
+  M/H  EQ   scripts
+  M/H  DIFF crates/coagent-policy/src/action.rs
+== (D)5 unsafe / pub in added lines of X..H
+added lines 53 unsafe [] pub []
+pub in removed lines []
+control planted line found: unsafe 1 pub 1

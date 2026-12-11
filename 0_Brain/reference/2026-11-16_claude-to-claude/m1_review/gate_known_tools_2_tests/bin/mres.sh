@@ -1,0 +1,1 @@
+for m in "$@"; do f=/private/tmp/qkt2-88fd7ba/mut_$m.log; echo "=== $m"; grep -E 'Running tests/|test result:' $f | sed 's/ (\/private.*//'; grep -n -m1 -A2 'panicked at' $f | cut -c1-420; grep -E '^    [a-z_0-9]+$' $f | sort -u | head -12 | sed 's/^/   FAILED-SET /'; done

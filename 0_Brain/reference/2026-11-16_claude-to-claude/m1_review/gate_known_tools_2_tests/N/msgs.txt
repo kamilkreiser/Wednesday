@@ -1,0 +1,56 @@
+88fd7ba855d8a0b8364c385ab66a68178a434e87
+coagent-policy t30: the strict-mark asserts after the decisions (KNOWN-TOOLS fix round, F-5)
+
+The independent check's F-5: rows `red_own_peer_read_below_t3` and `red_own_peer_read_strict_on_command` went red
+first on a classify line (the strict mark), not on the decision their row text names. In t30 (a) the
+`OwnPeerRead` assert now follows the decisions of each input; in t30 (c) the two `Shell` asserts become one loop
+after the decisions. The kind asserts stay where they were; no assertion is removed or weakened.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+==END==
+5824e65e84a26dced79a22dc2e324e6d2dc5167d
+coagent-policy docs: the peer-read allow sentences name the other refusals (KNOWN-TOOLS fix round, F-3)
+
+The independent check's F-3: POLICY §3 row, §3a, §11 and the `OwnPeerRead` doc said the two peer reads are allowed
+in both mode views for a bound session with the link open, without the refusals that still apply. Each now adds
+"unless another refusal applies (a sandbox flag, a relative working directory, an excluded name)".
+BACKLOG: one correction appended on the two KNOWN-TOOLS notes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+==END==
+50b705b978258982f1379528f127a0f97d116b26
+coagent-policy: the Glob-root doc back above glob_root (KNOWN-TOOLS fix round, F-4)
+
+The independent check's F-4: the two doc lines of `glob_root` sat above `glob_credential_name`'s doc. Moved back,
+unchanged; comments only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+==END==
+bc60cf14056aa04094afe30a027b8740fbbe5ee4
+coagent-policy: a Grep glob the pattern splitter refuses still names its last part (KNOWN-TOOLS fix round, F-1, N-2)
+
+The independent check's F-1: a `glob` that `split_pattern` refuses (`/.env`, `./.env`, `a/../.env`, `a//.env`,
+`.env/`, `/x/.env`, `../.env`) got no target, so after the link closed it was allowed unasked, with `.env`
+excluded it was asked at T0, and the owner's ALLOW allowed it, while the C1 words said it was closed.
+`glob_credential_name` now reads such a glob's last part that is not empty, `.` or `..`, as written; a last part
+holding a backslash, a bracket or a brace gives none (recorded in BACKLOG). The coordinator's ruling: fixed in the
+code, raise-only, shown by a scratch probe over 19 globs (1 710 rows per tree, the input hash masked): no row
+looser, every still-open and control row equal.
+
+t30 (i): the seven spellings join CREDENTIAL_GLOBS (15), the excluded loop covers the thirteen `.env` spellings,
+and the mode branch checks the Credential refusal class (the check's Note N-2), not any refusal.
+BACKLOG: one note appended on the round-3 m3 entry.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+==END==
+8d4b3194f895f41025558b38c8c613a5346ca4af
+Merge commit 'fc59c31c648cbfaf0d3c1846ca25af8904edc860' into known-tools
+
+# Conflicts:
+#	BACKLOG.md
+
+==END==

@@ -1,0 +1,74 @@
+Y-F block lines: 12
+x1 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/x1/crates/coagent-policy/src/action.rs
+508a509
+>                     if name == format!("{OWN_TOOL_PREFIX}inbox_read") || name == format!("{OWN_TOOL_PREFIX}wait") { arm_strict = Some(Strict::OwnPeerRead); } /* QKT X-1 */
+
+stderr: 
+x7 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/x7/crates/coagent-policy/src/action.rs
+744c744
+<         .any(|p| crate::glob::component_match(p.glob, &last, true))
+---
+>         .any(|p| crate::glob::component_match(p.glob, &last, false)) /* QKT X-7 */
+
+stderr: 
+x8 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/x8/crates/coagent-policy/src/action.rs
+744c744
+<         .any(|p| crate::glob::component_match(p.glob, &last, true))
+---
+>         .any(|_p| true) /* QKT X-8 */
+
+stderr: 
+yf anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/yf/crates/coagent-policy/src/action.rs
+729,740c729
+<     let last = match crate::glob::split_pattern(glob) {
+<         Ok(mut parts) => parts.pop()?,
+<         Err(_) => {
+<             let part = glob
+<                 .rsplit('/')
+<                 .find(|c| !c.is_empty() && *c != "." && *c != "..")?;
+<             if part.contains(['\\', '[', ']', '{', '}']) {
+<                 return None;
+<             }
+<             part.to_string()
+<         }
+<     };
+---
+>     let last = crate::glob::split_pattern(glob).ok()?.pop()?; /* QKT Y-F */
+
+stderr: 
+yg anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/yg/crates/coagent-policy/src/action.rs
+735,737d734
+<             if part.contains(['\\', '[', ']', '{', '}']) {
+<                 return None;
+<             }
+
+stderr: 
+y1 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/y1/crates/coagent-policy/src/action.rs
+734c734
+<                 .find(|c| !c.is_empty() && *c != "." && *c != "..")?;
+---
+>                 .find(|c| !c.is_empty())?; /* QKT Y-D */
+
+stderr: 
+y2 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/y2/crates/coagent-policy/src/action.rs
+735c735
+<             if part.contains(['\\', '[', ']', '{', '}']) {
+---
+>             if glob.contains(['\\', '[', ']', '{', '}']) { /* QKT Y-W */
+
+stderr: 
+y3 anchor count in Q/h: 1
+diff -r --no-dereference /private/tmp/qkt2-88fd7ba/h/crates/coagent-policy/src/action.rs /private/tmp/qkt2-88fd7ba/y3/crates/coagent-policy/src/action.rs
+738c738
+<             part.to_string()
+---
+>             return Some(part.to_string()); /* QKT MY-3 */
+
+stderr: 
