@@ -91,12 +91,12 @@ Whole: `<project>/CLAUDE.md`. `awk` ranges at BASE (36709 B with CLAUDE.md): `SP
 Q1 unpredicted red: (a) STOP q; (b) go on. Q2 a cell unwritable as described: (a) STOP q; (b) drop it. Q3 an analyzer warning on SP16's casts: (a) STOP q naming it; (b) suppress.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; skipped; unit/floor; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 11:05 by Tuesday s546 (16-item checklist run). Main MOVED after drafting: PR 299 (lane F, X458) LANDED, main = e4f7ee50e4b795ec791e9f508ab205379f5f7a85 (files ci.yml, build/release_guard.py, build/tests/test_release_guard.py by compare GET): read 'F may land first' as LANDED (disjoint). The 6 BASE blobs re-read at e4f7ee50 (raw GET + git hash-object) EQUAL the REFUSE list. Rule and mutant lines printed at e4f7ee50 and match: SPV:122-125 and 183-186, SPR:40, OPR:60, MFU:58 and 62-63, BP:206 and 214, SC:51, PP:63, MMP:41, SH:125. LIVE lanes now: X459 (heavy; PanelAssets, PanelStyle, PanelSessions, ServerHost, Server README, RequestTiming, ShellFrameTests, two Server timeout/timing cells), X460 (Panel/Apps/UniversalPrint and its tests), X457 (Agents and Agents.Tests): their owned lists by program share 0 paths with this seat's 6 (20 lines, control PanelAssets.cs fired); every one is a STOP here under OWNED PATHS. X459 does not change PanelShell.cs, so T24 and mScript stand if it lands first. The drafter compiled and ran nothing: every check is NEVER RUN on a real output, so a failure traceable to this kit's own wording is STOPPED: NEEDS TUESDAY, not the seat's to amend.
+- (S2) BASE (main sha40; hosted Total T; guard counts; skipped; unit/floor; rules count): e4f7ee50e4b795ec791e9f508ab205379f5f7a85; T 6285; guards linux 48, windows 49; skipped linux 4, windows 21; unit 168 floor 168; rules 1217. Source: hosted3.out of X458 at 991c881b (run 48672774325, HOSTED PASS), whose tree 0eafb8107e52 EQUALS main e4f7ee50's tree (git/commits GET, both). So --total 6289 at this BASE (T+4).
+- (S3) PANES AND SLOT: Read by Tuesday s546 (tmux list-panes): %0 tuesday; %2239 Datasec/OXPd2-X459 (LIVE, heavy); %2242 Datasec/OXPd2-X460 (LIVE, light); %2245 Datasec/OXPd2-X457 (LIVE, light); %1519, %1520, %2240, %2241 harness sleepers (start command decodes to cd TUESDAY; while :; do sleep ...): allowed, none refuses. This lane is LIGHT; every dotnet job queues in heavy.py (2 slots), never a STOP.
+- (S4) Q-ANSWERS: Q1 (a) STOP q. Q2 (a) STOP q. Q3 (a) STOP q naming it. Drafter's report: Q1 (a) queue through heavy.py as written; Q2 (a) refuse at the view constructor; Q3 (a) accept the long T16 summary; Q4 (a) 15275 B accepted; Q5 (a) print the class line, one test name and each filtered total, 0 is a STOP. All Tuesday's calls.
+- (S5) MODEL-AND-LEVEL: claude-sonnet-5-5 (models_latest.json levels.sonnet), BRIEF_SEAT_LEVEL=sonnet -- model-routing.md C2 multi-file build, Sonnet first -- P1 -- gauge 7d 67% (usage_gate at 11:03:52).
+- (S6) TOOLS-SHA (`<src>` files): sha256 prefixes printed by Tuesday s546 (shasum -a 256 <src>/*.py): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421. Equal means the first 16 hex characters equal.
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start 11:05; push-by 12:35; READY-by 13:35; stop 14:05 (HANDOVER per THE WORK 7 if not READY).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
