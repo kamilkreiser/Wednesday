@@ -1,0 +1,40 @@
+3ad5c0d1 | awk 'NR==4095' <project>/BACKLOG.md -> "506. - [ ] Action route cells: the class summary still count..." (also 4167 = 515, 4175 = 516, same awk)
+bec86bfe | awk 'NR==11' AET in the drafter's BASE extract (tarball 16066f1a, sha256 ed09b08b...) -> "/// The cells of the OXPd 1.9 action agent endpoint (N01 to N24). ..."
+f339b4b4 | python3 -I cnt.py AE 'Parser(' -> 1; awk 'NR==32' AE -> "internal Func<byte[], XDocument?> Parser { get; init; } = Oxpd1AuthenticationAgentEndpoint.Parse;"
+82f556c4 | awk 'NR==32' AE -> the Parser seam line (as above)
+461e5cd4 | awk 'NR==115' AE -> "XElement? root = Parser(envelope)?.Root;"; cnt 'Parser(envelope)' -> 1
+f64e608d | awk 'NR==424,453,455,457' src/.../Oxpd1AuthenticationAgent.cs -> "internal static XDocument? Parse(byte[] body)", "catch (XmlException)", "return null;", "}" (body 424-457 read whole by Read of the tar print)
+7905bc6c | same read: the only catch is XmlException -> null; no throw statement in 424-457 (read)
+fd8fdeb9 | python3 -I cnt.py AE 'Parse(' -> 0 (so the fix-shape literal is absent at BASE; the reader's words quoted from BACKLOG.md:4099 by sed)
+decaaecb | awk 'NR==157' CTH -> "if (!sessions.TryGetValue(completion.DeviceKey, out Session? session) || session.ReserveId is null)"
+a4caad81 | awk 'NR==168' CTH -> "if (!string.Equals(completion.ActionOperationId, session.ReserveId, StringComparison.Ordinal))"
+edb0184c | alias line, no output claim; AET = tests/Datasec.Suite.Adapters.Oxpd1.Agents.Tests/Action/ActionEndpointTests.cs exists in BASE extract (ls)
+672fc27e | ls <BASE extract>/src/Datasec.Suite.Adapters.Oxpd1.Agents/Action/Oxpd1ActionEndpoint.cs -> exists; Root form = CallbackCredentialTests.cs:390-401 (awk 390 "private static string Root")
+5dc85f93 | the new text; the old "(N01 to N24)" printed by awk 'NR==11' AET (above); "(N01 to N26)" count at BASE 0 (python cnt)
+dbe15376 | folder name: ls <BASE extract>/src/Datasec.Suite.Adapters.Oxpd1.Agents -> exists
+85e3199f | alias line; CTT exists in BASE extract (ls); awk 'NR==14' CTT -> "... (CT01 to CT19): the card trigger handler ..."
+3f0f9fe0 | grep -c TapBUsages CTT -> 3; awk 'NR==559' CTT -> "internal static Oxpd1HidReportEvent Tap(string server, string serial = Serial, uint ordinal = 1, byte[]? usages = null) =>"; CT19 uses the same call (CTT:418, Read)
+ba7d6214 | grep -n CTT -> 555 "internal static Oxpd1ActionTrigger Hid() => ..."; CT06/CT18/CT19 write "Oxpd1ActionTrigger trigger = CardTriggerRig.Hid();" (Read)
+2244dca0 | the new text; old "(CT01 to CT19)" by awk 'NR==14' CTT (above)
+588fb966 | alias, value in Stamp S6; B3110A S6 names it /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a (Read of B3110A line 70)
+000ff5f3 | shasum -a 256 <drafter scratch>/b3115/owned_x492.txt -> 5928d548c987b89b6bfce9896e44d0d1699a068658faa9bbe33332c57e04f4ec (3 lines, printf | LC_ALL=C sort)
+51bfc505 | form copied from kit B3110A Step 1 ("restore --locked-mode"); not run by the drafter (no dotnet)
+0c4964e7 | Totals SA/SS: NOT measured by the drafter (no dotnet); the seat prints them at Step 1
+355da1a7 | seat-time check; by construction SPEC 1-3 name only tests/ paths; not runnable without the clone
+f02f359e | python3 -I mut_sim.py <drafter extract> -> each of the 9 anchors "anchor count 1" (mDirectParse :95, mDirectReader :95, mBypassSeam :115, mLateTakesNewCard :210, mExpiryKeepsReserve :210, mAnyId :168, mReserveCheckGone :216, mFirstCharOnly :113, mFirstAndLastOnly :113)
+EXTRA-main | gh api -X GET branches/main -> 16066f1a7907f116d255acfae6a6fecd4f98d05f at 02:27:56; again -> fc48e96ccb54ed68b75d74865a403fe4208135c8 at 02:32:31; GET pulls/319 -> closed, merged true, merge_commit_sha fc48e96c..., merged_at 2026-12-11T15:31:42Z
+EXTRA-compare | GET compare/16066f1a...fc48e96c -> total_commits 1, 12 files, all Universal Print (= pulls/319/files list)
+EXTRA-blobs | GET contents?ref=16066f1a and ?ref=fc48e96c .sha, cut -c1-10 -> AET 98ccd19486, CTT 1ae697817e, PPT 87ad828de4, AE 7fa4986254, CTH 505d677178, PBP 11590560bc (equal at both)
+EXTRA-refs | GET git/matching-refs/heads/b3115a -> length 0; heads/b3050a -> 1; GET pulls?state=open -> none (after 319 merged)
+EXTRA-partition | python3 -I partition.py owned_x492.txt owned_x490.txt(cat of <project>/.tools/b3105a-x487/gate/owned_x487.txt, sha256 eafc074a...) pr319_files.txt(12, sha256 294ad5d9...) -> path hits [], test-project hits []; planted Oxpd1RegisterOwnedReaderVerbTests.cs -> path hit + project hit; planted SomeNewCellTests.cs -> project hit; planted CloudIppClient.cs -> path hit
+EXTRA-N26 | python3 -I cnt.py AE: 'Parser(envelope)' 1, 'Parser(' 1, '{ get; init; } = Oxpd1AuthenticationAgentEndpoint.Parse;' 1, 'signature.IsDeviceClient(' 1, 'Parse(' 0, '.Load(' 0, 'LoadXml' 0, 'XmlReader' 0, 'XmlDocument' 0; index IsDeviceClient 4958 < Parser(envelope) 5375; mut_sim.py: N26 predicate True at BASE, False under mDirectParse, mDirectReader, mBypassSeam
+EXTRA-N26-ids | python3 -I tp.py --grep '\b(CT20|N26|CT19|N25)_' tests/ -> no CT20; N26 only in Server.Tests (PanelScanStartDeviceTests.cs:56, another project); controls CT19 (CTT:412), N25 (AET:654) hit
+EXTRA-sourcecells | tp.py --grep '"Oxpd1ActionEndpoint\.cs"|"Oxpd1CardTriggerHandler\.cs"|PhoneBadgePolicy\.cs' tests/ -> 0 relevant hits; control '"Oxpd1CallbackCredentials\.cs"' -> CallbackCredentialTests.cs:375
+EXTRA-parser-users | tp.py --grep 'parser:|Parser =' tests/ -> only AET:658 (N25) and ActionFakes.cs:122,130 (default = strict Parse)
+EXTRA-rows | python3 -c: both new rows len 32; differ from Id at index [16] and [31]
+EXTRA-decide | tp.py --grep 'Decide\(|IsPhoneBadgeId' -> tests: PPT only (83, 96, 107-111, 150); src: PBP:84, :106 only
+EXTRA-ct-model | python3 -I ct_model.py -> main: no red; mLateTakesNewCard CT20; mExpiryKeepsReserve CT20; mAnyId CT08, CT20; mReserveCheckGone none; mHeldPastExpiry CT19, CT20; mNoExpiry CT10, CT19, CT20 (a MODEL, not the C#; X486 measured mAnyId CT08,CT15 / mHeldPastExpiry CT19 / mNoExpiry CT10,CT19: X486 STATUS line 39 by awk)
+EXTRA-mutants-form | shasum -a 256 <project>/.tools/b3097a-x486/scratch/mutants.py -> 935b957e7cc54e9d84645d12cd8474eccbf69fa955de49950f14e7af2090213a; 37 lines; single PR field (read)
+EXTRA-props | tp.py Directory.Build.props -> TreatWarningsAsErrors true, ImplicitUsings enable (so MemoryStream needs no using in mDirectReader)
+EXTRA-x490 | tail of <briefs>/2026-12-12_B3111A_X490_STATUS.md at 02:31:58 -> "WORKING: 7 committed b68f029c, pushed 02:29:28 ...; hosted3 waiting 02:29:43"
+EXTRA-hosted | GET actions/runs?head_sha=fc48e96c -> push ci 48814560579 in_progress (T and R not yet readable at drafting)

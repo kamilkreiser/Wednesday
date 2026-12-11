@@ -1,0 +1,26 @@
+e0d55692 | awk 'NR==4055' <project>/BACKLOG.md (sha256 1d53f7d0...7ef7d04e, project root) -> '501. - [ ] Release guard: a ZIP member whose declared size understates its bytes, ...'
+730b2a7b | awk 'NR==367' build/release_guard.py in the tarball of main fc48e96c (gh api -X GET tarball, drafter scratch b3119/t) -> '                    member_data = archive.read(member)'; grep -i -c 'archive.read(member)' -> 1
+1e4e975c | as 730b2a7b; NR==371 -> '                self.zip_read += len(member_data)'
+8b14d9b7 | python3 -I scratch b3119/py/probe501.py <tarball root> (sha256 1de8571e...) -> 'deflated, size understated (reader B) | guard at main rc 0 ['GUARD: clean (1 files)'] | proposed check [False]' (payload b"A"*10 + b"\0"*10 + b"oxpd2lib", file_size 10, crc32 of first 10)
+0d33978c | as 8b14d9b7 -> rc 0 ['GUARD: clean (1 files)'] on reader B's ZIP at main fc48e96c, Python 3.14.10
+e402a6c2 | as 8b14d9b7 -> 'control: deflated, unpatched | guard at main rc 1 ['GUARD: G1 x.zip!m.bin']'
+76bdd42b | awk 'NR==55' build/tests/test_pipeline_controls.py (tarball fc48e96c) -> 'return hashlib.sha256(FLOOR_NUMBER.sub("FLOOR=N", text)...'; floor cell at :95-97 (grep -n 'def test_unit_test_floor' -> 95)
+a0f4e51a | as 76bdd42b; NR==59 -> 'return hashlib.sha256(FLOOR_NUMBER.sub("FLOOR=N", workflow)...'
+0b0d9bbf | python3 -I importing test_pipeline_controls from the tarball: planted_controls 168, floors [168] -> [170] with FLOOR=170; workflow_sha256 == REVIEWED_WORKFLOW True before and after; job_sha256(rules) == REVIEWED_RULES_JOB True before and after; 'FLOOR=' lines 1, at ci.yml:253 'FLOOR=168'
+27163761 | as 0b0d9bbf (the sentence's "so ... unchanged" is that program's output)
+783a5f95 | design text (SPEC 1); premise measured by probe501.py proposed(): local header parsed '<HH' from bytes 26:30, raw = data[start:start+compress_size]; true on stored/deflated/empty/data-descriptor shapes, false on rb, r1-r4
+de9a2fd5 | as 783a5f95 (design text)
+a8e4b8d5 | cat -n build/release_guard.py (tarball fc48e96c) -> 'def judge_zip(self, path, data, depth):' at :348, try/except at :366-370
+ec057657 | as 1e4e975c (:371)
+03ce92c5 | design text (SPEC 2 docstring words, new); anchor awk 'NR>=27&&NR<=30' -> ':28 ... a ZIP' / ':29 member too large to read, ...'
+f4750d5c | placeholder; S6's tool folder (Tuesday fills); ls /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a -> clone.py heavy.py hosted3.py words.py ...
+e431f0cc | hosted3.py fc48e96c (no --wait, 02:41) job rules run 48814560579 -> 'Ran 168 tests in' count 1, 'UNIT-TEST FLOOR: ran 168, floor 168' count 1; planted_controls(TESTS) 168 (0b0d9bbf); the seat's local run is its own measure
+8d819e48 | as e431f0cc
+b4f86d26 | PREDICTED (design): RG01 is one def with one guard run; its 7 shapes each read clean at main by probe501.py (rb, R1, R2, R3, R4, bzip2, lzma rows: rc 0); RG02's ok/dd/r0 shapes clean at main and proposed() true; nest.zip NOT probed (reader's guess)
+8804ea05 | PREDICTED from b4f86d26: 7 files, each clean at main alone; together UNMEASURED
+c6f0d934 | hosted3.py fc48e96c job rules -> 'RULES: clean (1315 files)' count 1 (run 48814560579); the lane adds no file
+b631c5b3 | as c6f0d934
+72a8a444 | grep -n -i -c 'member_stream_ends' build/release_guard.py (tarball fc48e96c) -> 0; grep -c 'archive.read(member)' -> 1; the 2 after the change is design (definition + call)
+a03dcaec | design text (Step 7 commit body); no instrument beyond words.py at the seat's Step 6
+025cb783 | as a03dcaec
+d18ff53f | design text (Q2 option b); probe501.py: a ZIP_BZIP2 member and a ZIP_LZMA member read 'GUARD: clean (1 files)' at main (rc 0), proposed() None (no branch)
