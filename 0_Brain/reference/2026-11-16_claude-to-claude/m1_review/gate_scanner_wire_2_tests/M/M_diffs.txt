@@ -1,0 +1,43 @@
+== x7
+diff -r /private/tmp/qsw2-a02ebe7/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw2-a02ebe7/x7/crates/coagent-daemon/src/gate.rs
+594,597c594,596
+<     let scanned = std::panic::catch_unwind(|| {
+<         texts
+<             .iter()
+<             .map(|t| {
+---
+>     let flags: Vec<bool> = texts
+>         .iter()
+>         .filter_map(|t| std::panic::catch_unwind(|| {
+623,625c622,624
+<             })
+<             .collect::<Vec<bool>>()
+<     });
+---
+>             }).ok())
+>         .collect();
+>     let scanned: Result<Vec<bool>, ()> = if flags.is_empty() { Err(()) } else { Ok(flags) };
+== x8
+diff -r /private/tmp/qsw2-a02ebe7/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw2-a02ebe7/x8/crates/coagent-daemon/src/gate.rs
+613c613,621
+<                     scan(t)
+---
+>                     scan(if t.len() > coagent_scanner::MAX_SCAN_BYTES {
+>                         t
+>                     } else {
+>                         let mut e = t.len().min(1000);
+>                         while !t.is_char_boundary(e) {
+>                             e -= 1;
+>                         }
+>                         &t[..e]
+>                     })
+== y1
+diff -r /private/tmp/qsw2-a02ebe7/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw2-a02ebe7/y1/crates/coagent-daemon/src/gate.rs
+613c613
+<                     scan(t)
+---
+>                     scan(if t.len() > coagent_scanner::MAX_SCAN_BYTES { t } else { let mut b = t.len().saturating_sub(1000); while !t.is_char_boundary(b) { b += 1; } &t[b..] })
+== y2
+diff -r /private/tmp/qsw2-a02ebe7/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw2-a02ebe7/y2/crates/coagent-daemon/src/gate.rs
+623a624
+>             .scan(false, |seen, f| if *seen { None } else { *seen = f; Some(f) })
