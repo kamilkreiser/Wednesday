@@ -1,0 +1,49 @@
+From Tuesday, Datasec / OXPd_2. **STATUS is the channel**; a question is a last line `STOPPED B3047A-X464: NEEDS TUESDAY <one question>`. **Seat X464 (kit B3047A): set the lab M577's own Inactivity Timeout from 180 to 300 seconds by its EWS page, read it back, sign out.** One device seat: no repo, no commit, no code written: the tool is X411's, copied byte-for-byte. **The drafter ran nothing against the printer with credentials: a failure traceable to this kit's wording is a STOP question.**
+
+## WHY
+- Who decided (RELAYED, card store): Kam ruled card `datasec-oxpd-printer-timeout-300-1211` option a on the live board 2026-12-11 13:43:29 view=tuesday, "Decision datasec-oxpd-printer-timeout-300-1211: a - Set the lab printer to 300 seconds" (its dash written as ASCII); store `ruled_ts=2026-12-11T13:43:54` (`bash /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/tools/decision_queue.sh show ...`, re-read by the drafter, `date` 13:50:58; the commission's `fleet/` path does not exist). Option a detail, verbatim: "Before Sunday's test a seat changes only this one setting on the lab M577 from 180 to 300 seconds, records the old value and can put it back". The kit shape is Tuesday's.
+- MEASURED: X411 (kit B2944A) set 60 -> 180 on 2026-12-09: one Save POST 200 "The operation was completed successfully.", AFTER read 180 at 20:53:27, diff exactly one difference, SignIn/Leave 302 (`<briefs>/2026-12-09_B2944A_X411_STATUS.md`). The records entry for that change is C-381. Nothing since has written DisplaySettings/Save (grep over 354 December STATUS files: X411 only).
+- MEASURED form: X411's tool, `--offline` on X411's AFTER page s05 with `--from 180 --to 300` (drafter, no network): 2 forms, the one DisplaySettings/Save form post/urlencoded/18 controls/disabled 0; BEFORE 180; vs r03 0 differences; PAIRS 15, BODY 367 B; planted copy FIRES (2 differences), control copy PASSES (`InactivityTimeout 180 -> 300`); last line `OFFLINE OK ...`, rc 0. `--to 301` is refused (`REFUSED: --to 301 is outside 10-300`, rc 1); 300 is the field's top ("(10-300) seconds").
+
+## RULES (CLOSED; else a STOP question)
+1. One sign-in, one POST to the Save action, one read-back, one sign-out. Never a second sign-in or a second Save POST, whatever happens. The tool guards both in `call()`.
+2. The tool is X411's `ews_set_x411.py`, UNCHANGED (sha256 = S6). Not edited, not wrapped, no new code. Its printed last line keeps the X411 label (`DONE B2944A-X411: ...`); that is the tool's line, not this seat's verdict.
+3. No other page is written, no other field, no OXPd call, no repo edit, no records write (the CLARIFICATIONS entry is R458's, Tuesday's).
+
+## PLACES
+`<project>` = `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2`; `<briefs>` = `<project>/1_Project_Definition/Briefs`; `<x411>` = `<project>/.tools/b2944a-x411` (READ-ONLY: Tuesday's undo instrument for 9 Dec); `<lane>` = `<project>/.tools/b3047a-x464`; STATUS `<briefs>/2026-12-11_B3047A_X464_STATUS.md`. Launch name `Datasec/OXPd2-X464`. Device: the tool's HOST `npi5a4e46.local`, which resolves to 192.168.8.157 (the recorded IP; drafter `dscacheutil -q host -a name npi5a4e46.local` -> `ip_address: 192.168.8.157`). Never `cd`. Never open a file under `4_Credentials` or `3_Access_Keys`: only `envsecret.py` reads `OXPD_M577_ADMIN_USER` / `OXPD_M577_ADMIN_PASSWORD` by name, in-process; never echoed, never written.
+
+**Why copy, not call in place:** running `<x411>/gate/ews_set_x411.py` writes `__pycache__` into X411's lane when it imports `envsecret` (X411's gate holds one from 9 Dec), and the reference page and credential module are resolved from the script's own folder. A byte-equal copy keeps `<x411>` untouched and gives X464 its own lane, hashes and logs.
+
+## REFUSE AT ONCE (Step 0, before `<lane>` exists)
+A Stamp slot unfilled or the kit's last line not stamped DONE by Tuesday; `<lane>` exists; an `x464` name in `<briefs>` other than this STATUS; a sha256 not S6's; `dscacheutil -q host -a name npi5a4e46.local` not printing `ip_address: 192.168.8.157`; past S7's hard stop; another seat on the EWS: any `<briefs>/2026-12-*_STATUS.md` OTHER THAN THIS SEAT'S OWN whose last line is not READY/DONE/STOPPED/BLOCKED/HANDOVER AND whose last `WORKING:` line matches `/usr/bin/grep -i -E 'DEVICE|EWS|npi5a4e46|printer'` (drafter's census 13:49:50: 354 files, 0 open; print each open file's last WORKING line), or a pane S3 does not allow.
+
+## THE WORK
+0. FIRST line of STATUS `PROGRESS B3047A-X464: PENDING` within 5 minutes; REFUSE AT ONCE; `cp -n` this kit into `<briefs>`, `cmp`. PRIOR-WORK CHECK: `/usr/bin/grep -l -i 'DisplaySettings/Save' <briefs>/*STATUS*.md` (drafter: 1 file, X411's); any file other than X411's is a STOP question. Each step appends `WORKING: Step <n> <what> <clock>` with `date` in that command. STATUS written by `os.replace`.
+1. **Tool.** Make `<lane>/gate`, `<lane>/logs` (mode 700). `cp -n` from `<x411>/gate/`: `ews_set_x411.py`, `envsecret.py`, `r03_x402.html` (the tool's REFERENCE, same name); and `<x411>/logs/live/s05__hp_device_DisplaySettings_Index.html` as `<lane>/gate/s05_x411_after.html`. sha256 each = S6, else STOP.
+   **Offline test (no network), one call:** `python3 -I <lane>/gate/ews_set_x411.py <lane>/logs/offline --from 180 --to 300 --offline <lane>/gate/s05_x411_after.html > <lane>/logs/offline.out 2>&1`. Its last line must be `OFFLINE OK: 15 pairs; planted copy FIRES (2 differences); control copy PASSES (1 difference)`, with `BEFORE InactivityTimeout 180` and `0 differences` vs r03. Anything else: STOP, no live run.
+2. **Live run, ONE call:** `python3 -I <lane>/gate/ews_set_x411.py <lane>/logs/live --from 180 --to 300 --execute > <lane>/logs/live.out 2>&1`. Inside (X411's tool, measured on 9 Dec): GET DisplaySettings (must ask a sign-in), one sign-in, GET DisplaySettings = BEFORE (saved; every field parsed; must read `InactivityTimeout 180`, else `STOPPED: BEFORE InactivityTimeout is <v>, not --from 180 (Q2 a): nothing sent`; every field but the token and the timeout must equal r03, else STOP, nothing sent), ONE POST, GET DisplaySettings = AFTER, diff of the whole form (token left out, `token changed: yes|no` printed), GET `/hp/device/SignIn/Leave` (every path after the sign-in ends with it). A refused or unconfirmed sign-in: `NOT DONE: sign-in refused`, no second attempt (five refusals lock the admin account).
+3. **Read back:** exactly one difference, `InactivityTimeout 180 -> 300`. Any other difference, or 180 unchanged: STOP with both values per field (the tool prints them); never POST again, never undo.
+4. STATUS: the run's lines (each request: clock, method, path, status, Location), the request count to the printer (X411's was 7), the out folder listing with sizes, sha256 of `live.out` and the BEFORE/AFTER pages, FOR RECORDS the BEFORE value and the UNDO line below, and `FOR R458: the CLARIFICATIONS entry for this change (ruling 13:43:29, 180 -> 300) is the next records kit's`. **LAST LINE:** `DONE B3047A-X464: BEFORE 180 AFTER 300 | requests <n> | signed out | UNDO --from 300 --to 180` | `STOPPED B3047A-X464: <why>` (a question: `STOPPED B3047A-X464: NEEDS TUESDAY <q>`) | `BLOCKED B3047A-X464: <reason>`. A BEFORE that is not 180 is always `STOPPED B3047A-X464: NEEDS TUESDAY BEFORE reads <v>, not 180: someone changed it; Kam must hear it` (nothing sent).
+
+**UNDO (Tuesday's to run, never the seat's):** `python3 -I <lane>/gate/ews_set_x411.py <lane>/logs/undo --from 300 --to 180 --execute`.
+
+## READ LIST
+`/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/.tools/b2944a-x411/gate/ews_set_x411.py` whole (430 lines; the guard `call()` 78-109, `parse` 155-170, `build` 177-211, `main` 331-419); `/Volumes/Datasec_DEV/!CODING/Datasec/OXPd_2/1_Project_Definition/Briefs/2026-12-09_B2944A_X411_STATUS.md` whole.
+
+## HOLDS
+No message to any human; never delete (quarantine); no history.md entry, even at wrap: STATUS only. The hard stop (S7) is 45 minutes after launch: no live run starts after it; a run already signed in always ends with SignIn/Leave.
+
+## Questions with defaults
+Q1 the POST answers an error page and AFTER still reads 180: (a) STOP, no second POST. Q2 BEFORE is not 180: (a) STOP, nothing sent, NEEDS TUESDAY (Kam must hear who changed it). Q3 the token rotates: (a) FOR RECORDS only. Q4 the first GET answers 200 without asking a sign-in: (a) STOP, nothing sent. Q5 BEFORE equals 300 already: (a) Q2 applies (STOP, nothing sent; never "already done").
+
+## Stamp
+- (S1) STAMP: ____
+- (S2) BEFORE-VALUE: ____
+- (S3) PANES: ____
+- (S4) Q-ANSWERS: ____
+- (S5) MODEL-AND-LEVEL: ____
+- (S6) TOOLS-SHA: ____
+- (S7) HARD-STOP: ____
+
+READ-WHOLE-BY-TUESDAY: ____
