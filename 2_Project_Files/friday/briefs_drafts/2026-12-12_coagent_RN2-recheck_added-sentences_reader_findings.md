@@ -1,0 +1,21 @@
+RN2 re-check pair: reader's findings on Friday's added sentences (2026-12-12; Read and /usr/bin/diff only; nothing changed)
+DIFFS: brief: :139 N2 gains "Y-L surviving;"; :167 (b) closing parenthetical gains ": X-9 is graded by (a), Y-L by (b2)."; :168 (b2) added. AFTER-BLIND: :53 Y-L [SR] sentence changed; :120 item 1 gains "This list is not exhaustive: the brief's section 5 (N1 to N8) governs."; :123 item 4 added. No other difference in either pair.
+OUTCOME TABLE for Y-L (section 4 "Results that are not grades" run first, then RULED 2 in order; (a) is X-9 only, (b) excludes a bound of ONE, so (b2) is the first item that applies, ahead of (c), (e), (f)):
+(i) red at :569 with the expected labels: (b2) sentence 1, killed, no finding. One sentence.
+(ii) red at :569 with other labels: (b2) sentence 1, killed, no finding. One sentence, but the label mismatch is graded nowhere ((a) gives X-9 a Note for this; (b2) does not). See F1.
+(iii) red at another line that checks the same property: (b2) sentence 2, killed, a Note. One sentence. Matches AFTER-BLIND :53 "A first red elsewhere: a Note".
+(iv) red only by crash, or at a line that is not such a check (e.g. a fresh-candidate assert): (b2) sentence 3, NO GO (N2). (M) :85 defines a red at a line that is not a check as "red by crash". One sentence.
+(v) green everywhere: (b2) sentence 3, NO GO (N2). One sentence.
+(vi) the edit does not apply or does not compile: section 4 result 3, then STOP Q2 (an AFTER-BLIND edit). Zero RULED 2 sentences, which is correct ("never graded as a survivor").
+(vii) a second, older test also red: section 4 result 6 first (run again alone). If it is red again alone, (b2) sentence 1 says killed, no finding, and the older test is graded nowhere. That leaves zero sentences for the second test ((a) has a clause for it; (b2) has none). See F2.
+(viii) the run is void: section 4 result 1, then STOP Q2 if it is void again. Zero RULED 2 sentences, which is correct.
+CONSISTENCY: (b2) names Y-L alone, so it captures no other mutant (a matching blind-list mutant is Y-L by :88). (b)'s closing words, (c) "any other mutant" and (h) all read consistently with it: (b2) excludes only (d), (e) and (f), so (h) still applies. N2 at :139 says what (b2) says and nothing more. AFTER-BLIND item 4 says what (b2) says and nothing more. AFTER-BLIND :53 is narrower, see F3.
+REASON SENTENCE: NOT ESTABLISHED as a reading. What supports it: the test's name "records_both_at_the_three_deciders" [COUNTED, AFTER-BLIND :23]; T's message "both devices' keys refused at the starter's intake, the deputy's intake and propose" [READ, :7]; the six "removed second" labels, which are the lane's CLAIM [:51]. The "device removed first" labels are [REASONED, :53]. Neither writer read the body of rn_h [:134, :136]. The grade does not depend on this sentence.
+FAULTS:
+F1 Minor (brief :168, after "killed, a Note against the expectation."): add "A list that differs from the AFTER-BLIND's expectation while the red is at that line: killed, and a Note against the expectation."
+F2 Minor (brief :168, same place): add "A second failing test: that test run again alone (light); green alone: a Note; red alone: killed still, and a Note naming the other test."
+F3 Minor (AFTER-BLIND :53): "Y-L killed is no finding" contradicts the same line's "a first red elsewhere: a Note". Replace with "Y-L killed at the line expected is no finding (elsewhere on a check of the same property: a Note)".
+F4 Minor (brief :168 and AFTER-BLIND :123, the reason): replace "the test the round added names both removed devices at each decider" with "the test the round added says, by its name and T's message, that both removed devices' keys are refused at each decider (its labels for the device removed first are reasoned, not read)".
+F5 Note (AFTER-BLIND :120, older wording): "(not a count cap on the same loop)" still reads as covering Y-L. The added sentence defuses it; for a cleaner text, replace with "(not a count cap of two or more on the same loop)".
+F6 Note (older wording, not caused by the additions): "the FIRST that applies" sits awkwardly with (h) "whatever the mutant did". (b2) leaves (h) open, which is right.
+SAFE TO ISSUE AS IT STANDS: yes
