@@ -5,3 +5,10 @@
 - R3 (drafter item 3, kit B3079A interaction): this lane's cells use `arrivalWait` 0 except OW06/OW07. A non-zero `arrivalWait` is the wiring lane's choice, and the wiring lane's kit must require `contexts.TryGet` to run OUTSIDE kit A's session lock. Carried to the wiring-lane drafter; not a change to this kit or to X479.
 - R4 (drafter item 4): X480 LANDED (PR 312, main 4d170877da41d66be265dd9cec59d6dc1908be72). S2 re-measures the `Oxpd1Client.cs` blob and every WHY pointer into it at 4d170877.
 - Q3-Q8: the drafter's defaults (a), unchanged.
+
+## ROUND-2 (Tuesday s562, after checker B3093 `CHECK B3093: CORRECTIONS 10`): the six CONFLICT lines, ruled
+- C1, C2: R1 and R2 win. kit:61's "Default (a) NOT applied ... S4 answers it" becomes "RULED (a) by Tuesday (R1)" / "(R2)".
+- C5: R2 wins: "the first `--execute` on ANY printer only with the product owner's word" (stricter than "lab printer").
+- C3, C4: the kit owns no README and X480's `Adapters.Oxpd1/README.md` stays fenced, so OWNED does NOT change. The Limits live in the doc comment at the top of the new verb file and of the new hash-store file (both OWNED, added), and in the seat's STATUS and the PR body: (i) the callback password is kept in the printer's non-volatile memory, and anyone with admin on the printer is trusted by design; (ii) shared records of the same vendor/product pair cannot be read at BASE, so a registration replaces one unseen. The README line is carried to the wiring lane, which will own the integration README. Why: adding a fenced README to OWNED would breach the X480-landed fence for one sentence; the code comment is where a reader of this code meets it.
+- C6: advisory, no change: checker B3093 read X479's branch e00d1891 and `contexts.TryGet` is called at `Oxpd1CardTriggerHandler.cs:282`, outside its `lock (sync)` blocks at :271 and :290. R3 stands for the wiring lane.
+- Corrections 1-8 (re-base) in the receipt are ADOPTED as the receipt words them.
