@@ -12,3 +12,10 @@ The kits say "his 2026-12-09 word holds the seam off every route until after Fri
 ## Not ruled here (owed)
 - The accessory context id has no source on main (drafter B3079 item 4): no reader starts on a device without an owned-accessory registration lane. A drafter is commissioned for it (B3084).
 - Kit B vs the B3080 phone-app kits on `ServerHost.cs`: checked at the stamp once B3080 reports.
+
+## ROUND-2 RULINGS after checker B3083 (receipts `2026-12-11_B3079A_...CHECK-RECEIPT.md` FAIL K11 K13, `2026-12-11_B3079B_...CHECK-RECEIPT.md` FAIL K6a K13). Tuesday s559, read from the receipts' summaries; the stamp quotes each receipt fix's text from the receipt itself.
+- **A K11 = YES, the receipt's P1:** clear the reserve id after a completion, so the NEXT decoded card gets its own reserve (this is what A Q2 (a) "one reserve per decoded card" means); add cell CT17 (26 -> 27 cases, the receipt's count). The receipt's P2 (revoking any other accessory on the device drops the card session) is NOT fixed in this lane: it is named in Limits and goes to the post-Christmas security review list.
+- **A K13 = the receipt's stamp fixes C2 and C3 as written:** AR:22 gets the narrowed exception (one builder, one field) and the cells that prove no other payload carries a password and the password never reaches a log or a STATUS line. This is what A Q7 above already required.
+- **B K6a = YES:** `tests/Datasec.Suite.Server.Tests/AgentRouteCellTests.cs` joins B's OWNED list for the ONE line the receipt's C2 names (cell A03's route list); no other live lane owns it (receipt: no shared paths with X477, X478, X480, X482). Any other edit to that file is a STOP.
+- **B K13 = the receipt's C3 as written:** the off state proves the body is never read (new cell plus mutant mReadWhenOff), as B Q2 above required ("no side effect").
+- Time correction: the 12-09 card line above says 16:21. That is the time of his panel message as kam_rulings_today.sh printed it; the decision store records the ruling at 16:24:41 (receipt). Both are true; the words are unchanged.
