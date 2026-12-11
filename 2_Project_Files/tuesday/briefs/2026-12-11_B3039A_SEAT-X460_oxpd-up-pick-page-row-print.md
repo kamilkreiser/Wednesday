@@ -96,12 +96,12 @@ Whole: `<project>/CLAUDE.md` (12166 B). `awk` ranges at BASE: `UL` 1-37, `HJ` 1-
 Q1 the attributes `id` and `form` join only the UP copy of the page scanner (the other seven copies unchanged): (a) yes, as Rule 3; (b) STOP q. Q2 unpredicted red: (a) STOP q; (b) go on. Q3 an analyzer warning: (a) STOP q naming it; (b) suppress. Known local classes 247 and 204 do not arise (no Server or Adapters run); every hosted red is a STOP.
 
 ## Stamp
-- (S1) STAMP: ____
-- (S2) BASE (main sha40; hosted Total T; guard counts; skipped; unit/floor; rules count): ____
-- (S3) PANES AND SLOT: ____
-- (S4) Q-ANSWERS: ____
-- (S5) MODEL-AND-LEVEL: ____
-- (S6) TOOLS-SHA (`<src>` files): ____
-- (S7) HARD-STOP (start, push-by, READY-by, stop): ____
+- (S1) STAMP: 10:59 by Tuesday s546 (16-item checklist run). Main MOVED after drafting: PR 299 (lane F, X458) LANDED, main = e4f7ee50e4b795ec791e9f508ab205379f5f7a85 (one parent bb19c12c; its 3 files .github/workflows/ci.yml, build/release_guard.py, build/tests/test_release_guard.py by compare GET). So read 'F (X458, LIVE)' in PARTITION as LANDED (disjoint, nothing to do). The 6 BASE blobs re-read at e4f7ee50 by contents GET and EQUAL the REFUSE list; WHY lines UL:26-37, PA:11-40, URT:155-170, HJ:55-70/88-125/145-156, UPS:6-25, UniversalPrintStrings.cs:188-191, UPT:95-107/128-160, URM:14-19/59-62/66-75/86-89, UPP:15-21 printed at e4f7ee50 and match every WHY and RULES line number. X459 (LIVE) owned list read by program from its gate/owned_x459.txt: 0 paths shared with this seat's 6 (control PanelAssets.cs 1). Three X459 paths the PARTITION text omits (src/Datasec.Suite.Server/RequestTiming.cs, tests/Datasec.Suite.Server.Tests/{PanelScreenTimeoutCellTests,RequestTimingCellTests}.cs) are STOPs under the OWNED PATHS rule (exactly 6, any other STOP). X459's script adds document.onclick only: no 'input', no getElementsByTagName('button'), no 'disabled = true' (kit B3037A S1-S11), so U43's premise holds if X459 lands first. 'No class' in RULES means no NEW class: T4 keeps BASE's btn. The drafter compiled nothing and ran no C#: every check is NEVER RUN on a real output, so a failure traceable to this kit's own wording is STOPPED: NEEDS TUESDAY, not the seat's to amend.
+- (S2) BASE (main sha40; hosted Total T; guard counts; skipped; unit/floor; rules count): e4f7ee50e4b795ec791e9f508ab205379f5f7a85; T 6285; guards linux 48, windows 49; skipped linux 4, windows 21; unit 168 floor 168; rules 1217. Source: hosted3.out of X458 at 991c881b (run 48672774325, HOSTED PASS), whose tree 0eafb8107e52 EQUALS main e4f7ee50's tree (git/commits GET, both). So --total 6286 at this BASE (T+1).
+- (S3) PANES AND SLOT: Read by Tuesday s546 (tmux list-panes): %0 tuesday; %2239 Datasec/OXPd2-X459 (LIVE, heavy slot, disjoint); %1519, %1520, %2240, %2241 harness sleepers (start command decodes to cd TUESDAY; while :; do sleep ...): allowed, none refuses. This lane is LIGHT: no heavy slot; dotnet jobs queue in heavy.py.
+- (S4) Q-ANSWERS: Q1 (a) id and form join the UP copy of PageScan.cs only (Tuesday's call: no cell compares the copies; the PRM sentence goes FOR RECORDS). Q2 (a) STOP q. Q3 (a) STOP q. Drafter's report Q2 (the printer browser's form attribute, UNMEASURED): land; Sunday's device test checks Print selected by name. Report Q3: UP1 may land before UP2. Report Q4: 20135 B accepted.
+- (S5) MODEL-AND-LEVEL: claude-sonnet-5-5 (models_latest.json levels.sonnet), BRIEF_SEAT_LEVEL=sonnet -- model-routing.md C2 multi-file build, Sonnet first -- P1 -- gauge 7d 66% (statusline).
+- (S6) TOOLS-SHA (`<src>` files): sha256 prefixes printed by Tuesday s546 (shasum -a 256 <src>/*.py): clone.py 6dc8394528ea9f94, heavy.py df9add82469efad0, hosted3.py 969fe376db2f8823, words.py 1863886bb7e2a421. Equal means the first 16 hex characters equal.
+- (S7) HARD-STOP (start, push-by, READY-by, stop): start 10:59; push-by 12:29; READY-by 13:29; stop 13:59 (HANDOVER per THE WORK 7 if not READY).
 
-READ-WHOLE-BY-TUESDAY: ____
+READ-WHOLE-BY-TUESDAY: DONE
