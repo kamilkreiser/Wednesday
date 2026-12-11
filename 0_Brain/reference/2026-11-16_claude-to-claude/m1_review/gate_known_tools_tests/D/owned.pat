@@ -1,0 +1,9 @@
+^BACKLOG\.md$
+^docs/POLICY\.md$
+^crates/coagent-policy/src/known\.rs$
+^crates/coagent-policy/src/action\.rs$
+^crates/coagent-policy/src/path/winrules\.rs$
+^crates/coagent-policy/Cargo\.toml$
+^crates/coagent-policy/red-controls\.sh$
+^crates/coagent-policy/tests/t30_own_inbox_tools\.rs$
+^crates/coagent-policy/tests/t(19_strict|21_bypass_refusals|22_bypass_allows|25_owner_allow|29_free_text)\.rs$

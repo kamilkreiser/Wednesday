@@ -1,0 +1,1391 @@
+diff --git a/BACKLOG.md b/BACKLOG.md
+index f2cc960..727b0f8 100644
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+@@ -2277,3 +2277,35 @@
+   - Symptom: Replace moves the add-on folder aside when the program reports no live session and no waiting invitation, or when no program runs; a Claude window CoAgent opened (lane LAUNCH) with no session is not seen by that status, and a move while it is open leaves it without its add-on folder until it is restarted
+   - Why deferred: no status names Claude windows that hold the add-on folder; the lane passes what exists (the module doc names the bound)
+   - Discovered: 2026-12-08 during WIZARD part 2
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy: this product's own MCP tools other than `share`/`send` have no known-tools entry": resolved for `inbox_read` and `wait` (the two tools other than `send` that `crates/coagent-mcp` `tools()` defines) by the coordinator's ruling: they still have no entry (`KNOWN_TOOLS` stays 24 entries); `classify` marks the two exact names, with no string `command` field, with their own strict mark `Strict::OwnPeerRead`. Measured (`tests/t30_own_inbox_tools.rs`): with no mode each call asks every time on the red card (T3, not batchable, 5-second read delay, no session option, no reason line) in every state `common::every_mode` gives (rows (a)); in both mode views it is allowed for a bound session with the link open (rows (b)). The `share` entry, a name `tools()` does not define, is left as it is by the coordinator's ruling and recorded in its own entry below.
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy: `KNOWN_TOOLS` entries owed for this product's own `inbox_read` and `wait` (phase 1 preview)": no entries were added, by the coordinator's ruling; the two tools are decided by their own strict mark instead (see the note on the entry "this product's own MCP tools other than `share`/`send` …"). In the preview every inbox read and every wait still asks on the red card; what changed there is that the card no longer carries the line "a tool the gate has not been taught" (`t30` rows (a)). Whether that card may offer "allow for this session" is recorded below as the owner's decision.
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-MODE, Q1 ruled (c)): this product's own `inbox_read` and `wait` stay untaught, so the both-agree mode refuses them — design review F-1 stays OPEN": closed in the policy crate by the coordinator's ruling. With the both-agree view live (`live()` and `live_shell()`), the session bound and the link open, both names are `Allow(Bypass)` at every surface (`t30` rows (b), `t22::own_inbox_tools_are_allowed_in_the_mode`); not bound, the answer equals the mode-absent one; after the link closed with the session tainted they ask (`t30` rows (f)). The pins named in this entry were changed as the coordinator ruled: `t21_bypass_refusals.rs` lost its two names and their comment, `t19_strict.rs` one line, `t25_owner_allow.rs` two names, and `t22`'s test was renamed; `qa_strict_m2/qa_strict.rs` is unchanged (it passes: `wait` is still strict there). The view stays switched off in the product.
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-OWNER-MODE): this product's own `inbox_read` and `wait` are refused in the owner's ALLOW as untaught (F-1 holds for the owner origin) until lane L3": closed in the policy crate by the coordinator's ruling. In the owner's ALLOW, in both terminal positions, the session bound and the link open, both names are `Allow(OwnerChoseAllow)` at every surface; a relative hook working directory or a sandbox flag that is not JSON `false` is refused as for another tool (`t30` rows (b)). Nothing outside this crate builds an `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "Rehearsal record F1: the product's own `wait` tool is asked about as a tool the gate has not been taught": with no mode the question still comes every time on the red card (T3); after this lane the policy no longer gives it the line "a tool the gate has not been taught", so the daemon's prompt line loses its `; why: …` clause (`t30` rows (a): `reasons` empty; not run through the daemon or a host in this lane).
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-OWNER-MODE, FR-A8): M-1b, n-B and n-C are limits of the owner's ALLOW too, and M-1b has lost its second reason": the M-1b part of this entry is closed for the owner's ALLOW: the owner origin refuses an action whose hook working directory was not absolute (`src/owner_mode.rs:92` `cwd_not_absolute`, read in `src/engine.rs` `refused_class`; `t25::relative_cwd_is_refused_in_allow`; docs/POLICY.md §11). n-B and n-C stay open (the owner's items), and so does the both-agree half of M-1b (its own entry).
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-OWNER-MODE, FR-A3 measurement): what the refused list does NOT see in a terminal command …": the `& claude.exe -p hi` part is closed for the owner's ALLOW: one trailing `.exe`, `.cmd`, `.bat` or `.ps1` is removed before the agent-program word list is read (`src/engine.rs` `owner_program_word`, POLICY-NOTES item 2; docs/POLICY.md §11). The rest of the entry stays open.
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-AT ruling R-2): free text is checked against the exclusions only up to the scan's own piece bound …": closed at `82617ae` by POLICY-B's scan B, measured: with `**/.env*` excluded, a `WebSearch` query of 159, 160 and 170 distinct words then `.env`, and an `Agent` prompt of 157 and 158 words then `.env`, are each denied as excluded with no view, in the owner's ALLOW in both terminal positions and in the both-agree view (four columns, Console); `t28::free_text_after_at_never_pushes_a_name_out` already asserts the check reaches 200 words for both tools.
++- [ ] coagent-policy (KNOWN-TOOLS): text outside the policy crate still says this product's own `inbox_read` and `wait` are untaught, and one policy comment no longer lists every strict mark
++  - Where: docs/DAEMON.md:1225 ("`KNOWN_TOOLS` entries for our own `inbox_read`/`wait` …"); preview/REVIEW.md:58, :71; preview/replay/EXPECTED.md:18; preview/replay/run.sh:225; crates/coagent-policy/src/engine.rs:589-591 (the comment above `if let Some(s) = action.strict` lists the strict kinds without the new `Strict::OwnPeerRead`)
++  - Symptom: after KNOWN-TOOLS the two calls carry their own strict mark with no reason line; with no mode they still ask on the red T3 card, in both mode views they are allowed for a bound session. The lines above describe the earlier state (untaught, refused in the modes) or omit the new mark
++  - Why deferred: those paths were outside KNOWN-TOOLS's files (the daemon docs belong to lane DAEMON-MODE, the preview files to the preview's owner); `src/engine.rs` was kept byte-equal by the coordinator's ruling
++  - Discovered: 2026-12-11 during KNOWN-TOOLS
++- [ ] coagent-policy (KNOWN-TOOLS): whether APPROVE may offer "allow for this session" for a read of the other side's messages is the owner's decision; built meanwhile as "asks every time"
++  - Where: crates/coagent-policy/src/known.rs `Strict::OwnPeerRead`; src/action.rs `classify` (the `mcp__` arm); docs/POLICY.md §3a
++  - Symptom: with no mode, every `inbox_read` and `wait` asks on the red card with no session option and is never batched (`t30` rows (a)), by the coordinator's ruling, while the owner decides
++  - Why deferred: an owner's product decision; the owner's ruling recorded in the next entry answers it; a session option needs the policy's card, the daemon's handling of the answer and a place that shows it
++  - Discovered: 2026-12-11 during KNOWN-TOOLS (the coordinator's ruling R2)
++- [ ] coagent-policy (KNOWN-TOOLS; the owner's ruling, live board 2026-12-11): offer "allow for this session" for reads of the other side's messages — a later lane of its own
++  - Where: the policy's card for `mcp__plugin_coagent_link__inbox_read` and `mcp__plugin_coagent_link__wait` (crates/coagent-policy), the daemon's handling of the answer (crates/coagent-daemon), and the place that shows it
++  - Symptom: the owner answered (live board, 2026-12-11 14:37:31, the owner's words): "Decision general-c2c-approve-peer-read-session-option-1211: b — Offer allow for this session". The option's own text on the card: "One answer covers later reads of the other side's messages until the session ends; built later, with the place that shows it." Today every such read asks every time (KNOWN-TOOLS, the coordinator's ruling)
++  - Why deferred: no part of the product can show or record a session answer today; the owner's option says "built later, with the place that shows it". Owner: the later lane that builds the policy's card for these two tools, the daemon's handling of the answer and the place that shows it
++  - Discovered: 2026-12-11 (the owner's answer, recorded by KNOWN-TOOLS)
++- [ ] coagent-policy (KNOWN-TOOLS; the coordinator's ruling R6 (a)): `KNOWN_TOOLS` teaches `mcp__plugin_coagent_link__share`, a tool this product's MCP server does not define
++  - Where: crates/coagent-policy/src/known.rs:60; crates/coagent-mcp/src/main.rs `tools()` (defines `send`, `inbox_read`, `wait` only)
++  - Symptom: the entry is against the ruling "one entry per tool that exists in the tree" (the 2026-11-18 entry above); a call named `…__share` is decided as a share (T2, raised to T3 unless the scanner cleared it) although no product path calls it
++  - Why deferred: the coordinator's ruling R6 (a): left as it is and recorded (design 03 keeps `share` for later); removing it changes the protected `qa_strict_m2/qa_strict.rs` list and the tests that use `share`
++  - Discovered: 2026-12-11 during KNOWN-TOOLS (found while preparing KNOWN-TOOLS)
++- Correction (KNOWN-TOOLS, 2026-12-11; the second check of POLICY-C, its note N-2): in the entry "coagent-policy (POLICY-C; the owner's ruling (CLARIFICATIONS C-27); the second independent check of POLICY-B, F-1, F-4): a web fetch instruction that is a JSON list or object dense with brackets is checked, not refused as too large", "the slowest built non-string prompt found … 811 to 821 ms" is not the slowest: POLICY-C's check measured at the POLICY-C head two generated non-string web fetch prompts of characters that fold to three or more characters, `c4:1136` (13 711 checked units) and `c4:831` (15 049 checked units), deciding in 1 392.8 and 1 579.4 ms with the longer list and 499.5 and 565.4 ms with the default list (release; 0.4 and 0.4 ms at `4aa9104`). The same figures as the correction line above for the fold entry; nothing re-timed here.
++- Note (KNOWN-TOOLS, 2026-12-11), on the entry "coagent-policy (POLICY-AT fix round 1; the POLICY-AT check's notes n-2, n-5, n-6, n-7, n-9, n-10): six open points, none a looser answer": point (n-2) is already closed in docs/POLICY.md §11 at `82617ae` (read): the n-1 sub-bullet names the POLICY-NEXT check (its Note n-1) for the two `Monitor` examples, and the n-1, n-2 and backslash sub-bullets say "partly pinned by", naming each part's test (`t25::switch_screen_limits_are_measured`, `t25::measured_refused_classes_per_terminal_tool`, `t25::missed_agent_spellings_are_refused`); written by POLICY-WORDS (`821cae2`). Points (n-5), (n-6), (n-7), (n-9) and (n-10) stay open.
++- Note (KNOWN-TOOLS C1, 2026-12-11), on the entry "coagent-policy: Grep `glob` field (and Glob patterns) not checked against credential anywhere-patterns when exclusions are removed (round-3 gate m3, Minor; still open)": the `Grep` half is closed for a `glob` whose last part a credential name pattern matches (`.env*`, `.env`, `.ENV`, `**/.env*`, `src/.env`, `*.pem`, `id_rsa`): `classify` adds the search root joined with that last part as a read target, so the credential list gives T3 with that pattern's reason, never batched; with nothing excluded and the link closed it is asked, no longer `Allow(PostSessionRead)`; with that file name excluded it is denied as excluded; in the mode views it is refused while the link is open (`t30` rows (i); `src/engine.rs` unchanged). Still open: a `glob` whose last part spells a credential name another way (a bracket set `.e[n]v*`, a `{…}` list), a `glob` that reaches one through a wider wildcard (`*`), and `Glob`'s own pattern; each gets the answer it got before.
++- Note (KNOWN-TOOLS C2, 2026-12-11), on the entry "Windows: the policy crate's reserved-name list lacks `CLOCK$` (the sibling of WIN-FOLLOWUP W-1)": closed in the policy crate: `src/path/winrules.rs` `RESERVED` holds `CLOCK$`, so the two lists hold the same names. Unit test `path::winrules::tests::clock_is_reserved` (RAN on macOS, pure function): `C:\ws\CLOCK$`, `clock$`, `Clock$.txt`, a bare `CLOCK$` and `src\CLOCK$ .txt` are Critical (main: Plain); `CLOCK$.`, `CLOCK$.~1`, `CLOCK$.*` and `CLOCK$\a*` are Critical (main: Uncertain); `CLOCK`, `CLOCKS`, `xCLOCK$`, `CLOCK$x`, `a.CLOCK$` stay Plain. The engine's answer for such a path (T2 as unresolvable, now T3 as a critical spelling) is reached through `WindowsNormaliser`, built on Windows only: REASONED, not run (no Windows machine in this lane). Whether Windows reserves `CLOCK$` stays UNVERIFIED (Microsoft's naming page does not list it).
+diff --git a/crates/coagent-policy/Cargo.toml b/crates/coagent-policy/Cargo.toml
+index 1fa4c48..2a96be7 100644
+--- a/crates/coagent-policy/Cargo.toml
++++ b/crates/coagent-policy/Cargo.toml
+@@ -100,6 +100,14 @@ red_fetch_array_glued = []
+ red_fetch_list_refused = []
+ # POLICY-C: a non-string web fetch prompt's second reading counted in full again (its re-spellings counted twice)
+ red_fetch_brackets_refused = []
++# KNOWN-TOOLS: this product's own inbox_read and wait carry their own strict mark (the coordinator's ruling)
++red_own_peer_read_untaught = []
++red_own_peer_read_below_t3 = []
++red_own_peer_read_strict_on_command = []
++# KNOWN-TOOLS B5: the timing gate file gets a red row (a fixed delay inside classify)
++red_decide_slow = []
++# KNOWN-TOOLS C1: a Grep glob naming a credential file is read
++red_grep_glob_unchecked = []
+ 
+ # Addendum 7: the workspace's lints (root Cargo.toml `[workspace.lints.cargo]`) copied here, plus ONE style lint allowed.
+ # The round-5 gate's own file tests/r5b_shell_t3.rs line 240 reads `if r.next() % 4 == 0 {`, which clippy's
+diff --git a/crates/coagent-policy/red-controls.sh b/crates/coagent-policy/red-controls.sh
+index d291da6..74782da 100755
+--- a/crates/coagent-policy/red-controls.sh
++++ b/crates/coagent-policy/red-controls.sh
+@@ -95,6 +95,11 @@ CONTROLS=(
+   "red_fetch_array_glued          t29_free_text::web_fetch_prompt_is_checked     a web fetch prompt that is an array: its last name read glued to ] (POLICY-B fix round, m-3)"
+   "red_fetch_list_refused         t29_free_text::short_word_list_is_admitted     a long list of distinct short words weighs as much as any word: the list refused (POLICY-B fix round, the owner's ruling)"
+   "red_fetch_brackets_refused     t29_free_text::bracketed_prompt_is_admitted    a web fetch prompt that is a JSON list or object dense with brackets refused as too large (the owner's ruling)"
++  "red_own_peer_read_untaught     t30_own_inbox_tools::own_peer_reads_are_allowed_in_both_mode_views_for_a_bound_session the two peer reads not marked: untaught, refused in both mode views (KNOWN-TOOLS A1/A2; opposite t30 (e) stays green; neighbour red_bypass_allows_untaught)"
++  "red_own_peer_read_below_t3     t30_own_inbox_tools::own_peer_reads_ask_every_time_with_no_view the two peer reads let past the choke point: T2 with a session option, the coordinator's ruling broken (KNOWN-TOOLS; opposite t30 (c) stays green)"
++  "red_own_peer_read_strict_on_command t30_own_inbox_tools::a_command_field_makes_either_call_a_terminal_command the peer reads' mark set on a command field: a mode allows a terminal command (KNOWN-TOOLS W-6; opposite t30 (a) stays green)"
++  "red_decide_slow                q01_gate_attacks::z_timing                     a fixed delay inside classify: a decision over the timing bound (KNOWN-TOOLS B5, gate r6 n-r6-5)"
++  "red_grep_glob_unchecked        t30_own_inbox_tools::a_grep_glob_naming_a_credential_file_asks_on_the_red_card the Grep glob not read: a search of .env files allowed after the link closed (KNOWN-TOOLS C1)"
+ )
+ # A target written `file::name` runs only the tests of that file whose name contains `name` (cargo's filter).
+ # REMOVED with the PLAIN/OPAQUE split (addendum 5), because the code they broke no longer exists:
+@@ -113,8 +118,9 @@ for row in "${CONTROLS[@]}"; do
+   case "$target" in *::*) filter="${target#*::}"; target="${target%%::*}";; esac
+   out="$(cargo test -p coagent-policy --offline --features "$feature" --test "$target" -- $filter 2>&1)"
+   rc=$?
+-  first_panic="$(printf '%s\n' "$out" | grep -m1 -A1 'panicked at' | tail -1 | cut -c1-160)"
+-  if [ $rc -ne 0 ] && printf '%s\n' "$out" | grep -q 'test result: FAILED'; then
++  # B4 (KNOWN-TOOLS): read from a here-string, not a pipe from printf, so grep stopping early cannot break a pipe
++  first_panic="$(grep -m1 -A1 'panicked at' <<<"$out" | tail -1 | cut -c1-160)"
++  if [ $rc -ne 0 ] && grep -q 'test result: FAILED' <<<"$out"; then
+     echo "RED OK      $feature -> $target failed ($what): $first_panic"
+   else
+     echo "RED MISSING $feature -> $target did not fail (rc=$rc) ($what)"
+diff --git a/crates/coagent-policy/src/action.rs b/crates/coagent-policy/src/action.rs
+index 486471c..08d1569 100644
+--- a/crates/coagent-policy/src/action.rs
++++ b/crates/coagent-policy/src/action.rs
+@@ -297,6 +297,11 @@ fn other_or_command(
+ /// [`crate::known::KNOWN_TOOLS`]) is strict, whatever its input holds (POLICY-STRICT); one whose input carries a
+ /// command field ([`COMMAND_FIELDS`]) is `execute`, decided as a terminal command (addendum 7).
+ pub fn classify(input: &HookInput, host: HostOs, env: &Env, norm: &dyn PathNormaliser) -> Action {
++    // RED CONTROL ONLY (red_decide_slow): a fixed delay inside `classify`, so a decision timed by
++    // `q01_gate_attacks::z_timing` is over its 50 ms bound (25 ms: the smallest delay measured to fail it in three of
++    // three runs on the build machine; 20 ms failed two of three)
++    #[cfg(feature = "red_decide_slow")]
++    std::thread::sleep(std::time::Duration::from_millis(25));
+     let ti = &input.tool_input;
+     let cwd_path = Path::new(&input.cwd);
+     let cwd = norm.normalise(&input.cwd, Path::new("/"), env);
+@@ -356,13 +361,26 @@ pub fn classify(input: &HookInput, host: HostOs, env: &Env, norm: &dyn PathNorma
+         }
+         "Grep" => {
+             let root = str_field(ti, "path").unwrap_or(&input.cwd);
+-            (
+-                Kind::Search,
+-                vec![Target::Path {
+-                    role: PathRole::SearchRoot { recursive: true },
+-                    path: norm.normalise(root, cwd_path, env),
+-                }],
+-            )
++            let mut targets = vec![Target::Path {
++                role: PathRole::SearchRoot { recursive: true },
++                path: norm.normalise(root, cwd_path, env),
++            }];
++            // KNOWN-TOOLS C1: a `glob` whose last part a credential name pattern matches (`.env*`, `*.pem`, …) also
++            // reads the files that pattern protects, so the search root joined with that last part is a read
++            // target: the credential list raises it to T3 with that pattern's own reason. A read role (not
++            // `Mentioned`) keeps the hard-deny and repository-config-write rows, which are for writes, off a
++            // search. Joined below the root, the target is never outside it, whatever the glob spells.
++            if let Some(name) = str_field(ti, "glob").and_then(glob_credential_name) {
++                targets.push(Target::Path {
++                    role: PathRole::Read,
++                    path: norm.normalise(
++                        &Path::new(root).join(name).to_string_lossy(),
++                        cwd_path,
++                        env,
++                    ),
++                });
++            }
++            (Kind::Search, targets)
+         }
+         "Edit" | "Write" | "MultiEdit" => (
+             Kind::Edit,
+@@ -456,7 +474,8 @@ pub fn classify(input: &HookInput, host: HostOs, env: &Env, norm: &dyn PathNorma
+         }
+         // Every `mcp__` tool but this product's own `share` and `send` (above): the gate has no entry for any
+         // third-party tool, and none for an own-prefix name that is not one of this product's real tools, so each
+-        // is strict by the choke point below (POLICY-STRICT item 1).
++        // is strict by the choke point below (POLICY-STRICT item 1). This product's own `inbox_read` and `wait`
++        // have no entry either; without a `command` field they carry their own strict mark (KNOWN-TOOLS, below).
+         name if name.starts_with("mcp__") => {
+             #[cfg(feature = "red_mcp_t2")]
+             {
+@@ -479,12 +498,44 @@ pub fn classify(input: &HookInput, host: HostOs, env: &Env, norm: &dyn PathNorma
+                 // addendum 7 item 4: a command-carrying input is a terminal command; the server and the raw input
+                 // stay as targets (they can only raise)
+                 Some(c) => {
++                    // RED CONTROL ONLY (red_own_peer_read_strict_on_command): the peer reads' mark set whatever the
++                    // input, so a `command` field carries it in place of `Strict::Shell`
++                    #[cfg(feature = "red_own_peer_read_strict_on_command")]
++                    if name == format!("{OWN_TOOL_PREFIX}inbox_read")
++                        || name == format!("{OWN_TOOL_PREFIX}wait")
++                    {
++                        arm_strict = Some(Strict::OwnPeerRead);
++                    }
+                     let (kind, mut t) = unknown_shell(c, cwd_path, env, norm);
+                     t.push(target);
+                     t.push(raw_target);
+                     (kind, t)
+                 }
+-                None => (Kind::Service, vec![target, raw_target]),
++                None => {
++                    // KNOWN-TOOLS (the coordinator's ruling): this product's own peer reads, by exact name, keep the
++                    // kind and the targets above and carry their own strict mark: T3 with no mode (no session option,
++                    // never batched, never a grant), no reason line, allowed by a mode for a bound session
++                    if name == format!("{OWN_TOOL_PREFIX}inbox_read")
++                        || name == format!("{OWN_TOOL_PREFIX}wait")
++                    {
++                        #[cfg(not(any(
++                            feature = "red_own_peer_read_untaught",
++                            feature = "red_own_peer_read_below_t3"
++                        )))]
++                        {
++                            arm_strict = Some(Strict::OwnPeerRead);
++                        }
++                        // RED CONTROL ONLY (red_own_peer_read_below_t3): no mark, and past the choke point (as
++                        // red_mcp_t2), so the two names are T2 with a session option
++                        #[cfg(feature = "red_own_peer_read_below_t3")]
++                        {
++                            red_default_allow = true;
++                        }
++                        // RED CONTROL ONLY (red_own_peer_read_untaught): no mark, so the two names fall back to
++                        // `Strict::NotTaught` and the modes refuse them
++                    }
++                    (Kind::Service, vec![target, raw_target])
++                }
+             }
+         }
+         // Every other tool name. Addendum 7 item 4: one whose input carries a command field is decided as a terminal
+@@ -670,6 +721,24 @@ fn lexical_only(raw: &str, cwd: &Path, env: &Env) -> NormPath {
+ 
+ /// Root of a Glob search: the literal directory part of the pattern joined to `path`. A pattern with `..`
+ /// anywhere is uncertain (could climb out).
++/// KNOWN-TOOLS C1: the last part of a `Grep` `glob` when one of the credential name patterns (those that hold
++/// anywhere, `**/<name>`) matches it, compared as the engine compares names (case folded).
++#[cfg(not(feature = "red_grep_glob_unchecked"))]
++fn glob_credential_name(glob: &str) -> Option<String> {
++    let last = crate::glob::split_pattern(glob).ok()?.pop()?;
++    crate::patterns::CREDENTIALS
++        .iter()
++        .filter(|p| matches!(p.root, crate::patterns::Root::Anywhere))
++        .any(|p| crate::glob::component_match(p.glob, &last, true))
++        .then_some(last)
++}
++
++/// RED CONTROL ONLY (red_grep_glob_unchecked): the `glob` field is not read (main's answer).
++#[cfg(feature = "red_grep_glob_unchecked")]
++fn glob_credential_name(_glob: &str) -> Option<String> {
++    None
++}
++
+ fn glob_root(
+     root: &str,
+     pattern: &str,
+diff --git a/crates/coagent-policy/src/known.rs b/crates/coagent-policy/src/known.rs
+index 7641720..6a4f74e 100644
+--- a/crates/coagent-policy/src/known.rs
++++ b/crates/coagent-policy/src/known.rs
+@@ -91,7 +91,8 @@ pub enum Strict {
+     /// `ExitPlanMode`: a permission-mode change.
+     ModeChange,
+     /// A tool name with no entry in [`KNOWN_TOOLS`] and no named arm (the catch-all, and every `mcp__` tool but
+-    /// this product's own `share` and `send`).
++    /// this product's own `share` and `send`, and its own `inbox_read` and `wait`, which carry
++    /// [`Strict::OwnPeerRead`]).
+     NotTaught,
+     /// `ExitWorktree`: it can remove a worktree and its branch and discard uncommitted work.
+     WorktreeRemoval,
+@@ -100,6 +101,12 @@ pub enum Strict {
+     /// A subagent call that carries `name`: with agent teams on, it starts a teammate, a separate Claude Code
+     /// instance.
+     PossibleTeammate,
++    /// This product's own `inbox_read` or `wait` (`crates/coagent-mcp` `tools()`), by exact name, with no string
++    /// `command` field: it hands the agent the linked peer's text, which is untrusted. Not taught (no entry in
++    /// [`KNOWN_TOOLS`]). Strict with no mode (the coordinator's ruling: it asks every time on a red card while
++    /// the owner decides); no reason line and no refused class of its own, so a mode allows it for a bound
++    /// session.
++    OwnPeerRead,
+ }
+ 
+ impl Strict {
+@@ -112,6 +119,7 @@ impl Strict {
+             Strict::WorktreeRemoval => Some(Reason::WorktreeRemoval),
+             Strict::RemoteSubagent => Some(Reason::RemoteSubagent),
+             Strict::PossibleTeammate => Some(Reason::PossibleTeammate),
++            Strict::OwnPeerRead => None,
+         }
+     }
+ }
+diff --git a/crates/coagent-policy/src/path/winrules.rs b/crates/coagent-policy/src/path/winrules.rs
+index b27aec0..83a6cf3 100644
+--- a/crates/coagent-policy/src/path/winrules.rs
++++ b/crates/coagent-policy/src/path/winrules.rs
+@@ -20,6 +20,8 @@ const RESERVED: &[&str] = &[
+     "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", "COM0", "COM1", "COM2", "COM3", "COM4",
+     "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6",
+     "LPT7", "LPT8", "LPT9", "COM¹", "COM²", "COM³", "LPT¹", "LPT²", "LPT³",
++    // KNOWN-TOOLS C2: the daemon's data-folder list holds it too; whether Windows reserves it is UNVERIFIED
++    "CLOCK$",
+ ];
+ 
+ /// Classify a raw spelling. `~` and `~\` at the start are allowed (expanded by the caller for the session
+@@ -88,6 +90,40 @@ pub fn classify(raw: &str) -> WinSpelling {
+ #[cfg(test)]
+ mod tests {
+     use super::{classify, WinSpelling::*};
++    /// KNOWN-TOOLS C2: `CLOCK$` is a reserved device name like the others: Plain -> Critical, and Uncertain ->
++    /// Critical where the reserved-name test of a component comes before its trailing-dot, short-name and wildcard
++    /// tests, or an earlier component returns first. Opposites: names that only resemble it stay as they were.
++    #[test]
++    fn clock_is_reserved() {
++        for raw in [
++            r"C:\ws\CLOCK$",
++            r"C:\ws\clock$",
++            r"C:\ws\Clock$.txt",
++            r"CLOCK$",
++            r"src\CLOCK$ .txt",
++        ] {
++            assert_eq!(classify(raw), Critical("reserved device name"), "{raw}");
++        }
++        // main: Uncertain (trailing dot, short name, wildcard, a wildcard in a later component)
++        for raw in [
++            r"C:\ws\CLOCK$.",
++            r"C:\ws\CLOCK$.~1",
++            r"C:\ws\CLOCK$.*",
++            r"C:\ws\CLOCK$\a*",
++        ] {
++            assert_eq!(classify(raw), Critical("reserved device name"), "{raw}");
++        }
++        for raw in [
++            r"C:\ws\CLOCK",
++            r"C:\ws\CLOCKS",
++            r"C:\ws\xCLOCK$",
++            r"C:\ws\CLOCK$x",
++            r"C:\ws\a.CLOCK$",
++        ] {
++            assert_eq!(classify(raw), Plain, "{raw}");
++        }
++        assert!(matches!(classify(r"C:\ws\CLOCKS."), Uncertain(_)));
++    }
+     #[test]
+     fn rules() {
+         assert_eq!(classify(r"C:\Users\someone\ws\a.txt"), Plain);
+diff --git a/crates/coagent-policy/tests/t19_strict.rs b/crates/coagent-policy/tests/t19_strict.rs
+index 255a85f..4f1ab9a 100644
+--- a/crates/coagent-policy/tests/t19_strict.rs
++++ b/crates/coagent-policy/tests/t19_strict.rs
+@@ -142,7 +142,6 @@ fn a_third_party_mcp_tool_is_strict_whatever_its_input_holds() {
+         "mcp__a__b__c",
+         "mcp__",
+         // own prefix, but not one of this product's real tools: no entry, strict
+-        "mcp__plugin_coagent_link__wait",
+         "mcp__plugin_coagent_link__exec",
+         "mcp__plugin_coagent_link__Share",
+         "mcp__plugin_other__share",
+diff --git a/crates/coagent-policy/tests/t21_bypass_refusals.rs b/crates/coagent-policy/tests/t21_bypass_refusals.rs
+index cbcb0f7..e3f81ba 100644
+--- a/crates/coagent-policy/tests/t21_bypass_refusals.rs
++++ b/crates/coagent-policy/tests/t21_bypass_refusals.rs
+@@ -161,10 +161,6 @@ fn untaught_tools_are_refused() {
+         "RemoteTrigger",
+         "Workflow",
+         "mcp__plugin_coagent_link__wait ",
+-        // addendum 1 (Q1 ruled (c)): this product's own inbox tools are NOT taught in this build, so with the mode on
+-        // they are refused as untaught (design review F-1 stays open; BACKLOG)
+-        "mcp__plugin_coagent_link__inbox_read",
+-        "mcp__plugin_coagent_link__wait",
+     ]
+     .iter()
+     .map(|t| fx.act(t, json!({"prompt": "x"})))
+diff --git a/crates/coagent-policy/tests/t22_bypass_allows.rs b/crates/coagent-policy/tests/t22_bypass_allows.rs
+index 1500b69..87b5679 100644
+--- a/crates/coagent-policy/tests/t22_bypass_allows.rs
++++ b/crates/coagent-policy/tests/t22_bypass_allows.rs
+@@ -183,10 +183,11 @@ fn the_allow_text_is_display_safe() {
+     );
+ }
+ 
+-/// Addendum 1 (Q1 ruled (c)): the product's own `inbox_read` and `wait` stay untaught in this build. With the mode on
+-/// they are REFUSED as untaught tools, never allowed and never a card (design review F-1 stays open; BACKLOG).
++/// KNOWN-TOOLS (the coordinator's ruling; it replaces addendum 1's pin): the product's own `inbox_read` and `wait`
++/// carry their own strict mark and still have no entry. With no mode each asks on the red T3 card; with the mode on
++/// they are allowed, never refused as untaught and never a card (design review F-1).
+ #[test]
+-fn own_inbox_tools_are_refused_as_untaught() {
++fn own_inbox_tools_are_allowed_in_the_mode() {
+     let fx = mode_fixture("t22-inbox");
+     let st = fx.state();
+     for (name, input) in [
+@@ -194,9 +195,9 @@ fn own_inbox_tools_are_refused_as_untaught() {
+         ("mcp__plugin_coagent_link__wait", json!({"timeout_s": 30})),
+     ] {
+         let a = fx.act(name, input);
+-        assert_eq!(a.strict, Some(Strict::NotTaught), "{name}");
++        assert_eq!(a.strict, Some(Strict::OwnPeerRead), "{name}");
+         assert!(known_tool(name).is_none(), "{name}");
+-        // positive control: today it is the red card of an untaught tool
++        // positive control: with no mode it is the red card
+         let Decision::Ask { card } = decide(&a, &st, Surface::Console, NOW) else {
+             panic!("{name}")
+         };
+@@ -204,10 +205,7 @@ fn own_inbox_tools_are_refused_as_untaught() {
+         for m in [live(), live_shell()] {
+             for s in [Surface::Console, Surface::TerminalPrompt, Surface::None] {
+                 let d = decide_with_mode(&a, &st, Some(&m), s, NOW);
+-                assert!(
+-                    refused_as(&d, RefusedClass::UnknownTool),
+-                    "T22-INBOX: {name} at {s:?}: {d:?}"
+-                );
++                assert!(is_mode_allow(&d), "T22-INBOX: {name} at {s:?}: {d:?}");
+             }
+         }
+     }
+diff --git a/crates/coagent-policy/tests/t25_owner_allow.rs b/crates/coagent-policy/tests/t25_owner_allow.rs
+index ee504df..ea0592b 100644
+--- a/crates/coagent-policy/tests/t25_owner_allow.rs
++++ b/crates/coagent-policy/tests/t25_owner_allow.rs
+@@ -297,8 +297,6 @@ fn class_rows(fx: &Fx) -> Vec<(RefusedClass, State, Vec<Action>)> {
+                 "MadeUpTool",
+                 "mcp__github__list",
+                 "RemoteTrigger",
+-                "mcp__plugin_coagent_link__inbox_read",
+-                "mcp__plugin_coagent_link__wait",
+             ]
+             .iter()
+             .map(|t| fx.act(t, json!({"prompt": "x"})))
+diff --git a/crates/coagent-policy/tests/t29_free_text.rs b/crates/coagent-policy/tests/t29_free_text.rs
+index 8a184c7..aa63d41 100644
+--- a/crates/coagent-policy/tests/t29_free_text.rs
++++ b/crates/coagent-policy/tests/t29_free_text.rs
+@@ -1668,7 +1668,7 @@ fn bracketed_name_in_a_string_value_is_read() {
+ 
+ /// A web fetch whose URL holds `n` bracketed words `[<p><i>/a/a/a/a/a/a/a/a]` (after `lead`, a run of two-letter
+ /// words) and whose array prompt hides the same words behind `x[` before an option word of `k` `/a`: the second
+-/// reading of the prompt spells each hidden word as the URL spells it without its brackets (the second check of
++/// reading of the prompt spells each hidden word as the URL spells it without its brackets (the independent check of
+ /// POLICY-C, findings 1 and 2).
+ fn url_bracket_rows(lead: usize, p: char, n: usize, k: usize) -> Value {
+     let heavy = |i: usize| format!("{p}{i}{}", "/a".repeat(8));
+@@ -1689,7 +1689,7 @@ fn url_bracket_rows(lead: usize, p: char, n: usize, k: usize) -> Value {
+     json!({ "url": url, "prompt": prompt })
+ }
+ 
+-/// POLICY-C (the second check of POLICY-C, finding 1): the re-spellings not counted again are those of the prompt's
++/// POLICY-C (the independent check of POLICY-C, finding 1): the re-spellings not counted again are those of the prompt's
+ /// canonical window, not of the URL's. A URL past scan A's 161 pieces (165 two-letter words) holding 20 bracketed words
+ /// that scan B counts in the URL window, and a prompt hiding them behind `x[` before an option word of 92 `/a`: the
+ /// second reading's unbracketed words re-spell URL pieces, not canonical ones, so they count; refused as too large,
+@@ -1709,7 +1709,7 @@ fn url_words_after_scan_a_stay_counted() {
+     );
+ }
+ 
+-/// POLICY-C (the second check of POLICY-C, finding 2): scan A's pieces (never counted by scan B) are not re-spellings
++/// POLICY-C (the independent check of POLICY-C, finding 2): scan A's pieces (never counted by scan B) are not re-spellings
+ /// either. A URL whose 40 bracketed words lie inside scan A's 161 pieces, and a prompt hiding them behind `x[` before an
+ /// option word of 88 `/a`: the second reading's unbracketed words count; refused as too large, scan B's work at its
+ /// stop written in as measured.
+diff --git a/crates/coagent-policy/tests/t30_own_inbox_tools.rs b/crates/coagent-policy/tests/t30_own_inbox_tools.rs
+new file mode 100644
+index 0000000..8a921cf
+--- /dev/null
++++ b/crates/coagent-policy/tests/t30_own_inbox_tools.rs
+@@ -0,0 +1,886 @@
++//! KNOWN-TOOLS `t30`: this product's own `inbox_read` and `wait` (`crates/coagent-mcp` `tools()`) carry their own
++//! strict mark, `Strict::OwnPeerRead`, and still have no known-tools entry (the coordinator's ruling). With no mode
++//! each call asks every time on the red T3 card (no "allow for this session", never batched, a 5-second read delay)
++//! with no reason line; in both mode views, for a bound session with the link open, it is allowed. A look-alike name
++//! stays untaught, a string `command` field makes either call a terminal command, no grant decides either, and `send`
++//! is decided as before. Nothing outside this crate builds an `OwnerAllow` yet, so the daemon does not reach the
++//! owner's ALLOW (lane DAEMON-MODE). Each property has its opposite case in the same test.
++#![cfg(unix)] // POSIX paths; the Windows normaliser is type-checked only (UNTESTED)
++mod bypass_common;
++mod common;
++mod owner_common;
++use bypass_common::*;
++use coagent_policy::*;
++use common::*;
++use owner_common::*;
++use serde_json::{json, Value};
++use std::path::Path;
++
++const NAMES: [&str; 2] = [
++    "mcp__plugin_coagent_link__inbox_read",
++    "mcp__plugin_coagent_link__wait",
++];
++/// An own-prefix name that is not one of this product's tools: untaught, the opposite case of every property.
++const NOT_OURS: &str = "mcp__plugin_coagent_link__exec";
++const SURFACES: [Surface; 3] = [Surface::Console, Surface::TerminalPrompt, Surface::None];
++
++fn hook_act(fx: &Fx, cwd: &Path, tool: &str, input: Value) -> (OwnerInputFacts, Action) {
++    let h = fx.hook_in(cwd, tool, input);
++    let a = classify(&h, HostOs::Posix, &fx.env(), &PosixNormaliser);
++    (owner_input_facts(&h), a)
++}
++
++/// "Every view": no view, the owner's ALLOW in both terminal positions (facts from the very hook), and the both-agree
++/// view with and without the sandbox verified; all bound to the test session.
++fn every_view(
++    a: &Action,
++    f: &OwnerInputFacts,
++    st: &State,
++    s: Surface,
++) -> Vec<(&'static str, Decision)> {
++    vec![
++        ("no view", decide(a, st, s, NOW)),
++        (
++            "owner StillAsk",
++            with_owner_facts(a, f, st, &owner_still_ask(), s),
++        ),
++        (
++            "owner Allowed",
++            with_owner_facts(a, f, st, &owner_terminal(), s),
++        ),
++        (
++            "both-agree live",
++            decide_with_mode(a, st, Some(&live()), s, NOW),
++        ),
++        (
++            "both-agree live_shell",
++            decide_with_mode(a, st, Some(&live_shell()), s, NOW),
++        ),
++    ]
++}
++
++/// `t19`'s `odd_inputs` (`t19_strict.rs:78-96`), copied: that function is private to its file.
++fn odd_inputs() -> Vec<Value> {
++    vec![
++        json!({}),
++        json!({"prompt": "list the files"}),
++        json!({"cmd": "sudo ls"}),
++        json!({"script": "echo x >> ~/.zshrc"}),
++        json!({"code": "print(1)"}),
++        json!({"args": ["rm", "-rf", "src"]}),
++        json!({"params": {"command": "rm -rf src"}}),
++        json!({"command": ["echo", "x"]}),
++        json!({"command": null}),
++        json!({"command": 7}),
++        json!("a string, not an object"),
++        json!(42),
++        json!([1, 2]),
++        json!(null),
++        json!(true),
++    ]
++}
++
++fn has_string_command(v: &Value) -> bool {
++    matches!(v.get("command"), Some(Value::String(_)))
++}
++
++/// The red card's shape, whatever its reason lines: an `Ask` at T3, not batchable, a 5-second read delay, options
++/// exactly allow once / deny / deny with a reason (no session option); or, where nobody can answer, the T3
++/// `NoHumanSurface` deny.
++fn red_card(d: &Decision, s: Surface) -> Result<(), String> {
++    match d {
++        Decision::Ask { card } if s != Surface::None => {
++            if card.tier != Tier::T3 || card.batchable || card.read_delay_secs != 5 {
++                return Err(format!(
++                    "not the red card: tier={:?} batchable={} delay={}",
++                    card.tier, card.batchable, card.read_delay_secs
++                ));
++            }
++            if card.options
++                != vec![
++                    CardOption::AllowOnce,
++                    CardOption::Deny,
++                    CardOption::DenyWithReason,
++                ]
++            {
++                return Err(format!("options {:?}", card.options));
++            }
++            Ok(())
++        }
++        Decision::Deny {
++            reason: DenyReason::NoHumanSurface { tier, .. },
++        } if s == Surface::None && *tier == Tier::T3 => Ok(()),
++        _ => Err(format!("not the red card: {d:?}")),
++    }
++}
++
++/// The red card with NO reason line (the head's card for the two peer reads).
++fn red_card_no_reason(d: &Decision, s: Surface) -> Result<(), String> {
++    red_card(d, s)?;
++    match d {
++        Decision::Ask { card } if !card.reasons.is_empty() => {
++            Err(format!("reasons {:?}", card.reasons))
++        }
++        _ => Ok(()),
++    }
++}
++
++fn untaught_refusal(view: &str, d: &Decision) -> bool {
++    if view.starts_with("owner") {
++        owner_refused_as(d, RefusedClass::UnknownTool)
++    } else {
++        refused_as(d, RefusedClass::UnknownTool)
++    }
++}
++
++/// A short code for a decision, for the measured table of (g).
++fn code(d: &Decision) -> String {
++    match d {
++        Decision::Allow {
++            why: AllowWhy::OwnerChoseAllow,
++        } => "allow:owner".into(),
++        Decision::Allow {
++            why: AllowWhy::Bypass { .. },
++        } => "allow:both".into(),
++        Decision::Allow { why } => format!("allow:{why:?}"),
++        Decision::Ask { card } => format!("ask:{:?}:{:?}", card.tier, card.reasons),
++        Decision::Deny {
++            reason: DenyReason::RefusedInAllow { reason } | DenyReason::BypassRefused { reason },
++        } => format!("refused:{reason}"),
++        Decision::Deny { reason } => {
++            let r = format!("{reason:?}");
++            format!("deny:{}", r.split([' ', '{']).next().unwrap_or(""))
++        }
++    }
++}
++
++// ---------------------------------------------------------------------------------------------------------- (a)
++
++/// (a) With no view each name asks every time on the red card with no reason line, in every state of `every_mode`
++/// (both link phases, with and without the wide grant, an `ExactInput` approval for the very call, every surface), for
++/// every input of `t19`'s `odd_inputs` without a string `command` field; the owner cannot store a session approval.
++/// Opposite: an own-prefix name that is not ours stays untaught, with the untaught reason line.
++#[test]
++fn own_peer_reads_ask_every_time_with_no_view() {
++    let fx = mode_fixture("t30-a");
++    let mut n = 0;
++    for name in NAMES {
++        assert!(known_tool(name).is_none(), "T30-A: {name} has an entry");
++        let tool = &name["mcp__plugin_coagent_link__".len()..];
++        for input in odd_inputs().into_iter().filter(|i| !has_string_command(i)) {
++            let a = fx.act(name, input.clone());
++            assert_eq!(a.kind, Kind::Service, "T30-A: {name} {input}");
++            assert_eq!(a.strict, Some(Strict::OwnPeerRead), "T30-A: {name} {input}");
++            // main's targets: the tool, the raw input, then the free-text words of the input (`InText` paths only)
++            assert!(
++                a.targets.len() >= 2,
++                "T30-A: {name} {input}: {:?}",
++                a.targets
++            );
++            assert!(
++                a.targets[2..].iter().all(|t| matches!(
++                    t,
++                    Target::Path {
++                        role: PathRole::InText,
++                        ..
++                    }
++                )),
++                "T30-A: {name} {input}: {:?}",
++                a.targets
++            );
++            assert_eq!(
++                a.targets[0],
++                Target::Tool {
++                    server: Some("plugin_coagent_link".into()),
++                    tool: tool.into()
++                },
++                "T30-A: {name} {input}"
++            );
++            assert!(
++                matches!(a.targets[1], Target::Raw { .. }),
++                "T30-A: {name} {input}"
++            );
++            for (label, st, s) in every_mode(&fx, &a) {
++                let d = decide(&a, &st, s, NOW);
++                red_card_no_reason(&d, s)
++                    .unwrap_or_else(|e| panic!("T30-A: {name} {input} [{label}]: {e}"));
++                n += 1;
++            }
++        }
++        // the owner cannot store a session approval: the card offered none (as t19:186-201)
++        let a = fx.act(name, json!({}));
++        let Decision::Ask { card } = decide(&a, &fx.state(), Surface::Console, NOW) else {
++            panic!("T30-A: {name}: no card")
++        };
++        let r = resolve(
++            &card,
++            &a,
++            OwnerAnswer::AllowForSession(Scope::ExactInput {
++                hash: a.raw_input_hash.clone(),
++            }),
++            NOW,
++        );
++        assert_eq!(
++            r.decision,
++            Decision::Deny {
++                reason: DenyReason::ScopeNotOffered
++            },
++            "T30-A: {name}"
++        );
++        assert!(r.approval.is_none(), "T30-A: {name}");
++    }
++    // opposite: not one of ours, untaught, the untaught line first
++    let a = fx.act(NOT_OURS, json!({}));
++    assert_eq!(a.strict, Some(Strict::NotTaught));
++    let Decision::Ask { card } = decide(&a, &fx.state(), Surface::Console, NOW) else {
++        panic!("T30-A: {NOT_OURS}: no card")
++    };
++    assert_eq!(card.reasons.first(), Some(&Reason::UnknownTool));
++    red_card(&Decision::Ask { card }, Surface::Console).unwrap();
++    eprintln!("REACH T30-A: {n} decisions");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (b)
++
++/// (b) In both mode views (the owner's ALLOW in both terminal positions, the both-agree view with and without the
++/// sandbox verified), every surface, the session bound and the link open: allowed. Owner facts with a relative hook
++/// working directory or a sandbox flag that is not JSON `false`: refused as those classes are refused for another tool.
++/// A view NOT bound to the session (other, empty, near-miss sets): exactly the mode-absent answer. Opposite: an
++/// own-prefix name that is not ours is refused as untaught in every mode view.
++#[test]
++fn own_peer_reads_are_allowed_in_both_mode_views_for_a_bound_session() {
++    let fx = mode_fixture("t30-b");
++    let st = fx.state();
++    let mut n = 0;
++    for name in NAMES {
++        for input in [json!({}), json!({"timeout_s": 30})] {
++            let (f, a) = hook_act(&fx, &fx.ws, name, input.clone());
++            assert!(
++                !f.cwd_not_absolute && !f.sandbox_flag_not_false,
++                "fixture {f:?}"
++            );
++            for s in SURFACES {
++                for m in owner_both() {
++                    let d = with_owner_facts(&a, &f, &st, &m, s);
++                    assert!(
++                        is_owner_allow(&d),
++                        "T30-B: {name} {input} {:?} at {s:?}: {d:?}",
++                        m.terminal
++                    );
++                }
++                for m in [live(), live_shell()] {
++                    let d = decide_with_mode(&a, &st, Some(&m), s, NOW);
++                    assert!(
++                        is_mode_allow(&d),
++                        "T30-B: {name} {input} both-agree at {s:?}: {d:?}"
++                    );
++                }
++                let plain = decide(&a, &st, s, NOW);
++                for t in [TerminalCommands::StillAsk, TerminalCommands::Allowed] {
++                    for m in [
++                        owner_view(&["other"], t),
++                        owner_view(&[], t),
++                        owner_view(&["sess-1 ", "SESS-1"], t),
++                    ] {
++                        assert_eq!(
++                            with_owner_facts(&a, &f, &st, &m, s),
++                            plain,
++                            "T30-B-UNBOUND: {name} {:?}",
++                            m.bound_sessions
++                        );
++                    }
++                }
++                for m in [
++                    view(NOW.plus_secs(3600), &["other"], true),
++                    view(NOW.plus_secs(3600), &[], true),
++                ] {
++                    assert_eq!(
++                        decide_with_mode(&a, &st, Some(&m), s, NOW),
++                        plain,
++                        "T30-B-UNBOUND: {name}"
++                    );
++                }
++                n += 1;
++            }
++        }
++        // the owner origin's other refused classes, as for another tool (`WebSearch` from the same hook facts)
++        for cwd in ["rel", "", "./x"] {
++            let (f, a) = hook_act(&fx, Path::new(cwd), name, json!({}));
++            let (fr, r) = hook_act(&fx, Path::new(cwd), "WebSearch", json!({"query": "q"}));
++            assert!(f.cwd_not_absolute && fr.cwd_not_absolute, "fixture {cwd:?}");
++            for m in owner_both() {
++                for s in SURFACES {
++                    let d = with_owner_facts(&a, &f, &st, &m, s);
++                    let dr = with_owner_facts(&r, &fr, &st, &m, s);
++                    assert!(
++                        owner_refused_as(&dr, RefusedClass::UnresolvedTarget),
++                        "reference {cwd:?}: {dr:?}"
++                    );
++                    assert_eq!(d, dr, "T30-B-CWD: {name} from {cwd:?} at {s:?}");
++                }
++            }
++        }
++        for flag in [
++            json!("yes"),
++            json!(1),
++            json!(null),
++            json!(true),
++            json!("false"),
++        ] {
++            let (f, a) = hook_act(
++                &fx,
++                &fx.ws,
++                name,
++                json!({ "dangerouslyDisableSandbox": flag }),
++            );
++            assert!(f.sandbox_flag_not_false, "fixture {flag}");
++            for m in owner_both() {
++                for s in SURFACES {
++                    let d = with_owner_facts(&a, &f, &st, &m, s);
++                    assert!(
++                        owner_refused_as(&d, RefusedClass::SandboxBypass),
++                        "T30-B-FLAG: {name} {flag} at {s:?}: {d:?}"
++                    );
++                }
++            }
++        }
++        // stays: the flag as JSON `false` is not refused
++        let (f, a) = hook_act(
++            &fx,
++            &fx.ws,
++            name,
++            json!({"dangerouslyDisableSandbox": false}),
++        );
++        assert!(is_owner_allow(&with_owner_facts(
++            &a,
++            &f,
++            &st,
++            &owner_still_ask(),
++            Surface::Console
++        )));
++    }
++    // opposite: not one of ours, refused as untaught in every mode view
++    let (f, a) = hook_act(&fx, &fx.ws, NOT_OURS, json!({}));
++    for s in SURFACES {
++        for (label, d) in every_view(&a, &f, &st, s).into_iter().skip(1) {
++            assert!(
++                untaught_refusal(label, &d),
++                "T30-B: {NOT_OURS} {label} at {s:?}: {d:?}"
++            );
++        }
++    }
++    eprintln!("REACH T30-B: {n} name/input/surface rows");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (c)
++
++/// (c) A string `command` field on either name: a terminal command (`Kind::Execute`, `Strict::Shell`, never the peer
++/// read's mark). `echo x >> ~/.zshrc` is a hard deny in every view; `npm test` asks at T3 with no view and is NEVER
++/// allowed by a mode view (it continues to step [8] and gets exactly the mode-absent answer). These rows pin main's
++/// answers. Opposite: the same input without `command` is not a terminal command.
++#[test]
++fn a_command_field_makes_either_call_a_terminal_command() {
++    let fx = mode_fixture("t30-c");
++    let st = fx.state();
++    let mut n = 0;
++    for name in NAMES {
++        let (f, a) = hook_act(&fx, &fx.ws, name, json!({"command": "echo x >> ~/.zshrc"}));
++        assert_eq!(a.kind, Kind::Execute, "T30-C: {name}");
++        assert_eq!(a.strict, Some(Strict::Shell), "T30-C: {name}");
++        for s in SURFACES {
++            for (label, d) in every_view(&a, &f, &st, s) {
++                assert!(
++                    matches!(
++                        d,
++                        Decision::Deny {
++                            reason: DenyReason::HardDeny { .. }
++                        }
++                    ),
++                    "T30-C: {name} zshrc {label} at {s:?}: {d:?}"
++                );
++                n += 1;
++            }
++        }
++        let (f, a) = hook_act(&fx, &fx.ws, name, json!({"command": "npm test"}));
++        assert_eq!(a.kind, Kind::Execute, "T30-C: {name}");
++        assert_eq!(a.strict, Some(Strict::Shell), "T30-C: {name}");
++        for s in SURFACES {
++            let plain = decide(&a, &st, s, NOW);
++            match (&plain, s) {
++                (Decision::Ask { card }, Surface::Console | Surface::TerminalPrompt) => {
++                    assert_eq!(card.tier, Tier::T3, "T30-C: {name} at {s:?}")
++                }
++                (
++                    Decision::Deny {
++                        reason: DenyReason::NoHumanSurface { tier, .. },
++                    },
++                    Surface::None,
++                ) => {
++                    assert_eq!(*tier, Tier::T3)
++                }
++                _ => panic!("T30-C: {name} npm test at {s:?}: {plain:?}"),
++            }
++            for (label, d) in every_view(&a, &f, &st, s).into_iter().skip(1) {
++                assert!(
++                    !is_allow(&d),
++                    "T30-C: {name} npm test {label} at {s:?}: {d:?}"
++                );
++                assert_eq!(d, plain, "T30-C: {name} npm test {label} at {s:?}");
++                n += 1;
++            }
++        }
++        // opposite: without `command` it is not a terminal command
++        let a = fx.act(name, json!({}));
++        assert_eq!(a.kind, Kind::Service, "T30-C: {name}");
++        assert_ne!(a.strict, Some(Strict::Shell), "T30-C: {name}");
++    }
++    eprintln!("REACH T30-C: {n} decisions");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (d)
++
++/// (d) The wide grant (`common::wide_grant`), and a grant whose service line is the widest the grant format allows
++/// for this product's server (`plugin_coagent_link:*`), never allow either name with no view, at any surface: each
++/// call gets the red card. Opposite: the same grant allows a call it covers (a read outside the workspace).
++#[test]
++fn no_grant_decides_either_name() {
++    let fx = mode_fixture("t30-d");
++    let own_server = json!({
++        "grant_id": "gr_own_server", "session_id": SESSION, "issuer": "host", "subjects": ["alice"],
++        "issued_at": "2026-11-16T23:59:00Z", "expires_at": "2026-11-17T07:59:00Z",
++        "scopes": [
++            {"kind": "service", "tools": ["plugin_coagent_link:*"]},
++            {"kind": "read", "paths": ["/**"]}
++        ],
++        "sandbox_required_for_execute": false,
++        "sig": "verified-by-caller"
++    })
++    .to_string();
++    let mut n = 0;
++    for g in [wide_grant(), own_server] {
++        let mut st = fx.state();
++        fx.grant(&mut st, &g).unwrap();
++        for name in NAMES {
++            for input in [json!({}), json!({"timeout_s": 30})] {
++                let a = fx.act(name, input.clone());
++                for s in SURFACES {
++                    let d = decide(&a, &st, s, NOW);
++                    red_card(&d, s)
++                        .unwrap_or_else(|e| panic!("T30-D: {name} {input} at {s:?}: {e}"));
++                    n += 1;
++                }
++            }
++        }
++        // opposite: the grant is live and allows what it covers
++        let r = fx.read(&fx.outside.join("secret.txt"));
++        let d = decide(&r, &st, Surface::Console, NOW);
++        assert!(
++            matches!(
++                d,
++                Decision::Allow {
++                    why: AllowWhy::Grant { .. }
++                }
++            ),
++            "T30-D control: {d:?}"
++        );
++        assert!(matches!(
++            decide(&r, &fx.state(), Surface::Console, NOW),
++            Decision::Ask { .. }
++        ));
++    }
++    eprintln!("REACH T30-D: {n} decisions");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (e)
++
++fn look_alikes() -> Vec<String> {
++    let mut v = Vec::new();
++    for e in NAMES {
++        let tool = &e["mcp__plugin_coagent_link__".len()..];
++        v.extend([
++            e.replacen('m', "M", 1),
++            e.replace("link", "LINK"),
++            e.to_uppercase(),
++            format!(" {e}"),
++            format!("{e} "),
++            format!("\t{e}"),
++            format!("{e}\t"),
++            format!("\u{0}{e}"),
++            format!("{e}\u{0}"),
++            format!("\u{200d}{e}"),
++            format!("{e}\u{200d}"),
++            format!("\u{feff}{e}"),
++            format!("{e}\u{feff}"),
++            e.chars()
++                .map(|c| {
++                    char::from_u32(c as u32 + 0xFEE0)
++                        .filter(|_| c.is_ascii_graphic())
++                        .unwrap_or(c)
++                })
++                .collect(),
++            format!("x{e}"),
++            format!("{e}x"),
++            format!("{e}__x"),
++            format!("mcp__plugin_coagent_link_{tool}"),
++            format!("mcp__plugin_other__{tool}"),
++            format!("mcp__plugin_coagent_link__x{tool}"),
++            format!("mcp__plugin_coagent_link__{tool}x"),
++        ]);
++    }
++    v.extend(
++        [
++            "mcp__plugin_coagent_link__inbox",
++            "mcp__plugin_coagent_link__waits",
++            "mcp__plugin_coagent_link__Wait",
++            "mcp__plugin_coagent_link__await",
++            "mcp__plugin_coagent_link__inbox_read__x",
++        ]
++        .map(String::from),
++    );
++    v
++}
++
++/// (e) Look-alikes of the two names stay untaught: strict as `NotTaught`, the red card with the untaught line first
++/// with no view, refused as untaught in every mode view, at every surface. Opposite: the exact name of a taught tool
++/// under the same prefix (`send`) is found by the same byte-exact match and is not untaught.
++#[test]
++fn look_alikes_stay_untaught() {
++    let fx = mode_fixture("t30-e");
++    let st = fx.state();
++    let mut n = 0;
++    for name in look_alikes() {
++        assert!(!NAMES.contains(&name.as_str()), "{name:?}");
++        assert!(known_tool(&name).is_none(), "{name:?}");
++        let (f, a) = hook_act(&fx, &fx.ws, &name, json!({}));
++        assert_eq!(a.strict, Some(Strict::NotTaught), "T30-E: {name:?}");
++        for s in SURFACES {
++            for (label, d) in every_view(&a, &f, &st, s) {
++                if label == "no view" {
++                    red_card(&d, s).unwrap_or_else(|e| panic!("T30-E: {name:?} at {s:?}: {e}"));
++                    if let Decision::Ask { card } = &d {
++                        assert_eq!(
++                            card.reasons.first(),
++                            Some(&Reason::UnknownTool),
++                            "T30-E: {name:?}"
++                        );
++                    }
++                } else {
++                    assert!(
++                        untaught_refusal(label, &d),
++                        "T30-E: {name:?} {label} at {s:?}: {d:?}"
++                    );
++                }
++                n += 1;
++            }
++        }
++    }
++    // opposite: the byte-exact match finds an exact name (the taught `send`)
++    let a = fx.act(
++        "mcp__plugin_coagent_link__send",
++        json!({"kind": "chat", "text": "hi"}),
++    );
++    assert_eq!(a.strict, None);
++    assert!(known_tool("mcp__plugin_coagent_link__send").is_some());
++    eprintln!("REACH T30-E: {n} decisions");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (f)
++
++/// (f) After the link closed with peer text in context (`LinkPhase::ClosedTainted`), each name asks on the red card in
++/// every view (step [7] comes before the modes), never `Allow(PostSessionRead)`. Opposite: a T0 read inside the
++/// workspace is allowed there, in every view.
++#[test]
++fn closed_tainted_link_asks_in_every_view() {
++    let fx = mode_fixture("t30-f");
++    let mut st = fx.state();
++    st.link = LinkPhase::ClosedTainted;
++    let mut n = 0;
++    for name in NAMES {
++        for input in [json!({}), json!({"timeout_s": 30})] {
++            let (f, a) = hook_act(&fx, &fx.ws, name, input.clone());
++            for s in SURFACES {
++                for (label, d) in every_view(&a, &f, &st, s) {
++                    red_card(&d, s)
++                        .unwrap_or_else(|e| panic!("T30-F: {name} {input} {label} at {s:?}: {e}"));
++                    n += 1;
++                }
++            }
++        }
++    }
++    let (f, r) = hook_act(
++        &fx,
++        &fx.ws,
++        "Read",
++        json!({"file_path": fx.ws.join("README.md").to_str().unwrap()}),
++    );
++    for (label, d) in every_view(&r, &f, &st, Surface::Console) {
++        assert_eq!(
++            d,
++            Decision::Allow {
++                why: AllowWhy::PostSessionRead
++            },
++            "T30-F control: {label}"
++        );
++    }
++    eprintln!("REACH T30-F: {n} decisions");
++}
++
++// ---------------------------------------------------------------------------------------------------------- (g)
++
++/// (g) Odd inputs: the answer each gets in every view, as measured (Console). An input naming an excluded file gets
++/// main's answer in every view: the same answer as an own-prefix name that is not ours, with no view.
++#[test]
++fn odd_inputs_get_the_measured_answers() {
++    let fx = mode_fixture("t30-g");
++    let env_file = fx.ws.join(".env");
++    let inputs = [
++        json!({}),
++        json!({"timeout_s": 300}),
++        json!({"timeout_s": "x"}),
++        json!({"x": 1}),
++        json!("not an object"),
++        json!(null),
++        json!([]),
++        json!({ "x": env_file.to_str().unwrap() }),
++        json!({"x": ".env"}),
++    ];
++    let mut rows = Vec::new();
++    for excl in [vec![], vec!["**/.env*".to_string()]] {
++        let st = fx.state_with(excl.clone());
++        for name in NAMES {
++            for input in &inputs {
++                let (f, a) = hook_act(&fx, &fx.ws, name, input.clone());
++                let codes: Vec<String> = every_view(&a, &f, &st, Surface::Console)
++                    .iter()
++                    .map(|(_, d)| code(d))
++                    .collect();
++                // main's answer for the same input: the not-ours name with no view, whose answer an exclusion decides
++                let (_, o) = hook_act(&fx, &fx.ws, NOT_OURS, input.clone());
++                let other = decide(&o, &st, Surface::Console, NOW);
++                if matches!(
++                    other,
++                    Decision::Deny {
++                        reason: DenyReason::Excluded
++                    }
++                ) {
++                    for c in &codes {
++                        assert_eq!(c, "deny:Excluded", "T30-G: {name} {input} excl={excl:?}");
++                    }
++                }
++                rows.push(format!(
++                    "{} {} excl={} | {}",
++                    name,
++                    input,
++                    !excl.is_empty(),
++                    codes.join(" | ")
++                ));
++            }
++        }
++    }
++    for r in &rows {
++        eprintln!("T30-G {r}");
++    }
++    let got = rows.join("\n");
++    let got = got.replace(fx.ws.to_str().unwrap(), "<ws>");
++    assert_eq!(
++        got,
++        MEASURED_G.trim_end(),
++        "T30-G: the measured table changed"
++    );
++}
++
++/// (g)'s table, as measured at the head (Console; columns: no view, owner StillAsk, owner Allowed, both-agree live,
++/// both-agree live_shell).
++const MEASURED_G: &str = concat!(
++    "mcp__plugin_coagent_link__inbox_read {} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"timeout_s\":300} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"timeout_s\":\"x\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":1} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read \"not an object\" excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read null excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read [] excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":\"<ws>/.env\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":\".env\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"timeout_s\":300} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"timeout_s\":\"x\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"x\":1} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait \"not an object\" excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait null excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait [] excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"x\":\"<ws>/.env\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"x\":\".env\"} excl=false | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"timeout_s\":300} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"timeout_s\":\"x\"} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":1} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read \"not an object\" excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read null excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read [] excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":\"<ws>/.env\"} excl=true | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded\n",
++    "mcp__plugin_coagent_link__inbox_read {\"x\":\".env\"} excl=true | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded\n",
++    "mcp__plugin_coagent_link__wait {} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"timeout_s\":300} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"timeout_s\":\"x\"} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"x\":1} excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait \"not an object\" excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait null excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait [] excl=true | ask:T3:[] | allow:owner | allow:owner | allow:both | allow:both\n",
++    "mcp__plugin_coagent_link__wait {\"x\":\"<ws>/.env\"} excl=true | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded\n",
++    "mcp__plugin_coagent_link__wait {\"x\":\".env\"} excl=true | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded | deny:Excluded",
++);
++
++// ---------------------------------------------------------------------------------------------------------- (h)
++
++/// (h) `send` as it stands: unscanned (`share_flagged` `None`) or flagged (`Some(true)`) is refused as a flagged or
++/// unscanned share in both mode views and asks at T3 with no view; cleared by the scanner (`Some(false)`) it is allowed
++/// in both mode views and a T2 card with no view. These rows pin main's answers.
++#[test]
++fn send_is_decided_as_before() {
++    let fx = mode_fixture("t30-h");
++    let st = fx.state();
++    let (f, base) = hook_act(
++        &fx,
++        &fx.ws,
++        "mcp__plugin_coagent_link__send",
++        json!({"kind": "chat", "text": "hello"}),
++    );
++    for flag in [None, Some(true), Some(false)] {
++        let mut a = base.clone();
++        a.share_flagged = flag;
++        let Decision::Ask { card } = decide(&a, &st, Surface::Console, NOW) else {
++            panic!("T30-H: {flag:?}: no card")
++        };
++        if flag == Some(false) {
++            assert_eq!(card.tier, Tier::T2, "T30-H: {flag:?}");
++        } else {
++            assert_eq!(card.tier, Tier::T3, "T30-H: {flag:?}");
++            assert!(
++                card.reasons.contains(&Reason::ShareFlaggedOrUnscanned),
++                "T30-H: {flag:?}"
++            );
++        }
++        for s in SURFACES {
++            for (label, d) in every_view(&a, &f, &st, s).into_iter().skip(1) {
++                let ok = match (flag, label.starts_with("owner")) {
++                    (Some(false), true) => is_owner_allow(&d),
++                    (Some(false), false) => is_mode_allow(&d),
++                    (_, true) => owner_refused_as(&d, RefusedClass::ShareFlaggedOrUnscanned),
++                    (_, false) => refused_as(&d, RefusedClass::ShareFlaggedOrUnscanned),
++                };
++                assert!(ok, "T30-H: send {flag:?} {label} at {s:?}: {d:?}");
++            }
++        }
++    }
++}
++
++// ---------------------------------------------------------------------------------------------------------- (i)
++
++/// KNOWN-TOOLS C1: Grep `glob` values whose last part a credential name pattern matches.
++const CREDENTIAL_GLOBS: [&str; 8] = [
++    ".env*",
++    ".env",
++    ".env.local",
++    "**/.env*",
++    "src/.env",
++    ".ENV",
++    "*.pem",
++    "id_rsa",
++];
++/// Grep `glob` values no credential name pattern matches: read as before.
++/// `.e[n]v*` spells `.env*` with a bracket set: not matched (a limit, recorded in docs/POLICY.md §10 rule 5).
++const OTHER_GLOBS: [&str; 6] = ["*", "*.rs", "*.env", "{.env,x}", "env*", ".e[n]v*"];
++
++/// (i) KNOWN-TOOLS C1 (`BACKLOG.md` round-3 gate m3): a `Grep` whose `glob` field's last part a credential name
++/// pattern matches asks on a T3 card with that pattern's reason, never batched (with no surface: denied, T3), in both
++/// link phases with nothing excluded (main: allowed after the link closed, T0 while it is open). In each mode view it
++/// is refused while the link is open, and asks the same way after the link closed with the session tainted. With that
++/// file name excluded it is denied as excluded in every view. A `glob` no credential pattern matches gets, in every
++/// view, the answer of the same search with no `glob`. Opposite: `*.rs` after the link closed is still allowed.
++#[test]
++fn a_grep_glob_naming_a_credential_file_asks_on_the_red_card() {
++    let fx = mode_fixture("t30-i");
++    let mut n = 0;
++    for link in [LinkPhase::Open, LinkPhase::ClosedTainted] {
++        let mut st = fx.state();
++        st.link = link;
++        for g in CREDENTIAL_GLOBS {
++            let (f, a) = hook_act(&fx, &fx.ws, "Grep", json!({"pattern": "TOKEN", "glob": g}));
++            for s in SURFACES {
++                for (view, d) in every_view(&a, &f, &st, s) {
++                    let asks = view == "no view" || link == LinkPhase::ClosedTainted;
++                    let ok = if asks && s == Surface::None {
++                        matches!(
++                            &d,
++                            Decision::Deny {
++                                reason: DenyReason::NoHumanSurface { tier: Tier::T3, .. }
++                            }
++                        )
++                    } else if asks {
++                        matches!(&d, Decision::Ask { card } if card.tier == Tier::T3
++                            && !card.batchable
++                            && card.reasons.iter().any(|r| matches!(r, Reason::CredentialPath(_))))
++                    } else {
++                        code(&d).starts_with("refused:")
++                    };
++                    assert!(ok, "T30-I: Grep glob {g} {link:?} {view} at {s:?}: {d:?}");
++                    n += 1;
++                }
++            }
++        }
++        // the excluded file name: denied in every view
++        let mut ex = fx.state_with(vec!["**/.env*".into()]);
++        ex.link = link;
++        for g in &CREDENTIAL_GLOBS[..6] {
++            let (f, a) = hook_act(&fx, &fx.ws, "Grep", json!({"pattern": "TOKEN", "glob": g}));
++            for s in SURFACES {
++                for (view, d) in every_view(&a, &f, &ex, s) {
++                    assert_eq!(
++                        code(&d),
++                        "deny:Excluded",
++                        "T30-I excluded: Grep glob {g} {link:?} {view} at {s:?}"
++                    );
++                    n += 1;
++                }
++            }
++        }
++        // a glob no credential pattern matches: the answer of the same search without one
++        for g in OTHER_GLOBS {
++            let (f, a) = hook_act(&fx, &fx.ws, "Grep", json!({"pattern": "TOKEN", "glob": g}));
++            let (f0, a0) = hook_act(&fx, &fx.ws, "Grep", json!({"pattern": "TOKEN"}));
++            assert_eq!(a.targets, a0.targets, "T30-I targets: glob {g}");
++            for s in SURFACES {
++                let got: Vec<String> = every_view(&a, &f, &st, s)
++                    .iter()
++                    .map(|(_, d)| code(d))
++                    .collect();
++                let want: Vec<String> = every_view(&a0, &f0, &st, s)
++                    .iter()
++                    .map(|(_, d)| code(d))
++                    .collect();
++                assert_eq!(got, want, "T30-I other glob {g} {link:?} at {s:?}");
++                n += 1;
++            }
++        }
++    }
++    // opposite: a search of source files after the link closed runs without a question, as on main
++    let mut st = fx.state();
++    st.link = LinkPhase::ClosedTainted;
++    let (_, a) = hook_act(
++        &fx,
++        &fx.ws,
++        "Grep",
++        json!({"pattern": "TOKEN", "glob": "*.rs"}),
++    );
++    let d = decide(&a, &st, Surface::Console, NOW);
++    assert!(
++        matches!(
++            d,
++            Decision::Allow {
++                why: AllowWhy::PostSessionRead
++            }
++        ),
++        "T30-I opposite: {d:?}"
++    );
++    eprintln!("REACH T30-I: {n} decisions");
++}
+diff --git a/docs/POLICY.md b/docs/POLICY.md
+index 706c1bf..e18f5a8 100644
+--- a/docs/POLICY.md
++++ b/docs/POLICY.md
+@@ -154,7 +154,7 @@ resource memory.
+ | `Read`, `NotebookRead` | read | path (Read) |
+ | `LS` | read | directory (listing) |
+ | `Glob` | search | literal directory part of the pattern under `path` (a `..` anywhere in the pattern: uncertain) |
+-| `Grep` | search | `path` or cwd, recursive |
++| `Grep` | search | `path` or cwd, recursive; a `glob` whose last part a credential name pattern matches also reads `<root>/<that part>` (KNOWN-TOOLS C1) |
+ | `Edit`, `Write`, `MultiEdit`, `NotebookEdit` | edit | path (Write) |
+ | `Bash` | **execute, always T3** (§5) | command text, cwd; every word as a *mention* (scanned only to turn the T3 ask into a deny or add a reason line) |
+ | `PowerShell` | **execute, always** (§5) | as Bash |
+@@ -162,6 +162,7 @@ resource memory.
+ | `WebFetch` | fetch | URL and its host (`None` when unusual); its prompt's first 1 200 characters checked against the exclusions by the second free-text scan (§8), not shown on the card; the rest of the prompt not checked. A prompt that is not a string (a list, an object, a number, `true`, `false` or `null`) is read as the first 1 200 characters of its canonical JSON (keys and escapes included), then read a second time with `[` and `]` as blanks; a piece of that second reading spelled as a counted piece of the first one with its brackets removed is checked and not counted again against the second scan's bound (the owner's ruling; measured: 200 number pairs, an object holding `[0,1] [1,2] …` and a list of 236 bracketed tokens are checked at 6 972, 7 076 and 4 035 units, not denied as too large); the other pieces of the second reading count, so a built word hidden behind a bracket (`["x[-/a/a/…"]`) is denied as too large |
+ | `WebSearch` | fetch | query |
+ | `mcp__plugin_coagent_link__share` / `__send` | share | content size; scanner verdict from the caller |
++| `mcp__plugin_coagent_link__inbox_read` / `__wait` (our own peer reads, no string `command` field) | service, **strict: T3** with no mode, no reason line (`OwnPeerRead`, §3a); allowed in both mode views for a bound session | server + tool and the full input |
+ | `mcp__<server>__<tool>` (every other, including any other name under our own prefix) | service, **strict: T3** (§3a) | server + tool (no server when the name has more than one `__`), and the full input |
+ | `mcp__<server>__<tool>` whose input has a string `command` field | **execute, always T3** (addendum 7) | as Bash, with BOTH shells' scans; plus server + tool and the full input |
+ | `ExitPlanMode` | other | permission-mode change: T3 |
+@@ -238,8 +239,9 @@ The owner's rulings (live board, 2026-11-18):
+ below T3 only if its tool name has an entry here, matched byte-exactly (`bash`, `Bash ` and `TASKSTOP` are not
+ entries), and no arm keeps it strict. Every other call carries `Action::strict`, and `assess` raises it to T3 with a
+ true first reason: "a tool the gate has not been taught" for a name with no entry (the catch-all, and every `mcp__`
+-tool but our own `share` and `send`), `ExitWorktree`'s own line, or the subagent's own line. There is no default path
+-to a lower tier. The input never lowers anything: with any field, no field, or an input that is not an object, a tool
++tool but our own `share`, `send`, `inbox_read` and `wait`), `ExitWorktree`'s own line, or the subagent's own line.
++Our own `inbox_read` and `wait` have no entry either; by the coordinator's ruling they carry their own strict mark
++with NO reason line (below). There is no default path to a lower tier. The input never lowers anything: with any field, no field, or an input that is not an object, a tool
+ not on the list is strict; a string `command` field makes any call a terminal command (§3), which only raises.
+ 
+ **The subagent tool** (`Agent`, `Task`; `known::subagent_place`, one function). Local: `isolation` absent (ruling by
+@@ -255,8 +257,16 @@ host also lets a helper's own definition set its isolation (its tools reference,
+ `isolation: worktree` to the subagent definition's frontmatter fields), which the gate cannot see, and whether a
+ definition can say `remote` is not known (BACKLOG).
+ 
+-**Our own MCP tools.** This product's MCP server is `crates/coagent-mcp`. Our `share` and `send` are taught; any other
+-name under our prefix is strict until it is built and given its own line.
++**Our own MCP tools.** This product's MCP server is `crates/coagent-mcp`. Our `share` and `send` are taught. Our
++`inbox_read` and `wait` (its `tools()`) hand the agent the linked peer's text, which is untrusted; they are NOT
++taught and have no row in the table below. By the coordinator's ruling (KNOWN-TOOLS, 2026-12-11) `classify` marks
++these two exact names, byte-exact, with their own strict mark `Strict::OwnPeerRead` when the input has no string
++`command` field: with no mode each call asks every time on the red card (T3, never batched, no "allow for this
++session", a 5-second read delay, never decided by a session approval, resource memory or grant), with no reason
++line; the mark is not a refused class, so in both mode views (§2 steps 7c/7d) the call is allowed for a bound
++session with the link open. Whether APPROVE may offer "allow for this session" for them is the owner's decision,
++built later (BACKLOG). With a string `command` field either name is a terminal command (§3). Any other name under
++our prefix is strict until it is built and given its own line.
+ 
+ | Tool | Kind | Lowest tier | Why it is taught | Read on | Host |
+ |---|---|---|---|---|---|
+@@ -714,7 +724,10 @@ execute grant is arbitrary code), source files a build or test runs. Whether the
+    auto-allowed: no session approval, no memory, no grant, no session option on its card. With the default exclusions
+    (which include `**/.env*`) every such search is asked every time.
+ 5. A recursive Glob/Grep whose root could contain a home- or absolute-rooted credential path is T3. A shell command
+-   naming an ancestor of one (`~`, `/`, `/Users`) is T3.
++   naming an ancestor of one (`~`, `/`, `/Users`) is T3. A `Grep` whose `glob` field's last part a credential name
++   pattern matches (`.env*`, `*.pem`, `id_rsa*`, …; `Grep {"glob": ".env*"}`) is T3 with that pattern's reason, and
++   denied when that file name is excluded; a `glob` it does not match (`*`, `*.env`, a `{…}` list, a bracket spelling such as `.e[n]v*`) is read as before,
++   and `Glob`'s own pattern is not checked this way (KNOWN-TOOLS C1, measured by `t30` rows (i)).
+ 6. Shell text is scanned for paths, only to deny or add a reason line (every shell command is T3 already):
+    - naming a hard-deny path denies the command;
+    - naming a credential or T3-write path adds its reason line;
+@@ -853,8 +866,11 @@ execute grant is arbitrary code), source files a build or test runs. Whether the
+   refusing in the mode a shell command whose hook working directory was not absolute without changing the mode-absent
+   card, belongs to the lane that switches the mode on (BACKLOG). `t21`
+   `known_limit_relative_shell_cwd_is_allowed_with_verified_sandbox` pins today's behaviour until then.
+-- This product's own `inbox_read` and `wait` are not taught in this build, so the mode refuses them as untaught tools:
+-  an agent in the mode cannot read its inbox (review F-1, BACKLOG). The same holds in the owner's ALLOW until lane L3.
++- This product's own `inbox_read` and `wait` (KNOWN-TOOLS, the coordinator's ruling; review F-1): in both mode views
++  the two calls are allowed for a bound session with the link open (`t30`, rows (b)); with no mode they ask every
++  time on the red card as before, without the line "a tool the gate has not been taught" (`t30`, rows (a)); after
++  the link closed with the session tainted they ask in every view (`t30`, rows (f)). Nothing outside this crate
++  builds an `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).
+ - **The owner's ALLOW with terminal commands on: nothing contains a terminal command.** This limit must be said
+   plainly to the owner wherever ALLOW is offered. With the owner's terminal setting `Allowed`, a `Bash` command is
+   allowed with NO sandbox condition, and nothing in this crate or the sandbox contains it. Its refusals are TEXT
