@@ -1,0 +1,46 @@
+== readers of removed_keys / removed_key_seen (src+tests)
+crates/coagent-roster/build.rs:181:    "removed_keys_not_carried",
+crates/coagent-roster/src/deputy_intake.rs:305:        if roster.removed_key_seen(&c.sign_pub, &c.noise_static)
+crates/coagent-roster/src/intake.rs:488:        if roster.removed_key_seen(&b.candidate.sign_pub, &b.candidate.noise_static)
+crates/coagent-roster/src/lib.rs:462:    removed_keys: BTreeMap<KeyId, (PublicKey32, PublicKey32)>,
+crates/coagent-roster/src/lib.rs:517:    fn removed_key_seen(&self, sign_pub: &PublicKey32, noise_static: &PublicKey32) -> bool {
+crates/coagent-roster/src/lib.rs:518:        self.removed_keys
+crates/coagent-roster/src/lib.rs:624:        removed_keys: BTreeMap::new(),
+crates/coagent-roster/src/lib.rs:996:        // RED CONTROL `removed_keys_not_carried`: the broken variant keeps no record at all.
+crates/coagent-roster/src/lib.rs:997:        if !cfg!(coagent_red_roster = "removed_keys_not_carried") {
+crates/coagent-roster/src/lib.rs:998:            valid.removed_keys = self.current.removed_keys.clone();
+crates/coagent-roster/src/lib.rs:1009:                        valid.removed_keys.insert(*k, (m.noise_static, m.sign_pub));
+crates/coagent-roster/src/proposal.rs:357:    if roster.removed_key_seen(&candidate.sign_pub, &candidate.noise_static)
+== ValidRoster/RosterChain built (validate_one( callers, RosterChain { literal, ValidRoster { literal)
+crates/coagent-roster/src/deputy.rs:921:    pub fn roster(&self) -> &ValidRoster {
+crates/coagent-roster/src/deputy.rs:1130:            validate_one(convener, &session_id, roster).map_err(ProvisionalStartError::Roster)?;
+crates/coagent-roster/src/deputy.rs:1141:        let mut sc = Self::from_chain(RosterChain {
+crates/coagent-roster/src/deputy.rs:1192:    pub fn roster(&self) -> &ValidRoster {
+crates/coagent-roster/src/deputy.rs:1196:    pub fn chain(&self) -> &RosterChain {
+crates/coagent-roster/src/lib.rs:447:pub struct ValidRoster {
+crates/coagent-roster/src/lib.rs:465:impl ValidRoster {
+crates/coagent-roster/src/lib.rs:591:impl RosterView for ValidRoster {
+crates/coagent-roster/src/lib.rs:607:fn validate_one(
+crates/coagent-roster/src/lib.rs:617:    Ok(ValidRoster {
+crates/coagent-roster/src/lib.rs:894:pub struct RosterChain {
+crates/coagent-roster/src/lib.rs:901:impl RosterChain {
+crates/coagent-roster/src/lib.rs:917:        let mut current = validate_one(convener, &session_id, first)?;
+crates/coagent-roster/src/lib.rs:925:        Ok(RosterChain {
+crates/coagent-roster/src/lib.rs:934:    pub fn current(&self) -> &ValidRoster {
+crates/coagent-roster/src/lib.rs:950:        let mut valid = validate_one(&self.convener, &self.session_id, next)?;
+== control: RosterChain in daemon src
+crates/coagent-daemon/src/engine.rs:8
+== daemon: intakes/SessionChain/apply (must be empty)
+crates/coagent-daemon/src/audit.rs:835:        let answer = host.apply(me, input, now());
+rc 0
+== roster tests/src open files or sockets (must be empty)
+crates/coagent-roster/tests/deputy_intake.rs:458:    for e in std::fs::read_dir(&dir).unwrap() {
+crates/coagent-roster/tests/deputy_intake.rs:462:            let text = std::fs::read_to_string(&p).unwrap();
+crates/coagent-roster/tests/intake.rs:789:    for e in std::fs::read_dir(&dir).unwrap() {
+crates/coagent-roster/tests/intake.rs:794:                std::fs::read_to_string(&p).unwrap(),
+crates/coagent-roster/tests/qa_gate_m3/qa_gate.rs:61:    let txt = std::fs::read_to_string(path).unwrap();
+rc 0
+== control in another crate
+crates/coagent-daemon/src/audit.rs:3
+crates/coagent-daemon/src/datadir.rs:21
+crates/coagent-daemon/src/engine.rs:4

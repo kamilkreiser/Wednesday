@@ -1,0 +1,12 @@
+diff -r -u /private/tmp/qdl-cf0e2be/h/crates/coagent-daemon/src/engine.rs /private/tmp/qdl-cf0e2be/pl3/crates/coagent-daemon/src/engine.rs
+--- /private/tmp/qdl-cf0e2be/h/crates/coagent-daemon/src/engine.rs	2026-12-12 00:14:18
++++ /private/tmp/qdl-cf0e2be/pl3/crates/coagent-daemon/src/engine.rs	2026-12-12 01:51:54
+@@ -2555,7 +2555,7 @@
+             self.drive(Event::SendEnd(kind));
+             self.end_session("ended by the local user").await;
+         }
+-        let mut reply = json!({"ended": true});
++        let mut reply = json!({"ended": !already_ended});
+         // RED CONTROL `end_already_field_dropped`: the broken variant never adds `already_ended`.
+         if already_ended && !cfg!(coagent_red = "end_already_field_dropped") {
+             reply["already_ended"] = json!(true);

@@ -1,0 +1,21 @@
+diff -r -u /private/tmp/qdl-cf0e2be/h/crates/coagent-daemon/src/engine.rs /private/tmp/qdl-cf0e2be/x5/crates/coagent-daemon/src/engine.rs
+--- /private/tmp/qdl-cf0e2be/h/crates/coagent-daemon/src/engine.rs	2026-12-12 00:14:18
++++ /private/tmp/qdl-cf0e2be/x5/crates/coagent-daemon/src/engine.rs	2026-12-12 01:51:46
+@@ -2545,8 +2545,7 @@
+         };
+         // DAEMON-LEFTOVERS (Item 4, the coordinator's ruling R5): the session was ended before this
+         // call; `ended` stays `true`.
+-        let already_ended = s.m.d.ended;
+-        if !already_ended {
++        if !s.m.d.ended {
+             let kind = if s.rec.role == SessionRole::Convener {
+                 "session.end"
+             } else {
+@@ -2555,6 +2554,7 @@
+             self.drive(Event::SendEnd(kind));
+             self.end_session("ended by the local user").await;
+         }
++        let already_ended = self.sess.as_ref().is_some_and(|s| s.m.d.ended);
+         let mut reply = json!({"ended": true});
+         // RED CONTROL `end_already_field_dropped`: the broken variant never adds `already_ended`.
+         if already_ended && !cfg!(coagent_red = "end_already_field_dropped") {
