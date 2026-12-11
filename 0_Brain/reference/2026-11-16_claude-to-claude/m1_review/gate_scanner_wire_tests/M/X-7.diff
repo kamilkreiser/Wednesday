@@ -1,0 +1,18 @@
+diff -r /private/tmp/qsw-d6ffb56/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw-d6ffb56/x7/crates/coagent-daemon/src/gate.rs
+579,582c579,581
+<     let scanned = std::panic::catch_unwind(|| {
+<         texts
+<             .iter()
+<             .map(|t| {
+---
+>     let flags: Vec<bool> = texts
+>         .iter()
+>         .filter_map(|t| std::panic::catch_unwind(|| {
+598,600c597,599
+<             })
+<             .collect::<Vec<bool>>()
+<     });
+---
+>             }).ok())
+>         .collect();
+>     let scanned: Result<Vec<bool>, ()> = if flags.is_empty() { Err(()) } else { Ok(flags) };

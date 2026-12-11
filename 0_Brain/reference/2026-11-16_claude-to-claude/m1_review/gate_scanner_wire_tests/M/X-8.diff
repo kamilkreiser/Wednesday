@@ -1,0 +1,13 @@
+diff -r /private/tmp/qsw-d6ffb56/h/crates/coagent-daemon/src/gate.rs /private/tmp/qsw-d6ffb56/x8/crates/coagent-daemon/src/gate.rs
+588c588,596
+<                     scan(t)
+---
+>                     scan(if t.len() > coagent_scanner::MAX_SCAN_BYTES {
+>                         t
+>                     } else {
+>                         let mut e = t.len().min(1000);
+>                         while !t.is_char_boundary(e) {
+>                             e -= 1;
+>                         }
+>                         &t[..e]
+>                     })

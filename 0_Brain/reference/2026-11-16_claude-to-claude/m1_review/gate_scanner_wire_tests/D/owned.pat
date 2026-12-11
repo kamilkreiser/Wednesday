@@ -1,0 +1,10 @@
+^BACKLOG\.md$
+^docs/M0-OUTCOMES\.md$
+^Cargo\.lock$
+^crates/coagent-daemon/Cargo\.toml$
+^crates/coagent-daemon/build\.rs$
+^crates/coagent-daemon/src/gate\.rs$
+^crates/coagent-daemon/tests/sw_[^/]*\.rs$
+^scripts/red-controls-daemon\.sh$
+^docs/DAEMON\.md$
+^docs/SCANNER\.md$
