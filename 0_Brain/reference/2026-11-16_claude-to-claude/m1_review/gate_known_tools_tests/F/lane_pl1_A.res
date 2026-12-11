@@ -1,0 +1,48 @@
+main: ['# seed=424242001 names=826 inputs=27 states=8 surfaces=3 views=8', '# cells=4281984']
+head: ['# seed=424242001 names=826 inputs=27 states=8 surfaces=3 views=8', '# cells=4281984']
+allowed-1: 3936
+allowed-2-allow: 3012
+allowed-2-other-class: 276
+equal-full: 3144
+equal-hashed: 177396
+failures: 588
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '5', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '1', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '3', 'closed_grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '6', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '24', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '9', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '25', 'rel_cwd', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '8', 'grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '25', 'env_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '26', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '6', 'closed_grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '8', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '12', 'grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '17', 'closed', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '15', 'closed', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '3', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '24', 'closed', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '23', 'closed_grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '21', 'closed', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '21', 'env_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '15', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '1', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '0', 'rel_cwd', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '2', 'closed_grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '23', 'grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '22', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '6', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '26', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '9', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__xwait"', '13', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '10', 'open', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '0', 'default_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '2', 'grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '7', 'rel_cwd', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '18', 'rel_cwd', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '16', 'closed_grant', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '5', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '24', 'approvals', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__send_wait"', '8', 'env_excl', 'cmd=0'))
+FAIL ('hashed row differs', ('"mcp__plugin_coagent_link__await"', '24', 'grant', 'cmd=0'))

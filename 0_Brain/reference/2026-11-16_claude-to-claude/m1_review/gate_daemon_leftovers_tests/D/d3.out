@@ -1,0 +1,73 @@
+== crates/coagent-daemon/src/engine.rs
+  hunk +152,2 in struct DaemonConfig (:135); -lines 1 +lines 2
+     -  /// Reconnect backoff bounds (03 §4.5: 1 s → 60 s, jittered).
+  hunk +214,6 in fn new (:203); -lines 1 +lines 6
+     -  backoff_max: Duration::from_secs(60),
+  hunk +295,9 in struct Sess (:275); -lines 0 +lines 9
+  hunk +1054,2 in fn restore (:933); -lines 0 +lines 2
+  hunk +1058,1 in fn restore (:933); -lines 1 +lines 1
+     -  self.ensure_own_relay().await;
+  hunk +1065,7 in fn restore (:933); -lines 1 +lines 7
+     -  async fn ensure_own_relay(&mut self) {
+  hunk +1090,20 in fn ensure_own_relay (:1071); -lines 5 +lines 20
+     -  Err(_) if port != 0 => match self.spawn_relay(0).await {
+     -  Ok(c) => c,
+     -  Err(e) => {
+     -  self.relay_start_failed(format!("cannot restart the relay: {e}"));
+     -  return;
+  hunk +1111,11 in fn ensure_own_relay (:1071); -lines 1 +lines 11
+     -  },
+  hunk +1515,2 in fn new_sess (:1485); -lines 0 +lines 2
+  hunk +1545,19 in fn status (:1529); -lines 1 +lines 19
+     -  PendState::Done => ("done", None),
+  hunk +1574,1 in fn status (:1529); -lines 1 +lines 1
+     -  json!({
+  hunk +1631,9 in fn status (:1529); -lines 1 +lines 9
+     -  })
+  hunk +2524,3 in fn cmd_end (:2523); -lines 0 +lines 3
+  hunk +2532,1 in fn cmd_end (:2523); -lines 0 +lines 1
+  hunk +2535,4 in fn cmd_end (:2523); -lines 0 +lines 4
+  hunk +2540,5 in fn cmd_end (:2523); -lines 1 +lines 5
+     -  return Response::ok(id, json!({"ended": false}));
+  hunk +2546,4 in fn cmd_end (:2523); -lines 1 +lines 4
+     -  if !s.m.d.ended {
+  hunk +2558,9 in fn cmd_end (:2523); -lines 1 +lines 9
+     -  Response::ok(id, json!({"ended": true}))
+  hunk +3092,7 in fn on_link (:3049); -lines 1 +lines 7
+     -  if !ended {
+  hunk +3193,7 in fn drive (:3143); -lines 0 +lines 7
+  hunk +3450,1 in fn on_tick (:3379); -lines 1 +lines 1
+     -  self.ensure_own_relay().await;
+  hunk +3502,1 in fn on_relay_exited (:3463); -lines 1 +lines 1
+     -  self.ensure_own_relay().await;
+== crates/coagent-daemon/src/relay_child.rs
+  hunk +411,3 in fn spawn (:303); -lines 0 +lines 3
+  hunk +414,0 in fn spawn (:303); -lines 1 +lines 0
+     -  crate::log!("relay guard exited by itself (code {code:?})");
+  hunk +416,1 in fn spawn (:303); -lines 0 +lines 1
+  hunk +423,17 in fn spawn (:303); -lines 0 +lines 17
+  hunk +444,3 in fn spawn (:303); -lines 0 +lines 3
+  hunk +448,1 in fn spawn (:303); -lines 1 +lines 1
+     -  // to be killed after the 5 s wait.
+  hunk +450,1 in fn spawn (:303); -lines 1 +lines 1
+     -  "relay guard stopped {} ms after its end of input{}",
+  hunk +452,2 in fn spawn (:303); -lines 1 +lines 2
+     -  if killed { " (killed after the 5 s wait)" } else { "" }
+relay_child spawn task starts at [402] ; select arms at [408, 418]
+fn relay_guard absent unchanged
+fn guard_main present unchanged
+fn kill_pid present unchanged
+fn pid_alive present unchanged
+fn wait_pid_gone present unchanged
+dn_cert hunk 84 minus [] plus 1
+dn_cert hunk 90 minus ['        || guest_log(&run, b).matches(DOWN_CHANGED).count() >= 3,'] plus 7
+dn_cert assertion lines D 12 H 12 identical in order True
+DAEMON.md hunk +185,1 under ## 3. Local IPC protocol (version 1) (:173); minus: ['| `status` | — | `key_id`, `pid`, `contacts[]` (ke']
+DAEMON.md hunk +194,1 under ## 3. Local IPC protocol (version 1) (:173); minus: ['| `end` | — | `ended` |']
+DAEMON.md hunk +405,1 under ### Recovery: the rules (design 09, built in addendum 4) (:352); minus: ['  jittered backoff (1 s doubling to 60 s, reset on']
+DAEMON.md hunk +510,1 under ### Reconnect (:509); minus: ['A dropped link → RESYNC under the bucket and the j']
+DAEMON.md hunk +571,43 under ### Daemon leftovers (lane DAEMON-LEFTOVERS) (:571); minus: []
+DAEMON.md next header after new section: ['614:## 5. Conservative readings (where 03/04 is silent)']
+src added lines 159 unsafe [] pub [] pkill/killall/pgrep []
+control pub fn in relay_child at H: 19 ; kill_pid found: True
+test added lines 788 unsafe []
