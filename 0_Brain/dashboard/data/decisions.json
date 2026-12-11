@@ -124641,5 +124641,43 @@
    "CARD nexusai-rd922-reset-json-risk-rules-1103",
    "CARD datasec-oxpd-relay-root-key-1130"
   ]
+ },
+ {
+  "id": "datasec-oxpd-sunday-action-credential-check-1212",
+  "client_project": "Datasec/OXPd",
+  "title": "Sunday 1pm lab test: two unknowns may 401 the first card trigger",
+  "bluf": "No action needed before Sunday. The card-tap wiring for Sunday's 1pm test is being built now (lab switch, off by default). Two things only the printer can tell us: (1) which credential it sends on an action trigger: our route expects the sign-in agent's Basic credential, but the action agent is registered with a separate one-time token we do not keep; (2) whether the lab printer signs action calls (HMAC); with the switch on, unsigned calls are refused. If either goes the wrong way, every tap returns 401 and nothing past the first trigger can be tested. My default: Sunday's first step records only the type of Authorization header and whether a signature header is present on the first trigger (never the values), then we adjust before the rest of the test.",
+  "default_action": "Option a: the first step on Sunday checks the header type and the signature's presence, values never logged; nothing extra is built before Sunday.",
+  "options": [
+   {
+    "key": "a",
+    "label": "Check both first on Sunday (default)",
+    "detail": "First trigger on Sunday: record the Authorization scheme and whether a signature header is present, values never logged. Fix and restart inside the 12:45-3pm window if needed."
+   },
+   {
+    "key": "b",
+    "label": "Also build a fallback now",
+    "detail": "A second lab-only kit before Sunday that would also accept the registered action token. More code and a gate before Sunday; it may not be needed."
+   },
+   {
+    "key": "c",
+    "label": "Leave it",
+    "detail": "Run the test as planned and see what happens."
+   }
+  ],
+  "recommended": "a",
+  "ts": "2026-12-12T01:02:34.858408+11:00",
+  "status": "open",
+  "ruled_choice": null,
+  "ruled_ts": null,
+  "prior_rulings_overridden": [
+   "CARD nexusai-primary-action-blue",
+   "CARD hpsm-credential-bearing-prd-outside-every-snapshot",
+   "CARD nexusai-action-route-admin-check-1116",
+   "CARD nexusai-rd1003-action-route-signin-1118",
+   "CARD datasec-oxpd-lab-credential-issuer-1203",
+   "CARD datasec-oxpd-action-security-proof-not-switch-1209",
+   "CARD datasec-oxpd-sunday-test-time-1211"
+  ]
  }
 ]
