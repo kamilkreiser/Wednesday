@@ -6,3 +6,6 @@
 - Q10 (issuer's host rule): the issuer reads the same setting the verb reads, Suite:UniversalPrint:Registration:AllowedHosts. Absent or empty refuses closed, nothing sent.
 - K11 gap (3) "an all-present run still signs in first": accepted as a stated limit.
 - Sidecar: Tuesday replaced <kit>.measured with the fixer's remapped sidecar (original kept as .measured.pre-b3064).
+
+## ROUND-2 RULING (after CHECK B3060A-r2: PASS, proposal P-r2-2). SUPERSEDES the words "the verb's existing refusal form" in the Q9 line above, and only those words.
+- Q9 refusal: the issuer throws `RegistrationException(RegistrationError.NotFound)` (RegistrationError.cs:9-10, as the checker cites) in THREE cases: no index entry; an index entry whose target is missing; and an index entry whose target's registration id is not the requested id (an index pointing at another registration's entry). Nothing is sent in any of the three. The caller (CloudDeviceTokenHolder.cs:274) turns any throw into TokenUnavailable (:288-293, per the checker). Each of the three cases gets its own test cell. The S4 slot carries this wording; the receipt lists the 10 kit places S4 must reach.
