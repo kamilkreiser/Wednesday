@@ -1,0 +1,25 @@
+From Friday, Sat 2026-12-12. Seat DISK-CLEAN-4 only. ADDENDUM-1 to your brief `2026-12-12_coagent_DISK-CLEAN-4_brief.md`. READ WHOLE. Friday read your PASS A counts, method, controls and findings F1 to F4 (STATUS lines 16 to 33) herself; your 105 rows she has NOT read.
+
+**THIS ADDENDUM IS A LISTING TOO. IT REMOVES NOTHING, MOVES NOTHING AND RENAMES NOTHING. Your brief said the addendum numbered 1 would name the folders of PHASE 2: that changes here. PHASE 2 comes with ADDENDUM-2 and with no other file. Until ADDENDUM-2 no removal command is run.**
+
+## Friday's rulings on your findings
+- F1: right. A directory that holds a registered worktree is not removed and no worktree folder is removed. (Whether compiler output INSIDE one may go: PASS C below measures it; ADDENDUM-2 rules it.)
+- F2 (a): right, those directories stay whole. F2 (b), your Q1: a copy of the product tree's own committed `_quarantine…` or `tests/quarantine` folder inside a scratch copy is source, and source is not touched. So Q1 does not need an answer: see the next line.
+- F3, your Q2: you read the owner's text rightly. RECORDS directories (logs) are records and stay, all 40.
+- F4: every repository you found stays, bare or not, tip on origin or not.
+- THE NARROWER RULE, Friday's reading of the owner's "old scratch and old build output" against his "Records, evidence, source, tools and quarantine folders are not touched": **what may go is COMPILER OUTPUT alone**, wherever it sits inside an OLD directory: a directory proven to be cargo's own output by its tag. Logs, sources, repositories, worktrees, quarantine folders, fixtures and every other file stay where they are. No whole top-level directory is removed in this job.
+- PASS B (the `du` of every OLD directory): stop it where it is and write what you have; PASS C replaces it.
+
+## PASS C: where the compiler output is, and how big (all reads)
+For every OLD directory of your PASS A (all 105, the ones you put in LEFT for F1 and F2 included; NOT the 27 changed in 24 hours, and NOT a PROTECTED name), find every CARGO-OUTPUT directory at any depth, pruning below each one found:
+- C1. A CARGO-OUTPUT directory is a directory that holds a file `CACHEDIR.TAG` whose first line begins `Signature: 8a477f597d28d172789f06886806bc55` AND whose second or later lines name cargo (quote the tag's lines once for the first one found and say for the others that they are byte-identical to it, by `cmp` or a hash; one that differs is listed apart and is not a candidate). A `CACHEDIR.TAG` of another tool is not cargo's.
+- C2. For each one: its full path; whether it also holds `.rustc_info.json`; its top level (`ls -1A`, the names); `du -sg`; the newest change (`find '<it>' -mmin -1440 -print -quit`: a printed line means CHANGED IN 24 HOURS, and it is then not a candidate); `lsof +D '<it>'`, its output read by itself.
+- C3. Which of its top-level entries are cargo's own (`debug`, `release`, a target-triple folder, `tmp`, `doc`, `CACHEDIR.TAG`, `.rustc_info.json`, `.rustdoc_fingerprint.json`) and which are not (name each: a log, a nested folder such as `seam_probe`). For a nested folder that is not cargo's own name: say what its top level holds.
+- C4. Whether it sits inside a git worktree or repository (walk up from it to the OLD directory looking for a `.git` entry). If it does: `git -C '<that tree>' ls-files -- '<its path relative to the tree>'` counted by lines (0 expected: git tracks nothing in it) and `GIT_OPTIONAL_LOCKS=0 git -C '<that tree>' check-ignore -q '<relative path>'` with its exit code (0 = ignored). These are reads.
+- C5. A symbolic link anywhere on the path from `<S>` or `<T>` down to it: say so; it is then not a candidate. Whether the directory itself holds symbolic links that point OUTSIDE itself (`find '<it>' -type l` with each target, capped at 20 lines and the total count): cargo output normally holds none.
+Also: for the four near misses of your control 2 (`T/m2-policy-strict-scratch`, `T/policy-mode-final-red`, `T/policy-mode-start-red`, `T/pom`) and for every other OLD directory directly inside `<T>`: the same rows (they are found by C1 if they hold the tag at their top).
+
+Write PASS C to STATUS as one table (largest first) with the total GiB of: (i) candidates not inside any worktree or repository, (ii) candidates inside one with 0 tracked files and ignored, (iii) everything else found, with the reason. Controls: C1 finds at least one directory under a CHANGED directory too (run it on `<T>/daemon-leftovers` or another building seat's folder, for the control alone, and say what it printed; that directory is PROTECTED and never a candidate); and the tag test REFUSES a planted file (a scratch folder under your scratchpad with a `CACHEDIR.TAG` holding other text).
+First `df -g /Volumes/Laptop-DEV`, and again at the end. Write `PASS C UNDER WAY` as the last line while you work, STATUS at least every 20 minutes; run one `du` at a time; a `du` over ten minutes on one directory is noted and left running while you go on.
+
+Last line when done, alone: `READY FOR GO DISK-CLEAN-4`. Then STOP and wait for ADDENDUM-2. Your brief's Stops section binds as written.
