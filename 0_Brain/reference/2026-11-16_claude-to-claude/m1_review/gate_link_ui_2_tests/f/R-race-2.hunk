@@ -1,0 +1,58 @@
+diff -r -x gen /private/tmp/ql2-179f738/h/apps/desktop/ui/link.js /private/tmp/ql2-179f738/xu/apps/desktop/ui/link.js
+23,26c23
+< // The countdown reached 0 s: the code is cleared and the countdown text stops; nothing else.
+< let linkExpired = false;
+< // What the last status that was read said: "waiting", "finishing" (rule (3)) or null (none yet).
+< let linkLast = null;
+---
+> let linkWaiting = false;
+43,44c40
+< // Rule (4) of a status that was read; and, after 0 s, a status read that fails while the code
+< // still waited (when every read fails the countdown still ends in this line).
+---
+> // Rule (4), and the countdown's end while the code still waits.
+75,76c71
+<   linkExpired = false;
+<   linkLast = null;
+---
+>   linkWaiting = true;
+81,86d75
+< // At 0 s the code is cleared and the countdown stops, and nothing else: no line, no button, and
+< // the status is still read (the read due at 0 s is made). The failure line comes only from a
+< // status that was read (rule (4)), or from a read that fails after 0 s while the code waited. A
+< // link the PC finishes in the code's last seconds therefore still reads as finishing, then
+< // answered. After a sleep the daemon's own 600 s (its monotonic clock) may outlast the page's
+< // clock: the page then shows no code, no line and no button, and keeps reading.
+89,94c78,82
+<   let due = n % 2 === 0;
+<   if (!linkExpired && Date.now() >= linkDeadline) {
+<     linkExpired = true;
+<     linkClearCode();
+<     due = true;
+<   } else if (!linkExpired && linkFinishingSince === null) {
+---
+>   if (linkFinishingSince === null) {
+>     if (linkWaiting && Date.now() >= linkDeadline) {
+>       linkFailed();
+>       return;
+>     }
+97c85
+<   if (due) {
+---
+>   if (n % 2 === 0) {
+111,115c99
+<     if (run !== linkRun) return;
+<     // A failed read is not a status. After 0 s, unless rule (3) held at the last read, the code is
+<     // over: the page ends as at 0 s. Else its line, and reading goes on.
+<     if (linkExpired && linkLast !== "finishing") linkFailed();
+<     else say("code-result", failed(e));
+---
+>     if (run === linkRun) say("code-result", failed(e));
+128c112
+<     linkLast = "waiting";
+---
+>     linkWaiting = true;
+130a115
+>   linkWaiting = false;
+132d116
+<     linkLast = "finishing";

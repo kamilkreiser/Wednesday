@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoAgent</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+<script src="claude.js" defer></script>
+<script src="setup.js" defer></script>
+<script src="link.js" defer></script>
+</head>
+<body>
+<p id="program" class="program" role="status"></p>
+
+<main id="wizard">
+  <section class="screen" data-screen="1">
+    <h1>1. Welcome</h1>
+    <div class="side" data-side="mac">
+      <p>Once your work folder is saved, CoAgent's program runs while CoAgent is open and checks every Claude window CoAgent opens.</p>
+      <p>To link the two machines, this Mac shows a short code and its address; you type both on the PC.</p>
+    </div>
+    <div class="side" data-side="pc">
+      <p>On this PC CoAgent does not check or record what Claude does.</p>
+      <p>To link the two machines, you type the code and the address the Mac shows.</p>
+    </div>
+  </section>
+  <section class="screen" data-screen="2" hidden>
+    <h1>2. Claude Code check</h1>
+    <button type="button" id="claude-check-2">Check Claude Code</button>
+    <div id="claude-result-2" class="result" role="status"></div>
+  </section>
+  <section class="screen" data-screen="3" hidden>
+    <h1>3. Your work folder</h1>
+    <p>Choose the folder Claude works in. Claude windows CoAgent starts open in it.</p>
+    <p>Work folder: <span id="work-folder"></span></p>
+    <button type="button" id="pick-work">Choose the work folder</button>
+    <div class="side" data-side="mac">
+      <p>You may also choose one folder inside it that CoAgent's program keeps Claude out of.</p>
+      <p>Kept out: <span id="exclude-folder"></span></p>
+      <button type="button" id="pick-exclude">Choose a folder inside it</button>
+      <button type="button" id="clear-exclude">Keep none out</button>
+    </div>
+    <button type="button" id="setup-save">Save</button>
+    <p id="folder-result" class="result" role="status"></p>
+  </section>
+  <section class="screen" data-screen="4" hidden>
+    <h1>4. Install</h1>
+    <p>The add-on is written into CoAgent's own folder and is loaded only in Claude windows CoAgent opens. Your other Claude sessions are untouched.</p>
+    <div class="side" data-side="pc">
+      <p>On this PC the add-on holds CoAgent's message tools only.</p>
+    </div>
+    <p id="addon-line" class="result" role="status"></p>
+    <div id="addon-replace-box" hidden>
+      <button type="button" id="addon-replace">Replace</button>
+      <p>Replace moves the earlier add-on aside in CoAgent's folder (nothing is deleted) and writes this version.</p>
+    </div>
+    <button type="button" id="addon-again" hidden>Check again</button>
+    <p id="addon-staging" class="result"></p>
+  </section>
+  <section class="screen" data-screen="5" hidden>
+    <h1>5. Start at login?</h1>
+    <p id="login-later">Start at login will be offered in a later version.</p>
+    <div id="login-ask" hidden>
+      <p>Start CoAgent when you log in?</p>
+      <label><input type="radio" name="login" id="login-yes" checked> Yes</label>
+      <label><input type="radio" name="login" id="login-no"> No</label>
+    </div>
+    <p id="login-result" class="result" role="status"></p>
+  </section>
+  <section class="screen" data-screen="6" hidden>
+    <h1>6. Link the two machines</h1>
+    <div class="side short-code" data-side="mac">
+      <button type="button" id="code-start">Start a session and show the code</button>
+      <h2 id="code-show-head">Code to type on the other machine</h2>
+      <input type="text" id="code-show" class="code" aria-labelledby="code-show-head" readonly>
+      <h2>Address to type on the other machine</h2>
+      <p id="address-show" class="code"></p>
+      <p id="local-only" hidden>This address works only on this Mac: the PC cannot reach it. Linking from the PC will fail.</p>
+      <p id="code-left"></p>
+      <button type="button" id="code-new" hidden>Make a new code</button>
+    </div>
+    <div class="side short-code" data-side="pc">
+      <h2 id="code-entry-head">Type the code shown on the other machine</h2>
+      <input type="text" id="code-entry" class="code" aria-labelledby="code-entry-head" autocomplete="off" spellcheck="false">
+      <h2 id="address-entry-head">Type the address shown on the other machine</h2>
+      <input type="text" id="address-entry" class="code" aria-labelledby="address-entry-head" autocomplete="off" spellcheck="false">
+      <p id="address-note">Whoever answers at the address you type sees this PC's CoAgent name and identity, even with a wrong code. Type only the address your Mac shows.</p>
+      <button type="button" id="code-link" disabled>Link</button>
+    </div>
+    <p id="code-result" class="result" role="status"></p>
+    <details class="long-line">
+    <summary>If the code does not work: the long line</summary>
+    <div class="side" data-side="mac">
+      <h2>On the Mac (placeholder)</h2>
+      <button type="button" id="make-invite">Make the invitation</button>
+      <label for="invite-line">The line to carry to the PC (placeholder)</label>
+      <textarea id="invite-line" rows="3" readonly></textarea>
+      <button type="button" id="copy-invite">Copy</button>
+    </div>
+    <div class="side" data-side="pc">
+      <h2>On the PC (placeholder)</h2>
+      <label for="join-line">Paste the Mac's line here (placeholder)</label>
+      <textarea id="join-line" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      <button type="button" id="use-invite">Link</button>
+    </div>
+    </details>
+    <div class="verify">
+      <h2>The check words</h2>
+      <button type="button" id="verify-start">Show the check words</button>
+      <p id="words" class="words"></p>
+      <button type="button" id="words-match" disabled>They match</button>
+      <button type="button" id="words-differ" disabled>They do not match</button>
+    </div>
+    <p id="link-result" class="result" role="status"></p>
+  </section>
+  <section class="screen" data-screen="7" hidden>
+    <h1>7. Done</h1>
+    <p class="placeholder">Words to come (lane WIZARD-WORDS)</p>
+    <button type="button" id="start-claude" hidden>Start Claude with CoAgent</button>
+    <button type="button" id="claude-check-7">Check again</button>
+    <div id="claude-result-7" class="result" role="status"></div>
+    <p id="start-result-7" class="result" role="status"></p>
+  </section>
+  <nav class="steps">
+    <button type="button" id="back">Back</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+</main>
+
+<section id="end-confirm" class="panel" hidden>
+  <h1>End session</h1>
+  <div class="side" data-side="mac">
+    <p>Ending the session files away its log first, then ends the session and stops the meeting point on this Mac.</p>
+  </div>
+  <div class="side" data-side="pc">
+    <p>Ending the session ends it on this PC.</p>
+  </div>
+  <button type="button" id="end-yes">End session</button>
+  <button type="button" id="end-no">Cancel</button>
+  <p id="end-result" class="result" role="status"></p>
+</section>
+
+<section id="seal-note" class="panel" hidden>
+  <h1>File away the log</h1>
+  <p id="seal-result" class="result" role="status"></p>
+  <button type="button" id="seal-close">Close</button>
+</section>
+
+<section id="activity" class="panel" hidden>
+  <div id="activity-top" class="top"></div>
+  <ol id="activity-rows" class="rows"></ol>
+</section>
+
+<section id="claude-panel" class="panel" hidden>
+  <h1>Start Claude with CoAgent</h1>
+  <button type="button" id="start-claude-p" hidden>Start Claude with CoAgent</button>
+  <button type="button" id="claude-check-p">Check again</button>
+  <div id="claude-result-p" class="result" role="status"></div>
+  <p id="start-result-p" class="result" role="status"></p>
+</section>
+</body>
+</html>
