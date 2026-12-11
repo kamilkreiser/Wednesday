@@ -1,0 +1,33 @@
+99cc2a16 | awk 'NR==47' SO/Oxpd1RegisterCardReaderVerb.cs (tarball of main 3834af22 in drafter scratch b3132/main) -> '/// when that answered registers the action agent with a random token that is not kept. ...'; NR==200 'string token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));', TokenBytes = 24 at :66
+845d4a47 | grep -n -i over contracts/oxpd1/hp action.wsdl -> ':241 <param name="authorizationToken">The authorization token associated with the specific agent.</param>' inside operation TriggerAction (:229-261, 'Provides the run-time ability to cause the device to initiate an ActionTriggered request'); grep -c -i token over actionagent.wsdl and ActionAgentSoap12Binding.wsdl -> 0 and 0 (control: actionagent.xsd 'authorization' element :96 hits); grep -c -i networkCredentials Oxpd1Action.cs -> 0 (control agentTarget 8). Source_Documents/Analysis grep for runtimeAuthorizationToken 0 BUT control ActionTriggered also 0: inconclusive there (likely PDFs), not claimed
+94ffe60c | shasum -a 256 over /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a/{clone,heavy,hosted3,words}.py -> 6dc8394528ea9f94, df9add82469efad0, 969fe376db2f8823, 1863886bb7e2a421 (equal to kit B3130A S6); <src> itself is Tuesday's at the stamp
+78dc2aed | DESIGN (no code run): IsToken is new in STK; grep -rn -i 'SecretStoreActionTokens|IOxpd1ActionTokens' over main src -> 0 files (control SecretStoreCallbackHashStore 8 files)
+dbc6a0b3 | DESIGN: ISecretStore at main (src/Datasec.Suite.Secrets/ISecretStore.cs:15,21,27) -> 'int Put(string name, ReadOnlySpan<byte> value)', 'bool TryGet(string name, out SecretValue? value)', 'bool Delete(string name)'; ONE TryGet per call is the SPEC's rule, a census at Step 5
+592ae4c0 | DESIGN: STK is a new file (ls of tarball path: ABSENT; control ActionRoute.cs EXISTS)
+d14a22a6 | DESIGN: Put is STK's (SPEC 3); PREDICTED cell
+72ee7e4e | ISecretStore.cs:33 'IReadOnlyList<SecretEntry> ListNames();' (sed -n 15,45p); WR14 PREDICTED
+ff920c9e | DESIGN: Prefix "oxpd1/action-tokens/" is new; names lower-case as SecretStoreCallbackHashStore.cs:12-14 says the store's names are
+cabe2e4d | design text: restore first with --locked-mode (kit B3130A/B3111A form); not run by the drafter
+3f07b71d | PREDICTED: Server.Tests failed 0 at BASE (main's push run 48862001384 linux job log: 'failed: 0', 'succeeded: 6635', 'skipped: 4', 'total: 6639'; windows 'succeeded: 6618', 'skipped: 21', 'total: 6639'); S0 itself NOT measured by the drafter
+945a5ba1 | design text (Step 4 procedure, kit B3111A Step 4 form)
+ab4c2798 | DESIGN: row names of WR11 (PREDICTED cells)
+m01 | gh api -X GET git/ref/heads/main (09:06:50 AEDT) -> 3834af227eb681602a4fa55513b009104a878d7b; pulls?state=open length 0; git/matching-refs/heads/b3132a 0, heads/b3132 0, control heads/b3130a 1
+m02 | owned list: printf of 10 paths | LC_ALL=C sort > b3132/owned_x498.txt; wc -l 9 then 10 after the test-file change; shasum -a 256 -> 67892de4567940c1648523cd006537c779feb36afc1987349843a1d4a8e64715
+m03 | git hash-object over tarball files (first 10): EP 7fa4986254, AR 84d1bdfe28, CTW 7914b28115, ACR 6838e70690, RCV 8259a69186, SRD dd35c9124f, WRT f9e58f477a, RCT f05ceac51e; control: GET contents?ref=3834af22 .sha for ACR 6838e70690 and CTW 7914b28115 equal
+m04 | grep -n -F over EP -> ':32 internal Func<byte[], XDocument?> Parser { get; init; } = ...', ':61 if (!credentials.TryVerify(request.Authorization, out string device))'
+m05 | awk NR==32,33 ACR -> 'internal static Task HandleAsync(HttpContext context, Oxpd1CallbackCredentials credentials, Oxpd1AgentHostOptions options, Oxpd1CardTap tap) =>' / 'HandleAsync(context, new Oxpd1ActionEndpoint(credentials, tap.Signature, tap.Dispatch, options.HandlerBound));'
+m06 | awk over CTW -> :97 'private Oxpd1CardTap()', :139 'Contexts = contexts;', :160 'internal Oxpd1OwnedAccessoryContexts? Contexts { get; }'; CTW usings hold Agents.Action and Secrets (sed 1-12)
+m07 | grep -n -F over RCV -> :189 and :208 'case Oxpd1Applied.No:' (:208 is the action end's, sed -n 200-216)
+m08 | grep -n -F over AR -> :25 the 'Oxpd1ActionEndpoint.AnswerAsync' row ('Checks one call in this order: the device's callback credential (401, no byte of the body read); ...')
+m09 | grep -n -i over SRD -> :30 the 'POST /oxpd1/agents/action' row; :979 '- L7: no read channel ...' (:980 its continuation); wc -l 980
+m10 | awk NR 346-352 action.xsd -> 'runtimeAuthorizationToken' ... ':351 This is a write only property. A value must be provided when registering an Action Agent, but a Get will not return the value set.'
+m11 | sed Oxpd1Action.cs ActionBody (:195-240 region) -> agentTarget writes uri, binding Soap12, connectionTimeout, responseTimeout only; runtimeAuthorizationToken written at :226
+m12 | grep -o -i -c over RCT: 'ActionApplied|ActionOutcome' 0, control 'SecurityApplied' 6; Task KS01..KS05 present; WR1[0-9] over WRT 0
+m13 | grep -n over WRT: TapRig :441, Store :461, StartAsync(cardTap, production, also) :530, HostBasic :543, PostAsync :360, FakeSeam :424 (IsDeviceClient always true :434); Build: non-production On registers the tap over FakeSeam (:504-511)
+m14 | find Oxpd1ActionSignatureOff -> AG/Action/IOxpd1ActionSignature.cs:32 'public sealed class Oxpd1ActionSignatureOff'; Agents csproj InternalsVisibleTo only Datasec.Suite.Adapters.Oxpd1.Agents.Tests (:3)
+m15 | Oxpd1CallbackCredentials.cs:39 'public const int MaxAuthorizationLength = 256;', :68 'public static bool IsDeviceKey'; :13-16 FixedTimeEquals comparer
+m16 | hosted push run of 3834af22: runs?head_sha -> 48862001384 push ci success; jobs rules/linux/windows/secret-scan success; job logs (--allow-escape-sequences): rules 'Ran 172 tests', 'FLOOR=172' x2, 'RULES: clean (1318 files)'; linux 'GUARD: clean (50 files)', windows 'GUARD: clean (51 files)'
+m17 | arithmetic PREDICTED: total 6639 + 23 = 6662; rules 1318 + 2 added files = 1320 (kit B3111A's form: 1308 + 2 = 1310)
+m18 | grep -c -i over B3048 step sheet 'card reader|badge|reader|HID' -> 0 (control 'OneDrive card' 2): the sheet holds no card-tap step
+m19 | ls <project>/1_Project_Definition/Briefs | grep -i -E 'X465|B3048' -> none (control x490 count 4): seat X465 has not started; its kit's S2 BASE slot is unfilled (grep of its Stamp)
+m20 | CLARIFICATIONS.md (924956 B): grep -c -i 'runtimeAuthorizationToken' 0, 'runtime token' 0, 'action agent' 0, 'RegisterActionAgent' 0, 'register-card-reader' 0; controls 'card-reader' 2, 'oxpd' 511: no entry on the action agent's registration or its token
