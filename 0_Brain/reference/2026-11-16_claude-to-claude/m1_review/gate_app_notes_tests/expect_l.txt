@@ -1,0 +1,18 @@
+expect x2 ['ANTHROPIC_NL\\nX'] -> exit 1, NAME line, stand-in not run
+expect x3 ['ANTHROPIC_A\\x01B'] -> exit 1, NAME line, stand-in not run
+expect x5 ['ANTHROPIC_\\n'] -> exit 1, NAME line, stand-in not run
+expect x6 ['QA_V', 'ANTHROPIC_QV'] -> exit 0; gone ['ANTHROPIC_QV']; kept ['QA_V']; nothing planted runs
+expect x7 ['ANTHROPIC_QW'] -> exit 0; gone ['ANTHROPIC_QW']; kept []; nothing planted runs
+expect x8 ['ANTHROPIC_NL\\nX', 'ANTHROPIC_OK', 'QA_KEEP'] -> exit 1, NAME line, stand-in not run
+expect lc1 ['anthropic_nl\\nx'] -> exit 1, NAME line, stand-in not run
+expect lc2 ['anthropic_x'] -> exit 0; gone ['anthropic_x']; kept []; nothing planted runs
+expect n2 ['ANTHROPICS', 'ANTHROPIC', 'anthropic', 'MY_ANTHROPIC_KEY', 'XANTHROPIC_A', 'ANTHROPIC-X', 'CLAUDE_CONFIG_DIRX', 'MY_CLAUDECODE', 'TRY_LC_LINE', 'anthropic_real', 'aNtHrOpIc_'] -> exit 0; gone ['anthropic_real', 'aNtHrOpIc_']; kept ['ANTHROPICS', 'ANTHROPIC', 'anthropic', 'MY_ANTHROPIC_KEY', 'XANTHROPIC_A', 'ANTHROPIC-X', 'CLAUDE_CONFIG_DIRX', 'MY_CLAUDECODE', 'TRY_LC_LINE']; nothing planted runs
+expect n3 ['Anthropic_$(/usr/bin/touch /private/tmp/qapn-6c2db79/lf/planted_ran)', 'anthropic_sp ace*', 'anthropic_\\xff'] -> exit 0; gone ['Anthropic_$(/usr/bin/touch /private/tmp/qapn-6c2db79/lf/planted_ran)', 'anthropic_sp ace*', 'anthropic_\\xff']; kept []; nothing planted runs
+expect n7 ['claude_config_dir', 'ClaudeCode', 'claude_code_entrypoint', 'CLAUDE_CONFIG_DIR', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT'] -> exit 0; gone ['claude_config_dir', 'ClaudeCode', 'claude_code_entrypoint', 'CLAUDE_CONFIG_DIR', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT']; kept []; nothing planted runs
+expect n9 ['LANG', 'LC_ALL', 'AAA_COAGENT_BYTES', 'anthropic_x', 'ANTHROPIC_UP'] -> exit 0; gone ['anthropic_x', 'ANTHROPIC_UP']; kept ['AAA_COAGENT_BYTES']; nothing planted runs
+expect n9-x2 ['LANG', 'LC_ALL', 'AAA_COAGENT_BYTES', 'ANTHROPIC_NL\\nX'] -> exit 1, NAME line, stand-in not run
+expect f-x2 ['ANTHROPIC_NL\\nX', 'BASH_FUNC_[%%'] -> exit 1, NAME line, stand-in not run
+expect sx (work folder swapped for a link): exit 1, MOVED line, not run; the same with a planted [
+expect sx-real (swapped for another REAL folder): exit 0, the stand-in runs in it (what BL-8 w1 says the doc denies)
+controls that must fire: no LC_ALL=C lets anthropic_x through in n9; literal ANTHROPIC_ lets anthropic_x through; compare cut runs the stand-in after sx
+extra: planted functions /usr/bin/env, /usr/bin/sed, cd, echo, exec, set, exit, and BASH_ENV: what the file then does (no expectation but: cd cannot get past the compare)

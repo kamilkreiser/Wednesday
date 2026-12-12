@@ -1,0 +1,102 @@
+=== x1
+DIFF apps/desktop/src-tauri/src/service/mod.rs
+--- h/apps/desktop/src-tauri/src/service/mod.rs
++++ copy/apps/desktop/src-tauri/src/service/mod.rs
+@@ -1496,24 +1496,7 @@
+                     st.restart_at_end = false;
+-                    // A program is started only over nothing: the held one is stopped first; with
+-                    // none held, one probe decides.
+-                    let start = if let Owner::Ours(o) = &st.owner {
+-                        let relay = o.relay.clone();
+-                        self.stop_ours(st).is_ok().then_some(relay)
+-                    } else {
+-                        match daemon::probe(&self.inner.client) {
+-                            Probe::Up(s) => {
+-                                if !self.found(st, s) {
+-                                    return Ok(done.ended);
+-                                }
+-                                None
+-                            }
+-                            Probe::NoAnswer => {
+-                                self.log("End's restart: something holds the program's connection without answering; nothing started");
+-                                self.set_line(Line::NoAnswer);
+-                                return Ok(done.ended);
+-                            }
+-                            Probe::NotRunning | Probe::NoDataDir => Some(None),
+-                        }
++                    let relay = match &st.owner {
++                        Owner::Ours(o) => o.relay.clone(),
++                        _ => None,
+                     };
+-                    if let Some(relay) = start {
++                    if self.stop_ours(st).is_ok() {
+                         if let Err(e) = self.start_daemon(st, relay) {
+paths 1874 1868
+=== x2
+DIFF apps/desktop/src-tauri/src/service/uninstall.rs
+--- h/apps/desktop/src-tauri/src/service/uninstall.rs
++++ copy/apps/desktop/src-tauri/src/service/uninstall.rs
+@@ -181,5 +181,2 @@
+     // (i).
+-    if *coagent != home.join("Library/Application Support/CoAgent") {
+-        return Err(UninstallError::Data);
+-    }
+     // (ii).
+paths 1874 1868
+=== x3
+DIFF apps/desktop/src-tauri/src/launch/mod.rs
+--- h/apps/desktop/src-tauri/src/launch/mod.rs
++++ copy/apps/desktop/src-tauri/src/launch/mod.rs
+@@ -349,2 +349,3 @@
+     }
++    return None;
+     let tail = "choose it again on screen 3 by its real path.";
+paths 1874 1868
+=== x4
+DIFF apps/desktop/src-tauri/src/service/mod.rs
+--- h/apps/desktop/src-tauri/src/service/mod.rs
++++ copy/apps/desktop/src-tauri/src/service/mod.rs
+@@ -807,3 +807,3 @@
+         let (args, envs) = if cfg.mac {
+-            let a = self.mac_start_args(relay.as_ref())?;
++            let a = self.mac_args_now(relay.as_ref())?;
+             let e = daemon::mac_env(cfg.env.as_ref())?;
+@@ -1207,3 +1207,3 @@
+         // 8a.
+-        if let Err(e) = self.mac_start_args(None) {
++        if let Err(e) = self.mac_args_now(None) {
+             self.set_line(e.line());
+paths 1874 1868
+=== y1
+DIFF apps/desktop/src-tauri/src/service/mod.rs
+--- h/apps/desktop/src-tauri/src/service/mod.rs
++++ copy/apps/desktop/src-tauri/src/service/mod.rs
+@@ -1834,3 +1834,3 @@
+         };
+-        no_program && no_relay && self.relay_pid().is_none()
++        no_program && no_relay
+     }
+paths 1874 1868
+=== y2
+DIFF apps/desktop/src-tauri/src/service/workfolder.rs
+--- h/apps/desktop/src-tauri/src/service/workfolder.rs
++++ copy/apps/desktop/src-tauri/src/service/workfolder.rs
+@@ -171,3 +171,4 @@
+         .collect();
+-    if checks::forbidden(work, env).is_err() || claude.iter().any(|c| inside(c)) {
++    let _ = checks::forbidden;
++    if claude.iter().any(|c| inside(c)) {
+         return Some(Reason::Claude);
+paths 1874 1868
+=== y3
+DIFF apps/desktop/src-tauri/src/service/mod.rs
+--- h/apps/desktop/src-tauri/src/service/mod.rs
++++ copy/apps/desktop/src-tauri/src/service/mod.rs
+@@ -1504,5 +1504,3 @@
+                             Probe::Up(s) => {
+-                                if !self.found(st, s) {
+-                                    return Ok(done.ended);
+-                                }
++                                let _ = self.found(st, s);
+                                 None
+paths 1874 1868
