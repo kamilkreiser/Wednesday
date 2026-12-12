@@ -1,16 +1,91 @@
-STATE: PARTIAL (started 16:06:44 AEDT)
+STATE: DONE Sat 12 Dec 2026 17:01 AEDT (started 16:46:52 AEDT)
 
-# DAEMON-LEFTOVERS ADDENDUM-7 — second reader's findings
+# DAEMON-LEFTOVERS ADDENDUM-7 — second reader's findings (reader 2; the cut first reader's stub is replaced)
 
-ls-remote at 16:06:44-16:06:46 AEDT:
-- 58ef160ff9a6bd792f2dc1c3f664e3fcd24731c3 refs/heads/daemon-leftovers (as named)
-- 7034b233cfd781eec5802c97550e67fd95d0bacb refs/heads/main (as named)
+- FINAL equal to DRAFT at start (`cmp` silent, 16:46). DRAFT not edited. FINAL now `wc -l -c` 235 lines, 50 067 bytes; `<HH:MM>` tokens: 1 (`grep -o -F '<HH:MM>'` 1; case-blind `<hh:mm>` 1, the same token).
+- ls-remote 16:47:13-16:47:16: daemon-leftovers 58ef160ff9a6bd792f2dc1c3f664e3fcd24731c3, main 7034b233cfd781eec5802c97550e67fd95d0bacb (as named). `merge-base H MG` = 1d4f136d… (as named).
+- Scratch /private/tmp/dl7r (the exact name was free; /private/tmp/dl7r-sr exists, made 16:10 by the cut first reader; not written by me). Archives h/ m/ mg/ (`git archive` on R); sim repository /private/tmp/dl7r/sim whose tree ids EQUAL R's (M b1b36a1c…, MG fb83ab90…, H 8c38acd9…); simulated N0/N1 (tag N1sim) made by mkn1.py, which applies the FINAL's A2-A5 replacement texts and the R1 sketch (extracted from the FINAL by extract_test.py) and a 3-line fake BACKLOG append.
 
-FINAL made by `cp -n` of the DRAFT at 16:06:44.
+## Findings: Blockers 0; Majors 5; Minors 8; Notes 5. All repaired in the FINAL.
+Majors:
+- MJ-1 Step 0 named "A1 to A6"; the order defines A1-A5 only (`A6`: 1 hit, that line; control `A5`: 2). A forced STOP Q17. Now "A1 to A5".
+- MJ-2 The quotes asked for in passing runs could not appear: `DL-7 dlp5:` is an `eprintln!`, the app's n-3 line a `println!` (app test `:225`); libtest captures both when the test passes. The check's passing app log has 0 `n-3` lines (control: `Running tests/as_ipc…` at its :309); the lane's own earlier run used `-- --nocapture` (STATUS:434). T1 could not be reached. Now `--nocapture` on (p1), the five runs alone, and D3.
+- MJ-3 After the merge-in, the section 8 protected-sha256 invariant (ADDENDUM-6 Closing (a) checks it at N; the third check re-runs it) fails for 3 of 25 paths main changed. prot.py over the archives: H 0 unequal; MG 3 unequal (Cargo.lock, crates/coagent-daemon/Cargo.toml, src/gate.rs). Item 7 also breaks the `apps` tree invariant (c7c8b601… at M, MG and H). ADDENDUM-6's Scope list no longer fits either. The order restated none of them. Now a Final bullet restates them all.
+- MJ-4 Friday's process rules were missing: green five times alone, and red under Y-1 at least twice. Now (p1) is one whole-file run plus five runs alone (logs `p1_alone_<n>.log`), and (p2) is two runs under one Y-1 build. Table rows, Q18 and the BACKLOG (a) figures were changed to match.
+- MJ-5 Order of work contradicted itself: (p1) and (p2) ran "at N1" (`git archive <N1>`), but N1 was defined as the head after the BACKLOG commit, and that commit needs (p1) and (p2)'s figures. Now `N0` is the first commit (code and docs, the tree tested), `N1` = N0 + BACKLOG, and there is a proof that `git diff --name-only N0 N1` is BACKLOG.md alone.
+Minors:
+- MN-1 Line numbers were wrong. `relay_child.rs:193` is the Shutdown arm; StartFailed => true is :194. RespawnClock was given as :219-273; 219 is blank, so it is :220-273. `engine.rs:1099-1104` was cited for "not BANNER_MISMATCH"; that test is :1095-1098, and the loop runs to :1110. `engine.rs:1664-1670` is :1665-1670. All fixed. `end_relay_life` (:1176-1183) is added as the line that decides "the clock is not reset".
+- MN-2 B4 deferred to ADDENDUM-6 Closing (b), whose rules say "fix … run (b) again" (no commit is ordered after the merge) and `STOP Q16`. Now explicit: clean, go on; main's unchanged file, a Note; anything else, `STOP Q21`, fix nothing.
+- MN-3 S4 named only COAGENT_RED_DN and COAGENT_RED_SW. The subset also holds COAGENT_RED_DAEMON rows (script :44, :64, :131, :145). Fixed.
+- MN-4 D3 used target/debug after the red subset, whose rows build their variants into that same target (`red-controls-daemon.sh:358`). D3 now rebuilds first.
+- MN-5 Item 7 said "the owner ruled this change on 12 December", and D4's commit said "(the owner's ruling)". Nothing I can read supports it: the verdict says "the coordinator's ruling (vi)" and Friday's message says R7. Now "the coordinator's ruling" (Question Q1).
+- MN-6 The R4 replacement text ended "No test of any of the three exists." That is again wider than its basis: the first check ran the lane's 14 tests under X-2, X-3 and X-10 ("14/14 ok", first verdict :675-683). Now: "Each of the three left the lane's 14 tests of that day green in the first independent check; no test that holds any of them is known."
+- MN-7 Item 4 (d) overlapped BACKLOG (f) ("Four daemon tests are held by mutants…") without saying so, against the order's own rule. It now says it widens that entry.
+- MN-8 The outcome table missed reachable results. Rows added (see (d)).
+Notes:
+- NT-1 `<hh:mm>` changed to `<HH:MM>`.
+- NT-2 `diff -r -u` also prints "Directory loop detected" for the links tests/gate/common and tests/gate/gate_hostile. Ran it: 4 lines. Now said in (p2).
+- NT-3 B2 never proved the offset 462495. Added a `BACKLOG.base` (M's file, 462 494 bytes) prefix proof. Sim: silent.
+- NT-4 Q-C's condition is now explicit: every B2 proof comes before `add`. If one is unlike: STOP Q19, nothing added or committed.
+- NT-5 R2 says "docs". The docs/DAEMON.md sentence (:587-589 at H) "`dl1` also holds a relay that had already exited …: its pid is still signalled before the guard is killed" says dl1 holds the order. Not edited (scope). BACKLOG (b) now names it in Where and Symptom.
+- Also an [SR] tag was added to the legend; my re-made figures carry it.
 
-## DONE SO FAR
-- FINAL copied.
+## Rule sentences I ADDED (verbatim)
+1. "No file or folder name you write this round (logs and helpers included) holds any of the words merge, push, start, deploy, continue, resume, archive, begin, proceed."
+2. "While a STOP of this order waits for its answer: a run of yours already going is let finish and its result written; then nothing more is done in `<wt>` (no edit, `add`, commit, `merge --abort`, reset or push) and no new run is started; the worktree stays exactly as the STOP found it."
+3. "Every proof of B2 is made and quoted BEFORE the `add` below; any proof unlike the one named (a blob, a byte or line count, a row count, the one 18-line block, a `cmp` that prints, the mode): `STOP Q19: <figure> is <value>, not <named>`, nothing added, nothing committed."
+4. B4: "What each result means (this replaces Closing (b)'s rules for this round, because no fix commit is ordered after the merge): both clean: go on. A report on a file of `git -C <wt> diff --name-only M MG` whose blob at `X7` equals `MG`'s (`git -C <wt> diff --quiet MG HEAD -- <file>` exits 0): quote it as a Note, go on. Any other report: `STOP Q21` with it; fix nothing."
+5. (p1): "Then the new test ALONE five times, one after the other, each its own log `<r7>/logs/p1_alone_<n>.log` (n = 1 to 5): … `--exact dl7_a_relay_child_restart_on_its_retry_clock_keeps_status_answered --nocapture`; for each run quote `date`, the load, the `DL-7 dlp5:` line and the `test result:` line. … All six runs green before Item 4 (a) is written." (p2): "TWICE (one build, two test runs)".
+6. Table: "(p1) | one run red | read the load, run that form once more alone; green: all results in STATUS, go on" / "(p1) | a second red anywhere in (p1) (that re-run included) | `STOP Q18` with every log of (p1)".
+7. Commits: "`git -C <wt> diff --name-only N0 N1` prints exactly `BACKLOG.md` (so `N1`'s code is the code (p1) and (p2) tested)".
+8. Red subset: "another count: `STOP Q17` with it, nothing run".
+9. D2: "A proof unlike the one named, or a fmt report on this file: `STOP Q20: <what differs>`; change nothing more." D3: "(another line: `STOP Q17` with it)". D4: "(anything else: `STOP Q17` with it)".
+10. D3: "First `cargo build --workspace --bins --locked` in `<wt>` with the main target again, so that `target/debug` holds `X7`'s clean binaries whatever the red script's runs left there".
+11. Final: the invariants bullet (Scope is this order's; 22 protected sha256 equal, the 3 main changed equal to MG's; build.rs 57245028…; apps differs from MG's only in the granted file; M's and MG's BACKLOG prefixes of N's; "Any unlike: both values, `STOP Q17`.")
 
-## STILL TO DO
-- Read DRAFT, notes, verdict, lane brief, ADDENDUM-6.
-- Judge tries >= 2. Checks (a)-(g). R1-R9, A-E.
+## Friday's rulings laid against the FINAL
+| ruling | state |
+|---|---|
+| R1 | applied: test + Y-1 red proof + variants. Five green runs alone and two red were missing; now applied (MJ-4). `tries >= 2` KEPT (see (e)). |
+| R2 | applied as the test doc + BACKLOG (b); differs: the docs/DAEMON.md sentence is named in BACKLOG, not edited (NT-5). |
+| R3 | applied (A3 test doc; A4 Sess field doc, Q-A yes). |
+| R4 | applied: A5 test doc; BACKLOG by an appended "Words corrected" entry (accepted); its replacement text narrowed (MN-6). |
+| R5 | applied (Item 5 + BACKLOG (d); (d) now says it widens (f)). |
+| R6 | applied (Item 6, C2 = STOP for any other conflicted file); proofs before commit made explicit. |
+| R7 | applied, exactly the verdict's (A) bytes; attribution corrected (MN-5); `--nocapture` (MJ-2). |
+| R8 | applied: order Items 1-5, 6, 7, Final; READY form; third check on the delta from H. The N0/N1 order fixed (MJ-5). |
+| R9 | applied: patterns hold `/private/tmp/dl6-3019ce`; scratch `<r7>`; targets dl6/target, r7/ty1, r7/tapp. File-name word rule added. |
+| Q-A yes / Q-B yes | applied. |
+| Q-C yes on condition | applied: blob 311c5513…, rows 237, one 18-line block, now explicitly before `add` (NT-4). |
+| Q-D no | applied (line 16: the F-F series is not re-run). |
+| Q-E | one `<HH:MM>` token. |
+
+## Checks
+(a) Command literals. Ran in the sim (refs `mainsim`/`HEAD` for the SHAs): merge --no-ff -m … gives CONFLICT in exactly BACKLOG.md and the red script (`diff --name-only --diff-filter=U` printed those two; `ls-files -u` stages 1/2/3, red script mode 100755). B2 copies and marker grep give 3 and 3. The BACKLOG `{ show; show | tail -c +462495; } >` and both `cmp` print nothing. `wc -c` 489 329 = 468 523 + 20 806 (sim, with the fake append). The control prints `differ: char 462501, line 2447`. The new offset proof prints nothing. `show :1:/:2:/:3:`, then `merge-file --union -p main base lane`, gives 387 lines and 40 019 bytes, blob 311c5513614a0ca388b0e8ab4fbe479eb6d1d585, mode -rwxr-xr-x. Marker grep then gives 0/0, `add`, then `diff-filter=U` is empty. `commit -m`, then `log -1 --format='%H %P%n%B'`: parents N1sim then mainsim, and the message. B3: both `cmp` print nothing (14 and 9 lines). hash-object build.rs 57245028…, DAEMON.md d30c9b83…, porcelain 0 lines. Y-1 helper on a simulated N0: before old 1 / new 0, after old 0 / new 1, false 1, true 2; a second application refused; `diff -r -u` gives `@@ -3448,7 +3448,7 @@` plus 4 "Directory loop detected" lines. App change by text on H's copy: blob 5db54b6e969bd338ba761426b40bc6164c4684a4, and my hunk equals landing.diff's from `@@` on (`cmp` prints nothing). Scope helper (doconly.py) on the sim: H..N1 engine.rs doc 3 / code 0; control M..H src: code 170. Not run: every cargo line (fmt, clippy, build, test, the red script, the app test), `fetch`, `push`, `status` and `rev-parse` on the seat's worktree, and the pgrep form with the seat's processes alive. Cargo forms match ADDENDUM-6 :9/:341/:361 and the README :105-112 (the app's `--test as_ipc_against_a_real_daemon`: the check's log ran that target, :309). No git literal names a path missing at its tree: every path exists at H or MG (archives), and `:N:` stages exist in the sim.
+(b) Figures re-made: anchors A1-A5 and the Y-1 old side, 1 each (A1 ends the file: True); control doubled 2. Q17-Q21 counts: see (j). BACKLOG sizes M 462 494, MG 468 523, H 483 041 (`cat-file -s`). M is a prefix of H and of MG (`cmp` prints nothing). Union at H: 2 597 lines, 489 070 bytes, af9c17c2…; lane added 20 547. M's blob 21cb1bdd…. Red-script rows M 217, H 228, MG 226, union 237; 18-line block `328a329,346`. Path lists 14 / 9. RED_ONLY (rows.py): merged 26 selected (9 SW, 23 names), H 17, MG 15. Main added 17 `#[test]` lines in crates/coagent-daemon, removed 0, none under a new `#[cfg`. App blob 3efa1b0b… at H and MG; apps tree c7c8b601… at M, MG and H; lines 220/226 equal the quoted text (count 1 each). Scratch `/private/tmp/dl6-3019ce/r7/it` 29 bytes. Line numbers: engine.rs 572, 1058/1071/3450/3502, 1095-1110, 1165-1172, 1176-1183, 1279, 1665-1670, 292-293, 3061, 3087; relay_child.rs 194, 220-273, 248-256, 361, 433-436, 437-439, 440-443, 453; common/mod.rs 46, 76, 126, 201-207; rr_support 29, 50, 71; dl_saved_port.rs 16; dl_orphan.rs 172, 198-201; main.rs 174. All checked by `awk NR` at H; the wrong ones are fixed (MN-1). [CP] figures in the order are tagged [CP]: 3.069/3.089, 0.012, 3.201/3.251, 18 of 18, 413.
+(c) Code sentences, mode by mode, at H:
+- The R1 input reaches on_tick. Relay SIGKILL: the guard sees the relay exit and exits (relay_child.rs:678-692). on_relay_exited (engine.rs:3463-3506): active session, so ensure_own_relay(false) (:3502). spawn_relay(port) fails: the guard (coagentd) cannot exec the missing program (:646-665), so "relay exited before printing its address" (:361). port != 0, and at_restore false skips the loop (:1095), so spawn_relay(0) fails too and relay_start_failed runs (:1111-1115, :1165-1172). StartFailed survives (relay_child.rs:194), so there is no reset (engine.rs:1176-1183). failed(): next = now + wait, then wait doubles (relay_child.rs:254-255). on_tick at :3449-3450 every 100 ms (:572).
+- The tries detector: remaining div_ceil (engine.rs:1668), so before a try the reading is ≤1 for the first wait and ≤ the gap in general; after it, ≥ the new wait. A rise always follows if readings are under 1 s apart. Retry_in_s is None before the first failure (own_relay_wanted false while the relay is Some, :1279-1280), so the first Some is not counted.
+- Under Y-1: at_restore true, the error is not BANNER_MISMATCH, so the 250 ms loop runs until elapsed > 3 s (:1095-1110), and status waits (the engine is single-threaded: a status is served from the same loop).
+- Modes not covered by a line I read: none. The Sess doc: :3061 clear on Attached, :3087 set to `changed`. M-1 doc: :433-453. Window doc (A5): :1091-1110 plus the test's drop at 3.75 s (dl_saved_port.rs:152-197, the helper named); "binds after the listener is dropped" depends on the relay binding before its banner (relay_cmd.rs, the drafter's read; not re-read by me: unverified by me).
+(d) Outcome table: added rows for the anchor count, compile error, (p1) one red / second red, (p2) two runs, Scope at N1, cat-file after fetch, B4 fmt/clippy, `--list`, 26-row count and binary path, D2 proofs, D3/D4 porcelain and the list, and Final. Each cell has one sentence.
+(e) R1 test: the mutant it must kill is Y-1 (`y1.applied.diff`: only `on_tick`'s `ensure_own_relay(false)` made `true`, `@@ -3447,7 +3447,7 @@` at H). Variants it does not use: (1) timing, the copy put back before the first retry is due: Y-1 passes it, and the input is excluded because `tries >= 2` fails at 0 tries. (2) Mode, a busy port instead of a missing program: a narrower mutant (a retry on the tick only for a busy port) passes the test; recorded as a gap in BACKLOG (a). (3) Size, a retry on the tick holding the engine under 2 s: passes; recorded in BACKLOG (a) (added). `tries >= 2` KEPT. The code makes the count deterministic with a wide margin: rises come at about 1, 3 and 7 s after the first failure, 2 are needed within 14 s, and the 2nd comes at about 3 s. The only condition is readings under 1 s apart (50 ms sleep + one ctl start; slowest 0.012 s at H [CP]). Breaking that condition gives a red, never a false green. It is asserted after the status line, so Y-1 still fails on status.
+(f) Scope (brief section 4 :200-202): owned and touched are engine.rs (the Sess field doc; W-10 names Sess; Q-A yes), dl_saved_port.rs and dl_orphan.rs (the lane's new dl_ files), and BACKLOG.md (append only). build.rs and the red script are untouched in Items 1-5, and at the merge both sides are kept ("Shared, append-only, both sides kept at a merge", :201). Main's 9 paths come in as main's bytes only (B3: MG..X7 = the lane's 14). Forbidden and untouched: tests/common/**, main.rs, gate.rs, Cargo.*, apps/** except the ONE granted file (R7), and docs/DAEMON.md (not edited). Red-script rows: none added (Item 5, BACKLOG (d)). Granted beyond the lane's own: exactly `apps/desktop/src-tauri/tests/as_ipc_against_a_real_daemon.rs`.
+(g) `pgrep -fl /private/tmp/dl6-3019ce` (about 16:56) matched nothing (the seat is idle). Positive control: `pgrep -fl -i claude` matched 3 processes. No other folder under /private/tmp begins with `dl6-3019ce`. The order holds no pkill line. Scratch is `<r7>` = /private/tmp/dl6-3019ce/r7 (`ls` of dl6: no `r7`). File names the seat writes: r7, logs, mg, y1, ty1, tapp, it, BACKLOG.conflicted, red.conflicted, BACKLOG.main, BACKLOG.lane_added, BACKLOG.lane, BACKLOG.base, red.base, red.lane, red.main, y1.log, p1_alone_<n>.log, red_subset.log, app_n3.log. None holds a listed word, and the helper names are now ruled. Gap: a pattern for the seat's cargo processes would not match them (cargo's argv holds the worktree path, not dl6). That is safe, since it only under-matches.
+(h) Merge-in: the sim reproduced BACKLOG af9c17c2… (at H's bytes), the red script 311c5513… and 237 rows. Control: the union with the sides swapped gives blob 4a598d59… and the block at `317a318,335`, so the blob and block proofs FAIL. The BACKLOG control `cmp` prints a difference.
+(i) Owner decisions: the two "For the owner" questions appear only as "left out" (lines 16 and 235); nothing is decided. `/Users/`, `~/` and owner names: 0 (control: `/Volumes/` 5). Unattributable: "the owner ruled …" changed (MN-5). No hash of a file that other processes write is graded as a STOP (every blob is a committed or seat-written file).
+(j) Q17-Q21: 0 in STATUS, the brief, ADDENDUM-6, -5 and -4 each (controls: Q16 1 in STATUS, 4 in ADDENDUM-6; Q10-15 21/4/40/1/4). In the FINAL: Q17 24, Q18 4, Q19 12, Q20 5, Q21 7; no other new label. Each STOP now has the waiting rule (rule sentence 2), plus the specific "resolve nothing / change nothing" where it applies.
+(k) Re-read whole after the edits. Contradictions found and fixed: N0/N1 (MJ-5); "Item 4 (b) records that" for the busy-port gap was (a); Q18's definition was brought in line with the six runs; "six runs of six" changed to counts; the D3 binaries are "built again at the start of D3"; [SR] added to the legend. None left that I saw.
+
+## Questions (proposed answers; I did not wait)
+- Q1 Did the owner rule the n-3 app change? I wrote "the coordinator's ruling" (Item 7 header, D4 commit). If the owner did rule it, restore "the owner's ruling" in both places.
+- Q2 R2's "docs": should docs/DAEMON.md's sentence (:587-589) be reworded in this round? Proposed: no (it adds a fifth file to N1's Scope; the sentence is true of the code); BACKLOG (b) now names it.
+- Q3 Five green runs "at the head": I put them at N0 (the code tested); the merged tree runs the test once more in the B4 suite. Proposed: enough.
+
+## What I did not run
+Every cargo command. pgrep while the seat runs. Push and fetch. The relay_cmd.rs bind-before-banner read (the drafter's).
+
+## Least sure
+1. That `-- --nocapture` with parallel tests in the whole-file (p1) run keeps the `DL-7 dlp5:` line on one line (interleaving of eprintln output from other tests). It is a single `eprintln!` call, so it should stay whole; not run.
+2. The tries detector's "readings under 1 s apart": each status spawns a `coagentd ctl` process; under heavy load (other seats' cargo) a spawn could exceed 1 s. Then the test goes red (a false red), not green.
+3. The 93/431 suite expectation (unchanged, [DR]).
