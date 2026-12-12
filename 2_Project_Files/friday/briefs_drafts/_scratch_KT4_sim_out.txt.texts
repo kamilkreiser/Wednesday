@@ -1,0 +1,55 @@
+=====P1 OLD
+allowed in both mode views for a bound session unless another refusal applies (a sandbox flag, a relative working directory, an excluded name) |
+=====P1 NEW
+allowed in both mode views for a bound session unless the call is refused or denied on another ground: in both mode views a `dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the owner's ALLOW a `dangerouslyDisableSandbox` of any other value but JSON `false`, and a hook working directory that is not absolute, are refused too (§10 rules 40 and 42), while the both-agree view allows those two |
+=====P2 OLD
+session with the link open, unless another refusal applies (a sandbox flag, a relative working directory, an
+excluded name). Whether APPROVE may offer "allow for this session" for them is the owner's decision, built later
+(BACKLOG). With a string `command` field either name is a terminal command (§3). Any other name under our prefix
+is strict until it is built and given its own line.
+=====P2 NEW
+session with the link open, unless the call is refused or denied on another ground: in both mode views a
+`dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the
+owner's ALLOW a `dangerouslyDisableSandbox` of any other value but JSON `false`, and a hook working directory
+that is not absolute, are refused too (§10 rules 40 and 42), while the both-agree view allows those two. Whether
+APPROVE may offer "allow for this session" for them is the owner's decision, built later (BACKLOG). With a
+string `command` field either name is a terminal command (§3). Any other name under our prefix is strict until
+it is built and given its own line.
+=====P3 OLD
+  the two calls are allowed for a bound session with the link open, unless another refusal applies (a sandbox flag,
+  a relative working directory, an excluded name) (`t30`, rows (b)); with no mode they ask every time on the red
+  card as before, without the line "a tool the gate has not been taught" (`t30`, rows (a)); after the link closed
+  with the session tainted they ask in every view (`t30`, rows (f)). Nothing outside this crate builds an
+  `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).
+=====P3 NEW
+  the two calls are allowed for a bound session with the link open (`t30`, rows (b)), unless the call is refused or
+  denied on another ground: in both mode views a `dangerouslyDisableSandbox` of JSON `true` is refused and an
+  excluded name in the input is denied; in the owner's ALLOW a `dangerouslyDisableSandbox` of any other value but
+  JSON `false`, and a hook working directory that is not absolute, are refused too (§10 rules 40 and 42), while the
+  both-agree view allows those two; with no mode they ask every time on the red card as before, without the line
+  "a tool the gate has not been taught" (`t30`, rows (a)); after the link closed with the session tainted they ask
+  in every view (`t30`, rows (f)). Nothing outside this crate builds an `OwnerAllow`, so the daemon does not yet
+  reach the owner's ALLOW (lane DAEMON-MODE).
+=====P4 OLD
+    /// the owner decides); no reason line and no refused class of its own, so a mode allows it for a bound
+    /// session unless another refusal applies (a sandbox flag, a relative working directory, an excluded name).
+=====P4 NEW
+    /// the owner decides); no reason line and no refused class of its own, so a mode allows it for a bound
+    /// session unless the call is refused or denied on another ground: in both mode views a
+    /// `dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the
+    /// owner's ALLOW a `dangerouslyDisableSandbox` of any other value but JSON `false`, and a hook working
+    /// directory that is not absolute, are refused too (docs/POLICY.md §10, rules 40 and 42), while the
+    /// both-agree view allows those two.
+=====BLOCK
+- Correction (KNOWN-TOOLS fix round 2, 2026-12-12; the independent check's N5, by the coordinator's ruling), on the correction above that begins "Correction (KNOWN-TOOLS fix round, 2026-12-12; the independent check's F-3": its list "(a sandbox flag, a relative working directory, an excluded name)" was said of both mode views and holds as written for the owner's ALLOW alone. As built, the two peer reads are allowed in the mode views for a bound session with the link open unless the call is refused or denied on another ground: in both mode views a `dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the owner's ALLOW a `dangerouslyDisableSandbox` of any other value but JSON `false`, and a hook working directory that is not absolute, are refused too (docs/POLICY.md §10 rules 40 and 42), while the both-agree view allows those two (docs/POLICY.md, its §3 row, §3a and §11, and the doc of `Strict::OwnPeerRead` in crates/coagent-policy/src/known.rs now say so).
+- [ ] coagent-policy tests (KNOWN-TOOLS fix round 2): four rows of `t30` (i) are held by mutants applied by hand, not by red-control rows
+  - Where: crates/coagent-policy/tests/t30_own_inbox_tools.rs (`CREDENTIAL_GLOBS` rows `{src,lib}/.env` and `.env/..`; `OTHER_GLOBS` rows `.env{,.local}` and `/src/main.rs`); crates/coagent-policy/src/action.rs `glob_credential_name`; crates/coagent-policy/red-controls.sh
+  - Symptom: each row was shown red under one mutant of the fallback for a `glob` the pattern splitter refuses (the guard read on the whole `glob`; `.` and `..` parts not skipped; the last-part guard removed; the credential test skipped), applied by its text in a scratch copy, and green without it; no `cfg` variant and no row of the red script names them, so a whole run of the red script does not show their red
+  - Why deferred: the coordinator's ruling: a red variant is a product line, and this round adds none for these rows
+  - Discovered: 2026-12-12, the second independent check of lane KNOWN-TOOLS (its mutants of the fallback survived the lane's tests)
+- [ ] coagent-daemon tests: `gb_c_another_sessions_witness_is_not_consumed` compares the whole session status, clock fields included, so it can go red when a second passes between its two reads
+  - Where: crates/coagent-daemon/tests/gb_call_bound.rs (the `assert_eq!` with the message "(c) nothing handed out", against the status read before it); crates/coagent-daemon/src/engine.rs (the status fields `not_connected_since`, `last_proven_frame_s` and `oldest_unacked_s`, whole seconds elapsed, worked out at each status read)
+  - Symptom: red once at `fc59c31` in the KNOWN-TOOLS fix round (its daemon suite), the two status objects differing in `last_proven_frame_s` alone (1 against 0); green when re-run alone; not reproduced in 17 runs of the independent check on four trees
+  - Why deferred: the daemon crate is outside lane KNOWN-TOOLS (the coordinator's ruling); a fix (compare the status without the three elapsed-seconds fields, as the file's own `counts()` helper leaves them out) is for the daemon's owner
+  - Discovered: 2026-12-12, lane KNOWN-TOOLS's fix round and its second independent check
+=====END
