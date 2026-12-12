@@ -1,0 +1,12 @@
+diff -r -u --no-dereference /private/tmp/r3qa/n/crates/coagent-roster/src/proposal.rs /private/tmp/r3qa/yp/crates/coagent-roster/src/proposal.rs
+--- /private/tmp/r3qa/n/crates/coagent-roster/src/proposal.rs	2026-12-12 13:58:31
++++ /private/tmp/r3qa/yp/crates/coagent-roster/src/proposal.rs	2026-12-12 15:14:15
+@@ -354,7 +354,7 @@
+     // Keys of entries this device's chain saw removed (ROSTER-NOTES; the coordinator's ruling of
+     // 2026-12-11): the starter's intake refuses them, so an honest member does not send them.
+     // RED CONTROL `propose_removed_by_id_only`.
+-    if roster.removed_key_seen(&candidate.sign_pub, &candidate.noise_static)
++    if roster.removed_keys.values().take(1).any(|(n, s)| s == &candidate.sign_pub || n == &candidate.noise_static)
+         && !cfg!(coagent_red_roster = "propose_removed_by_id_only")
+     {
+         return Err(ProposalError::CandidateRemoved);

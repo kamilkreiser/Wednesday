@@ -1,0 +1,16 @@
+P='/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent'
+D="$P/2_Project_Files"
+S="$P/5_Project_History/STATUS_QA_KNOWN_TOOLS_3.md"
+REV=/Volumes/Laptop-DEV/FRIDAY/0_Brain/reference/2026-11-16_claude-to-claude/m1_review
+EV=$REV/gate_known_tools_3_tests
+BD=/Volumes/Laptop-DEV/FRIDAY/2_Project_Files/friday/briefs_drafts
+Q=/private/tmp/qk3n
+N=1fb59430a3971eb89b3d11d5f7149a6f7dd6201f
+N4=ecf58203a9d887c7226af1b61e6eb6aed490c6a5
+W=1efb5e1c0e5af890f0ab0b11199e84c26ee46bb9
+X4=d552acab558fe7800a35e7795241eada37ee174a
+H=88fd7ba855d8a0b8364c385ab66a68178a434e87
+M=fc59c31c648cbfaf0d3c1846ca25af8904edc860
+MN=1d4f136dfed7b0dbcc6bdc8e7d320bc71eb894ac
+MO=7034b233cfd781eec5802c97550e67fd95d0bacb
+PC=crates/coagent-policy

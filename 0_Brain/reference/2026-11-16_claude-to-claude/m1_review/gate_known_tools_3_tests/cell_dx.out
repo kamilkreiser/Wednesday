@@ -1,0 +1,108 @@
+== D1 paths
+X4..N4 4 ['BACKLOG.md', 'crates/coagent-policy/src/known.rs', 'crates/coagent-policy/tests/t30_own_inbox_tools.rs', 'docs/POLICY.md'] outside: []
+N4..N 3 ['BACKLOG.md', 'crates/coagent-policy/src/known.rs', 'docs/POLICY.md'] outside: []
+control H..X4 through filter: 29 outside of 30
+rev-list N4..N 1 N^ True
+== D2 hunks
+crates/coagent-policy/src/known.rs -108,1 +108,5 in
+docs/POLICY.md -165,1 +165,1 in
+docs/POLICY.md -267,4 +267,7 in
+docs/POLICY.md -871,2 +874,5 in
+crates/coagent-policy/src/known.rs -109,4 +109,6 in
+docs/POLICY.md -165,1 +165,1 in
+docs/POLICY.md -268,6 +268,8 in
+docs/POLICY.md -662,1 +664,1 in
+docs/POLICY.md -876,6 +878,8 in
+outside: 0
+  control reports docs/POLICY.md 876 881
+control, one range out: 1
+known.rs lines 6 not doc: []
+known.rs lines 10 not doc: []
+control action.rs not doc: 95
+t30 blob N4=N True
+t30 hunks
+-const CREDENTIAL_GLOBS: [&str; 15] = [
++const CREDENTIAL_GLOBS: [&str; 17] = [
++    "{src,lib}/.env",
++    ".env/..",
+-const OTHER_GLOBS: [&str; 6] = ["*", "*.rs", "*.env", "{.env,x}", "env*", ".e[n]v*"];
++/// `.env{,.local}` holds a brace in its last part, so it gets no target (a limit, recorded in BACKLOG); `/src/main.rs`
++/// is refused by the pattern splitter and its last part names no credential file.
++const OTHER_GLOBS: [&str; 8] = [
++    "*",
++    "*.rs",
++    "*.env",
++    "{.env,x}",
++    "env*",
++    ".e[n]v*",
++    ".env{,.local}",
++    "/src/main.rs",
++];
+-        for g in &CREDENTIAL_GLOBS[..13] {
++        for g in &CREDENTIAL_GLOBS[..15] {
+§8 prefix equal True | old len 2350 new 2661
+BACKLOG prefix X4<W<N4<N True True True sizes 476897 479055 480131 480906
+control flipped byte False
+== D3 removed lines
+known.rs -    /// session unless another refusal applies (a sandbox flag, a relative working directory, an excluded name).
+POLICY.md -| `mcp__plugin_coagent_link__inbox_read` / `__wait` (our own peer reads, no string `command` field) | service, **strict: T3** with no mode, no reason line (`OwnPeerRead`, §3a); allowed in both mode views for a bound session unless another refusal applies (a s
+POLICY.md -session with the link open, unless another refusal applies (a sandbox flag, a relative working directory, an
+POLICY.md -excluded name). Whether APPROVE may offer "allow for this session" for them is the owner's decision, built later
+POLICY.md -(BACKLOG). With a string `command` field either name is a terminal command (§3). Any other name under our prefix
+POLICY.md -is strict until it is built and given its own line.
+POLICY.md -  the two calls are allowed for a bound session with the link open, unless another refusal applies (a sandbox flag,
+POLICY.md -  a relative working directory, an excluded name) (`t30`, rows (b)); with no mode they ask every time on the red
+t30_own_inbox_tools.rs -const CREDENTIAL_GLOBS: [&str; 15] = [
+t30_own_inbox_tools.rs -const OTHER_GLOBS: [&str; 6] = ["*", "*.rs", "*.env", "{.env,x}", "env*", ".e[n]v*"];
+t30_own_inbox_tools.rs -        for g in &CREDENTIAL_GLOBS[..13] {
+known.rs -    /// `dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the
+known.rs -    /// owner's ALLOW a `dangerouslyDisableSandbox` present with a value that is neither JSON `true` nor JSON
+known.rs -    /// `false`, and a hook working directory that is not absolute, are refused too (docs/POLICY.md §10, rules 40
+known.rs -    /// and 42), while the both-agree view allows those two.
+POLICY.md -| `mcp__plugin_coagent_link__inbox_read` / `__wait` (our own peer reads, no string `command` field) | service, **strict: T3** with no mode, no reason line (`OwnPeerRead`, §3a); allowed in both mode views for a bound session unless the call is refused or denie
+POLICY.md -`dangerouslyDisableSandbox` of JSON `true` is refused and an excluded name in the input is denied; in the
+POLICY.md -owner's ALLOW a `dangerouslyDisableSandbox` present with a value that is neither JSON `true` nor JSON
+POLICY.md -`false`, and a hook working directory that is not absolute, are refused too (§10 rules 40 and 42), while the
+POLICY.md -both-agree view allows those two. Whether APPROVE may offer "allow for this session" for them is the owner's
+POLICY.md -decision, built later (BACKLOG). With a string `command` field either name is a terminal command (§3). Any
+POLICY.md -other name under our prefix is strict until it is built and given its own line.
+POLICY.md -| free text checked against the exclusions | the 1 000 characters a card can show + 200, read twice (POLICY-B): by the base's scan, at most 161 distinct pieces (a word with `=`, `:` or `,` counts as more than one; JSON keys included), and by a second scan of 
+POLICY.md -  excluded name in the input is denied; in the owner's ALLOW a `dangerouslyDisableSandbox` present with a value
+POLICY.md -  that is neither JSON `true` nor JSON `false`, and a hook working directory that is not absolute, are refused too
+POLICY.md -  (§10 rules 40 and 42), while the both-agree view allows those two; with no mode they ask every time on the red
+POLICY.md -  card as before, without the line "a tool the gate has not been taught" (`t30`, rows (a)); after the link closed
+POLICY.md -  with the session tainted they ask in every view (`t30`, rows (f)). Nothing outside this crate builds an
+POLICY.md -  `OwnerAllow`, so the daemon does not yet reach the owner's ALLOW (lane DAEMON-MODE).
+== D4 blob equal H/N
+src/action.rs True
+src/engine.rs True
+src/bypass.rs True
+src/owner_mode.rs True
+src/glob.rs True
+src/rules.rs True
+src/shell/mod.rs True
+src/hash.rs True
+src/text.rs True
+red-controls.sh True
+Cargo.toml True
+root Cargo.toml True
+root Cargo.lock True
+root rust-toolchain.toml True
+control known.rs False
+src diff H..N: ['crates/coagent-policy/src/known.rs']
+== D5 protected
+18 rows; unlike: [('t21_bypass_refusals.rs', 'H=N', True, 'N=table', False)]
+control: [('r4_gate_attacks.rs', 'H=N', True, 'N=table', False), ('t21_bypass_refusals.rs', 'H=N', True, 'N=table', False)]
+== D6 landing
+13 True control False
+added 56 pub/unsafe [] control 1
+== X
+parents True
+MN..X4=M..H True H..X4=M..MN True
+lane blobs unlike [] main blobs unlike []
+BACKLOG proofs (True, True) lane bytes 14403 M prefix of H True
+control (True, False)
+markers 0 0 control 1
+control trees True True
+derived 099c7ff88dd33cb1fa4b0a0819df0ed8bc417b1b X4 tree 099c7ff88dd33cb1fa4b0a0819df0ed8bc417b1b True
+message lines ["Take main 1d4f136d in; BACKLOG.md: main's file first, then this branch's lines after fc59c31c's file"]
