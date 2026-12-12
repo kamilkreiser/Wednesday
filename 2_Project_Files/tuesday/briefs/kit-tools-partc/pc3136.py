@@ -112,7 +112,7 @@ IMAGE = STAMP["image"]
 PROJECT = dep.PROJECT
 LANE = PROJECT + "/.tools/b3136b-x500"
 PANE = "Datasec/OXPd2-X500"
-NEVER_BESIDE = ("Datasec/OXPd2-X465", "Datasec/OXPd2-X440", "Datasec/OXPd2-X454", "Datasec/OXPd2-X464", "Datasec/OXPd2-X233",
+NEVER_BESIDE = ("Datasec/OXPd2-X440", "Datasec/OXPd2-X454", "Datasec/OXPd2-X464", "Datasec/OXPd2-X233",
                 "Datasec/OXPd2-X232")
 TENANT, SUB, RG, VMNAME, NS = dep.TENANT, dep.SUB, dep.RG, dep.VMNAME, dep.NS
 S, G, VM = dep.S, dep.G, dep.VM
@@ -1052,7 +1052,9 @@ def selftest():
     ok("GATE SHUT with the -L lab-to-server forwarder (X465's)", not gate_check(lane, "", "5 /V/azbridge -e sb://x/ -L 0.0.0.0:443:lab-to-server\n", panes)[0])
     ok("GATE SHUT with two forwarders", not gate_check(lane, "", fwd + fwd, panes)[0])
     ok("GATE SHUT for the verb with no forwarder", not gate_check(lane, "", "", panes, need_fwd=True)[0])
-    ok("GATE SHUT beside X465", not gate_check(lane, "", fwd, panes + "%5 Datasec/OXPd2-X465\n")[0])
+    ok("GATE OPEN beside X465's pane with no forwarder of its own", gate_check(lane, "", fwd, panes + "%5 Datasec/OXPd2-X465\n")[0])
+    ok("GATE SHUT beside X465's pane with its -L lab-to-server forwarder running",
+       not gate_check(lane, "", fwd + "5 /V/azbridge -e sb://x/ -L 0.0.0.0:443:lab-to-server\n", panes + "%5 Datasec/OXPd2-X465\n")[0])
     # 8 the runner against the FAKE az: refusals send nothing; the order; the whole forward sequence
     fd = os.path.join(tmp, "fake")
     os.makedirs(fd)
