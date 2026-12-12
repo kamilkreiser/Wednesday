@@ -1,0 +1,23 @@
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml /private/tmp/qn2/pl1/crates/coagent-audit/Cargo.toml
+--- /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml	2026-12-12 11:23:22
++++ /private/tmp/qn2/pl1/crates/coagent-audit/Cargo.toml	2026-12-12 14:42:13
+@@ -155,3 +155,6 @@
+ 
+ [lints]
+ workspace = true
++
++[[test]]
++name = "qan_rd"
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs /private/tmp/qn2/pl1/crates/coagent-audit/src/redact.rs
+--- /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs	2026-12-12 11:23:22
++++ /private/tmp/qn2/pl1/crates/coagent-audit/src/redact.rs	2026-12-12 14:42:13
+@@ -606,7 +606,7 @@
+                     .any(|o| o.as_bytes() == &lower[s..e])
+             })
+             .collect();
+-        SENSITIVE_NAME_PARTS.iter().any(|p| {
++        SENSITIVE_NAME_PARTS.iter().any(|p| { if *p == "key" { return parts.iter().any(|&(s, e)| &lower[s..e] == b"key"); }
+             let p = p.as_bytes();
+             let ordinary_ok = narrow && (p == b"pass" || p == b"pw");
+             // The parts are disjoint and in order, and the matches come in increasing `at`, so one
+Only in /private/tmp/qn2/pl1/crates/coagent-audit/tests: qan_rd.rs
