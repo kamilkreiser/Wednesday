@@ -1,0 +1,23 @@
+Only in /private/tmp/qdl2-58ef160/h/apps/desktop/src-tauri: gen
+diff -r -u /private/tmp/qdl2-58ef160/h/apps/desktop/src-tauri/tests/as_ipc_against_a_real_daemon.rs /private/tmp/qdl2-58ef160/al/apps/desktop/src-tauri/tests/as_ipc_against_a_real_daemon.rs
+--- /private/tmp/qdl2-58ef160/h/apps/desktop/src-tauri/tests/as_ipc_against_a_real_daemon.rs	2026-12-12 08:48:58
++++ /private/tmp/qdl2-58ef160/al/apps/desktop/src-tauri/tests/as_ipc_against_a_real_daemon.rs	2026-12-12 15:45:22
+@@ -217,13 +217,16 @@
+     assert!(status(&c).verified && status(&d).verified);
+     println!("short code: paired; check words {wc:?} on both; verified on both");
+ 
+-    // n-3: `end` on a waiting code cancels it and answers `ended: false`.
++    // n-3: `end` on a waiting code cancels it and answers `ended: false`, `pairing_ended: true`.
+     let e = Daemon::start(&bin, &run, "e", 300, &[]);
+     e.call(&Request::InviteCode).expect("invite_code E");
+     assert!(status(&e).invitation_waiting);
+     let ended = e.call(&Request::End).expect("end E");
+     println!("n-3: end on a waiting code answered {ended}");
+-    assert_eq!(ended, serde_json::json!({"ended": false}));
++    assert_eq!(
++        ended,
++        serde_json::json!({"ended": false, "pairing_ended": true})
++    );
+     assert!(
+         !status(&e).invitation_waiting,
+         "the waiting code was cancelled"

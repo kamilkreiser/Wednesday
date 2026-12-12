@@ -1,0 +1,13 @@
+diff -r -u --no-dereference /private/tmp/r3qa/n/crates/coagent-roster/src/lib.rs /private/tmp/r3qa/o1/crates/coagent-roster/src/lib.rs
+--- /private/tmp/r3qa/n/crates/coagent-roster/src/lib.rs	2026-12-12 13:58:31
++++ /private/tmp/r3qa/o1/crates/coagent-roster/src/lib.rs	2026-12-12 15:14:10
+@@ -997,6 +997,9 @@
+         if !cfg!(coagent_red_roster = "removed_keys_not_carried") {
+             valid.removed_keys = self.current.removed_keys.clone();
+             if let Applied::Advanced { removed, .. } = &change {
++                if removed.len() > 1 {
++                    valid.removed_keys.clear();
++                }
+                 for k in removed {
+                     if let Some(m) = self
+                         .current
