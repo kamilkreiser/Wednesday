@@ -1,0 +1,20 @@
+# B3136A .measured (drafter B3136, Sat 2026-12-12 11:42-12:02 AEDT; claude-opus-5-5)
+TARBALL = /private/tmp/claude-501/s/239360872576/scratchpad/b3135/repo/datasecau-OXPd_2-ea74931e7177473824812344cb567f01b5911f17 (B3135's GET of main ea74931e; not re-fetched; main re-read below)
+m01 main: `gh api -X GET repos/datasecau/OXPd_2/commits/main` (OXPd_2 GH_CONFIG_DIR) 11:42:34 -> ea74931e7177473824812344cb567f01b5911f17; open PRs `pulls?state=open` length 0.
+m02 refs: `gh api -X GET .../git/matching-refs/heads/b3136a` length 0; control heads/b3132a length 1 (12:01:10).
+m03 blobs: `git hash-object` on TARBALL files: ActionRoute.cs bc2d001328 (203 lines), README.md (Server) b1a3071b6a (983), Oxpd1CardTapWiringCellTests.cs 9b36d07bca (815), CardTapWiring.cs 199ea2deb3 (223), Oxpd1ActionRouteCellTests.cs b626992edb (109).
+m04 the route's line: `cat -n` ActionRoute.cs: :30 Template "OXPd 1.x action agent: {Operation} {Status} {Trigger} {Operations}"; :32-33 tap overload; :35 inner HandleAsync; :37-41 the 403 block; :43-44 Authorization lines; :82 Log after the answer; :99-112 Log(). No scheme or signature header is logged (read whole).
+m05 tap on marker: `cat -n` CardTapWiring.cs :139 `Contexts = contexts;` (on ctor only), :159-161 Contexts "null when off", :193 ToString by Contexts.
+m06 signature header: Oxpd1ActionNames.cs:31 `SignatureHeader = "X-OXPd-Authorization"`.
+m07 deny-list: DenyListData.cs:13 token class stems include authorization, bearer, signature. `/usr/bin/grep -c -i` in DenyListData.cs: scheme 0, signed 0, actionrecord 0, control signature 1.
+m08 sink: DenyListSink.cs:49 "The host does not log through this library yet"; :41-43 top-level properties not siblings; :20-25 the text rule (a name, a separator, more text).
+m09 repo rules: build/repo_rules.py docstring R1-R8 read: none is about logging (`/usr/bin/grep -n -i log` hits only :85, the scanner's --log-opts).
+m10 scanner: `/usr/bin/grep -n -i 'bearer\|basic\|authoriz\|Regex'` over Scanning/*.cs: 2 hits, both `UnauthorizedAccessException` (LogScanner.cs:133, :222), i.e. no Basic or Bearer pattern; TokenShape.cs is the JWT shape (DecodesToJsonObject).
+m11 existing cells: `grep -rn 'Oxpd1.ActionAgent\|action agent:' tests` -> only Oxpd1ActionRouteCellTests.cs :64, :83-84, :107 (AgentRig, switch off). WRT has no ActionAgent-category assertion.
+m12 RawPostAsync: WRT:573-574 sends exactly the given header lines (none or two Authorization lines possible); TapRig.StartAsync("on") and (null) used at WRT:147, :168, :349.
+m13 log line form: ART:84 "Datasec.Suite.Server.Oxpd1.ActionAgent Information OXPd 1.x action agent: ActionTriggered 200 RuntimeTrigger 0 " (category, level, message, trailing space).
+m14 tools: `shasum -a 256` of /Volumes/Datasec_DEV/TUESDAY/2_Project_Files/fleet/state/s487/d2830/kit-tools-a/*.py: clone 6dc8394528ea9f94, heavy df9add82469efad0, hosted3 969fe376db2f8823, words 1863886bb7e2a421.
+m15 briefs: `ls <briefs> | grep -c -i 'x499\|x500'` 0.
+m16 SRD: README.md:30 the action row; :981-983 L8 is the last Limit line.
+UNMEASURED: the Server.Tests total at BASE (S0 measures); hosted3 flags at BASE's push run (Tuesday's S2); RULES file count at BASE; whether the console formatter on the VM writes the record on the same line as the category (the seat's cells use LogCapture, not the container's formatter).
+PREDICTED: red-first 8 (WR17 x8); 5 mutants each killed as listed; total S0 + 9.
