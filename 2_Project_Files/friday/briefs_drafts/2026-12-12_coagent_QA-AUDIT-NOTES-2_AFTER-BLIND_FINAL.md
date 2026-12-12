@@ -146,6 +146,7 @@ The runs the READY rests on (brief RULED 6): B1, B2, B3's five, Item C's `time` 
 9. **The sent time sits on line 1** of the brief and of this file.
 10. **The owner section of the verdict is written card-ready**; the coordinator writes the card.
 11. **Time:** about four hours, waits not counted, with the brief's cut order.
+12. **A defect in older code** (brief RULED 5 (e)): a secret that `N` shows on an input where `N`'s and `H`'s outputs are equal, and that the lane's orders do not name as masked, is a Major against the older code with a BACKLOG entry in words, written in the verdict and never into the repository, and a line for the owner; it is not a NO GO. Where the orders name the input as masked it is N3 (RULED 5 (a)).
 
 ## 9. Weigh and report (each its own paragraph in the verdict)
 - **(a) The three NO GO reasons.** Timing at `N` against `T` and your units and callers; X-1, X-2', X-4, X-5, X-8 each killed by its own test alone; Y-C, Y-A, Y-S, Y-Q and yours, each with what a survivor would let through.
