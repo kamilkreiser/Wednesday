@@ -1,0 +1,5 @@
+- [ ] No check or merge step builds the desktop app with `--locked`, which is how a stale `apps/desktop/Cargo.lock` reached main
+  - Where: apps/desktop/Cargo.lock (the app's own workspace, apps/desktop/Cargo.toml:4-6); its locked builds: apps/desktop/README.md:106, :108, :112; apps/desktop/scripts/package-mac.sh:106, :218; apps/desktop/scripts/package-windows.ps1:100, :157
+  - Symptom: commit 89d2e8b added `coagent-scanner` to crates/coagent-daemon/Cargo.toml and updated only the root Cargo.lock; at main 7034b233 the README's locked app build exited 101 with "error: cannot update the lock file apps/desktop/Cargo.lock because --locked was passed to prevent this" (lane APP-LOCK, measured); no check or merge step after that commit built the app locked, and the repository has no CI
+  - Why deferred: a check or merge step is outside lane APP-LOCK, which owns only apps/desktop/Cargo.lock and this entry; for the coordinator: a locked app build (README:106) in every merge that changes a crate the app depends on
+  - Discovered: 2026-12-12, lane APP-LOCK
