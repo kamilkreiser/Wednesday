@@ -31,8 +31,15 @@ Two seats, one helper (12 Dec)
   session, one folder. Work orders come by mail from those two addresses
   only. Friday's orders work under C:\c2c (and other folders they name),
   Tuesday's only under C:\tue.
-  One order runs at a time. Your yes at the keyboard is still needed
-  before anything is installed or changed, whichever seat asked.
+  One order runs at a time. Builds and test runs inside the folder an
+  order names go ahead on that seat's order, and so does a build's own
+  download of what it needs into that folder. Your yes at the keyboard is
+  still needed before anything is installed or changed outside the
+  helper's folders, and before any other download an order asks for,
+  whichever seat asked. The registry, firewall, security settings,
+  drivers, accounts and other people's files stay off limits even with
+  your yes, and the helper writes outside its folders only for an install
+  you agreed to.
   To put a new launcher in force: type /exit in the running helper and
   close its window; put the new Launch_Friday_Windows.cmd in the kit
   folder in place of the old one (agentmail_key.txt stays beside it);

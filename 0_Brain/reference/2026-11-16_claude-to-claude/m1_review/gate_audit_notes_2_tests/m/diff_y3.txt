@@ -1,0 +1,23 @@
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml /private/tmp/qn2/y3/crates/coagent-audit/Cargo.toml
+--- /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml	2026-12-12 11:23:22
++++ /private/tmp/qn2/y3/crates/coagent-audit/Cargo.toml	2026-12-12 14:42:12
+@@ -155,3 +155,6 @@
+ 
+ [lints]
+ workspace = true
++
++[[test]]
++name = "qan_rd"
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs /private/tmp/qn2/y3/crates/coagent-audit/src/redact.rs
+--- /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs	2026-12-12 11:23:22
++++ /private/tmp/qn2/y3/crates/coagent-audit/src/redact.rs	2026-12-12 14:42:12
+@@ -700,7 +700,7 @@
+         let mut slash_to = 0;
+         for p in 0..b.len() {
+             let c = b[p];
+-            if (c != b'=' && c != b':') || p < masked_to {
++            if (c != b'=' && c != b':') || p < masked_to || (c == b'=' && p < slash_to) {
+                 continue;
+             }
+             if p > 0 && matches!(b[p - 1], b'=' | b'!' | b'<' | b'>' | b':') {
+Only in /private/tmp/qn2/y3/crates/coagent-audit/tests: qan_rd.rs

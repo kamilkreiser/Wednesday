@@ -1,0 +1,29 @@
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml /private/tmp/qn2/yc/crates/coagent-audit/Cargo.toml
+--- /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml	2026-12-12 11:23:22
++++ /private/tmp/qn2/yc/crates/coagent-audit/Cargo.toml	2026-12-12 14:42:11
+@@ -155,3 +155,6 @@
+ 
+ [lints]
+ workspace = true
++
++[[test]]
++name = "qan_rd"
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs /private/tmp/qn2/yc/crates/coagent-audit/src/redact.rs
+--- /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs	2026-12-12 11:23:22
++++ /private/tmp/qn2/yc/crates/coagent-audit/src/redact.rs	2026-12-12 14:42:11
+@@ -606,13 +606,13 @@
+                     .any(|o| o.as_bytes() == &lower[s..e])
+             })
+             .collect();
++        let mut i = 0;
+         SENSITIVE_NAME_PARTS.iter().any(|p| {
+             let p = p.as_bytes();
+             let ordinary_ok = narrow && (p == b"pass" || p == b"pw");
+             // The parts are disjoint and in order, and the matches come in increasing `at`, so one
+             // forward walk over the parts finds the one part that can hold each match (linear in
+             // the name, not matches times parts).
+-            let mut i = 0;
+             lower.windows(p.len()).enumerate().any(|(at, w)| {
+                 if w != p {
+                     return false;
+Only in /private/tmp/qn2/yc/crates/coagent-audit/tests: qan_rd.rs

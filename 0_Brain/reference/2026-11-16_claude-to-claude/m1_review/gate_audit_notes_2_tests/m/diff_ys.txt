@@ -1,0 +1,23 @@
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml /private/tmp/qn2/ys/crates/coagent-audit/Cargo.toml
+--- /private/tmp/qn2/n/crates/coagent-audit/Cargo.toml	2026-12-12 11:23:22
++++ /private/tmp/qn2/ys/crates/coagent-audit/Cargo.toml	2026-12-12 14:42:11
+@@ -155,3 +155,6 @@
+ 
+ [lints]
+ workspace = true
++
++[[test]]
++name = "qan_rd"
+diff -r -u --no-dereference /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs /private/tmp/qn2/ys/crates/coagent-audit/src/redact.rs
+--- /private/tmp/qn2/n/crates/coagent-audit/src/redact.rs	2026-12-12 11:23:22
++++ /private/tmp/qn2/ys/crates/coagent-audit/src/redact.rs	2026-12-12 14:42:11
+@@ -603,7 +603,7 @@
+             .map(|&(s, e)| {
+                 ORDINARY_PASS_WORDS
+                     .iter()
+-                    .any(|o| o.as_bytes() == &lower[s..e])
++                    .any(|o| lower[s..e].starts_with(o.as_bytes()))
+             })
+             .collect();
+         SENSITIVE_NAME_PARTS.iter().any(|p| {
+Only in /private/tmp/qn2/ys/crates/coagent-audit/tests: qan_rd.rs

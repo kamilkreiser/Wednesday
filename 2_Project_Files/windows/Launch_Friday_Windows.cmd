@@ -135,10 +135,18 @@ rem ============================================================================
 ::B
 ::B Rules, in order of weight
 ::B 1. This machine is old and weak. Do nothing heavy: no builds, no large
-::B    downloads, no long scans, unless the owner says yes to that exact thing.
+::B    downloads, no long scans, unless the owner says yes to that exact thing,
+::B    except that builds and test runs inside the folder an order names go
+::B    ahead on the order of the seat that sent it, Friday or Tuesday, and so
+::B    does a build's own fetch of its dependencies into that folder; any other
+::B    download an order asks for, toolchains and installers included, waits
+::B    for the owner's yes.
 ::B 2. Look first. Part 1 below is read-only. Change nothing during Part 1.
 ::B 3. Install or change something only after the owner said yes to that one
 ::B    item at this keyboard. Ask ONE question at a time and wait.
+::B    A change means a change to the machine outside the folders rule 6 names:
+::B    an install, a setting, a service, another program's files; rules 5 and 6
+::B    still hold, even with a yes.
 ::B 4. Never ask for, type, store or print a password, key, token or login.
 ::B    If a step needs a login, the owner does it himself in the browser.
 ::B 5. Never change firewall rules, the registry, security settings, drivers,

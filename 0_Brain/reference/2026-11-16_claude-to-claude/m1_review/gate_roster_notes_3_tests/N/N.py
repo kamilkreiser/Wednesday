@@ -1,10 +1,11 @@
+# evidence copy: the run used the same program with the path-part needles as literals; they are taken out here
 # needles: argv + run-time reads; prints counts and 12-hex hashes, never a needle nor a line
 import sys,os,re,subprocess,hashlib,getpass,socket,urllib.parse
-R='/Volumes/Laptop-DEV/!CODING/Claude to Claude/coagent/2_Project_Files'
+R='<repo>'
 g=lambda *a: subprocess.run(['git','-C',R,*a],capture_output=True,check=True).stdout
 N3='8424e22b12a3de50cd2cb4b4cd54090385a6c95d';T3='2405b13356e907f9e2631c40072a33b1416d1634';N='7c16ef9490c1ae8de99002eb24e9f5525c98c9ef'
-C='/Volumes/Laptop-DEV/!CODING'
-strong=list(sys.argv[1:])+[getpass.getuser(),socket.gethostname(),socket.gethostname().split('.')[0],'/Users/','/Volumes/','Laptop-DEV','!CODING','Claude to Claude',os.path.expanduser('~'+getpass.getuser())]
+C='<the folder that holds the projects>'
+strong=list(sys.argv[1:])+[getpass.getuser(),socket.gethostname(),socket.gethostname().split('.')[0],os.path.expanduser('~'+getpass.getuser())]
 fold=[]
 for d in os.listdir(C):
   if d.startswith('.') or not os.path.isdir(C+'/'+d): continue
