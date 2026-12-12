@@ -1,0 +1,19 @@
+diff -r -u /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/relay_child.rs /private/tmp/qdl2-58ef160/y2/crates/coagent-daemon/src/relay_child.rs
+--- /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/relay_child.rs	2026-12-12 08:48:58
++++ /private/tmp/qdl2-58ef160/y2/crates/coagent-daemon/src/relay_child.rs	2026-12-12 12:07:35
+@@ -434,12 +434,12 @@
+                         && relay_pid > 1
+                         && !cfg!(coagent_red = "stop_leaves_relay")
+                         && pid_alive(relay_pid).await;
+-                    if relay_stopped {
+-                        kill_pid(relay_pid).await;
+-                    }
+                     if killed {
+                         let _ = child.start_kill();
+                         let _ = child.wait().await;
++                    }
++                    if relay_stopped {
++                        kill_pid(relay_pid).await;
+                     }
+                     if relay_stopped {
+                         wait_pid_gone(relay_pid, Duration::from_secs(2)).await;

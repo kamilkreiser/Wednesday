@@ -1,0 +1,24 @@
+diff -r -u /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/relay_child.rs /private/tmp/qdl2-58ef160/x1/crates/coagent-daemon/src/relay_child.rs
+--- /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/relay_child.rs	2026-12-12 08:48:58
++++ /private/tmp/qdl2-58ef160/x1/crates/coagent-daemon/src/relay_child.rs	2026-12-12 12:07:29
+@@ -430,16 +430,16 @@
+                     // after the guard's death, when the system has reaped it; the whole stop stays
+                     // inside `stop`'s 8 s bound.
+                     // RED CONTROL `stop_leaves_relay`: the broken variant leaves the relay running.
++                    if killed {
++                        let _ = child.start_kill();
++                        let _ = child.wait().await;
++                    }
+                     let relay_stopped = killed
+                         && relay_pid > 1
+                         && !cfg!(coagent_red = "stop_leaves_relay")
+                         && pid_alive(relay_pid).await;
+                     if relay_stopped {
+                         kill_pid(relay_pid).await;
+-                    }
+-                    if killed {
+-                        let _ = child.start_kill();
+-                        let _ = child.wait().await;
+                     }
+                     if relay_stopped {
+                         wait_pid_gone(relay_pid, Duration::from_secs(2)).await;

@@ -1,0 +1,14 @@
+diff -r -u /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/engine.rs /private/tmp/qdl2-58ef160/x9/crates/coagent-daemon/src/engine.rs
+--- /private/tmp/qdl2-58ef160/h/crates/coagent-daemon/src/engine.rs	2026-12-12 08:48:58
++++ /private/tmp/qdl2-58ef160/x9/crates/coagent-daemon/src/engine.rs	2026-12-12 12:07:32
+@@ -3093,8 +3093,8 @@
+                 // changed relay identity is logged once per change, as design 06's text is; the
+                 // retries themselves are unchanged. Every other cause logs at every attempt.
+                 // RED CONTROL `identity_line_every_attempt`: the broken variant logs it every time.
+-                let repeated_change =
+-                    changed && !newly_changed && !cfg!(coagent_red = "identity_line_every_attempt");
++                static SEEN_CHANGE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++                let repeated_change = changed && SEEN_CHANGE.swap(true, std::sync::atomic::Ordering::Relaxed) && !cfg!(coagent_red = "identity_line_every_attempt");
+                 if !ended && !repeated_change {
+                     log!("session link down ({why}); reconnecting");
+                 }
