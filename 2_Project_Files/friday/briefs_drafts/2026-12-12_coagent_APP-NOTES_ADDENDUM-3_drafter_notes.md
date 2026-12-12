@@ -46,7 +46,7 @@ Order drafted: `2026-12-12_coagent_APP-NOTES_ADDENDUM-3_fix-round-after-no-go_DR
 9. Two STOP labels share a number with the check's file (Q8). Recommend: keep (each STATUS file is its own).
 
 ## NOT ESTABLISHED
-- Nothing of the order compiled, formatted, linted or run: the new Rust (70 lines of helper and test, 7 lines in `sv_work_folder.rs`), its layout after `cargo fmt`, clippy's view of it.
+- Nothing of the order compiled, formatted, linted or run: the new Rust (75 lines of helper and test in `sv_end_restart.rs`, 7 lines in `sv_work_folder.rs`), its layout after `cargo fmt`, clippy's view of it.
 - Whether `e` is green at `T` as written (the front that keeps the later commands differs from the check's probe, which renamed the stranger's socket into the name); what the stranger is sent after `end` (count).
 - The panic columns (9 and 5) and messages under the mutants beyond the `Debug` forms read in the code.
 - `.CLAUDE` folding to `.claude` (read in `fold`, not run).
