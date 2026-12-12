@@ -1,4 +1,6 @@
-STATE: IN PROGRESS Sat 12 Dec 2026 17:08:57 AEDT
+STATE: DONE 17:29:17 (finisher)
+
+(Finisher's note: the dead reader's text below, through its own "STATE: DONE 17:12:57" line, is kept as it wrote it; line 1 was never set to DONE, and its work is re-checked in the FINISHER section at the foot.)
 
 # Second reader findings: QA-AUDIT-NOTES-2 ADDENDUM-1 (seat ended at 16:44)
 
@@ -22,4 +24,44 @@ Read: the brief WHOLE (328 lines: 1-119, 120-229, 230-328; lines 71-289 read aga
 Note (not repaired, for the coordinator): the six (T) step 1 runs now straddle a 40+ minute gap and two seats; (T-a)/(T-b) count runs, so the rule holds, but the new seat's T run 2 should be read with that in mind.
 Least sure of: that `cmp.py` alone made cmp_all.txt (the programs name no output file); the 16:44:50 estimate.
 
-STATE: DONE Sat 12 Dec 2026 17:12:57 AEDT
+STATE: DONE Sat 12 Dec 2026 17:12:57 AEDT   (the dead reader's own line; see FINISHER below)
+
+## FINISHER (17:23 to 17:29; read-only looks; my scratch `/private/tmp/claude-501/s/535190884404/scratchpad`)
+
+Read whole: the DRAFT's successor FINAL (before and after my edits), the dead reader's findings, the drafter notes, the check brief WHOLE (328 lines, four Reads: 1-69, 70-159, 160-259, 260-328; the drafter had read only 1-70 and 290-310), STATUS whole (323 lines), `Q/prog` env.sh, run1.sh, slot.sh, loop.sh, batch_t.sh, t1.sh, batch_r.sh, rhand.sh, batch_p.sh, probe.sh, mut.sh, batch_m.sh, blind_build.sh, suite.sh; note1.txt; t_t_1.log and t_n_1.log whole; diff_yq, diff_pt, diff_rn; mk.txt lines 1-30. NOT read: the AFTER-BLIND (counts only); other log bodies; Q/rd contents but the head of items.lab.
+
+### My reads (each re-made now)
+- ps 17:18:08: `/private/tmp/qn2/` -> only `49375 Sat 12 Dec 14:41:14 2026 bash /private/tmp/qn2/prog/loop.sh`.
+- STATUS 323 lines at 17:18:08; line 323 = `IN PROGRESS: 17:11:15 load { 1.29 1.76 2.19 }; newest log t_t_1.log: STEP run exit 101` (orphan, as predicted). loop.sh code: `sleep 900`; exits on `Q/stop_loop` or a last line `^VERDICT WRITTEN`; line form `IN PROGRESS: $(date +%T) load …; newest log …: $(grep -E '^test |STEP|RED|Running|result' … | tail -1)`: CONFIRMED. Live-time beats 185 186 222 252 256 272 280 321: CONFIRMED.
+- slot.sh: wait line (b read) at 16:39:50, `sleep 280`, a, `sleep 20`, b -> about 16:44:50: CONFIRMED by code. No `t_t_2.log`.
+- note1.txt (birth = change 16:32:15) = STATUS 291-306 exactly (291 blank): CONFIRMED.
+- `ls -p Q` 17:24: 56 files, 41 folders; 29 `.log`. My classer `cls2.py` (STEP lines against each program's count, last line a `date`, STATUS end line), date pattern control True/False: 25 WHOLE with run1 `end … log X;` lines; `blind_build_n.log` and `suite.log` have all STEP lines and a closing date but NO run1-form end line (their ends are STATUS 27 "ended 14:34:25" and 187 "(S) end 15:13:17"); tp1/tp2 TP. Non-log files 27: 7 light outputs, mk.txt + 15 diff_*.txt (not 14), list_n.txt, xn_crates.diff, note1.txt, batch_t.out. `Q/rd` 45: 7 .hex, items.lab, 36 out_*.tsv, scan_ctl.bin.
+- Trees, read-only (`treecmp.py` against `git ls-tree -r` of N, T, H): n, c, t 0; pt, ptt Cargo.toml + qn2_time.rs; rn, rh Cargo.toml + qan_rd.rs; pl1 those + redact.rs; x1 x2p x4 x5 redact.rs; x8 session.rs; yc ya ys y1 y3 Cargo.toml + redact.rs + qan_rd.rs; yq those + qn2_time.rs; 3 links each. shasum: qn2_time.rs in prog, pt, ptt, yq equal (b02fbf13…); qan_rd.rs in rn, rh, pl1, yc, yq = acb45088… (mk.txt line 15 names it).
+- t_t_1.log: panics `aun_redact_time.rs:89:5`, ratios 13.45 / 15.65 / 13.44, loads `{ 3.00 … }` then `{ 8.14 … }`, exit 101: CONFIRMED. t_n_1.log exit 0, ratios 4.14 / 4.00 / 3.99.
+- Verdict 1 line 12 bytes `IN PROGRESS`; evidence d e m n s: CONFIRMED 17:20:57.
+- ls-remote 17:21:00-02: `audit-notes` 77bac8fe342578f5c97a4aa2c2ad16d639d9a031, `main` 7034b233cfd781eec5802c97550e67fd95d0bacb (not M 1d4f136dfed7b0dbcc6bdc8e7d320bc71eb894ac).
+- `<lsw>` and `<q1>` present (`ls -d`, 17:24).
+- Labels 17:21: `STOP Q9` brief 0, AFTER-BLIND 0, STATUS 0; controls `STOP Q1` brief 18, `stop q` AFTER-BLIND 6, `in progress` STATUS 19.
+- Word list: the brief holds none (`resume` 0, `proceed` 0; control: the ROSTER brief's `no evidence file name` 1).
+- FINAL after my edits: 95 lines, 22 550 bytes; `<HH:MM>` 1; `@@` 0; other `<..>` only `<a5>`, `<ls>`, `<lsw>`, `<q1>`. `cmp_all-r2` 0 (control `cmp_all` 4).
+- Session end 16:43:39-16:44:36: copied, not re-made.
+
+### Dead reader's findings: CONFIRMED (a) (orphan, lines 292-306, beats, 16:44:50, ABSENT list, tl/tmp), (b), (c2), (d) (trees as named), (e), (f), (g) STOP Q9 count, (j). OVERTURNED: (c) "7 PROGRAM OUTPUT ... re-made" (see M2) and "mk.txt + 14 diff_*.txt" (15); (f) "Leftover ... narrowed" (see M1); (h) the word list it kept (see m3).
+
+### Findings and repairs (in the FINAL)
+- **M1 MAJOR (orphan rule, Friday's Major 3 / R4).** Same fault as ROSTER: 49375 alone stopped, any other process under `/private/tmp/qn2/` a STOP left running, "49375 with another start" untouched. REPAIRED: section 3 (L61, L298, L299) and A3: every pid the `ps` listing prints under `/private/tmp/qn2/` stopped by number (TERM, 15 s, KILL); a leftover outside the path is `STOP Q9: a leftover process outside Q`; outcome rows rewritten.
+- **M2 MAJOR (log classing, Friday's Major 1).** The FINAL made the 7 light outputs "VOID as evidence" and re-made them into `-r2` files: no rule of the brief or of Friday supports it (the brief asks no log form for a light step; R2 is ROSTER's), all were complete by 16:31:56 and nothing ran at 16:44; and it conflicted with section 2 row 1 ("not written again"). REPAIRED: class LIGHT OUTPUT, stands, read from the file; D and E now read `cmp_all.txt` with `Q/rd/out_*.tsv` by the seat's own program.
+- **M3 MAJOR (log classing).** WHOLE required "the `end` line STATUS holds", but `blind_build_n.log` and `suite.log` have no run1-form end line: read literally, the 32-minute suite would be CUT and run again. REPAIRED: their ends named (STATUS 27, 187).
+- **M4 MAJOR (log classing).** Not every file was classed: `Q/rd/items.lab` and `Q/rd/scan_ctl.bin` had no class, the scope "every file of `Q`" took in the programs and trees, there was no class for a file of no kind, and no counts. REPAIRED: scope = files directly in `Q` and in `Q/rd`; NOTES and RUN DATA classes named; scan control named; a no-kind class with `STOP Q9`; expected counts 27/0/2/7/16/1/3 = 56 and 44 + 1 = 45.
+- **m1 MINOR ((i)).** First paragraph without the STATUS path, the AFTER-BLIND rule or the scratch path. REPAIRED as ROSTER.
+- **m2 MINOR (R5).** "report it, the coordinator cards it" missing (a NO GO here is the SECOND, L292). REPAIRED in G.
+- **m3 MINOR (no rule of my own).** "No file name you write or wait for holds merge, push, …": the AUDIT brief has no such list. REMOVED.
+- **m4 MINOR (R3).** No outcome row for a moved `main`. REPAIRED (A1 row and sentence: write M2, go on at N, L292's line 2).
+- **m5 MINOR ((e)).** The AFTER-BLIND zero had no control from that file. REPAIRED (`stop q` 6); four causes of Q9 named.
+- **m6 MINOR.** "(W) beside the heavy runs": L64 allows one run at a time, heavy or light; now (W)'s reading beside heavy runs, its harness runs one at a time. Facts brought to 17:18-17:24.
+
+### Friday's rulings in the FINAL as I found it (before my repairs)
+R1 applied. R2 not applicable (ROSTER only); the FINAL had applied its like to AUDIT without a ruling -> removed (M2). R3 applied in part (sentence, no row) -> repaired. R4 differs (narrower) -> repaired. R5 missing -> repaired. R6 applied (section 7, L26; E's hex rule). R7 applied (section 3, L64).
+
+### Copied, not re-made
+Session end 16:43:39-16:44:36; the 16:48 listing; STATUS 6's 14:32:46 read of main = M.

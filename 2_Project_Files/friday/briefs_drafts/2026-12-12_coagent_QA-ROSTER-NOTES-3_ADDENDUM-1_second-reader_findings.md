@@ -1,4 +1,6 @@
-STATE: IN PROGRESS Sat 12 Dec 2026 17:03:51 AEDT
+STATE: DONE 17:23:52 (finisher)
+
+(Finisher's note: the dead reader's text below, through its own "STATE: DONE 17:08:57" line, is kept as it wrote it; that DONE line was written but line 1 was never set, and its work is re-checked in the FINISHER section at the foot.)
 
 # Second reader findings: QA-ROSTER-NOTES-3 ADDENDUM-1 (seat ended at 16:44)
 
@@ -21,4 +23,43 @@ Read: the brief WHOLE (306 lines, two Reads); STATUS whole (277 lines at 17:04:0
 
 Least sure of: whether "the seat's own command" for line 250 (it went through the same `st` function as queue lines) is provable beyond its content; whether re-proving mutant copies now (17:xx) is enough to stand for their state at run time (cargo writes no sources; I judged it enough).
 
-STATE: DONE Sat 12 Dec 2026 17:08:57 AEDT
+STATE: DONE Sat 12 Dec 2026 17:08:57 AEDT   (the dead reader's own line; see FINISHER below)
+
+## FINISHER (17:17 to 17:23; read-only looks; my scratch `/private/tmp/claude-501/s/535190884404/scratchpad`)
+
+Read whole: the DRAFT, the FINAL (before and after my edits), the dead reader's findings, the drafter notes, the check brief (306 lines, three Reads), STATUS (277 lines, then 278 at 17:19:44), the model APP-NOTES-2 FINAL and findings; `Q/prog` beat.zsh, beat.pid, env.zsh, slot.zsh, queue1-3.zsh, blind_build.zsh, trees.py, N.py, W.py, E.py, E6.py; the 19 prep logs whole; P_p1.log 226-240. NOT read: the AFTER-BLIND (counts only), any other log body.
+
+### My reads (each re-made now)
+- ps 17:18:08 (`ps_now.txt`): `/private/tmp/r3qa/` -> only `83858 Sat 12 Dec 15:18:53 2026 zsh /private/tmp/r3qa/prog/beat.zsh`; `/private/tmp/qn2/` -> only `49375 Sat 12 Dec 14:41:14 2026 bash /private/tmp/qn2/prog/loop.sh`. The first loop, pid 27218 (STATUS 137), is not running.
+- STATUS 278 lines at 17:19:44; line 278 = `IN PROGRESS: 2026-12-12 17:18:53 AEDT IN PROGRESS: check running; load { 5.21 3.33 2.75 }; last log R_161.log: ...` (orphan, as predicted). beat.zsh code = `sleep 900` then `st "IN PROGRESS: check running; load $(sysctl -n vm.loadavg); last log $l: ..."`; env.zsh `st` prefixes `IN PROGRESS: $(date '+%F %T %Z')`: form CONFIRMED. Live-time beats 193/211/241/270/273: CONFIRMED (15:33:53 ... 16:33:53).
+- queue2.zsh/slot.zsh: line 275 WAIT at 16:39:32, then `sleep 300`, read, `sleep 20` -> about 16:44:52: CONFIRMED by code. No `Q/tr-162`, no `R_162.log`, no `Q/tc`, no `red_lock.txt`: CONFIRMED (`ls -la Q`).
+- `ls -l Q/logs` 17:18:17: 55 files. My classer (`cls.py`, by last two non-empty lines and first line): WHOLE 32 (exactly the 32 the FINAL names), first line not a date 4 (N.log, W.log, E6.log, E_table.txt; `grep -c` of date lines 0 each, positive control D.log 2), first and last date and no `exit=` 19 (the prep logs). 32 + 4 + 19 = 55 = listing.
+- Trees, read-only (`treecmp.py`: each file's git blob id against `git ls-tree -r N3`, links by readlink): `n` 0, `c` 0; `yp` proposal.rs only; `qm1 qm3 y2 x9 yl a1 a2 a3 o1 o2 o3` lib.rs only; `p1` + qa_rn3_probe.rs only; `p2`-`p7` lib.rs + qa_rn3_probe.rs; 3 links each; the edited trees are the instrument's positive control. shasum: probe in p1, p2, p7 = `Q/prog/qa_rn3_probe.rs` (949e671f…); lib.rs of p2..p7 = a1, a2, a3, o1, o2, o3 respectively (pairs equal). Each prep log's hunk read: as BL-4 and the AFTER-BLIND names.
+- Verdict 1 line 12 bytes `IN PROGRESS`; evidence D E G M N R S W (G and R empty by size 64): CONFIRMED 17:20:57.
+- ls-remote 17:21:00-02: `audit-notes` 77bac8fe342578f5c97a4aa2c2ad16d639d9a031, `main` 7034b233cfd781eec5802c97550e67fd95d0bacb, `roster-notes` 8424e22b12a3de50cd2cb4b4cd54090385a6c95d: as Friday's 16:50 read.
+- `<lsw3>` `/private/tmp/rn3-bfbcfe` present 17:20:16. `Q/tl` = two links, no `tmp` (17:21).
+- P_p1.log 231-236 = p13's six lines (three Ok signing-as-Noise; three Err(BadCandidate)): CONFIRMED.
+- Labels (`/usr/bin/grep -i -c`), 17:21: `STOP Q13` brief 0, AFTER-BLIND 0, STATUS 0; controls `STOP Q1` brief 13, `stop q` AFTER-BLIND 2, `in progress` STATUS 117. `STOP Q12` brief 1.
+- Blind: STATUS 103/104 as quoted: row 1 holds; AFTER-BLIND already opened (15:12:56). The FINAL carries no AFTER-BLIND content beyond mutant names STATUS already holds.
+- FINAL after my edits: 95 lines, 20 112 bytes; `<HH:MM>` 1; `@@` 0 (program `tok.py`, control 2 and 1); other `<..>` only `<a3>`, `<ls>`, `<lsw3>`, `<v2>` (the brief's names). New names: none holds a forbidden word (`names.py`, control `control_resume.log` hit).
+- "16:43:39 to 16:44:36" session end: copied, not re-made.
+
+### Dead reader's findings: CONFIRMED (a), (a2), (b), (d), (e), (f), (g) STOP Q13 count, (h), (j). OVERTURNED in part: (c) "E_table.txt ... re-run as E-r2.log" (see M2); (f) "Leftover rule ... narrowed to 83858" (see M1).
+
+### Findings and repairs (in the FINAL)
+- **M1 MAJOR (orphan rule, Friday's Major 3 / R4).** The FINAL stopped pid 83858 alone and made any other process under `/private/tmp/r3qa/` a STOP that it would not stop; "83858 with another start or command" was "touch it not, go on". R4: the seat may stop BY NUMBER every process whose command line lies under its own path, after printing it with ps; any other kind is a STOP. REPAIRED: section 3 bullet (L72, L235, L236) and A3 now stop every pid the listing prints (83858 expected alone), TERM, 15 s, KILL; a leftover whose command line holds no `/private/tmp/r3qa/` is `STOP Q13: a leftover process outside Q`; outcome rows rewritten.
+- **M2 MAJOR (log classing, Friday's Major 1).** `E_table.txt` was classed as a program step to re-run (`E-r2.log`) while section 2 row 1 says the run table "is not written again", and R2 names only N, W, E6: two rules in conflict, one beyond Friday's. REPAIRED: new class DATA (`E_table.txt`, stands); re-runs are N, W, E6 only; F's list follows.
+- **M3 MAJOR (log classing).** CUT ("holds the first date line and not its closing pair") also matched the 19 prep logs (first and last date, no exit=), so "exactly one class each" failed; and no class or row existed for a file of no kind. REPAIRED: CUT excludes the files named in another class; a "file of none of these kinds" class with `STOP Q13: the scratch folder is not as the earlier seat's STATUS says`; expected counts stated (32/0/3/1/19, 55).
+- **M4 MAJOR (trees, (c)).** Step B proved paths only ("exactly the one file"): a mutant left applied in another form in the right file would pass. REPAIRED: each mutant file's diff against `Q/n3c` laid against its prep log's hunk; p2-p7 lib.rs byte-equal to its mutant's copy (both true now by my shasum).
+- **m1 MINOR (R2).** No bound for "cheap". REPAIRED: no cargo, no build, no slot, within 5 minutes each; one still going at 5 minutes stopped by its number (the seat's own) and the earlier log stands, said in the verdict; outcome row added.
+- **m2 MINOR ((i)).** The first paragraph named neither the STATUS path, the AFTER-BLIND rule nor the scratch path, and "foot first if the brief says so" (the brief does not). REPAIRED: five numbered reads with full paths.
+- **m3 MINOR (R3).** "go on at the pair's main" was implicit. REPAIRED: A1 sentence and an A1 outcome row (main moved: write full SHA, go on at M2, never a STOP).
+- **m4 MINOR (R5).** "report it, the coordinator cards it" missing. REPAIRED in G.
+- **m5 MINOR ((e)).** The AFTER-BLIND zero had no positive control from that file. REPAIRED (`stop q` 2); recounted at 17:21; four causes of Q13 named.
+- **m6 MINOR.** "L38-43's rows" missed L37 (ls-remote fails twice): now L37-43. "Every cargo log" (D.log is not cargo): now "These logs". STATUS count, ps and ls-remote times brought to 17:18-17:21; N/W/E6 said to hold no date line.
+
+### Friday's rulings in the FINAL as I found it (before my repairs)
+R1 applied. R2 differs (no bound; E_table added) -> repaired. R3 applied in part (not a STOP; going on at M2 implicit) -> repaired. R4 differs (narrower: 83858 only) -> repaired. R5 missing -> repaired. R6 applied (section 7, L25 `.hex`). R7 applied (section 3, L75).
+
+### Copied, not re-made
+Session end 16:43:39-16:44:36; the 16:48 listing; Friday's 16:50 ls-remote (my 17:21 read matches).
