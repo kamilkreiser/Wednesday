@@ -1,0 +1,145 @@
+== D1 scope
+OK   scope list re-derived from a5's Scope sentence 
+OK   X..N outside scope: none; all 7 present 7
+OK   control: filter over B..H not empty 14
+OK   X..T = the 3 test files 
+OK   T..F = redact.rs 
+OK   F..N = 3 words files 
+15	0	BACKLOG.md
+24	9	crates/coagent-audit/src/redact.rs
+130	0	crates/coagent-audit/tests/aun_fork.rs
+122	0	crates/coagent-audit/tests/aun_redact_table.rs
+36	0	crates/coagent-audit/tests/aun_redact_time.rs
+7	2	docs/AUDIT.md
+2	0	docs/M0-OUTCOMES.md
+
+== D2 append-only
+OK   prefix crates/coagent-audit/tests/aun_fork.rs 10469 -> 15233 bytes
+OK     control flipped byte reported 
+OK   prefix crates/coagent-audit/tests/aun_redact_table.rs 25036 -> 29538 bytes
+OK     control flipped byte reported 
+OK   prefix crates/coagent-audit/tests/aun_redact_time.rs 2167 -> 3588 bytes
+OK     control flipped byte reported 
+OK   prefix BACKLOG.md 471912 -> 475055 bytes
+OK     control flipped byte reported 
+OK   prefix docs/M0-OUTCOMES.md 53677 -> 54164 bytes
+OK     control flipped byte reported 
+old/new sizes 115 646
+OK   AUDIT.md: old 1 new 0 at X 
+OK   AUDIT.md at N = X with old replaced once 
+OK     control: flipped byte unequal 
+hunks: ['@@ -771,2 +771,7 @@']
+OK   BACKLOG = X + a5 block 
+OK   M0 = X + a5 block 
+== D3 src lines inside fn sensitive
+OK   control B..H: lines outside 707
+fn sensitive X (595, 615) N (595, 630)
+   redact.rs + 600 +        // Whether each part is exactly a word of `ORDINARY_PASS_WORDS`, decided once per part.
+   redact.rs + 601 +        let ordinary: Vec<bool> = parts
+   redact.rs + 602 +            .iter()
+   redact.rs + 603 +            .map(|&(s, e)| {
+   redact.rs + 604 +                ORDINARY_PASS_WORDS
+   redact.rs + 605 +                    .iter()
+   redact.rs + 606 +                    .any(|o| o.as_bytes() == &lower[s..e])
+   redact.rs + 607 +            })
+   redact.rs + 608 +            .collect();
+   redact.rs + 612 +            // The parts are disjoint and in order, and the matches come in increasing `at`, so one
+   redact.rs + 613 +            // forward walk over the parts finds the one part that can hold each match (linear in
+   redact.rs + 614 +            // the name, not matches times parts).
+   redact.rs + 615 +            let mut i = 0;
+   redact.rs - 604 -                w == p
+   redact.rs - 605 -                    && !(ordinary_ok
+   redact.rs - 606 -                        && parts.iter().any(|&(s, e)| {
+   redact.rs - 607 -                            s <= at
+   redact.rs - 608 -                                && at + p.len() <= e
+   redact.rs - 609 -                                && ORDINARY_PASS_WORDS
+   redact.rs - 610 -                                    .iter()
+   redact.rs - 611 -                                    .any(|o| o.as_bytes() == &lower[s..e])
+   redact.rs - 612 -                        }))
+   redact.rs + 617 +                if w != p {
+   redact.rs + 618 +                    return false;
+   redact.rs + 619 +                }
+   redact.rs + 620 +                if !ordinary_ok {
+   redact.rs + 621 +                    return true;
+   redact.rs + 622 +                }
+   redact.rs + 623 +                while i < parts.len() && parts[i].1 <= at {
+   redact.rs + 624 +                    i += 1;
+   redact.rs + 625 +                }
+   redact.rs + 626 +                let held = i < parts.len() && parts[i].0 <= at && at + p.len() <= parts[i].1;
+   redact.rs + 627 +                !(held && ordinary[i])
+OK   every src line inside fn sensitive 33
+OK   cfg line byte-equal, count 1 
+OK   blob X=N crates/coagent-audit/src/session.rs 936f0a0035de
+OK   blob X=N crates/coagent-audit/build.rs 9c3915147e6d
+OK   blob X=N crates/coagent-audit/Cargo.toml 3cfabe193dba
+OK   blob X=N scripts/red-controls-audit.sh 5ce813fa85e1
+OK   blob X=N Cargo.lock bc4b0a864edb
+OK   blob X=N Cargo.toml 874bdf746971
+OK   blob X=N rust-toolchain.toml 63202c6f2e9c
+OK   blob X=N scripts/env.sh 62151e4a1ff6
+OK   session.rs H=N 
+OK   tree M=N coagent-audit-host 
+OK   tree M=N coagent-daemon 
+OK   tree M=N coagent-roster 
+OK   tree M=N coagent-crypto 
+OK   tree M=N coagent-proto 
+OK   tree M=N coagent-cli 
+OK   tree M=N coagent-relay 
+OK   tree M=N apps 
+OK   control: coagent-audit differs M/N 
+== D4 lane as it lands
+OK   M..N = B..H 21
+OK     control one dropped 
+OK   other paths blob-equal H/N 14
+== D5 protected
+OK   23 pairs extracted 23
+OK   23 protected: N = H 
+OK     control changed hash reported 
+   gate.rs d6a29f1e2966b1a61b7344400d2fc8212e23dbce82e46dc38250f69e1d09c248 abbrev of the lane brief differs: d6a29f1e…c09c248
+   gate_attacks.rs 6ef41612b4e4241c377f16039fed045e9d2ec3f40a1acfd8a60084a97ac87494 
+   gate_r2.rs adca67f33b04263293ff41a33e7a4073a5bb6ab95642d06db30b3ef42d654117 
+   gate_r2_wrapper.rs b6baf6d988e5c36bbab4203a5739ca4de59e4e1aa77149bdba72a0e190902958 
+   gate_r3.rs bf5c2ee70d644c7298007ef1d61c8dbc8e1a7788ba6cf9ed1de775c529f48892 abbrev of the lane brief differs: c1726e9d…10bbe
+   gate_r3_wrapper.rs 33598a6d3837ee8948f15ce38b694382546e77c36ba3620725d3f2d270bb5dae 
+   gate_r4.rs addc9f79bb321b3ac9213c47fecec3b3f63b86d0cf67a6c7a80382f265a0aae0 
+   gate_r4_wrapper.rs 9d0402153536b3e59b369e4577873cadf485a8e52c3d3ec371225c29103d006f 
+   gate_r5.rs 209e2b2e98ef794169144962edab8d7c2cbed2b3d99a5d19a8383326149437fc abbrev of the lane brief differs: d16e82d5…77c0fe
+   gate_r5_wrapper.rs 2ce66cc8869a0ed0a05085dc50d9303f327f7d7512c5328cc69abe195f3869d2 
+   gate_return.rs 67c0d26c4acf3acf97c65344a12c785845801b14dd35eb76ef2978f4aa74e1c4 
+   gate_return_r2.rs 702c2dbbd3f4998dc9ad2c9ed1ee20673534cf5877be37b5a59b8fa222fb1f96 abbrev of the lane brief differs: 702c2dbb…1fb96
+   qa_fix.rs b4100b5aa2251839ffbbb22c6bf73028dfdfca3d6b2cb685660cd3dbe25b9a46 
+   qa_fix2.rs b0e4c3b52dc8ef49ffcf157fb6d1975be253d4bec39d533ca3b13af8a1fa9b08 
+   qa_fix_wrapper.rs 9e5e6432d28873e44ef7584743fa5997b7034378e6ca749fc878236ec42796bd 
+   qa_seal.rs dbfc1e200929bc17a7745db5e9d308b4479b28fc483ec6677d703c66550f0804 abbrev of the lane brief differs: dbfc1e20…0f804
+   qa_seal_wrapper.rs f7cfe7b22bacc064010e84f9e9ecb103b770550c9d19a156ed798aa29dd90646 
+   common/mod.rs 3a9b65035006dde22a594abd5b1ce0ff231109663694202437f179cec3d2262c 
+   seal_common/mod.rs b1af6316209d1049d2b5ac2838dce95dcaabd416d7ad223037b7d55648bcc3bd 
+   quarantine/fix3_resume_defaults_recogniser.rs.txt 4398b05a1af5fbe90719a27116519099e9047b81da7bb40a56c6a8262669cff4 
+   redaction.rs 0842f6a248d738afb0839f7f1232b38d0ae6e4bdd0b9d86b0e26afe25676f943 abbrev of the lane brief differs: 0842f6a2…7f943
+   determinism.rs af5b61f241611801cebd035b55c922b6a4781051d8c30c743d6f0e09cc92cffa abbrev of the lane brief differs: af5b61f2…ffa84
+   no_content_in_debug.rs 3826f342e720e330fc94c6cd3810107d9aeeb3bedb3135e6a4c56155ff77d2d6 
+== D6 public surface
+OK   no pub line 322
+OK     controls 
+OK   no unsafe/use line 
+OK     control 
+== X
+OK   parents 
+OK   M..X = B..H 
+OK   H..X = B..M 40
+OK   lane paths blob X=H 
+OK   main paths blob X=M 
+OK   (a) subsequences 
+OK   (b) every X line in H or M 
+OK   (c) counts (2279, 2310, 2446, 2477)
+OK     control a 
+OK     control b 
+OK   (d) formula a0dfcd4eae2c417b8deb0afd22cd9dad7ee78a77
+OK   no marker 
+OK     control 
+OK   tree method gives H and M 
+OK   derived tree = X tree ('d9444f0e62daa3d649ee3a5ce5813cfeb2d03236', 'd9444f0e62daa3d649ee3a5ce5813cfeb2d03236')
+X message lines ["Take main 1d4f136d in; BACKLOG.md: main's appended lines first at the file's end, then this branch's last entry", 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>']
+OK   X first line = a5 text 
+OK   only trailer besides 
+FAILS []
