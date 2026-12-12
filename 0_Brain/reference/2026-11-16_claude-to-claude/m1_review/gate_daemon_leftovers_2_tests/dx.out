@@ -1,0 +1,117 @@
+OK   D1 X..H paths == Scope (7) 7
+OK   D1 control: filter over D..M non-empty 58
+OK   D2 S2 control D..H1 nonzero 135
+OK   D2 S2 X..H == 0 (0, 'changed product lines:', 4)
+      -                // pinned one. Design 06's text is logged once per change (the flag clears only on a
+      -                // successful attach); the reconnect rule itself is unchanged.
+      +                // pinned one. Design 06's text is logged once per change (the flag clears on a successful
+      +                // attach and at a Down of another cause); the reconnect rule itself is unchanged.
+  -- BACKLOG.md
+     hunk ('2530', '0', '2531', '40') -0 +40
+  -- crates/coagent-daemon/src/engine.rs
+     hunk ('3083', '2', '3083', '2') -2 +2
+       -                 // pinned one. Design 06's text is logged once per change (the flag clears only on a
+       -                 // successful attach); the reconnect rule itself is unchanged.
+  -- crates/coagent-daemon/tests/dl_cert_line.rs
+     hunk ('58', '0', '59', '66') -0 +66
+  -- crates/coagent-daemon/tests/dl_orphan.rs
+     hunk ('154', '0', '155', '51') -0 +51
+  -- crates/coagent-daemon/tests/dl_saved_port.rs
+     hunk ('16', None, '16', None) -1 +1
+       - use std::time::Duration;
+     hunk ('72', '0', '73', '138') -0 +138
+  -- docs/DAEMON.md
+     hunk ('587', None, '587', '3') -1 +3
+       -   time it is signalled; not measured (no test can plant a pid reuse).
+       +   time it is signalled; not measured (no test can plant a pid reuse). `dl1` also holds a relay that had
+       +   already exited while its guard was stopped (a zombie of that guard): its pid is still signalled before the
+       +   guard is killed, and the stop line ends "; its relay was stopped by pid".
+     hunk ('603', None, '605', '5') -1 +5
+       -   The relay child's later restarts (on its retry clock, after its exit) keep their single try.
+       +   The relay child's later restarts (on its retry clock, after its exit) keep their single try. While the
+       +   tries run the daemon answers no request (the restore comes before it answers). `dl7`: the port held until
+       +   3.75 s after the first failed try → a new port and the line; a relay child that exits in a session while
+       +   another listener holds its port → one try, a new port and the line, and each `status` meanwhile answered
+       +   within 2 s.
+     hunk ('606', None, '612', '3') -1 +3
+       -   `dl9`: after two more counted attempts, one such line and one design-06 text.
+       +   `dl9`: after two more counted attempts, one such line and one design-06 text. A Down of another cause in
+       +   between (the host down, the guest's attempts refused) ends a change: a second change after it logs the line
+       +   and design 06's text once more (`dl9`: two changes, two lines and two texts).
+  -- scripts/red-controls-daemon.sh
+     hunk ('334', '0', '335', None) -0 +1
+       +   "COAGENT_RED_DN|stop_leaves_relay|coagent-daemon|dl_orphan|dl1_stuck_guard_at_sigterm_its_relay_is_stopped_by_pid|DL-1"
+OK   D3 dl_orphan, dl_cert_line: no line removed 
+OK   D3 dl_saved_port: only the import removed 
+OK   D3 dl_saved_port: rest appended (X file with import swapped is a byte prefix) 
+OK   D3 red script: one row inside ROWS 
+OK   D3 DAEMON.md hunks inside the section (571, 622)
+      word op insert old:  | new: `dl1` also holds a relay that had already exited while its guard was stopped (a zombie of that guard): its pid is still signalled before the guard is killed, and the stop line ends "; its relay was stopped by pid".
+      word op insert old:  | new: While the tries run the daemon answers no request (the restore comes before it answers). `dl7`: the port held until 3.75 s after the first failed try → a new port and the line; a relay child that exits in a session while another listener holds its port → one try, a new port and the line, and each `status` meanwhile answered within 2 s.
+      word op insert old:  | new: A Down of another cause in between (the host down, the guest's attempts refused) ends a change: a second change after it logs the line and design 06's text once more (`dl9`: two changes, two lines and two texts).
+OK   D3 DAEMON.md: three pure insertions by words 
+OK   D3 BACKLOG X prefix of H (476332, 483041)
+OK   D3 control flipped byte reported 
+OK   D4 M..H == D..H1 14
+OK   D4 control: dropped name reported 
+OK   D4 blob H1==H crates/coagent-daemon/build.rs 
+OK   D4 blob H1==H crates/coagent-daemon/src/relay_child.rs 
+OK   D4 blob H1==H crates/coagent-daemon/tests/dl_confirming.rs 
+OK   D4 blob H1==H crates/coagent-daemon/tests/dl_end_status.rs 
+OK   D4 blob H1==H crates/coagent-daemon/tests/dl_reconnect.rs 
+OK   D4 blob H1==H crates/coagent-daemon/tests/dn_cert.rs 
+OK   D4 blob H1==H docs/M0-OUTCOMES.md 
+OK   D5 protected sha256 25 equal 25
+OK   D5 control: changed hash reported ['crates/coagent-daemon/src/datadir.rs']
+OK   D5 tree M==H apps c7c8b6013595
+OK   D5 tree M==H crates/coagent-audit-host 7808b4ddc541
+OK   D5 tree M==H crates/coagent-audit 129837332ad0
+OK   D5 tree M==H crates/coagent-cli d38a12546a5b
+OK   D5 tree M==H crates/coagent-crypto c7d539fd35e4
+OK   D5 tree M==H crates/coagent-hook 2af2a6002bb8
+OK   D5 tree M==H crates/coagent-ipc 4f72ab6774c9
+OK   D5 tree M==H crates/coagent-mcp fce74b62d356
+OK   D5 tree M==H crates/coagent-policy 46e6464bd574
+OK   D5 tree M==H crates/coagent-proto 2169b4a3cd48
+OK   D5 tree M==H crates/coagent-relay 254e78d0ceed
+OK   D5 tree M==H crates/coagent-roster 2761baf4ea04
+OK   D5 tree M==H crates/coagent-scanner 05e1ed3b1dac
+OK   D5 H1==H src/relay_child.rs b3d391103de3
+OK   D5 H1==H build.rs 3d7da4f36ed9
+OK   D5 H1==H tests/common 6ed351ad7dde
+OK   D5 H1==H tests/gate d9578cd094be
+OK   D5 H1==H tests/rr_support b60b6b71cd5a
+OK   D5 H1==H M0-OUTCOMES 
+OK   D5 control engine.rs differs 
+OK   D6 no unsafe/pub/dependency []
+OK   D6 control planted found 
+=== X
+OK   X1 parents 
+OK   X2 M..X == D..H1 14
+OK   X2 H1..X == D..M 59
+OK   X3 blob X==H1 crates/coagent-daemon/build.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/src/engine.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/src/relay_child.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_cert_line.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_confirming.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_end_status.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_orphan.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_reconnect.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dl_saved_port.rs 
+OK   X3 blob X==H1 crates/coagent-daemon/tests/dn_cert.rs 
+OK   X3 blob X==H1 docs/DAEMON.md 
+OK   X3 blob X==H1 docs/M0-OUTCOMES.md 
+OK   X3 blob X==H1 scripts/red-controls-daemon.sh 
+OK   X3b blobs X==M on main paths but BACKLOG 
+OK   X4 M BACKLOG prefix (462494, 476332, 2530, '117922cef43b7214bc19e7924f67adb598c7f736')
+OK   X4 D prefix of H1 
+OK   X4 rest == lane bytes 13838
+OK   X4 control flipped byte reported 
+OK   X5 markers 0 
+OK   X5 control planted 
+OK   X6 control own program: H1 tree 3377d570f253ff21970a1ddca34b3aa6afd4def2
+OK   X6 control M tree b1b36a1c8f73cf9ee4a37c8a90379e5246128168
+OK   X6 derived tree == X^{tree} ('2e3ca74cc027c07220fcdd40478cef9966058583', '2e3ca74cc027c07220fcdd40478cef9966058583')
+H tree 8c38acd90c770e0e987dd286502ed6b3be9571db
+X message: "Take main 1d4f136d in; BACKLOG.md: main's file first, then this branch's additions\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n"
+FAILED: none
