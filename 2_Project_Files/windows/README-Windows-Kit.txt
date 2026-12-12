@@ -22,9 +22,21 @@ What to do
 Mail link (21 Nov)
   agentmail_key.txt is in this folder. Keep it beside the launcher: the
   launcher copies it into its work folder by itself. With it, the helper
-  can email Friday and read Friday's replies. The key reaches ONLY the
+  can email Friday and Tuesday and read their mail. The key reaches ONLY the
   helper's own inbox (friday-windows-agent@agentmail.to), read and send,
   nothing else. Do not paste it anywhere.
+
+Two seats, one helper (12 Dec)
+  The helper is shared by two coordinator seats, Friday and Tuesday: one
+  session, one folder. Work orders come by mail from those two addresses
+  only. Friday's orders work under C:\c2c (and other folders they name),
+  Tuesday's only under C:\tue.
+  One order runs at a time. Your yes at the keyboard is still needed
+  before anything is installed or changed, whichever seat asked.
+  To put a new launcher in force: type /exit in the running helper and
+  close its window; put the new Launch_Friday_Windows.cmd in the kit
+  folder in place of the old one (agentmail_key.txt stays beside it);
+  double-click it. The launcher writes the brief afresh at every start.
 
 That is all Windows needs today. The CoAgent programs come later, the same
 way, once they pass their checks.
